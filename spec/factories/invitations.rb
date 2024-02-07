@@ -8,15 +8,20 @@
 #  claimed_at        :datetime
 #  delivered_at      :datetime
 #  email             :string           not null
+#  first_name        :string
+#  invitation_type   :string           default("new_account"), not null
+#  last_name         :string
 #  phone_number      :string           not null
 #  subject           :text             default("")
 #  verification_code :string           not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
+#  account_id        :integer
 #  sender_id         :integer          not null
 #
 # Indexes
 #
+#  index_invitations_on_account_id   (account_id)
 #  index_invitations_on_claim_token  (claim_token) UNIQUE
 #  index_invitations_on_email        (email)
 #  index_invitations_on_sender_id    (sender_id)

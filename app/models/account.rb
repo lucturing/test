@@ -891,4 +891,11 @@ class Account < ApplicationRecord
     )
     update_from_tp
   end
+
+  def involved_in_fraud?
+    closed_for_fraud ||
+      ['fraud', 'charge off', 'chargeoff'].any? do |item|
+        closure_initiated_by.to_s&.downcase.include?(item)
+      end
+  end
 end

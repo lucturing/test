@@ -8,15 +8,20 @@
 #  claimed_at        :datetime
 #  delivered_at      :datetime
 #  email             :string           not null
+#  first_name        :string
+#  invitation_type   :string           default("new_account"), not null
+#  last_name         :string
 #  phone_number      :string           not null
 #  subject           :text             default("")
 #  verification_code :string           not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
+#  account_id        :integer
 #  sender_id         :integer          not null
 #
 # Indexes
 #
+#  index_invitations_on_account_id   (account_id)
 #  index_invitations_on_claim_token  (claim_token) UNIQUE
 #  index_invitations_on_email        (email)
 #  index_invitations_on_sender_id    (sender_id)
@@ -25,6 +30,7 @@
 class Invitation < ApplicationRecord
   include RouteHelper
   belongs_to :sender, class_name: 'User'
+  belongs_to :account, optional: true
 
   before_create :set_default_values
   before_save :normalize_phone_number
@@ -46,7 +52,14 @@ class Invitation < ApplicationRecord
   end
 
   def set_default_values
-    self.claim_token = SecureRandom.hex unless claim_token.present?
+    token = claim_token || SecureRandom.hex
+    while Invitation.find_by(claim_token: token).exists?
+      token = SecureRandom.hex
+    end
+
+    self.claim_token = token
+
+    # @todo - kevin, when we do invitation mailers, update this.
     unless subject.present?
       self.subject = "Invitation to join Zeta Banking with #{sender.first_name}"
     end

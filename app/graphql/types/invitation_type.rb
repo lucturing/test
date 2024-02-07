@@ -3,6 +3,10 @@ module Types
     description 'A invitation for a user to join their partner'
     implements Types::Interface::Model
 
+    field :first_name, String, null: true
+    field :last_name, String, null: true
+    field :invitation_type, String, null: true
+
     field :body, String, null: true
     field :claim_url, String, null: true
     field :claimed_at, String, null: true

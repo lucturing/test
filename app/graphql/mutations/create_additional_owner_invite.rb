@@ -7,6 +7,7 @@ module Mutations
     argument :email, String, required: true
     argument :phone_number, String, required: true
     argument :account_id, ID, required: true
+    argument :idempotency_key, String, required: true
 
     field :invitation, Types::InvitationType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -15,8 +16,26 @@ module Mutations
       OpenStruct.new(invitation: nil, errors: [error_response(field, error)])
     end
 
-    def resolve(first_name:, last_name:, email:, phone_number:, account_id:)
+    def resolve(
+      first_name:,
+      last_name:,
+      email:,
+      phone_number:,
+      account_id:,
+      idempoency_key:
+    )
       return errors('user', 'Must be signed in') unless current_user
+
+      begin
+        IdempotencyKey.create!(key: idempotency_key, user: current_user)
+      rescue ActiveRecord::RecordNotUnique
+        return(
+          errors(
+            'idempotency_key',
+            'Sorry, this looks like a duplicate request. Please try again.'
+          )
+        )
+      end
 
       account = current_user.accounts.open.find_by(id: account_id)
       unless account
@@ -92,7 +111,23 @@ module Mutations
             )
           )
         end
-        # validate fraud things
+        if existing_user.accounts.select { |a| a.involved_in_fraud? }.present?
+          return(
+            errors(
+              'email',
+              'Sorry, that user cannot be invited to this account.'
+            )
+          )
+        end
+
+        if existing_user.person_applications.denied.present?
+          return(
+            errors(
+              'email',
+              "Sorry, that information doesn't match what we have on file"
+            )
+          )
+        end
       else
         existing_user = User.find_by(phone_number: normalized_phone_number)
 
@@ -110,6 +145,24 @@ module Mutations
 
       # if i got this far, then either i have a valid existing user that can be invited
       # or i have an identity that doesnt currently exist. This is good.
+      invitation =
+        Invitation.create!(
+          invitation_type: 'additional_owner',
+          first_name: first_name,
+          last_name: last_name,
+          email: normalized_email,
+          phone_number: normalized_phone_number,
+          sender: current_user,
+          account: account
+        )
+
+      if invitation.persisted?
+        return OpenStruct.new(invitation: invitation, errors: [])
+      else
+        return(
+          errors('invitation', 'Sorry, we could not create your invitation.')
+        )
+      end
     end
   end
 end
