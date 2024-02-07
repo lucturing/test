@@ -2,10 +2,10 @@ module Mutations
   class CreateAstraCard < BaseMutation
     description 'Creates a card counterparty for Astra'
 
-    argument :card_number, String, required: true
-    argument :expiry_month, Int, required: true
-    argument :expiry_year, Int, required: true
-    argument :cvv, String, required: true
+    argument :tokenized_card_number, String, required: true
+    argument :tokenized_cvv, String, required: true
+    argument :expiry_month, Integer, required: true
+    argument :expiry_year, Integer, required: true
     argument :first_name, String, required: true
     argument :last_name, String, required: true
     argument :street_line_1, String, required: true
@@ -18,10 +18,10 @@ module Mutations
     field :errors, [Types::ErrorType], null: true
 
     def resolve(
-      card_number:,
+      tokenized_card_number:,
+      tokenized_cvv:,
       expiry_month:,
       expiry_year:,
-      cvv:,
       first_name:,
       last_name:,
       street_line_1:,
@@ -30,12 +30,21 @@ module Mutations
       state:,
       zip_code:
     )
+      if current_user.nil?
+        return(
+          OpenStruct.new(
+            counterparty: nil,
+            errors: [error_response(:user, 'must be signed in')]
+          )
+        )
+      end
+
       creator =
         Astra::Cards::Creator.new(
           user: current_user,
-          card_number: card_number,
-          card_security_code: cvv,
-          expiration_date: "#{expiry_year}-#{expiry_month}-01",
+          tokenized_card_number: tokenized_card_number,
+          tokenized_card_security_code: tokenized_cvv,
+          expiration_date: Date.new(expiry_year, expiry_month, 1),
           first_name: first_name,
           last_name: last_name,
           street_line_1: street_line_1,

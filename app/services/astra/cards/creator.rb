@@ -10,8 +10,8 @@ module Astra
         @user = user
         @card_data =
           OpenStruct.new(
-            card_number: args[:card_number],
-            card_security_code: args[:card_security_code],
+            card_number: args[:tokenized_card_number],
+            card_security_code: args[:tokenized_card_security_code],
             expiration_date:
               Date.parse(args[:expiration_date].to_s).strftime('%m/%y'),
             first_name: args[:first_name],
@@ -30,7 +30,9 @@ module Astra
       def validate
         card_data.to_h.each do |k, v|
           next if k.to_s == 'street_line_2'
-          @errors << { k => 'is required' } if v.nil? || v.to_s.empty?
+          if v.nil? || v.to_s.empty?
+            @errors << { field: k, error: 'is required' }
+          end
         end
       end
 
@@ -47,6 +49,8 @@ module Astra
               context: 'astra',
               payment_method: 'card',
               astra_id: d.id,
+              tokenized_card_number: card_data.card_number,
+              tokenized_card_security_code: card_data.card_security_code,
               name: "#{d.first_name} #{d.last_name} Card",
               mask: d.last_four_digits,
               account_type: d.card_type,
@@ -88,4 +92,25 @@ end
 
 # Example response:
 
-#<OpenStruct address_verified=true, card_company="Visa", card_type="debit", city="Nokesville", created="2024-01-12T22:34:42.125625+00:00", expiration_date="10/24", first_name="Kevin", first_six_digits="400005", id="d8002fee-173a-4a0b-bdd0-718b16869136", interchange_category="", last_four_digits="5556", last_name="Hopkins", pull_enabled=true, push_enabled=true, removed=false, review_status="approved", state="VA", status="approved", street_line_1="10 Something Rd", street_line_2=nil, user_id="7bd64b984fc941ad900823b069afc3df", zip_code="22963">
+#<OpenStruct address_verified=true,
+# card_company="Visa",
+# card_type="debit",
+# city="Nokesville",
+# created="2024-01-12T22:34:42.125625+00:00",
+# expiration_date="10/24",
+# first_name="Kevin",
+# first_six_digits="400005",
+# id="d8002fee-173a-4a0b-bdd0-718b16869136",
+# interchange_category="",
+# last_four_digits="5556",
+# last_name="Hopkins",
+# pull_enabled=true,
+# push_enabled=true,
+# removed=false,
+# review_status="approved",
+# state="VA",
+# status="approved",
+# street_line_1="10 Something Rd",
+# street_line_2=nil,
+# user_id="7bd64b984fc941ad900823b069afc3df",
+# zip_code="22963">

@@ -17,6 +17,8 @@ module Counterparties
             else
               nil
             end,
+          tokenized_card_number: params.tokenized_card_number,
+          tokenized_card_security_code: params.tokenized_card_security_code,
           risk_score:
             if params.context == Counterparty.contexts[:internal]
               Counterparty::LOW_RISK_SCORE

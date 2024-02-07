@@ -19,7 +19,7 @@ module Astra
           user.update(
             astra_user_intent_status: d.status,
             astra_id: d.user_id,
-            astra_rejection_reasons: d.rejection_reasons
+            astra_rejection_reasons: d.rejection_reasons || []
           )
         else
           @errors << { message: response.data.text } if response.data.text

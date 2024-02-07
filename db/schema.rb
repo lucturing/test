@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_01_31_200129) do
+ActiveRecord::Schema[7.0].define(version: 2024_02_07_202655) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -70,11 +70,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_01_31_200129) do
     t.datetime "updated_at", null: false
     t.string "tp_owner_id"
     t.string "role", default: "owner"
-    t.string "astra_id"
     t.integer "tx_risk_last_20"
     t.integer "tx_risk_last_10"
     t.integer "tx_risk_last_5"
     t.integer "tx_risk_last_1"
+    t.string "astra_id"
     t.index ["astra_id"], name: "index_account_ownerships_on_astra_id"
     t.integer "tx_risk_last_20"
     t.integer "tx_risk_last_10"
@@ -1243,7 +1243,9 @@ ActiveRecord::Schema[7.0].define(version: 2024_01_31_200129) do
     t.date "expiration_date"
     t.boolean "astra_address_verified", default: false, null: false
     t.string "astra_interchange_category"
-    t.boolean "astra_removed", default: false, null: false
+    t.boolean "astra_removed", default: false
+    t.string "tokenized_card_number"
+    t.string "tokenized_card_security_code"
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
