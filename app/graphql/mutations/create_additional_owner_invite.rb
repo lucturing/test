@@ -28,6 +28,8 @@ module Mutations
         )
       end
 
+      # validate that the account is not locked
+
       fname_validator = Users::NameValidator.new(first_name)
       if fname_validator.invalid?
         return(
@@ -79,7 +81,7 @@ module Mutations
         )
       end
 
-      existing_user = User.where('lower(email) = ?', email.downcase).first
+      existing_user = User.where('lower(email) = ?', normalized_email).first
       if existing_user
         # if someone has this email, check the phone number match
         if existing_user.phone_number != normalized_phone_number
@@ -106,51 +108,8 @@ module Mutations
         end
       end
 
-      # validate that the account is not locked
-
-      upserter =
-        ::Invitations::Upserter.new(
-          email: email,
-          phone_number: phone_number,
-          sender: current_user
-        )
-      upserter.process
-
-      if upserter.errors.present?
-        return(
-          OpenStruct.new(
-            invitation: nil,
-            errors: [
-              error_response(
-                upserter.errors.first.keys.first,
-                upserter.errors.first.values.first
-              )
-            ],
-            pending_invitation_token: nil
-          )
-        )
-      end
-
-      user_updater.process
-
-      if upserter.invitation.persisted?
-        Analytics::Tracker.track_p2_invited(
-          user: current_user,
-          ip_address: request_ip
-        )
-
-        OpenStruct.new(
-          invitation: upserter.invitation,
-          errors: [],
-          pending_invitation_token: nil
-        )
-      else
-        OpenStruct.new(
-          invitation: nil,
-          errors: model_errors(upserter.invitation),
-          pending_invitation_token: nil
-        )
-      end
+      # if i got this far, then either i have a valid existing user that can be invited
+      # or i have an identity that doesnt currently exist. This is good.
     end
   end
 end
