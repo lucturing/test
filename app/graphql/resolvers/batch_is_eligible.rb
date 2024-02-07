@@ -29,6 +29,8 @@ module Resolvers
           nil
         end
 
+      return true if pseudo&.to&.is_a?(::Counterparty) && pseudo.to.astra?
+
       lookup =
         if pseudo&.from && pseudo&.involved_account
           auto_sameday =

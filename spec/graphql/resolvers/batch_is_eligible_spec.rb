@@ -75,6 +75,33 @@ describe Resolvers::BatchIsEligible do
           from_id: goal.id
         )
       end
+
+      it 'returns true if todays batch has been run but the counterparty is astra' do
+        BatchTracker.create(
+          schedule_date: date,
+          batch_type: BatchTracker::STANDARD_TRANSFER_KEY,
+          scope: BatchTracker::GLOBAL_BATCH_KEY
+        )
+        expect(
+          subject.resolve(
+            date: date,
+            to_type: 'Counterparty',
+            to_id: cp.id,
+            from_type: 'Goal',
+            from_id: goal.id
+          )
+        ).to eq false
+        cp.update(context: 'astra')
+        expect(
+          subject.resolve(
+            date: date,
+            to_type: 'Counterparty',
+            to_id: cp.id,
+            from_type: 'Goal',
+            from_id: goal.id
+          )
+        ).to eq true
+      end
     end
   end
 
