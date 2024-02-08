@@ -17,7 +17,11 @@ module Mutations
         )
       end
 
-      invitation = Invitation.find(account: current_user.accounts, id: id)
+      invitation =
+        Invitation.unclaimed.not_deleted.find_by(
+          account: current_user.accounts,
+          id: id
+        )
 
       unless invitation
         return(
