@@ -23,5 +23,9 @@ module Types
     field :phone_number, String, null: true
     field :subject, String, null: true
     field :sender, Types::UserType, null: true
+    field :expires_on,
+          GraphQL::Types::ISO8601Date,
+          null: true,
+          method: :expires_at
   end
 end

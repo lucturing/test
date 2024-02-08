@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_02_08_200544) do
+ActiveRecord::Schema[7.0].define(version: 2024_02_08_203744) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1857,10 +1857,12 @@ ActiveRecord::Schema[7.0].define(version: 2024_02_08_200544) do
     t.datetime "deleted_at"
     t.string "deleter_type"
     t.bigint "deleter_id"
+    t.datetime "expires_at"
     t.index ["account_id"], name: "index_invitations_on_account_id"
     t.index ["claim_token"], name: "index_invitations_on_claim_token", unique: true
     t.index ["deleted_at"], name: "index_invitations_on_deleted_at"
     t.index ["email"], name: "index_invitations_on_email"
+    t.index ["expires_at"], name: "index_invitations_on_expires_at"
     t.index ["sender_id"], name: "index_invitations_on_sender_id"
   end
 

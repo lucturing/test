@@ -10,6 +10,7 @@
 #  deleter_type      :string
 #  delivered_at      :datetime
 #  email             :string           not null
+#  expires_at        :datetime
 #  first_name        :string
 #  invitation_type   :string           default("new_account"), not null
 #  last_name         :string
@@ -28,6 +29,7 @@
 #  index_invitations_on_claim_token  (claim_token) UNIQUE
 #  index_invitations_on_deleted_at   (deleted_at)
 #  index_invitations_on_email        (email)
+#  index_invitations_on_expires_at   (expires_at)
 #  index_invitations_on_sender_id    (sender_id)
 #
 
