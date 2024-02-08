@@ -118,4 +118,8 @@ class Subscription < ApplicationRecord
       end
     end
   end
+
+  def has_paid?
+    subscription_invoices.where(status: Subscription::COMPLETED_KEY).present?
+  end
 end

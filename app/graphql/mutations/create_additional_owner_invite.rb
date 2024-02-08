@@ -47,8 +47,27 @@ module Mutations
         )
       end
 
-      # validate that the account is not locked
+      # Account not closed and not pending closed and not locked.
+      if account.closed? || account.pending_close? || account.locked?
+        return(
+          errors(
+            'account_id',
+            'That account is not eligible for additional owners'
+          )
+        )
+      end
 
+      # household has enough slots.
+      unless account.household.remaining_member_slots.positive?
+        return(
+          errors(
+            'account_id',
+            'Sorry, the household for that account is at its member limit.'
+          )
+        )
+      end
+
+      # Good First Name
       fname_validator = Users::NameValidator.new(first_name)
       if fname_validator.invalid?
         return(
@@ -58,6 +77,8 @@ module Mutations
           )
         )
       end
+
+      # Good Last Name
       lname_validator = Users::NameValidator.new(last_name).invalid?
       if lname_validator.invalid?
         return(
@@ -67,6 +88,8 @@ module Mutations
           )
         )
       end
+
+      # Good Email
       normalized_email = email.downcase
       if Users::EmailValidator.new(normalized_email).invalid?
         return(
@@ -82,6 +105,7 @@ module Mutations
         )
       end
 
+      # Good Phone Number
       normalized_phone_number = phone_number&.gsub(/\D+/, '')
       unless normalized_phone_number&.length == 10
         return(
@@ -111,6 +135,8 @@ module Mutations
             )
           )
         end
+
+        # User not involved with fraudulent accounts.
         if existing_user.accounts.select { |a| a.involved_in_fraud? }.present?
           return(
             errors(
@@ -120,11 +146,12 @@ module Mutations
           )
         end
 
+        # User has not been denied before
         if existing_user.person_applications.denied.present?
           return(
             errors(
               'email',
-              "Sorry, that information doesn't match what we have on file"
+              'Sorry, that user cannot be invited to this account.'
             )
           )
         end

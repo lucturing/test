@@ -1,5 +1,4 @@
 class Recommendation
-  LOVE_NOTE_APP_VERSION = ENV.fetch('LOVE_NOTE_APP_VERSION', nil)
   class << self
     def need_dd_tier
       {
@@ -9,7 +8,7 @@ class Recommendation
         img_url:
           'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/zetacoins.png',
         background_color: '#B0E6F2',
-        position: 2
+        position: 1
       }
     end
 
@@ -50,12 +49,16 @@ class Recommendation
       }
     end
 
-    def should_show_love_note?(team:, app_version:)
-      !team.individual? &&
-        Users::AppVersionGate.new(
-          required_version: LOVE_NOTE_APP_VERSION,
-          user_version: app_version
-        ).access_permitted?
+    def additional_owner
+      {
+        title: 'Add members on your account',
+        body: 'Up to 4 members can share access.',
+        cta_location: 'addAdditionalOwner',
+        img_url:
+          'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/additionalowner.png',
+        background_color: '#B0E6F2',
+        position: 2
+      }
     end
 
     def should_show_stay_in_sync?(user:, team:)
@@ -81,11 +84,25 @@ class Recommendation
       true
     end
 
+    def should_show_additional_owner?(team:)
+      return false if !team.accounts.open.first.initially_funded_at
+
+      # maxed out
+      return false if team.household.members.count == 4
+
+      # not on individual account teams
+      return false if team.accounts.one? && team.accounts.first.individual?
+      true
+    end
+
     def all_for_team(team:, user:, app_version: nil)
       recommendations = []
 
       recommendations << need_dd_tier if needs_dd_tier?(team: team)
-      if should_show_love_note?(team: team, app_version: app_version)
+      if should_show_additional_owner?(team: team)
+        recommendations << additional_owner
+      end
+      if team.members.where.not(id: user.id).present?
         recommendations <<
           love_note(
             team.members.where.not(id: user.id).map(&:first_name).to_sentence
