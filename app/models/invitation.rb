@@ -58,9 +58,7 @@ class Invitation < ApplicationRecord
 
   def set_default_values
     token = claim_token || SecureRandom.hex
-    while Invitation.find_by(claim_token: token).exists?
-      token = SecureRandom.hex
-    end
+    token = SecureRandom.hex while Invitation.where(claim_token: token).exists?
 
     self.claim_token = token
 
