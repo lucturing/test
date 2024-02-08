@@ -43,7 +43,7 @@ class Api::AstraController < Api::BaseController
              first_name: user.first_name,
              last_name: user.last_name,
              phone: "+1#{user.phone_number}",
-             lastAuthenticationiTime: user.updated_at.iso8601
+             lastAuthenticationTime: user.updated_at.iso8601
            }
   end
 end
