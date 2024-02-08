@@ -20,7 +20,8 @@ module Vault
             resource: RESOURCE,
             user_header_token: access_token,
             data: data,
-            secure: true
+            secure: true,
+            proxy: true
           )
         end
       end
