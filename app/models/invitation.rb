@@ -37,6 +37,7 @@ class Invitation < ApplicationRecord
   include RouteHelper
   belongs_to :sender, class_name: 'User'
   belongs_to :account, optional: true
+  belongs_to :deleter, polymorphic: true, optional: true
 
   before_create :set_default_values
   before_save :normalize_phone_number

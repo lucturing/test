@@ -42,7 +42,6 @@ class Types::MutationType < Types::BaseObject
 
   field :delete_automation, mutation: Mutations::DeleteAutomation
   field :delete_paycheck, mutation: Mutations::DeletePaycheck # DEPRECATED
-
   field :delete_automation_rule, mutation: Mutations::DeleteAutomationRule
   field :delete_paycheck_rule, mutation: Mutations::DeletePaycheckRule # DEPRECATED
 
@@ -81,6 +80,7 @@ class Types::MutationType < Types::BaseObject
   field :delete_counterparty, mutation: Mutations::DeleteCounterparty
   field :delete_external_account, mutation: Mutations::DeleteExternalAccount
   field :delete_goal, mutation: Mutations::DeleteGoal
+  field :delete_invitation, mutation: Mutations::DeleteInvitation
 
   field :delete_recurring_transfer, mutation: Mutations::DeleteRecurringTransfer
   field :delete_rule, mutation: Mutations::DeleteRule
