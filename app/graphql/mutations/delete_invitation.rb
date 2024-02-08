@@ -18,10 +18,7 @@ module Mutations
       end
 
       invitation =
-        Invitation.unclaimed.not_deleted.find_by(
-          account: current_user.accounts,
-          id: id
-        )
+        Invitation.unclaimed.find_by(account: current_user.accounts, id: id)
 
       unless invitation
         return(
@@ -30,6 +27,10 @@ module Mutations
             errors: [error_response('id', 'could not be found')]
           )
         )
+      end
+
+      if invitation.deleted_at.present?
+        return OpenStruct.new(ok: true, errors: [])
       end
 
       if invitation.update(deleted_at: Time.current, deleter: current_user)
