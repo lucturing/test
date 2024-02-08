@@ -170,6 +170,7 @@ class Account < ApplicationRecord
   has_many :automations
   has_many :automation_rules, through: :automations
   has_many :recurring_item_streams, as: :source
+  has_many :invitations
 
   has_one :referral_log,
           foreign_key: :referred_account_id,
@@ -298,6 +299,10 @@ class Account < ApplicationRecord
 
   def user_ids
     users.map(&:id)
+  end
+
+  def pending_invitations
+    invitations.unclaimed.not_deleted
   end
 
   ## Risk ##

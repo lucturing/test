@@ -27,6 +27,10 @@ class Household < ApplicationRecord
            through: :household_users,
            source: :user
 
+  def pending_invitations
+    Invitation.unclaimed.not_deleted.where(account: accounts)
+  end
+
   def max_member_count
     if subscriptions.active.count.zero?
       DEFAULT_MAX_MEMBERS

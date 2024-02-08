@@ -60,5 +60,6 @@ module Types
           [Types::SubscriptionPlanType],
           null: true,
           description: 'Subscription plans available to the household'
+    field :pending_invitations, [Types::InvitationType], null: true
   end
 end

@@ -267,5 +267,7 @@ module Types
     def default_virtual_card_product
       @object.default_virtual_card_product(user: current_user)
     end
+
+    field :pending_invitations, [Types::InvitationType], null: true
   end
 end

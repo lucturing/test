@@ -6,6 +6,8 @@
 #  body              :text             default("")
 #  claim_token       :string           not null
 #  claimed_at        :datetime
+#  deleted_at        :datetime
+#  deleter_type      :string
 #  delivered_at      :datetime
 #  email             :string           not null
 #  first_name        :string
@@ -17,12 +19,14 @@
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
 #  account_id        :integer
+#  deleter_id        :bigint
 #  sender_id         :integer          not null
 #
 # Indexes
 #
 #  index_invitations_on_account_id   (account_id)
 #  index_invitations_on_claim_token  (claim_token) UNIQUE
+#  index_invitations_on_deleted_at   (deleted_at)
 #  index_invitations_on_email        (email)
 #  index_invitations_on_sender_id    (sender_id)
 #
@@ -38,6 +42,7 @@ class Invitation < ApplicationRecord
   validates_presence_of :sender_id, :email, :phone_number
 
   scope :unclaimed, -> { where(claimed_at: nil) }
+  scope :not_deleted, -> { where(deleted_at: nil) }
 
   def claimed?
     claimed_at.present?

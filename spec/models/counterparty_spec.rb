@@ -57,6 +57,8 @@
 #  state                                :string
 #  street_line_1                        :string
 #  street_line_2                        :string
+#  tokenized_card_number                :string
+#  tokenized_card_security_code         :string
 #  zeta_identity_assessment             :string           default("unknown"), not null
 #  created_at                           :datetime         not null
 #  updated_at                           :datetime         not null

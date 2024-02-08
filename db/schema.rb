@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_02_07_200958) do
+ActiveRecord::Schema[7.0].define(version: 2024_02_08_200544) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1240,6 +1240,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_02_07_200958) do
     t.boolean "astra_address_verified", default: false
     t.string "astra_interchange_category"
     t.boolean "astra_removed", default: false
+    t.string "tokenized_card_number"
+    t.string "tokenized_card_security_code"
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
@@ -1852,8 +1854,12 @@ ActiveRecord::Schema[7.0].define(version: 2024_02_07_200958) do
     t.string "last_name"
     t.integer "account_id"
     t.string "invitation_type", default: "new_account", null: false
+    t.datetime "deleted_at"
+    t.string "deleter_type"
+    t.bigint "deleter_id"
     t.index ["account_id"], name: "index_invitations_on_account_id"
     t.index ["claim_token"], name: "index_invitations_on_claim_token", unique: true
+    t.index ["deleted_at"], name: "index_invitations_on_deleted_at"
     t.index ["email"], name: "index_invitations_on_email"
     t.index ["sender_id"], name: "index_invitations_on_sender_id"
   end
