@@ -193,18 +193,21 @@ module Transactions
     end
 
     def trigger_webhooks
-      api_client_trackings
-        .active
-        .pluck(:api_client_id)
-        .map do |api_client_id|
-          WebhookMessage.create(
-            message: WebhookMessage::TRANSACTION_UPDATE_MESSAGE,
-            data: {
-              id: id
-            },
-            api_client_id: api_client_id
-          )
-        end
+      # TODO: Revisit this when/if we need to send
+      # transaction updates to API clients. Consider
+      # moving this to a background job or separate service
+      # api_client_trackings
+      #   .active
+      #   .pluck(:api_client_id)
+      #   .map do |api_client_id|
+      #     WebhookMessage.create(
+      #       message: WebhookMessage::TRANSACTION_UPDATE_MESSAGE,
+      #       data: {
+      #         id: id
+      #       },
+      #       api_client_id: api_client_id
+      #     )
+      #   end
     end
   end
 end
