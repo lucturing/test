@@ -43,7 +43,7 @@ module Webhooks
 
     def run_routine_updater
       routine = AstraRoutine.find_by(astra_id: record.params['resource_id'])
-      unless user
+      unless routine
         record.update(notes: 'Routine not found')
         return false
       end
