@@ -76,7 +76,7 @@ module Astra
       end
 
       def authorize_response
-        @response ||=
+        @authorize_response ||=
           vault_client.astra_authorize_api.authorize(
             code: code,
             redirect_uri: ENV.fetch('ASTRA_OAUTH_REDIRECT_URI')
@@ -84,7 +84,7 @@ module Astra
       end
 
       def refresh_response
-        @response ||=
+        @refresh_response ||=
           vault_client.astra_authorize_api.refresh(
             refresh_token: astra_refresh_token,
             redirect_uri: ENV.fetch('ASTRA_OAUTH_REDIRECT_URI')

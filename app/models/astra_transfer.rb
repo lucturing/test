@@ -41,10 +41,12 @@ class AstraTransfer < ApplicationRecord
   belongs_to :astra_routine, optional: true
 
   def upstream_data
-    vault_client.astra_transfers_api.get(
-      id: astra_id,
-      access_token: creator.astra_access_token
-    )
+    response =
+      vault_client.astra_transfers_api.get(
+        id: astra_id,
+        access_token: creator.astra_access_token
+      )
+    return response.data if response.success?
   end
 
   def creator
