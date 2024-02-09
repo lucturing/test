@@ -7,7 +7,7 @@ module Astra
       include Astra::Vaultable
       include Astra::Authorizable
 
-      attr_reader :astra_transfer, :errors
+      attr_reader :astra_transfer, :errors, :user
 
       def initialize(astra_transfer:, data: nil)
         @astra_transfer = astra_transfer
