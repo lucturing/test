@@ -4,20 +4,20 @@ module Astra
       class << self
         def map_to_local_schema(data:)
           {
-            astra_id: data.id,
-            status: data.status,
-            name: data.name,
-            amount_in_cents: (BigDecimal(data.amount, 2) * 100).to_i,
-            source_id: data.source_id,
-            destination_id: data.destination_id,
-            destination_user_id: data.destination_user_id,
-            start_at: data.start_at,
-            astra_created_at: data.created_at,
             active: data.active,
-            payment_route: data.payment_route,
+            amount_in_cents: (BigDecimal(data.amount, 2) * 100).to_i,
+            astra_created_at: data.created,
+            astra_id: data.id,
             astra_type: data.type,
             blocked: data.blocked,
-            debit_fee_percent: data.debit_fee_percent
+            debit_fee_percent: data.debit_fee_percent,
+            destination_id: data.destination_id,
+            destination_user_id: data.destination_user_id,
+            name: data.name,
+            payment_route: data.payment_route,
+            source_id: data.source_id,
+            start_at: data.start_date,
+            status: data.status
           }
         end
       end

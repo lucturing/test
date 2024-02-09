@@ -17,7 +17,7 @@ module Astra
       def process
         ensure_authorization
 
-        if response.success? && response.data.id
+        if upstream_data.present?
           if update_params['status'] != routine.status
             handle_cancelation if requires_cancelation?
           end
@@ -25,16 +25,12 @@ module Astra
         end
       end
 
-      def response
-        @response ||=
-          vault_client.astra_routines_api.get(
-            id: routine.astra_id,
-            access_token: user.astra_access_token
-          )
+      def upstream_data
+        @upstream_data ||= routine.upstream_data
       end
 
       def update_params
-        @update_params ||= ObjectMapper.map_to_local_schema(data: response.data)
+        @update_params ||= ObjectMapper.map_to_local_schema(data: upstream_data)
       end
 
       def canceler
@@ -64,10 +60,10 @@ module Astra
         canceler.process
         if transfer.reload.status != 'canceled'
           ErrorLog.create(
-            location: "#{self.class.name}#handle_tp_response",
+            location: "#{self.class.name}#handle_tp_upstream_data",
             message:
               'TP ACH could not be canceled from Astra Routine status change',
-            data: response.data.to_h,
+            data: upstream_data.to_h,
             source: transfer,
             escalation: ErrorLog::SRE_ESCALATION
           )

@@ -7,10 +7,10 @@
 #  amount_in_cents     :integer          not null
 #  astra_created_at    :datetime
 #  astra_type          :string           not null
-#  blocked             :boolean          not null
-#  debit_fee_percent   :decimal(15, 2)   not null
+#  blocked             :boolean
+#  debit_fee_percent   :decimal(15, 2)
 #  name                :string           not null
-#  payment_route       :string           not null
+#  payment_route       :string
 #  start_at            :datetime
 #  status              :string           not null
 #  created_at          :datetime         not null
@@ -29,6 +29,17 @@
 #  index_astra_routines_on_transfer_id     (transfer_id)
 #
 class AstraRoutine < ApplicationRecord
+  include Astra::Vaultable
+
   belongs_to :transfer, optional: true # the transfer the originated this
   has_one :astra_transfer
+
+  def upstream_data
+    response =
+      vault_client.astra_routines_api.get(
+        id: astra_id,
+        access_token: transfer.creator&.astra_access_token
+      )
+    return response.data if response.success?
+  end
 end

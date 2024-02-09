@@ -7,10 +7,10 @@
 #  amount_in_cents     :integer          not null
 #  astra_created_at    :datetime
 #  astra_type          :string           not null
-#  blocked             :boolean          not null
-#  debit_fee_percent   :decimal(15, 2)   not null
+#  blocked             :boolean
+#  debit_fee_percent   :decimal(15, 2)
 #  name                :string           not null
-#  payment_route       :string           not null
+#  payment_route       :string
 #  start_at            :datetime
 #  status              :string           not null
 #  created_at          :datetime         not null

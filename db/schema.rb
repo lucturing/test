@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_02_07_202655) do
+ActiveRecord::Schema[7.0].define(version: 2024_02_09_220408) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -438,10 +438,10 @@ ActiveRecord::Schema[7.0].define(version: 2024_02_07_202655) do
     t.datetime "start_at"
     t.datetime "astra_created_at"
     t.boolean "active", null: false
-    t.string "payment_route", null: false
+    t.string "payment_route"
     t.string "astra_type", null: false
-    t.boolean "blocked", null: false
-    t.decimal "debit_fee_percent", precision: 15, scale: 2, null: false
+    t.boolean "blocked"
+    t.decimal "debit_fee_percent", precision: 15, scale: 2
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["astra_id"], name: "index_astra_routines_on_astra_id", unique: true
