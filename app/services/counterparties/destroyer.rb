@@ -11,6 +11,7 @@ module Counterparties
       cancel_pending_transfers
       cancel_recurring_transfers
       delete_in_plaid if counterparty.plaid_access_token.present?
+      delete_in_astra if counterparty.astra_id.present?
       counterparty.update(deleted_at: Time.current, deleted_by_id: user.id)
       true
     end
@@ -38,6 +39,26 @@ module Counterparties
         linked: false,
         plaid_public_token: nil
       )
+    end
+
+    def delete_in_astra
+      response =
+        Vault::Client.new.card_api.delete(
+          id: counterparty.astra_id,
+          access_token: user.astra_access_token
+        )
+      if response.success?
+        counterparty.update(astra_status: 'removed')
+      else
+        ErrorLog.create(
+          message: 'Astra card deletion failed',
+          source: counterparty,
+          location: "#{self.class.name}#delete_in_astra",
+          data: {
+            response: response
+          }
+        )
+      end
     end
 
     def cancel_pending_transfers

@@ -24,6 +24,13 @@ module Vault
             proxy: true
           )
         end
+
+        def delete(id:, access_token:)
+          client.delete(
+            resource: "#{RESOURCE}/#{id}",
+            user_header_token: access_token
+          )
+        end
       end
     end
   end
