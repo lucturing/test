@@ -9,7 +9,7 @@ module Mutations
     argument :first_name, String, required: true
     argument :last_name, String, required: true
     argument :street_line_1, String, required: true
-    argument :street_line_2, String, required: true
+    argument :street_line_2, String, required: false
     argument :city, String, required: true
     argument :state, String, required: true
     argument :zip_code, String, required: true
@@ -25,7 +25,7 @@ module Mutations
       first_name:,
       last_name:,
       street_line_1:,
-      street_line_2:,
+      street_line_2: nil,
       city:,
       state:,
       zip_code:
