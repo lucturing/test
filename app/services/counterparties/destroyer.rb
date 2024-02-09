@@ -43,7 +43,7 @@ module Counterparties
 
     def delete_in_astra
       response =
-        Vault::Client.new.card_api.delete(
+        Vault::Client.new.astra_cards_api.delete(
           id: counterparty.astra_id,
           access_token: user.astra_access_token
         )
