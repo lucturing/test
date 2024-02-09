@@ -26,7 +26,11 @@ module Astra
       end
 
       def response
-        @response ||= vault_client.astra_routines_api.get(id: routine.astra_id)
+        @response ||=
+          vault_client.astra_routines_api.get(
+            id: routine.astra_id,
+            access_token: user.astra_access_token
+          )
       end
 
       def update_params
