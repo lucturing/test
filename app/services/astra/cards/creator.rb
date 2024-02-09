@@ -81,10 +81,27 @@ module Astra
 
       def response
         @response ||=
-          vault_client.astra_cards_api.create(
-            access_token: user.astra_access_token,
-            data: card_data.to_h
-          )
+          vault_client
+            .astra_cards_api
+            .create(access_token: user.astra_access_token, data: card_data.to_h)
+            .tap do |r|
+              unless r.success?
+                ErrorLog.create(
+                  location: "#{self.class}#process",
+                  message: 'Astra card creation failed',
+                  data: {
+                    user_id: user.id,
+                    card_data: card_data.to_h,
+                    response: r.data
+                  }
+                )
+                @errors << {
+                  field: :card_number,
+                  error:
+                    'This card could not be added to your account at this time.'
+                }
+              end
+            end
       end
     end
   end
