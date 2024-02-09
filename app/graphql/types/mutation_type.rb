@@ -1,6 +1,7 @@
 class Types::MutationType < Types::BaseObject
   field :abandon_pass_phone, mutation: Mutations::AbandonPassPhone
   field :attach_asset, mutation: Mutations::AttachAsset
+  field :charge_subscription, mutation: Mutations::ChargeSubscription
   field :claim_invitation, mutation: Mutations::ClaimInvitation
   field :create_additional_owner_invite,
         mutation: Mutations::CreateAdditionalOwnerInvite
@@ -108,6 +109,7 @@ class Types::MutationType < Types::BaseObject
   field :edit_rule, mutation: Mutations::EditRule
   field :edit_rule_from_transaction,
         mutation: Mutations::EditRuleFromTransaction
+  field :edit_subscription, mutation: Mutations::EditSubscription
   field :edit_team, mutation: Mutations::EditTeam
   field :edit_transaction, mutation: Mutations::EditTransaction
   field :edit_transfer, mutation: Mutations::EditTransfer

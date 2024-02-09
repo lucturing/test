@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_02_08_203744) do
+ActiveRecord::Schema[7.0].define(version: 2024_02_09_210720) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -2738,6 +2738,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_02_08_203744) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "error_message"
+    t.date "original_date_of_billing"
     t.index ["account_id"], name: "index_subscription_invoices_on_account_id"
     t.index ["date_of_billing"], name: "index_subscription_invoices_on_date_of_billing"
     t.index ["status"], name: "index_subscription_invoices_on_status"
@@ -2792,6 +2793,10 @@ ActiveRecord::Schema[7.0].define(version: 2024_02_08_203744) do
     t.integer "subscription_plan_id", null: false
     t.string "subscriber_type"
     t.integer "subscriber_id"
+    t.date "original_first_billing_date"
+    t.date "original_free_trial_ends_on"
+    t.datetime "force_billed_at"
+    t.integer "force_billed_by_user_id"
     t.index ["billing_account_id"], name: "index_subscriptions_on_billing_account_id"
     t.index ["status"], name: "index_subscriptions_on_status"
     t.index ["subscriber_type", "subscriber_id"], name: "index_subscriptions_on_subscriber_type_and_subscriber_id"

@@ -1,10 +1,11 @@
 module SubscriptionInvoices
   class Processor
-    attr_reader :invoice, :ia, :no_notify
+    attr_reader :invoice, :ia, :no_notify, :no_invoice_creator
 
-    def initialize(invoice:, no_notify: false)
+    def initialize(invoice:, no_notify: false, no_invoice_creator: false)
       @invoice = invoice
       @no_notify = no_notify
+      @no_invoice_creator = no_invoice_creator
     end
 
     def process
@@ -12,7 +13,9 @@ module SubscriptionInvoices
 
       if invoice.amount_in_cents.zero?
         mark_billing_complete
-        invoice.subscription.create_subscription_invoices
+        unless no_invoice_creator
+          invoice.subscription.create_subscription_invoices
+        end
         return true
       end
 
@@ -36,7 +39,9 @@ module SubscriptionInvoices
         end
       end
 
-      invoice.subscription.create_subscription_invoices
+      unless no_invoice_creator
+        invoice.subscription.create_subscription_invoices
+      end
     end
 
     def charger
