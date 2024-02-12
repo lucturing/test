@@ -100,7 +100,7 @@ class Household < ApplicationRecord
     end
   end
 
-  def instant_billing_plans
+  def instant_subscription_plans
     SubscriptionPlan.active.where(
       code: [
         SubscriptionPlan::TIER_TWO_MONTHLY_INSTANT_KEY,
