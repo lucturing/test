@@ -8,7 +8,7 @@ module Astra
 
       def initialize(user:)
         @user = user
-        @errors = errors
+        @errors = []
       end
 
       def process
