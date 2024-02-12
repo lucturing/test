@@ -1,7 +1,47 @@
 module Types
   class UserType < BaseObject
+    AVATAR_COLORS = {
+      P1: 'B0E6F2',
+      P2: 'F1E08A',
+      P3: 'E3BDEF',
+      P4: 'FFC9A9',
+      COMPANION: 'CACACA'
+    }
     description 'A user record'
     implements Types::Interface::Model
+
+    field :avatar_color, String, null: true
+    def avatar_color
+      # In an ideal world, the user could pick their own color...
+      if current_user&.id == @object.id
+        AVATAR_COLORS[:P1]
+        # FOR FUTURE USE: psuedo code
+        # elsif object_is_a_companion_for_this_account?
+        #   AVATAR_COLORS[:COMPANION]
+      elsif context[:current_account].present?
+        # get the order of the user in the account
+        idx =
+          context[:current_account]
+            .account_ownerships
+            .where.not(user_id: current_user.id)
+            .order(:created_at)
+            .pluck(:user_id)
+            .index(@object.id)
+
+        case idx
+        when 0
+          AVATAR_COLORS[:P2]
+        when 1
+          AVATAR_COLORS[:P3]
+        when 2
+          AVATAR_COLORS[:P4]
+        else
+          AVATAR_COLORS[:P2]
+        end
+      else
+        AVATAR_COLORS[:P2]
+      end
+    end
 
     field :account_applications, [Types::AccountApplicationType], null: true
     def account_applications

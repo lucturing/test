@@ -41,7 +41,9 @@ module Types
           null: true,
           description: 'All members of the household with limited data'
     def members
-      context[:household_id] = object.id
+      # Makes the household ID available to the member type as context[:household_id]!
+      # https://graphql-ruby.org/queries/executing_queries#scoped-context
+      context.scoped_set!(:household_id, object.id)
       if object.managed_by?(user: current_user)
         object.members
       else

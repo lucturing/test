@@ -47,6 +47,7 @@
 
 FactoryBot.define do
   factory :conversation do
+    transient { participants { [] } }
     trait :unanswered_cx do
       helpdesk { true }
       code { Conversation::SUPPORT_CODE }
@@ -94,6 +95,18 @@ FactoryBot.define do
           creator: conversation.assigned_admin,
           body: 'I can help you with that too'
         )
+      end
+    end
+
+    after(:create) do |conversation, evaluator|
+      if evaluator.participants.present?
+        evaluator.participants.each do |participant|
+          create(
+            :user_conversation,
+            user: participant,
+            conversation: conversation
+          )
+        end
       end
     end
   end

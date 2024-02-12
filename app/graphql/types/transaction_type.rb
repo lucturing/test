@@ -288,6 +288,12 @@ module Types
           null: true,
           description:
             'The person who originated this transaction. If nil, ownership is shared or indeterminate'
+    def owner
+      # Makes the account available to the user type as context[:current_account]!
+      # https://graphql-ruby.org/queries/executing_queries#scoped-context
+      context.scoped_set!(:current_account, @object.account)
+      @object.owner
+    end
     field :recurring_transfer_frequency,
           String,
           null: true,
