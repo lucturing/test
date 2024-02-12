@@ -93,6 +93,21 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
           create: build(:api_response, body: astra_card_response_body),
           get: build(:api_response, body: astra_card_response_body)
         ),
+      astra_identity_api:
+        instance_double(
+          'Vault::Interfaces::Astra::Identity',
+          get_token: build(:api_response, body: { token: 'abc123' }),
+          authorize:
+            build(
+              :api_response,
+              body: {
+                'access_token': 'access_token_abc123',
+                'expires_in': 7200,
+                'refresh_token': 'refresh_token_abc123',
+                'token_type': 'Bearer'
+              }
+            )
+        ),
       card_api:
         instance_double(
           'Vault::Interfaces::Treasury::Card',

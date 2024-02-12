@@ -16,19 +16,7 @@ module Mutations
           )
         )
       end
-
-      unless current_user.astra_user_intent_id.present?
-        return(
-          OpenStruct.new(
-            access_token: nil,
-            errors:
-              service_errors([{ message: 'User has not registered intent.' }])
-          )
-        )
-      end
-
-      authorizer =
-        Astra::UserIntents::Authorizer.new(user: current_user, code: code)
+      authorizer = Astra::Authorizer.new(user: current_user)
       authorizer.authorize
 
       if authorizer.errors.present?

@@ -2,6 +2,9 @@ module Vault
   module Interfaces
     module Astra
       class Authorize < Base
+        # If you're trying to authorize a user, you
+        # probably want the Identity class (this one
+        # is for a web-based oauth flow)
         RESOURCE = '/v1/oauth/token'
 
         def authorize(code:, redirect_uri:)
