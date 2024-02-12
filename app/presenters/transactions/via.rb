@@ -80,7 +80,7 @@ module Transactions
           "See #{transfer.frequency} transfer"
         else
           # no recurring transfer means its an instant.
-          'See ⚡️ transfer'
+          'See one-time ⚡️ transfer'
         end
       elsif transfer.zeta_pay?
         'Zeta Pay'

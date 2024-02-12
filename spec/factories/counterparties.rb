@@ -8,7 +8,7 @@
 #  astra_interchange_category           :string
 #  astra_pull_enabled                   :boolean          default(FALSE), not null
 #  astra_push_enabled                   :boolean          default(FALSE), not null
-#  astra_removed                        :boolean          default(FALSE), not null
+#  astra_removed                        :boolean          default(FALSE)
 #  astra_status                         :string
 #  balances_supported                   :boolean
 #  bank_city                            :string
@@ -119,6 +119,13 @@ FactoryBot.define do
 
     trait :ach do
       payment_method { 'ach' }
+    end
+
+    trait :astra do
+      payment_method { 'card' }
+      context { Transfer::ASTRA_KEY }
+      astra_id { SecureRandom.hex(3) }
+      astra_status { 'approved' }
     end
 
     trait :check do

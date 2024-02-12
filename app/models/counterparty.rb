@@ -8,7 +8,7 @@
 #  astra_interchange_category           :string
 #  astra_pull_enabled                   :boolean          default(FALSE), not null
 #  astra_push_enabled                   :boolean          default(FALSE), not null
-#  astra_removed                        :boolean          default(FALSE), not null
+#  astra_removed                        :boolean          default(FALSE)
 #  astra_status                         :string
 #  balances_supported                   :boolean
 #  bank_city                            :string
