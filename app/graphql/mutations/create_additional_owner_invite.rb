@@ -68,7 +68,7 @@ module Mutations
       end
 
       # Good Last Name
-      lname_validator = Users::NameValidator.new(last_name).invalid?
+      lname_validator = Users::NameValidator.new(last_name)
       if lname_validator.invalid?
         return(
           errors(
@@ -80,7 +80,7 @@ module Mutations
 
       # Good Email
       normalized_email = email.downcase
-      if Users::EmailValidator.new(normalized_email).invalid?
+      if Users::EmailValidator.new(normalized_email)
         return(
           errors('email', 'Sorry, your email is not a valid email address.')
         )
