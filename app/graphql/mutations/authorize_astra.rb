@@ -1,13 +1,11 @@
 module Mutations
   class AuthorizeAstra < BaseMutation
-    description 'Used to authorize an Astra user intent with a verification code.'
-
-    argument :code, String, required: true
+    description 'Used to authorize a user with Astra. This will create a user intent if one does not exist and obtain an access token.'
 
     field :access_token, String, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(code:)
+    def resolve
       unless current_user
         return(
           OpenStruct.new(
