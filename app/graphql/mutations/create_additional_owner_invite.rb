@@ -80,7 +80,7 @@ module Mutations
 
       # Good Email
       normalized_email = email.downcase
-      if Users::EmailValidator.new(normalized_email)
+      if Users::EmailValidator.new(normalized_email).invalid?
         return(
           errors('email', 'Sorry, your email is not a valid email address.')
         )
