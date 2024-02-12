@@ -122,6 +122,7 @@ FactoryBot.define do
     end
 
     trait :astra do
+      name { "#{creator.first_name.possessive} Card" }
       payment_method { 'card' }
       context { Transfer::ASTRA_KEY }
       astra_id { SecureRandom.hex(3) }

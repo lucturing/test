@@ -80,6 +80,24 @@ RSpec.describe Namers::Transfer do
         subject.name
       end
     end
+
+    context 'account to Astra card transfer' do
+      let(:xfer) do
+        create(
+          :transfer,
+          :astra,
+          account: account,
+          amount_in_cents: 50_00,
+          creator: user
+        )
+      end
+
+      it 'returns the correct string' do
+        expect(subject.name).to eq "Sent $50.00 to #{
+             user.first_name.possessive
+           } Card"
+      end
+    end
   end
 
   describe '#description' do

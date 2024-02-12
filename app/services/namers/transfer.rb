@@ -53,6 +53,8 @@ module Namers
         Namers::Transfers::Wire
       when ::Transfer::ZETA_ACH_KEY
         Namers::Transfers::ZetaAch
+      when ::Transfer::ASTRA_KEY
+        Namers::Transfers::Astra
       when ::Transfer::ZETA_BOOK_KEY
         Namers::Transfers::InternalBook
       end
