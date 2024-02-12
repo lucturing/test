@@ -35,7 +35,7 @@
 
 FactoryBot.define do
   factory :recurring_transfer do
-    frequency { 'onetime' }
+    frequency { 'monthly' }
     amount_in_cents { 10_000 }
     from { create(:counterparty) }
     to { create(:account) }

@@ -301,6 +301,53 @@ RSpec.describe Transfers::Updater do
         expect(transfer.reload.status).to eq 'returned'
         expect(transfer.tp_error).to eq 'R10'
       end
+
+      context 'when the transfer is related to a recurring transfer' do
+        let(:recurring_transfer) do
+          create(:recurring_transfer, account: transfer.account)
+        end
+        let!(:automation) do
+          create(
+            :automation,
+            :with_rules,
+            account: transfer.account,
+            source: recurring_transfer
+          )
+        end
+        let!(:automation_instance) do
+          create(
+            :automation_instance,
+            automation: automation,
+            automation_rule: automation.automation_rules.first,
+            process_on: transfer.process_on - 1.day
+          )
+        end
+
+        before do
+          allow(subject).to receive(:treasury_data).and_return(
+            OpenStruct.new(status: 'returned', error: 'R02')
+          )
+          responder = Transfers::Responders::Returned.new(xfer: transfer)
+          expect(responder).to receive(:process)
+          expect(Transfers::Responders::Returned).to receive(:new).with(
+            xfer: transfer
+          ).and_return responder
+        end
+
+        it 'errors-out the related automation instances when the transfer is errored' do
+          transfer.update!(
+            status: 'sent',
+            recurring_transfer: recurring_transfer
+          )
+          subject.process
+          expect(automation_instance.reload).to have_attributes(
+            status: 'errored',
+            processed_at: nil,
+            error_message:
+              'Your automation was returned because your linked account is closed. Select a different account and try again.'
+          )
+        end
+      end
     end
   end
 end

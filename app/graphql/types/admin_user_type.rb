@@ -161,5 +161,20 @@ module Types
     end
 
     field :tax_filings, [Types::TaxFilingType], null: true
+
+    field :household_role,
+          String,
+          null: true,
+          description:
+            'Level of permissions the user has for this household - manager, member, etc. Null if not a member of the household' do
+      argument :household_id, ID, required: false
+    end
+    def household_role(household_id: nil)
+      if household_id.presence
+        object.household_users.find_by(household_id: household_id)&.role
+      else
+        nil
+      end
+    end
   end
 end

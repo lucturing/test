@@ -5,6 +5,7 @@
 #  id                       :bigint           not null, primary key
 #  deprecated_disbursements :jsonb
 #  deprecated_results       :jsonb            not null
+#  error_message            :string
 #  manual_processor_type    :string
 #  matched_nsf_tran_ids     :text             default([]), not null, is an Array
 #  process_on               :date
@@ -32,10 +33,11 @@
 class AutomationInstance < ApplicationRecord
   PENDING = 'pending'
   CANCELED = 'canceled'
+  ERRORED = 'errored'
   EXPIRED = 'expired'
   SENT = 'sent'
 
-  PROCESSED_STATUSES = [CANCELED, EXPIRED, SENT].freeze
+  PROCESSED_STATUSES = [CANCELED, EXPIRED, SENT, ERRORED].freeze
 
   belongs_to :automation
   belongs_to :automation_rule
@@ -57,11 +59,13 @@ class AutomationInstance < ApplicationRecord
         -> { pending.unprocessed.where('process_on >= ?', Date.today) }
   scope :not_canceled, -> { where.not(status: CANCELED) }
   scope :not_expired, -> { where.not(status: EXPIRED) }
+  scope :not_errored, -> { where.not(status: ERRORED) }
 
   enum status: {
          pending: PENDING,
          canceled: CANCELED,
          expired: EXPIRED,
+         errored: ERRORED,
          sent: SENT
        }
 
@@ -88,6 +92,28 @@ class AutomationInstance < ApplicationRecord
       AutomationInstances::ProcessorJob.perform_later(id: id)
     else
       AutomationInstances::Processor.new(automation_instance: self).process
+    end
+  end
+
+  def mark_errored(error_message: nil)
+    self.update(status: 'errored', error_message: error_message)
+  end
+
+  def capture_disbursements
+    # a automation instance may have the disbursements pre-captured and/or
+    # edited by the user. In such cases, we do not want to overwrite
+    return if automation_disbursements.present?
+
+    # if disbursements have not been captured, capture it from the current
+    # state of the rule.
+    automation_rule.automation_disbursements.map do |ad|
+      automation_disbursements.create(
+        target: ad.target,
+        amount_in_cents: ad.amount_in_cents,
+        transfer_context: ad.transfer_context,
+        zeta_payee_id: ad.zeta_payee_id,
+        priority: ad.priority
+      )
     end
   end
 

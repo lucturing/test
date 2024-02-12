@@ -9,6 +9,24 @@ describe Resolvers::Admin::Household do
   let(:subject) do
     described_class.new(object: nil, context: context, field: nil)
   end
+  let(:mr_manager) { create(:user) }
+  let(:mr_member) { create(:user) }
+  let!(:manager) do
+    create(
+      :household_user,
+      household: household,
+      role: HouseholdUser::MANAGER,
+      user: mr_manager
+    )
+  end
+  let!(:member) do
+    create(
+      :household_user,
+      household: household,
+      role: HouseholdUser::MEMBER,
+      user: mr_member
+    )
+  end
 
   describe '#resolve' do
     context 'without an authenticated user' do
@@ -31,6 +49,10 @@ describe Resolvers::Admin::Household do
         query adminHousehold($id: ID!) {
           adminHousehold(id: $id) {
             id
+            members {
+              id
+              householdRole(householdId: $id)
+            }
           }
         }
      GRAPHQL
@@ -42,7 +64,13 @@ describe Resolvers::Admin::Household do
 
       it 'returns a household' do
         expect(response.data['adminHousehold']).to eq(
-          { 'id' => household.id.to_s }
+          {
+            'id' => household.id.to_s,
+            'members' => [
+              { 'id' => mr_manager.id.to_s, 'householdRole' => 'manager' },
+              { 'id' => mr_member.id.to_s, 'householdRole' => 'member' }
+            ]
+          }
         )
       end
     end

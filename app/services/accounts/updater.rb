@@ -125,6 +125,7 @@ module Accounts
                     related_automation_instance_id: automation_instance.id
                   )
                   automation_instance.process(tx: tx) # async by default
+                  Transactions::HoldReleaser.new(tx: tx).process
                 end
             end
         end

@@ -16,6 +16,7 @@ module Transactions
             .merge(
               account: account,
               transfer_id: matched_transfer&.id,
+              scheduled_settlement_at: matched_transfer&.scheduled_settlement,
               goal_id: goal&.id,
               check_deposit_id: matched_check&.id,
               card_id: matched_card&.id,

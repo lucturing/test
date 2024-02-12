@@ -14,9 +14,8 @@ module Transfers
     def estimate
       return nil unless transfer.process_on && account
       return transfer.process_on if immediate?
-
-      if account.fbo? && transfer.transaction_appeared_at
-        # on fbo, when the transaction is present, the hold has already completed
+      return transfer.scheduled_settlement if transfer.scheduled_settlement
+      if transfer.transaction_appeared_at
         return transfer.transaction_appeared_at
       end
 

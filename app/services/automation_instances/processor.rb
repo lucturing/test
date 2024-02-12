@@ -12,6 +12,7 @@ module AutomationInstances
              :status,
              :automation_disbursements,
              :pending?,
+             :capture_disbursements,
              to: :automation_instance
 
     def initialize(
@@ -27,24 +28,6 @@ module AutomationInstances
       @transfers = []
       @idempotency_key =
         idempotency_key || "automation_processing_#{automation_instance.id}"
-    end
-
-    def capture_disbursements
-      # a automation instance may have the disbursements pre-captured and/or
-      # edited by the user. In such cases, we do not want to overwrite
-      return if automation_disbursements.present?
-
-      # if disbursements have not been captured, capture it from the current
-      # state of the rule.
-      automation_rule.automation_disbursements.map do |ad|
-        automation_instance.automation_disbursements.create(
-          target: ad.target,
-          amount_in_cents: ad.amount_in_cents,
-          transfer_context: ad.transfer_context,
-          zeta_payee_id: ad.zeta_payee_id,
-          priority: ad.priority
-        )
-      end
     end
 
     def process

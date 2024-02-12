@@ -34,6 +34,50 @@ module Automations
       validate_schedule_limits if automation.automation_rules
       return false unless errors.empty?
 
+      if automation.source.is_a?(RecurringTransfer)
+        if schedule_will_change?
+          # create new recurring transfer
+          replacer =
+            RecurringTransfers::Replacer.new(
+              recurring_transfer: automation.source,
+              data: {
+                amount_in_cents: automation.amount_in_cents,
+                frequency: automation.frequency,
+                day_one: automation.day_one,
+                day_two: automation.day_two,
+                from_id: automation.source.from_id,
+                from_type: automation.source.from_type,
+                to_id: automation.source.to_id,
+                to_type: automation.source.to_type,
+                starts_at: automation.source.starts_at.iso8601,
+                creator_id: automation.creator_id
+              },
+              editor: automation.creator,
+              no_notify: true
+            )
+          replacer.process
+          new_source = replacer.replacement_recurring_xfer
+
+          if new_source&.persisted? && replacer.errors.empty?
+            old_source = automation.source
+            automation.update(source: new_source)
+            RecurringTransfers::Destroyer.new(
+              recurring_transfer: old_source.reload,
+              user: automation.creator
+            ).process
+          else
+            @errors += replacer.errors
+            return false
+          end
+        end
+
+        if !schedule_will_change? &&
+             automation.will_save_change_to_amount_in_cents?
+          automation.source.update(amount_in_cents: automation.amount_in_cents)
+          # TODO: Update existing unprocessed xfers
+        end
+      end
+
       automation.save
 
       if data.active
@@ -45,6 +89,12 @@ module Automations
         SystemLog.create(source: automation, event: 'automation_deactivated')
       end
       automation
+    end
+
+    def schedule_will_change?
+      automation.will_save_change_to_day_one? ||
+        automation.will_save_change_to_day_two? ||
+        automation.will_save_change_to_frequency?
     end
 
     def validate_schedule_limits

@@ -43,7 +43,12 @@ module Transactions
 
     def handle_release
       RedisMutex.with_lock("HoldReleaser.#{tx.id}") do
-        return if !tx.pending? || tx.hold_released_at || !subaccount
+        unless subaccount
+          tx.update(hold_released_at: Time.current, pending: false)
+          return
+        end
+
+        return if !tx.pending? || tx.hold_released_at
 
         unless eligible_for_release
           tx.update(

@@ -149,6 +149,17 @@ class Automation < ApplicationRecord
     schedule_calc.list.map { |d| d.to_date }
   end
 
+  def derived_completion_dates
+    if source.is_a?(RecurringTransfer) && source.ach_pull?
+      derived_schedule_dates.map do |date|
+        BankingDaysFrom.new(from: date, days_to_add: 2, historical: true)
+          .calculate
+      end
+    else
+      derived_schedule_dates
+    end
+  end
+
   def next_predicted_date
     automation_instances.pending.unprocessed.minimum(:process_on) ||
       schedule_calc.next_date
@@ -170,7 +181,7 @@ class Automation < ApplicationRecord
 
   def schedule_editable?
     runs_on_business_days_only? ||
-      !source_type.in?([RecurringTransfer.name, AutomationDisbursement.name])
+      !source_type.in?([AutomationDisbursement.name])
   end
 
   def runs_on_business_days_only?

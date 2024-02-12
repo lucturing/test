@@ -222,6 +222,28 @@ module Transfers
       if transfer.source.is_a?(BillPayment)
         transfer.source.error! if transfer.status == Transfer::ERRORED_STATUS
       end
+
+      if transfer.status == Transfer::ERRORED_STATUS
+        # If we've already marked the nearest automation instance
+        # as errored, don't do anything.
+        unless transfer.spawned_automation_instances.first&.errored?
+          # Find the nearest automation instance for this transfer's recurring
+          # transfer that has not been processed and mark it as errored.
+          transfer
+            .spawned_automation_instances
+            .pending
+            .unprocessed
+            .each do |automation_instance|
+              automation_instance&.mark_errored(
+                error_message:
+                  (
+                    transfer.returned_error_object&.message ||
+                      Transfers::TransfersErrors::CANCELED_MESSAGE
+                  ).sub('transfer', 'automation')
+              )
+            end
+        end
+      end
     end
   end
 end

@@ -56,8 +56,10 @@ module TranEvents
       # must use the modified trace id depending on chargeback vs non
       data.trace_id = modified_trace_id
 
-      # no need to do an update on it, data should be immutable on tran events
-      return tran_event.tran if tran_event.persisted? && tran_event.tran
+      unless data.trace_id.starts_with?('ach_')
+        # no need to do an update on it, data should be immutable on tran events
+        return tran_event.tran if tran_event.persisted? && tran_event.tran
+      end
 
       upsert_trace_id
       update_tran_event
@@ -142,6 +144,7 @@ module TranEvents
       upd = Transactions::Handlers::Updater.new(tx: tx, data: data)
 
       new_transfer_match = tx.transfer_id.nil? && upd.matched_transfer.present?
+      tx.scheduled_settlement_at = upd.matched_transfer&.scheduled_settlement
 
       if new_transfer_match
         tx.transfer_id = upd.matched_transfer.id
@@ -245,9 +248,29 @@ module TranEvents
       @events_for_trace_id ||= trace&.tran_events || TranEvent.none
     end
 
+    def is_ach?
+      trace.trace_id.starts_with?('ach_')
+    end
+
     def sum_of_amounts_for_trace_id_in_cents
       @sum_of_amounts_for_trace_id_in_cents ||=
-        events_for_trace_id.sum(:amount_in_cents)
+        if is_ach?
+          # this is lazy for now - basically ACH Credit has a
+          # debit transaction hold, then later a few hours later (like, two hours)
+          # youll get a hold release and a withdrawal for the amount - so 3 txes
+          # for ACH Debit, youll get a deposit and immediately a hold for the amount
+          # - so 2 txes. at the settlement time, a third hold release will come in.
+          # so when theres only 2 txes, just use the amount of the non-hold.
+          if events_for_trace_id.count == 2
+            events_for_trace_id
+              .where.not(external_type: TranEvent::HOLD_KEY)
+              .sum(:amount_in_cents)
+          else
+            events_for_trace_id.sum(:amount_in_cents)
+          end
+        else
+          events_for_trace_id.sum(:amount_in_cents)
+        end
     end
 
     def a_clearance_exists?
@@ -273,6 +296,7 @@ module TranEvents
 
     def in_archived_state?
       return false if chargeback_type.present?
+      return false if is_ach? # never archive ACH
 
       # if theres oustanding funds, it cant be archived.
       # if the net sum is zeroed, its in neutral state, so archive

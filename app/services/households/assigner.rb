@@ -9,35 +9,31 @@ module Households
 
     def process
       return false if team.household
-      @household = best_existing_household.presence || Household.create
+      @household =
+        best_existing_household.presence || Household.create(name: team.name)
 
-      if create_household_fallback
-        @household = Household.create
-      else
-        unless household
-          ErrorLog.create(
-            location: "#{self.class}#process",
-            message: 'Household could not be created or assigned',
-            data: {
-              team_id: team.id
-            }
-          )
-        end
+      unless household
+        ErrorLog.create(
+          location: "#{self.class}#process",
+          message: 'Household could not be created or assigned',
+          data: {
+            team_id: team.id
+          }
+        )
       end
+
       Households::TeamAdder.new(household: household, team: team).process
     end
 
     private
 
     def best_existing_household
+      # find earliest active household any team member user is a member of
       @best_existing_household ||=
-        team
-          .members
-          .map { |member| member.teams.where.not(id: team.id) }
-          .flatten
-          .compact
-          .map(&:household)
-          .compact
+        Household
+          .joins(:members)
+          .where(members: { id: team.members.pluck(:id) })
+          .order(:created_at)
           .first
     end
   end

@@ -84,6 +84,10 @@ RSpec.describe User, type: :model do
     subject { create :user }
     it { should have_many(:features) }
     it { should have_many(:enabled_features) }
+    it { should have_many(:household_users) }
+    it { should have_many(:households).through(:household_users) }
+    it { should have_many(:household_managements) }
+    it { should have_many(:managed_households).through(:household_managements) }
 
     describe 'active_referral_links' do
       let!(:link) { create :referral_link, owner: user }

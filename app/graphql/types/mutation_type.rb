@@ -95,6 +95,7 @@ class Types::MutationType < Types::BaseObject
   field :edit_category_tracking, mutation: Mutations::EditCategoryTracking
   field :edit_counterparty, mutation: Mutations::EditCounterparty
   field :edit_goal, mutation: Mutations::EditGoal
+  field :edit_household, mutation: Mutations::EditHousehold
   field :edit_info_change_request, mutation: Mutations::EditInfoChangeRequest
   field :edit_invitation, mutation: Mutations::EditInvitation
   field :edit_comment, mutation: Mutations::EditComment

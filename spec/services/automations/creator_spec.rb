@@ -3,6 +3,7 @@ require 'rails_helper'
 RSpec.describe Automations::Creator do
   let(:account) { create(:account, :with_limits) }
   let(:user) { account.users.first }
+  let(:partner) { account.users.last }
   let(:stream) do
     create(
       :recurring_item_stream,
@@ -90,12 +91,15 @@ RSpec.describe Automations::Creator do
     end
 
     context 'from a recurring transfer source' do
+      let(:counterparty) do
+        create(:counterparty, :ach, name: 'Babbages Cabbages', creator: user)
+      end
       let(:source) do
         create(
           :recurring_transfer,
           account: account,
           to: account,
-          from: create(:counterparty, :ach, name: 'Babbages Cabbages'),
+          from: counterparty,
           frequency: 'monthly',
           day_one: 1,
           month_one: 1,
@@ -277,6 +281,87 @@ RSpec.describe Automations::Creator do
             expect(subject.automation.next_predicted_date).to eq(
               1.week.from_now.to_date + 1.day
             )
+          end
+        end
+
+        context 'old automation source is a RecurringTransfer' do
+          let(:counterparty) do
+            create(
+              :counterparty,
+              :ach,
+              name: 'Babbages Cabbages',
+              creator: user
+            )
+          end
+          let(:recurring_transfer) do
+            create(
+              :recurring_transfer,
+              account: account,
+              to: account,
+              from: counterparty,
+              frequency: 'monthly',
+              day_one: 1,
+              amount_in_cents: 54_00,
+              creator: user
+            )
+          end
+
+          let!(:existing_paycheck) do
+            create(
+              :automation,
+              :with_rules,
+              account: account,
+              name: 'Old Paycheck',
+              recurring_item_stream: nil,
+              source: recurring_transfer
+            )
+          end
+
+          it 'creates a new paycheck and deletes the old one',
+             :aggregate_failures do
+            expect { subject.process }.to change(Automation, :count).by(1)
+            new_paycheck = subject.automation.reload
+            expect(subject.errors).to be_empty
+            expect(new_paycheck.name).to eq('My Paycheck')
+            expect(new_paycheck.deleted_at).to be_nil
+            expect(new_paycheck.source).to_not eq recurring_transfer
+            expect(existing_paycheck.recurring_item_stream).to be_nil
+            expect(existing_paycheck.reload.deleted_at).not_to be_nil
+          end
+
+          context 'when edited by a user that does not own the counterparty' do
+            let(:counterparty) do
+              create(
+                :counterparty,
+                :ach,
+                name: 'Babbages Cabbages',
+                creator: partner
+              )
+            end
+            let(:recurring_transfer) do
+              create(
+                :recurring_transfer,
+                account: account,
+                to: account,
+                from: counterparty,
+                frequency: 'monthly',
+                day_one: 1,
+                amount_in_cents: 54_00,
+                creator: partner
+              )
+            end
+            it 'returns an error' do
+              expect { subject.process }.to_not change(Automation, :count)
+              expect(subject.errors).to eq(
+                [
+                  {
+                    field: 'amount_in_cents',
+                    error:
+                      "Only #{partner.first_name} can edit this automation."
+                  }
+                ]
+              )
+            end
           end
         end
       end

@@ -74,6 +74,49 @@ RSpec.describe Namers::Transfers::Book do
       end
     end
 
+    context 'for a credit side of the transfer' do
+      let!(:tx) do
+        create :tran,
+               account: account2,
+               transfer: xfer,
+               amount_in_cents: xfer.amount_in_cents
+      end
+      context 'that is from a recurring transfer' do
+        let(:xfer) do
+          create(
+            :transfer,
+            from: account,
+            to: account2,
+            creator: user,
+            amount_in_cents: 10_000,
+            recurring_transfer:
+              create(:recurring_transfer, frequency: 'monthly')
+          )
+        end
+
+        it 'returns the correct name' do
+          expect(
+            subject.name
+          ).to eq 'Moved $100.00 from an external account (***1234)'
+        end
+
+        context 'and the Recurring Transfer triggers automations' do
+          let!(:automation) do
+            create(
+              :automation,
+              account: account2,
+              source: xfer.recurring_transfer
+            )
+          end
+
+          it 'returns the correct name' do
+            account2.team.update(name: 'The Wiggles')
+            expect(subject.name).to eq 'Added funds to Team The Wiggles'
+          end
+        end
+      end
+    end
+
     context 'when there is owner overlap between the two accounts' do
       let(:account2) { create(:account, owners: [user]) }
 

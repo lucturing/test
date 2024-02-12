@@ -55,6 +55,7 @@ module Resolvers
       end
 
       user_ids = account.owners.map(&:id)
+
       ids =
         ::Transfer
           .where(creator_id: user_ids, status: %w[hold pending processing sent])

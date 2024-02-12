@@ -3,14 +3,80 @@
 # Table name: households
 #
 #  id         :bigint           not null, primary key
+#  name       :string
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #
 class Household < ApplicationRecord
+  DEFAULT_MAX_MEMBERS = 3
   has_many :teams
   has_many :accounts, through: :teams
-  has_many :members, through: :teams
+  has_many :team_members, through: :teams, source: :members
   has_many :subscriptions, as: :subscriber
+  has_many :active_subscriptions,
+           -> { active },
+           as: :subscriber,
+           class_name: Subscription.name
+  has_many :active_subscription_plans,
+           through: :active_subscriptions,
+           source: :subscription_plan
+  has_many :household_users
+  has_many :members, through: :household_users, source: :user
+  has_many :managers,
+           -> { where(household_users: { role: HouseholdUser::MANAGER }) },
+           through: :household_users,
+           source: :user
+
+  def max_member_count
+    if subscriptions.active.count.zero?
+      DEFAULT_MAX_MEMBERS
+    else
+      active_subscription_plans.first.member_limit
+    end
+  end
+
+  def remaining_member_slots
+    max_member_count - members.count
+  end
+
+  def managed_by?(user:)
+    managers.exists?(id: user.id)
+  end
+
+  def includes_member?(user:)
+    members.exists?(id: user.id)
+  end
+
+  def assign_roles_to_team_members
+    return if team_member_ids.sort == member_ids.sort
+
+    if managers.empty?
+      earliest_team =
+        teams.active.with_open_accounts.order(:created_at).first ||
+          teams.active.order(:created_at).first
+      earliest_team&.members&.each do |member|
+        begin
+          household_users
+            .find_or_create_by(user: member)
+            .update(role: HouseholdUser::MANAGER)
+        rescue => e
+          household_users
+            .find_by(user: member)
+            .update(role: HouseholdUser::MANAGER)
+        end
+      end
+    end
+
+    teams
+      .active
+      .with_open_accounts
+      .each do |team|
+        team.members.each do |member|
+          next if household_users.exists?(user: member)
+          household_users.create(user: member, role: HouseholdUser::MEMBER)
+        end
+      end
+  end
 
   def eligible_subscription_plans
     if subscriptions.present?
@@ -34,7 +100,8 @@ class Household < ApplicationRecord
     subscriptions.active.present?
   end
 
-  def members
-    @members ||= User.where(id: teams.map(&:member_ids).flatten.uniq)
+  # @anna to do - make sure this is all the teams the provided user can access in this household.
+  def usable_teams(user:)
+    teams.joins(:team_memberships).where(team_memberships: { user_id: user.id })
   end
 end
