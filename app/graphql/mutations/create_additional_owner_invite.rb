@@ -26,17 +26,6 @@ module Mutations
     )
       return errors('user', 'Must be signed in') unless current_user
 
-      begin
-        IdempotencyKey.create!(key: idempotency_key, user: current_user)
-      rescue ActiveRecord::RecordNotUnique
-        return(
-          errors(
-            'idempotency_key',
-            'Sorry, this looks like a duplicate request. Please try again.'
-          )
-        )
-      end
-
       account = current_user.accounts.open.find_by(id: account_id)
       unless account
         return(
@@ -168,6 +157,17 @@ module Mutations
             )
           )
         end
+      end
+
+      begin
+        IdempotencyKey.create!(key: idempotency_key, user: current_user)
+      rescue ActiveRecord::RecordNotUnique
+        return(
+          errors(
+            'idempotency_key',
+            'Sorry, this looks like a duplicate request. Please try again.'
+          )
+        )
       end
 
       # if i got this far, then either i have a valid existing user that can be invited
