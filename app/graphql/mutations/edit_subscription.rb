@@ -22,9 +22,7 @@ module Mutations
       end
 
       subscription =
-        Subscription
-          .where(subscriber: current_user.households)
-          .find_by(id: subscription_id)
+        Subscription.where(subscriber: current_user.households).find_by(id: id)
 
       unless subscription
         return(
