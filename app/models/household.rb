@@ -100,6 +100,15 @@ class Household < ApplicationRecord
     end
   end
 
+  def instant_billing_plans
+    SubscriptionPlan.active.where(
+      code: [
+        SubscriptionPlan::TIER_TWO_MONTHLY_INSTANT_KEY,
+        SubscriptionPlan::TIER_TWO_YEARLY_INSTANT_KEY
+      ]
+    )
+  end
+
   def zeta_plus_subscribed?
     subscriptions.active.present?
   end
