@@ -22,7 +22,7 @@ module Mutations
       email:,
       phone_number:,
       account_id:,
-      idempoency_key:
+      idempotency_key:
     )
       return errors('user', 'Must be signed in') unless current_user
 
