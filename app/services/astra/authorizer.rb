@@ -53,7 +53,7 @@ module Astra
         @errors += tokenizer.errors
         return false
       elsif astra_access_token.blank?
-        @errors << { message: 'Failed to get access token' }
+        @errors << { token: 'Failed to get access token' }
         return false
       end
 

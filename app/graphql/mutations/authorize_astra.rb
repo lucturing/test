@@ -10,7 +10,7 @@ module Mutations
         return(
           OpenStruct.new(
             access_token: nil,
-            errors: service_errors([{ message: 'User must be signed in' }])
+            errors: service_errors([{ user: 'User must be signed in' }])
           )
         )
       end

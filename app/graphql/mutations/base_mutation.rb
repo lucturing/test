@@ -29,7 +29,13 @@ module Mutations
     end
 
     def service_errors(errors)
-      errors.map { |k, v| error_response(k, v) }
+      if errors.is_a?(Hash)
+        errors.map { |k, v| error_response(k, v) }
+      elsif errors.is_a?(Array)
+        errors.flat_map { |err| err.map { |k, v| error_response(k, v) } }
+      else
+        [error_response(:base, errors)]
+      end
     end
 
     def error_response(attribute, message)
