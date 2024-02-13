@@ -3,7 +3,8 @@ module Astra
     class Tokenizer
       include Astra::Vaultable
       REFRESH_EXPIRY_DAYS = 10
-
+      GENERIC_ERROR_COPY =
+        'An error occurred related to loading debit card transfers. Please try again later.'
       attr_reader :user, :errors
 
       def initialize(user:)
@@ -13,7 +14,7 @@ module Astra
 
       def process
         if token.blank?
-          @errors << { message: 'Failed to get token' }
+          @errors << { message: GENERIC_ERROR_COPY }
           return false
         end
 
@@ -28,7 +29,15 @@ module Astra
               Time.current + REFRESH_EXPIRY_DAYS.days
           )
         else
-          @errors << { message: user_authorization_response.data.error }
+          ErrorLog.create(
+            message: 'Failed authorize Astra token for user',
+            source: user,
+            location: "#{self.class}#process",
+            data: {
+              response: user_authorization_response.data
+            }
+          )
+          @errors << { message: GENERIC_ERROR_COPY }
         end
       end
 
@@ -38,7 +47,14 @@ module Astra
             .data
             &.token
             .tap do |token|
-              @errors << { message: token_response.data.error } if token.blank?
+              if token.blank?
+                ErrorLog.create(
+                  message: 'Failed to get Astra token for user',
+                  source: user,
+                  location: "#{self.class}#token",
+                  data: token_response.data
+                )
+              end
             end
       end
 

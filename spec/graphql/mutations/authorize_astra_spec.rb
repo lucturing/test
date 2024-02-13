@@ -27,7 +27,34 @@ describe Mutations::AuthorizeAstra, :include_vault_client do
         expect(resp.errors).to be_empty
       end
 
-      it 'returns formatted errors if present'
+      context 'authorization fails' do
+        before do
+          allow(vault_client.astra_identity_api).to receive(:get_token)
+            .and_return(
+            build :api_response,
+                  status: 403,
+                  data: {
+                    'code': 403,
+                    'name': 'Forbidden',
+                    'description':
+                      'Client ABC_123 is not configured for partner identity verification.'
+                  }
+          )
+        end
+
+        it 'returns formatted errors' do
+          expect(subject.resolve).to eq OpenStruct.new(
+               access_token: nil,
+               errors: [
+                 {
+                   path: %w[attributes message],
+                   message:
+                     'An error occurred related to loading debit card transfers. Please try again later.'
+                 }
+               ]
+             )
+        end
+      end
     end
   end
 
