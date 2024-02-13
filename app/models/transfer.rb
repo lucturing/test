@@ -371,6 +371,24 @@ class Transfer < ApplicationRecord
     processed_at.blank? && tp_id.blank? && !status.in?(FAILED_STATUSES)
   end
 
+  def editable_by_user?(user)
+    return false unless editable?
+
+    # If the transfer is to or from a counterparty,
+    # the user must be the creator of the counterparty
+    counterparties =
+      [from, to].select { |involved| involved.is_a?(Counterparty) }
+    if counterparties.count > 0 &&
+         !counterparties.all? { |cp| cp.creator_id == user.id }
+      return false
+    end
+
+    # If the transfer is from an account, the user must be the account owner
+    return false if from.is_a?(Account) && from.user_ids.exclude?(user.id)
+
+    true
+  end
+
   def expected_hold_days
     return 0 unless provider == 'ach'
     2

@@ -12,7 +12,10 @@ module Types
     field :creator, Types::Union::TransferCreatorType, null: true
     field :direction, String, null: true, method: :account_direction
     field :disbursements, [Types::DisbursementType], null: true
-    field :editable, Boolean, null: true, method: :editable?
+    field :editable, Boolean, null: true
+    def editable
+      @object.editable_by_user?(current_user)
+    end
     field :eligible_for_retry, Boolean, null: true
     def eligible_for_retry
       @object.retryable_by_user?(current_user)
