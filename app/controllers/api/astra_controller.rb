@@ -15,10 +15,12 @@ class Api::AstraController < Api::BaseController
 
   def transfer
     unless params[:id] && params[:id].include?('zeta_')
-      return render status: 404, text: 'Object not found'
+      return render status: 404, json: { text: 'Object not found' }
     end
     transfer = Transfer.find_by(id: params[:id].gsub('zeta_', ''))
-    return render status: 404, text: 'Object not found' unless transfer
+    unless transfer
+      return render status: 404, json: { text: 'Object not found' }
+    end
 
     render status: 200,
            json: {
@@ -32,10 +34,13 @@ class Api::AstraController < Api::BaseController
   end
 
   def customer
-    return render status: 404, text: 'Customer not found' unless params[:id]
+    unless params[:id] && params[:id].include?('zeta_')
+      return render status: 404, json: { text: 'Customer not found' }
+    end
 
-    user = User.find_by(astra_id: params[:id])
-    return render status: 404, text: 'Customer not found' unless user
+    # Astra sends us the user id with a 'zeta_' prefix (See `customer_id` in Tokenizer#token_params)
+    user = User.find_by(id: params[:id].gsub('zeta_', ''))
+    return render status: 404, json: { text: 'Customer not found' } unless user
 
     render status: 200,
            json: {
