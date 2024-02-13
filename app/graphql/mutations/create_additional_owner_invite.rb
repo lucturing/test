@@ -120,7 +120,7 @@ module Mutations
           return(
             errors(
               'email',
-              "Sorry, that information doesn't match what we have on file"
+              "Please verify this information with #{first_name} to continue."
             )
           )
         end
@@ -130,7 +130,7 @@ module Mutations
           return(
             errors(
               'email',
-              'Sorry, that user cannot be invited to this account.'
+              'This person is not eligible to be a new member on this account.'
             )
           )
         end
@@ -140,7 +140,7 @@ module Mutations
           return(
             errors(
               'email',
-              'Sorry, that user cannot be invited to this account.'
+              'This person is not eligible to be a new member on this account.'
             )
           )
         end
@@ -153,7 +153,7 @@ module Mutations
           return(
             errors(
               'phone_number',
-              "Sorry, that information doesn't match what we have on file"
+              "Please verify this information with #{first_name} to continue."
             )
           )
         end

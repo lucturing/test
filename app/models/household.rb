@@ -40,7 +40,8 @@ class Household < ApplicationRecord
   end
 
   def remaining_member_slots
-    max_member_count - members.count
+    ct = max_member_count - members.count - pending_invitations.count
+    ct.negative? ? 0 : ct
   end
 
   def managed_by?(user:)

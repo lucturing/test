@@ -111,6 +111,7 @@ class Account < ApplicationRecord
   JOINT_TYPE = 'joint'
   INDIVIDUAL_TYPE = 'individual'
   ACCOUNT_TYPES = [JOINT_TYPE, INDIVIDUAL_TYPE]
+  MAX_OWNERS = 5
 
   BANK_LOCK_REASONS = %w[
     transactions_being_investigated_wire
@@ -902,5 +903,13 @@ class Account < ApplicationRecord
       ['fraud', 'charge off', 'chargeoff'].any? do |item|
         closure_initiated_by.to_s&.downcase.include?(item)
       end
+  end
+
+  def remaining_owner_slots
+    return 0 if individual?
+    ct =
+      MAX_OWNERS - account_ownerships.count -
+        household.pending_invitations.where(account: self).count
+    ct.negative? ? 0 : ct
   end
 end
