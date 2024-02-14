@@ -14,9 +14,6 @@ module Types
           null: true,
           description:
             'The number of remaining members that can be added to the household'
-    def remaining_member_slots
-      0
-    end
 
     field :subscriptions, [Types::BillingSubscriptionType], null: true
     field :teams,
