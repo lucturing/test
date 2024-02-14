@@ -62,5 +62,17 @@ module Types
           [Types::SubscriptionPlanType],
           null: true,
           description: 'Subscription plans available to the household'
+    field :instant_subscription_plans,
+          [Types::SubscriptionPlanType],
+          null: true,
+          description:
+            'Subscription plans available to the household that will bill immediately'
+    def instant_subscription_plans
+      []
+    end
+    field :pending_invitations, [Types::InvitationType], null: true
+    def pending_invitations
+      []
+    end
   end
 end
