@@ -21,9 +21,9 @@ module Types
           description: 'All teams in the household with limited data'
     def teams
       if object.managed_by?(user: current_user)
-        object.teams.active
+        object.teams.active.with_open_accounts
       elsif object.includes_member?(user: current_user)
-        object.usable_teams(user: current_user).active
+        object.usable_teams(user: current_user).active.with_open_accounts
       else
         ::Team.none
       end
@@ -34,7 +34,7 @@ module Types
           description:
             'All the teams in the household this user can interact with'
     def usable_teams
-      object.usable_teams(user: current_user)
+      object.usable_teams(user: current_user).active.with_open_accounts
     end
     field :members,
           [Types::HouseholdMemberType],
