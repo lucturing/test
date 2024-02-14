@@ -38,6 +38,9 @@ module Types
           Int,
           null: true,
           description: 'How many more owners can be added to the account'
+    def remaining_owner_slots
+      0
+    end
 
     field :on_dd_tier,
           Boolean,
