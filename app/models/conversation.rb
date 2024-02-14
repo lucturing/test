@@ -103,6 +103,19 @@ class Conversation < ApplicationRecord
     user_conversations.map(&:user_id)
   end
 
+  def most_relevant_account
+    @most_relevant_account ||=
+      team&.accounts&.open&.first ||
+        ::Account
+          .open
+          .joins(:account_ownerships)
+          .where(account_ownerships: { user_id: user_ids })
+          .order(created_at: :asc)
+          .having('count(account_ownerships.id) >= ?', user_ids.count)
+          .group('accounts.id')
+          .first
+  end
+
   def reopen!
     self.resolved_at = nil
     self.resolved_by_id = nil

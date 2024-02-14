@@ -63,7 +63,7 @@ module AutomationInstances
             .filter_map do |automation|
               count =
                 automation
-                  .derived_schedule_dates
+                  .derived_completion_dates
                   .select { |date| date < target_date }
                   .count
               count.positive? &&
@@ -82,7 +82,7 @@ module AutomationInstances
             .lunchlady
             .map do |automation|
               automation
-                .derived_schedule_dates
+                .derived_completion_dates
                 .select { |date| date < target_date }
                 .min
             end
@@ -93,7 +93,7 @@ module AutomationInstances
       def lunchlady_runs_before_target_date?
         incoming_automations.lunchlady.detect do |automation|
           automation
-            .derived_schedule_dates
+            .derived_completion_dates
             .select { |date| date < target_date }
             .count
             .positive?

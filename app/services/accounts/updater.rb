@@ -92,6 +92,7 @@ module Accounts
         update_cards_status
         update_card_events
         update_trans_data
+        trigger_ach_automations
 
         account.update(last_updated_at: Time.current)
 
@@ -100,6 +101,34 @@ module Accounts
       end
     rescue RedisMutex::LockError
       nil
+    end
+
+    def trigger_ach_automations
+      Transfer
+        .where(
+          account: account,
+          scheduled_settlement: (Time.current - 24.hours)..Time.current,
+          provider: ::Transfer::ACH_KEY,
+          from_type: Counterparty.name
+        )
+        .map do |transfer|
+          transfer
+            .trans
+            .real
+            .map do |tx|
+              next if AutomationInstance.exists?(tran_id: tx.id)
+              AutomationInstances::ProcessingQualifier
+                .new(tx: tx)
+                .matching_instances
+                .map do |automation_instance|
+                  tx.update(
+                    related_automation_instance_id: automation_instance.id
+                  )
+                  automation_instance.process(tx: tx) # async by default
+                  Transactions::HoldReleaser.new(tx: tx).process
+                end
+            end
+        end
     end
 
     def trans_sync_range_start

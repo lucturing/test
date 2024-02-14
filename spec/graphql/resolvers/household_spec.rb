@@ -111,6 +111,11 @@ describe Resolvers::Household do
               id
               name
               isVip
+              members {
+                id
+                firstName
+                avatarColor
+              }
               accounts {
                 id
                 mask
@@ -192,6 +197,23 @@ describe Resolvers::Household do
                 'id' => family_account.team.id.to_s,
                 'name' => family_account.team.name,
                 'isVip' => false,
+                'members' => [
+                  {
+                    'id' => user.id.to_s,
+                    'firstName' => user.first_name,
+                    'avatarColor' => Types::UserType::AVATAR_COLORS[:P1]
+                  },
+                  {
+                    'id' => partner.id.to_s,
+                    'firstName' => partner.first_name,
+                    'avatarColor' => Types::UserType::AVATAR_COLORS[:P2]
+                  },
+                  {
+                    'id' => third_wheel.id.to_s,
+                    'firstName' => third_wheel.first_name,
+                    'avatarColor' => Types::UserType::AVATAR_COLORS[:P3]
+                  }
+                ],
                 'accounts' => [
                   {
                     'id' => family_account.id.to_s,
@@ -209,6 +231,18 @@ describe Resolvers::Household do
                 'id' => joint_account.team.id.to_s,
                 'name' => joint_account.team.name,
                 'isVip' => false,
+                'members' => [
+                  {
+                    'id' => user.id.to_s,
+                    'firstName' => user.first_name,
+                    'avatarColor' => Types::UserType::AVATAR_COLORS[:P1]
+                  },
+                  {
+                    'id' => partner.id.to_s,
+                    'firstName' => partner.first_name,
+                    'avatarColor' => Types::UserType::AVATAR_COLORS[:P2]
+                  }
+                ],
                 'accounts' => [
                   {
                     'id' => joint_account.id.to_s,
@@ -226,6 +260,13 @@ describe Resolvers::Household do
                 'id' => user_account.team.id.to_s,
                 'name' => user_account.team.name,
                 'isVip' => false,
+                'members' => [
+                  {
+                    'id' => user.id.to_s,
+                    'firstName' => user.first_name,
+                    'avatarColor' => Types::UserType::AVATAR_COLORS[:P1]
+                  }
+                ],
                 'accounts' => [
                   {
                     'id' => user_account.id.to_s,
@@ -242,6 +283,7 @@ describe Resolvers::Household do
               {
                 'id' => partner_account.team.id.to_s,
                 'name' => 'Member account',
+                'members' => [],
                 'isVip' => false,
                 'accounts' => [],
                 'avatar' => nil
@@ -320,6 +362,23 @@ describe Resolvers::Household do
                   'id' => family_account.team.id.to_s,
                   'name' => family_account.team.name,
                   'isVip' => false,
+                  'members' => [
+                    {
+                      'id' => user.id.to_s,
+                      'firstName' => user.first_name,
+                      'avatarColor' => Types::UserType::AVATAR_COLORS[:P2]
+                    },
+                    {
+                      'id' => partner.id.to_s,
+                      'firstName' => partner.first_name,
+                      'avatarColor' => Types::UserType::AVATAR_COLORS[:P3]
+                    },
+                    {
+                      'id' => third_wheel.id.to_s,
+                      'firstName' => third_wheel.first_name,
+                      'avatarColor' => Types::UserType::AVATAR_COLORS[:P1]
+                    }
+                  ],
                   'accounts' => [
                     {
                       'id' => family_account.id.to_s,

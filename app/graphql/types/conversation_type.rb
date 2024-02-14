@@ -5,10 +5,30 @@ class Types::ConversationType < Types::BaseObject
   field :source_id, ID, null: true
   field :subject, String, null: true
   field :users, [Types::UserType], null: true
+  def users
+    # Makes the account available to the user type as context[:current_account]!
+    # https://graphql-ruby.org/queries/executing_queries#scoped-context
+    most_relevant_account =
+      context[:current_account] || @object.most_relevant_account
+
+    context.scoped_set!(:current_account, most_relevant_account)
+
+    @object.users
+  end
   field :helpdesk, Boolean, null: true
   field :is_welcome, Boolean, null: true
   field :user_ids, [ID], null: true
   field :comments, [Types::CommentType], null: true
+  def comments
+    # Makes the account available to the user type as context[:current_account]!
+    # https://graphql-ruby.org/queries/executing_queries#scoped-context
+    most_relevant_account =
+      context[:current_account] || @object.most_relevant_account
+
+    context.scoped_set!(:current_account, most_relevant_account)
+
+    @object.comments
+  end
   field :created_at, String, null: true
   field :team_id, ID, null: true
 
