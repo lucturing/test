@@ -11,7 +11,10 @@ module Types
       object&.profile&.avatar
     end
     field :email, String, null: true, description: 'email address for the user'
-    field :email, String, null: true, description: 'Phone number for the user'
+    field :phone_number,
+          String,
+          null: true,
+          description: 'Phone number for the user'
     field :first_name,
           String,
           null: true,
