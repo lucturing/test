@@ -2,10 +2,9 @@ module CardProducts
   class Updater
     class << self
       def add_restricted_mid_to_all(mid:)
-        CardProduct
-          .fbo
-          .active
-          .map { |cp| new(card_product: cp).add_restricted_mid(mid: mid) }
+        CardProduct.fbo.map do |cp|
+          new(card_product: cp).add_restricted_mid(mid: mid)
+        end
       end
     end
 

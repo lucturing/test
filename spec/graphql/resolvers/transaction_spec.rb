@@ -10,7 +10,10 @@ describe Resolvers::Transaction do
     )
   end
   let_it_be(:user) { account.users.first }
-  let_it_be(:posted) { create(:tran, :posted_card, account: account) }
+  let_it_be(:partner) { account.users.last }
+  let_it_be(:posted) do
+    create(:tran, :posted_card, account: account, owner: partner)
+  end
   let_it_be(:other_posted) { create(:posted_tran) }
 
   let(:context) { { current_user: user } }
@@ -79,6 +82,10 @@ describe Resolvers::Transaction do
             merchantHoldExpiresAt
             ownership
             ownerAvatarUrl
+            owner {
+              id
+              avatarColor
+            }
             pending
             rollup
             transfer {
@@ -137,49 +144,57 @@ describe Resolvers::Transaction do
 
     it 'should return the expected response' do
       t = OpenStruct.new(response.data['transaction'])
-      expect(t.id).to eq posted.id.to_s
-      expect(t.account).to eq({ 'id' => account.id.to_s })
-      expect(t.amountInCents).to eq posted.amount_in_cents
-      expect(t.categoryName).to eq 'other expense'
-      expect(t.category).to eq(
-        { 'id' => posted.category.id.to_s, 'name' => 'other expense' }
-      )
-      expect(t.comments).to eq []
-      expect(t.displayDate).to eq posted.display_date&.iso8601
-      expect(t.description).to eq posted.description
-      expect(t.goal).to eq nil
-      expect(t.name).to eq posted.name
-      expect(t.card).to eq('id' => posted.card.id.to_s)
-      expect(t.occurredAt).to eq posted.occurred_at.to_date.iso8601
-      expect(t.merchantHoldExpiresAt).to be nil
-      expect(t.ownership).to eq 'shared'
-      expect(t.ownerAvatarUrl).to be nil
-      expect(t.pending).to eq false
-      expect(t.rollup).to be false
-      expect(t.transfer).to eq nil
-      expect(t.transferCompletionEstimate).to eq nil
-      expect(t.memories).to eq []
-      expect(t.isAutomated).to eq false
-      expect(t.statusTimeline).to eq [
-           {
-             'active' => false,
-             'description' =>
-               "#{posted.card.user.first_name.possessive} card swiped",
-             'position' => 1,
-             'timestamp' => posted.tran_events.first.extended_timestamp.iso8601
-           },
-           {
-             'active' => true,
-             'description' => 'Transaction posted',
-             'position' => 2,
-             'timestamp' => posted.occurred_at.iso8601
-           }
-         ]
-      expect(t.via).to eq(
-        'name' => "#{posted.card.user.first_name.possessive} card",
-        'id' => posted.card.id.to_s,
-        'type' => 'card',
-        'userHasAccess' => true
+      expect(t).to have_attributes(
+        id: posted.id.to_s,
+        account: {
+          'id' => account.id.to_s
+        },
+        amountInCents: posted.amount_in_cents,
+        categoryName: 'other expense',
+        category: {
+          'id' => posted.category.id.to_s,
+          'name' => 'other expense'
+        },
+        comments: [],
+        displayDate: posted.display_date&.iso8601,
+        description: posted.description,
+        goal: nil,
+        memories: [],
+        name: posted.name,
+        occurredAt: posted.occurred_at.to_date.iso8601,
+        merchantHoldExpiresAt: nil,
+        ownership: 'partner',
+        ownerAvatarUrl: nil,
+        owner: {
+          'id' => posted.owner.id.to_s,
+          'avatarColor' => Types::UserType::AVATAR_COLORS[:P2]
+        },
+        pending: false,
+        rollup: false,
+        transfer: nil,
+        transferCompletionEstimate: nil,
+        isAutomated: false,
+        via: {
+          'name' => "#{posted.card.user.first_name.possessive} card",
+          'id' => posted.card.id.to_s,
+          'type' => 'card',
+          'userHasAccess' => true
+        },
+        statusTimeline: [
+          {
+            'active' => false,
+            'description' =>
+              "#{posted.card.user.first_name.possessive} card swiped",
+            'position' => 1,
+            'timestamp' => posted.tran_events.first.extended_timestamp.iso8601
+          },
+          {
+            'active' => true,
+            'description' => 'Transaction posted',
+            'position' => 2,
+            'timestamp' => posted.occurred_at.iso8601
+          }
+        ]
       )
     end
   end

@@ -199,6 +199,12 @@ module Types
     end
 
     field :users, [Types::UserType], null: true
+    def users
+      # Makes the account available to the user type as context[:current_account]!
+      # https://graphql-ruby.org/queries/executing_queries#scoped-context
+      context.scoped_set!(:current_account, @object)
+      @object.users
+    end
 
     field :balances, Types::AccountBalancesType, null: true
     def balances

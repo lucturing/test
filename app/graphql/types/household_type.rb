@@ -14,6 +14,10 @@ module Types
           null: true,
           description:
             'The number of remaining members that can be added to the household'
+    def remaining_member_slots
+      0
+    end
+
     field :subscriptions, [Types::BillingSubscriptionType], null: true
     field :teams,
           [Types::HouseholdTeamType],
@@ -21,9 +25,9 @@ module Types
           description: 'All teams in the household with limited data'
     def teams
       if object.managed_by?(user: current_user)
-        object.teams
+        object.teams.active
       elsif object.includes_member?(user: current_user)
-        object.usable_teams(user: current_user)
+        object.usable_teams(user: current_user).active
       else
         ::Team.none
       end
@@ -34,14 +38,16 @@ module Types
           description:
             'All the teams in the household this user can interact with'
     def usable_teams
-      object.usable_teams(user: current_user)
+      object.usable_teams(user: current_user).active
     end
     field :members,
           [Types::HouseholdMemberType],
           null: true,
           description: 'All members of the household with limited data'
     def members
-      context[:household_id] = object.id
+      # Makes the household ID available to the member type as context[:household_id]!
+      # https://graphql-ruby.org/queries/executing_queries#scoped-context
+      context.scoped_set!(:household_id, object.id)
       if object.managed_by?(user: current_user)
         object.members
       else
