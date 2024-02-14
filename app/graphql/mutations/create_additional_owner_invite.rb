@@ -8,6 +8,7 @@ module Mutations
     argument :phone_number, String, required: true
     argument :account_id, ID, required: true
     argument :idempotency_key, String, required: true
+    argument :existing_user_id, ID, required: false
 
     field :invitation, Types::InvitationType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -22,6 +23,7 @@ module Mutations
       email:,
       phone_number:,
       account_id:,
+      existing_user_id: nil,
       idempotency_key:
     )
       return errors('user', 'Must be signed in') unless current_user
@@ -55,6 +57,13 @@ module Mutations
           )
         )
       end
+
+      user_to_invite =
+        if existing_user_id
+          account.household.household_users.find_by(id: existing_user_id)
+        else
+          nil
+        end
 
       # Good First Name
       fname_validator = Users::NameValidator.new(first_name)
@@ -180,7 +189,8 @@ module Mutations
           email: normalized_email,
           phone_number: normalized_phone_number,
           sender: current_user,
-          account: account
+          account: account,
+          existing_user: user_to_invite
         )
 
       if invitation.persisted?

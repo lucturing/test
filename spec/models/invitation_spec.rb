@@ -21,16 +21,18 @@
 #  updated_at        :datetime         not null
 #  account_id        :integer
 #  deleter_id        :bigint
+#  existing_user_id  :integer
 #  sender_id         :integer          not null
 #
 # Indexes
 #
-#  index_invitations_on_account_id   (account_id)
-#  index_invitations_on_claim_token  (claim_token) UNIQUE
-#  index_invitations_on_deleted_at   (deleted_at)
-#  index_invitations_on_email        (email)
-#  index_invitations_on_expires_at   (expires_at)
-#  index_invitations_on_sender_id    (sender_id)
+#  index_invitations_on_account_id        (account_id)
+#  index_invitations_on_claim_token       (claim_token) UNIQUE
+#  index_invitations_on_deleted_at        (deleted_at)
+#  index_invitations_on_email             (email)
+#  index_invitations_on_existing_user_id  (existing_user_id)
+#  index_invitations_on_expires_at        (expires_at)
+#  index_invitations_on_sender_id         (sender_id)
 #
 
 require 'rails_helper'

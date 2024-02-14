@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_02_09_210720) do
+ActiveRecord::Schema[7.0].define(version: 2024_02_14_192430) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -434,10 +434,10 @@ ActiveRecord::Schema[7.0].define(version: 2024_02_09_210720) do
     t.datetime "start_at"
     t.datetime "astra_created_at"
     t.boolean "active", null: false
-    t.string "payment_route", null: false
+    t.string "payment_route"
     t.string "astra_type", null: false
-    t.boolean "blocked", null: false
-    t.decimal "debit_fee_percent", precision: 15, scale: 2, null: false
+    t.boolean "blocked"
+    t.decimal "debit_fee_percent", precision: 15, scale: 2
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["astra_id"], name: "index_astra_routines_on_astra_id", unique: true
@@ -1858,10 +1858,12 @@ ActiveRecord::Schema[7.0].define(version: 2024_02_09_210720) do
     t.string "deleter_type"
     t.bigint "deleter_id"
     t.datetime "expires_at"
+    t.integer "existing_user_id"
     t.index ["account_id"], name: "index_invitations_on_account_id"
     t.index ["claim_token"], name: "index_invitations_on_claim_token", unique: true
     t.index ["deleted_at"], name: "index_invitations_on_deleted_at"
     t.index ["email"], name: "index_invitations_on_email"
+    t.index ["existing_user_id"], name: "index_invitations_on_existing_user_id"
     t.index ["expires_at"], name: "index_invitations_on_expires_at"
     t.index ["sender_id"], name: "index_invitations_on_sender_id"
   end
