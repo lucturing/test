@@ -2,6 +2,10 @@ module Types
   # Limited info type for the Account model
   class HouseholdAccountType < BaseObject
     field :id, ID, null: true, description: 'unique identifier for the account'
+    field :account_type,
+          String,
+          null: true,
+          description: 'The type of account, e.g. individual vs joint'
     field :mask,
           String,
           null: true,

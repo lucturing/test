@@ -11,5 +11,9 @@ module Types
     field :billing_account, Types::AccountType, null: true
     field :subscription_plan, Types::SubscriptionPlanType, null: true
     field :subscription_invoices, [Types::SubscriptionInvoiceType], null: true
+    field :has_paid, Boolean, null: true
+    def has_paid
+      nil
+    end
   end
 end
