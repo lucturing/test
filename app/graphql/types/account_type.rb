@@ -29,6 +29,16 @@ module Types
       end
     end
 
+    field :pending_invitations, [Types::InvitationType], null: true
+    def pending_invitations
+      []
+    end
+
+    field :remaining_owner_slots,
+          Int,
+          null: true,
+          description: 'How many more owners can be added to the account'
+
     field :on_dd_tier,
           Boolean,
           null: true,
