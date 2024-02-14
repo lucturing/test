@@ -21,9 +21,9 @@ module Types
           description: 'All teams in the household with limited data'
     def teams
       if object.managed_by?(user: current_user)
-        object.teams
+        object.teams.active
       elsif object.includes_member?(user: current_user)
-        object.usable_teams(user: current_user)
+        object.usable_teams(user: current_user).active
       else
         ::Team.none
       end

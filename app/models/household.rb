@@ -102,6 +102,9 @@ class Household < ApplicationRecord
 
   # @anna to do - make sure this is all the teams the provided user can access in this household.
   def usable_teams(user:)
-    teams.joins(:team_memberships).where(team_memberships: { user_id: user.id })
+    teams
+      .joins(:team_memberships)
+      .where(team_memberships: { user_id: user.id })
+      .active
   end
 end
