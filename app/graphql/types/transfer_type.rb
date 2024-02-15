@@ -15,7 +15,7 @@ module Types
     field :disbursements, [Types::DisbursementType], null: true
     field :editable, Boolean, null: true
     def editable
-      @object.editable_by_user?(current_user)
+      current_admin.present? ? true : @object.editable_by_user?(current_user)
     end
     field :eligible_for_retry, Boolean, null: true
     def eligible_for_retry
