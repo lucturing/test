@@ -3,6 +3,8 @@ module Types
     description 'A subscription plan'
 
     field :id, ID, null: true
+    field :account_limit, Integer, null: true
+    field :member_limit, Integer, null: true
     field :active, Boolean, null: true
     field :amount_in_cents, Integer, null: true
     field :billing_start_date, GraphQL::Types::ISO8601Date, null: true
