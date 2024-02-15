@@ -4,7 +4,7 @@ module Users
 
     def perform(id: nil)
       if id
-        next if id == 7 || id == 8
+        return if id == 7 || id == 8
         user = User.find_by(id: id)
 
         PushNotifications::Creator.new(
