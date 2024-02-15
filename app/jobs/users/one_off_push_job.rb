@@ -38,7 +38,6 @@ module Users
           )
           .distinct(:user_id)
           .pluck(:user_id)
-          .count
           .map { |id| Users::OneOffPushJob.perform_later(id: id) }
       end
     end
