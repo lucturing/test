@@ -5,7 +5,6 @@ module Users
     def perform(id: nil)
       if id
         user = User.find_by(id: id)
-        return false if user.current_tax_filing.present?
 
         PushNotifications::Creator.new(
           user: user,
@@ -31,8 +30,15 @@ module Users
               interest_eligible: true
             }
           )
+          .where.not(
+            user_id:
+              TaxFiling
+                .where(year: TaxFiling.current_filing_year)
+                .pluck(:user_id)
+          )
           .distinct(:user_id)
           .pluck(:user_id)
+          .count
           .map { |id| Users::OneOffPushJob.perform_later(id: id) }
       end
     end
