@@ -82,7 +82,7 @@ module Mutations
         return(
           errors(
             'last_name',
-            "Sorry, your last name #{fname_validator.error_message}."
+            "Sorry, your last name #{lname_validator.error_message}."
           )
         )
       end
