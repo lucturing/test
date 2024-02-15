@@ -11,7 +11,7 @@ module Users
           title: 'Free Tax Filing! 💸',
           body:
             'Tax season is in full swing! File your taxes for free with Zeta today.',
-          event: 'schedule_maintenance',
+          event: 'taxes_plus',
           no_rollup: true,
           priority: 'high',
           meta: {
