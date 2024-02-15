@@ -39,7 +39,7 @@ module Astra
       end
 
       def authorizer
-        @authorizer ||= UserIntents::Authorizer.new(user: user)
+        @authorizer ||= Authorizer.new(user: user)
       end
     end
   end
