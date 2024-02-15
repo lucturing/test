@@ -1,0 +1,40 @@
+module Users
+  class OneOffPushJob < ActiveJob::Base
+    queue_as :low
+
+    def perform(id: nil)
+      if id
+        user = User.find_by(id: id)
+        return false if user.current_tax_filing.present?
+
+        PushNotifications::Creator.new(
+          user: user,
+          title: 'Free Tax Filing! 💸',
+          body:
+            'Tax season is in full swing! File your taxes for free with Zeta today.',
+          event: 'schedule_maintenance',
+          no_rollup: true,
+          priority: 'high',
+          meta: {
+            grouping: 'taxes_plus',
+            fte: true
+          }
+        ).create
+      else
+        AccountOwnership
+          .joins(:account)
+          .where(
+            account: {
+              status: 'open',
+              close_requested_at: nil,
+              closed_at: nil,
+              interest_eligible: true
+            }
+          )
+          .distinct(:user_id)
+          .pluck(:user_id)
+          .map { |id| Users::OneOffPushJob.perform_later(id: id) }
+      end
+    end
+  end
+end
