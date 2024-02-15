@@ -6,7 +6,7 @@ module Astra
       if user_id
         user = User.find_by(id: user_id)
         return unless user.present?
-        Astra::UserIntents::Authorizer.new(user: user).refresh_authorization
+        Astra::UserIntents::Authorizer.new(user: user).authorize
       else
         # Get users whos refresh token expires within the next 2 days and refresh them
         # well before they expire and we need to re-authorize.

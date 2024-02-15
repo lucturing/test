@@ -18,7 +18,6 @@ module Astra
       @errors = []
     end
 
-    # Used to initial authorize a user via the OAuth flow with a code
     def authorize
       # If user has an astra_access_token and astra_access_token_expires_at
       # is in the future, then the user is already authorized. Refresh

@@ -29,7 +29,7 @@ module Astra
 
         validate_authorization
 
-        authorizer.refresh_authorization
+        authorizer.authorize
         @errors = []
         user.reload
 
