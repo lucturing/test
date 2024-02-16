@@ -39,6 +39,8 @@ module Namers
           referred_name ? "Referral bonus: #{referred_name}" : 'Referral bonus'
         elsif code == 'marketing_promo'
           'Zeta Promo Bonus'
+        elsif code == Fee::ASTRA_ACH_CREDIT_FEE_KEY
+          'Instant transfer fee'
         elsif code == Fee::WIRE_KEY
           'Zeta Wire Fee'
         elsif code == Fee::WIRE_RETURN_KEY
@@ -75,6 +77,8 @@ module Namers
           t = source.subscription.billing_account.joint? ? 'joint' : 'personal'
           f = source.subscription.yearly? ? 'yearly' : 'monthly'
           "Zeta+ #{f} #{t} subscription fee"
+        elsif code == Fee::ASTRA_ACH_CREDIT_FEE_KEY
+          'Instant transfer fee'
         else
           ''
         end
