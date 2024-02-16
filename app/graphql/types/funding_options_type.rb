@@ -8,8 +8,11 @@ module Types
     field :counterparties,
           [Types::CounterpartyType],
           null: true,
-          description:
-            '[Deprecated - please use teams] Counterparties the user has access to'
+          description: 'Counterparties the user has access to'
+    field :astra_counterparties,
+          [Types::CounterpartyType],
+          null: true,
+          description: 'Astra Counterparties the user has access to'
     field :goals,
           [Types::GoalType],
           null: true,

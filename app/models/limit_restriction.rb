@@ -31,6 +31,8 @@ class LimitRestriction < ApplicationRecord
   AUTOMATION_ACH_CREDIT_KEY = 'automation_ach_credit'
   ACH_CREDIT_KEY = 'ach_credit'
   ACH_DEBIT_KEY = 'ach_debit'
+  ASTRA_ACH_CREDIT_KEY = 'astra_ach_credit'
+  ASTRA_ACH_DEBIT_KEY = 'astra_ach_debit'
   BOOK_KEY = 'book'
   CHECK_ISSUE_KEY = 'check_issue'
   MRDC_KEY = 'mrdc'
@@ -44,6 +46,8 @@ class LimitRestriction < ApplicationRecord
   LIMITED_LIMIT_TYPES = [
     ACH_CREDIT_KEY,
     ACH_DEBIT_KEY,
+    ASTRA_ACH_CREDIT_KEY,
+    ASTRA_ACH_DEBIT_KEY,
     AUTOMATION_ACH_CREDIT_KEY,
     CHECK_ISSUE_KEY,
     MRDC_KEY,

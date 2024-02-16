@@ -17,6 +17,8 @@ module Counterparties
             else
               nil
             end,
+          tokenized_card_number: params.tokenized_card_number,
+          tokenized_card_security_code: params.tokenized_card_security_code,
           risk_score:
             if params.context == Counterparty.contexts[:internal]
               Counterparty::LOW_RISK_SCORE
@@ -29,7 +31,12 @@ module Counterparties
           email: params.email,
           name_on_account: params.name.strip,
           context: params.context,
-          mask: params.account_number.to_s.last(4).presence,
+          mask:
+            if params.mask.present?
+              params.mask
+            else
+              params.account_number.to_s.last(4).presence
+            end,
           cached_routing_number: params.routing_number,
           encrypted_account_number:
             if params.account_number.present?
@@ -54,7 +61,15 @@ module Counterparties
           street_line_2: account_address.street_line_2,
           city: account_address.city,
           state: account_address.state,
-          postal_code: account_address.postal_code
+          postal_code: account_address.postal_code,
+          astra_id: params.astra_id,
+          astra_push_enabled: params.astra_push_enabled,
+          astra_pull_enabled: params.astra_pull_enabled,
+          astra_status: params.astra_status,
+          expiration_date: params.expiration_date,
+          astra_address_verified: params.astra_address_verified,
+          astra_interchange_category: params.astra_interchange_category,
+          astra_removed: params.astra_removed
         )
     end
 
@@ -72,17 +87,19 @@ module Counterparties
         return
       end
 
-      unless params.account_number.to_s.present?
-        @errors << { 'account_number' => 'Please enter an account number.' }
-      end
+      unless params.payment_method == 'card'
+        unless params.account_number.to_s.present?
+          @errors << { 'account_number' => 'Please enter an account number.' }
+        end
 
-      if params.routing_number.to_s.empty?
-        @errors << { 'routing_number' => 'Please enter a routing number.' }
-      elsif params.routing_number.to_s.length != 9
-        @errors << {
-          'routing_number' =>
-            'Your routing number must be a 9 digit number provided by your bank.'
-        }
+        if params.routing_number.to_s.empty?
+          @errors << { 'routing_number' => 'Please enter a routing number.' }
+        elsif params.routing_number.to_s.length != 9
+          @errors << {
+            'routing_number' =>
+              'Your routing number must be a 9 digit number provided by your bank.'
+          }
+        end
       end
 
       if params.email &&
@@ -115,6 +132,11 @@ module Counterparties
               added_by_id: counterparty.creator.id
             )
           end
+      elsif counterparty.context == 'astra'
+        counterparty.accessible_counterparties.create(
+          user: counterparty.creator,
+          added_by_id: counterparty.creator.id
+        )
       end
 
       return true if counterparty.check?
@@ -124,6 +146,10 @@ module Counterparties
         counterparty.update(cached_routing_number: params.routing_number)
       end
 
+      # All done here for Astra cards.
+      return true if counterparty.payment_method == 'card'
+
+      # Continue this for ACH, Check and Wire
       checker =
         Fraud::CounterpartyBlacklistChecker.new(
           account_number: params.account_number.to_s,

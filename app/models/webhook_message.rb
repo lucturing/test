@@ -17,6 +17,7 @@ class WebhookMessage < ApplicationRecord
 
   BALANCE_UPDATE_MESSAGE = 'account.balance_update'
   TRANSACTION_UPDATE_MESSAGE = 'transactions.update'
+  ASTRA_BALANCE_UPDATE_MESSAGE = 'astra.account.balance_update'
 
   def enqueue_delivery
     Webhooks::DeliveryJob.perform_later(id: id) unless skip_delivery

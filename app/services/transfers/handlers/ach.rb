@@ -10,8 +10,10 @@ module Transfers
         validate_counterparty
         validate_high_risk_counterparty
 
-        # trigger an ID update async
-        Counterparties::IdentityUpdaterJob.perform_later(id: counterparty.id)
+        if counterparty.plaid?
+          # trigger an ID update async
+          Counterparties::IdentityUpdaterJob.perform_later(id: counterparty.id)
+        end
 
         transfer.update(status: 'submitting')
         @response =

@@ -14,7 +14,14 @@ RSpec.describe Accounts::TransferVelocityDeducer do
 
     it 'initializes the construct for load dates' do
       expect(subject.load_dates).to eq(
-        { check_issue: {}, ach_credit: {}, ach_debit: {}, wire: {} }
+        {
+          check_issue: {},
+          ach_credit: {},
+          ach_debit: {},
+          wire: {},
+          astra_ach_credit: {},
+          astra_ach_debit: {}
+        }
       )
     end
   end
@@ -77,7 +84,7 @@ RSpec.describe Accounts::TransferVelocityDeducer do
     end
 
     it 'returns the schedule with the correct amounts' do
-      expect(subject.schedule).to eq (
+      expect(subject.schedule(range_end: 1.week.from_now)).to eq (
            {
              wire: {
                date => wire.amount_in_cents
@@ -91,7 +98,9 @@ RSpec.describe Accounts::TransferVelocityDeducer do
              },
              check_issue: {
                date => check.amount_in_cents
-             }
+             },
+             astra_ach_credit: {},
+             astra_ach_debit: {}
            }
          )
     end

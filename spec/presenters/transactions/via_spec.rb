@@ -197,6 +197,21 @@ RSpec.describe Transactions::Via do
         end
       end
 
+      context 'Astra transfer' do
+        let(:tran) do
+          create :tran, transfer: create(:transfer, :astra, account: account)
+        end
+
+        it 'returns the expected result' do
+          expect(subject.present).to eq(
+            name: 'See one-time ⚡️ transfer',
+            id: tran.transfer.id,
+            type: Tran::TRANSFER_TYPE,
+            user_has_access: true
+          )
+        end
+      end
+
       context 'Wire payment' do
         let(:tran) do
           create :tran,

@@ -29,6 +29,10 @@ describe Resolvers::Fees do
           OpenStruct.new(
             id: 'foreign_transaction_fee_percent',
             amount_in_cents: 0.0275
+          ),
+          OpenStruct.new(
+            id: 'astra_ach_credit_fee_percent',
+            amount_in_cents: 0.0175
           )
         ]
       )
@@ -41,6 +45,7 @@ describe Resolvers::Fees do
           fees {
             id
             amountInCents
+            percentage
           }
         }
       GRAPHQL
@@ -53,13 +58,42 @@ describe Resolvers::Fees do
       r = response.data['fees']
       expect(r).to match_array(
         [
-          { 'id' => 'wire_fee', 'amountInCents' => 2000 },
-          { 'id' => 'card_replacement_fee', 'amountInCents' => 500 },
-          { 'id' => 'check_issue_fee', 'amountInCents' => 200 },
-          { 'id' => 'premium_taxes_fee', 'amountInCents' => 2000 },
-          { 'id' => 'out_of_network_atm_fee', 'amountInCents' => 250 },
-          { 'id' => 'foreign_out_of_network_atm_fee', 'amountInCents' => 250 },
-          { 'id' => 'foreign_transaction_fee_percent', 'amountInCents' => 0 }
+          { 'id' => 'wire_fee', 'amountInCents' => 2000, 'percentage' => nil },
+          {
+            'id' => 'card_replacement_fee',
+            'amountInCents' => 500,
+            'percentage' => nil
+          },
+          {
+            'id' => 'check_issue_fee',
+            'amountInCents' => 200,
+            'percentage' => nil
+          },
+          {
+            'id' => 'premium_taxes_fee',
+            'amountInCents' => 2000,
+            'percentage' => nil
+          },
+          {
+            'id' => 'out_of_network_atm_fee',
+            'amountInCents' => 250,
+            'percentage' => nil
+          },
+          {
+            'id' => 'foreign_out_of_network_atm_fee',
+            'amountInCents' => 250,
+            'percentage' => nil
+          },
+          {
+            'id' => 'foreign_transaction_fee_percent',
+            'amountInCents' => 0,
+            'percentage' => 0.0275
+          },
+          {
+            'id' => 'astra_ach_credit_fee_percent',
+            'amountInCents' => 0,
+            'percentage' => 0.0175
+          }
         ]
       )
     end

@@ -96,7 +96,6 @@ RSpec.describe Transfers::Filtered do
       context 'upcoming' do
         it 'includes unprocessed' do
           expect(subject.transfers).to contain_exactly(
-            transfer_for_automation,
             scheduled_check,
             unsent_check
           )

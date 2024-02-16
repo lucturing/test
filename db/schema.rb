@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_01_26_203108) do
+ActiveRecord::Schema[7.0].define(version: 2024_02_09_220408) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -74,6 +74,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_01_26_203108) do
     t.integer "tx_risk_last_10"
     t.integer "tx_risk_last_5"
     t.integer "tx_risk_last_1"
+    t.string "astra_id"
+    t.index ["astra_id"], name: "index_account_ownerships_on_astra_id"
     t.index ["tp_owner_id"], name: "index_account_ownerships_on_tp_owner_id"
     t.index ["user_id", "account_id"], name: "index_account_ownerships_on_user_id_and_account_id", unique: true
   end
@@ -395,6 +397,79 @@ ActiveRecord::Schema[7.0].define(version: 2024_01_26_203108) do
     t.string "cdn_short_url"
   end
 
+  create_table "astra_chargebacks", force: :cascade do |t|
+    t.integer "astra_transfer_id", null: false
+    t.string "action_status", null: false
+    t.string "cb_id", null: false
+    t.datetime "astra_created_at"
+    t.string "exception_code"
+    t.date "exception_date"
+    t.string "exception_description"
+    t.string "exception_id"
+    t.integer "exception_settled_amount_in_cents"
+    t.string "exception_type"
+    t.string "merchant_reference_id"
+    t.string "network_id"
+    t.date "original_creation_date"
+    t.date "original_processed_date"
+    t.integer "original_settled_amount_in_cents"
+    t.date "status_date"
+    t.datetime "astra_updated_at"
+    t.string "astra_user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["astra_transfer_id"], name: "index_astra_chargebacks_on_astra_transfer_id"
+    t.index ["cb_id"], name: "index_astra_chargebacks_on_cb_id", unique: true
+  end
+
+  create_table "astra_routines", force: :cascade do |t|
+    t.string "astra_id", null: false
+    t.integer "transfer_id"
+    t.string "status", null: false
+    t.string "name", null: false
+    t.integer "amount_in_cents", null: false
+    t.string "source_id", null: false
+    t.string "destination_id", null: false
+    t.string "destination_user_id"
+    t.datetime "start_at"
+    t.datetime "astra_created_at"
+    t.boolean "active", null: false
+    t.string "payment_route"
+    t.string "astra_type", null: false
+    t.boolean "blocked"
+    t.decimal "debit_fee_percent", precision: 15, scale: 2
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["astra_id"], name: "index_astra_routines_on_astra_id", unique: true
+    t.index ["destination_id"], name: "index_astra_routines_on_destination_id"
+    t.index ["source_id"], name: "index_astra_routines_on_source_id"
+    t.index ["transfer_id"], name: "index_astra_routines_on_transfer_id"
+  end
+
+  create_table "astra_transfers", force: :cascade do |t|
+    t.string "astra_id", null: false
+    t.string "routine_type"
+    t.string "routine_name"
+    t.string "routine_id"
+    t.integer "astra_routine_id"
+    t.string "client_correlation_id"
+    t.string "astra_source_id", null: false
+    t.string "astra_destination_id", null: false
+    t.string "astra_destination_user_id"
+    t.integer "amount_in_cents", null: false
+    t.string "payment_type"
+    t.datetime "initiated_at"
+    t.datetime "astra_updated_at"
+    t.datetime "estimated_clearing_date"
+    t.string "astra_settlement_reason"
+    t.string "failure_reason"
+    t.string "status", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["astra_id"], name: "index_astra_transfers_on_astra_id", unique: true
+    t.index ["astra_routine_id"], name: "index_astra_transfers_on_astra_routine_id"
+  end
+
   create_table "async_client_events", force: :cascade do |t|
     t.integer "user_id", null: false
     t.datetime "processed_at", precision: nil
@@ -592,6 +667,19 @@ ActiveRecord::Schema[7.0].define(version: 2024_01_26_203108) do
     t.integer "standard_day_zeta_pay_limit"
     t.integer "standard_week_zeta_pay_limit"
     t.integer "standard_month_zeta_pay_limit"
+    t.integer "min_day_astra_ach_credit_limit", default: 100000, null: false
+    t.integer "min_week_astra_ach_credit_limit", default: 100000, null: false
+    t.integer "min_month_astra_ach_credit_limit", default: 100000, null: false
+    t.integer "standard_day_astra_ach_credit_limit", default: 100000, null: false
+    t.integer "standard_week_astra_ach_credit_limit", default: 100000, null: false
+    t.integer "standard_month_astra_ach_credit_limit", default: 100000, null: false
+    t.boolean "astra", default: false, null: false
+    t.integer "min_day_astra_ach_debit_limit", default: 100000, null: false
+    t.integer "min_week_astra_ach_debit_limit", default: 100000, null: false
+    t.integer "min_month_astra_ach_debit_limit", default: 100000, null: false
+    t.integer "standard_day_astra_ach_debit_limit", default: 100000, null: false
+    t.integer "standard_week_astra_ach_debit_limit", default: 100000, null: false
+    t.integer "standard_month_astra_ach_debit_limit", default: 100000, null: false
     t.index ["active"], name: "index_banks_on_active"
     t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
   end
@@ -1144,9 +1232,21 @@ ActiveRecord::Schema[7.0].define(version: 2024_01_26_203108) do
     t.datetime "risk_updated_at", precision: nil
     t.datetime "plaid_historical_update_completed_at", precision: nil
     t.string "internal_notes"
+    t.string "astra_id"
+    t.boolean "astra_push_enabled", default: false, null: false
+    t.boolean "astra_pull_enabled", default: false, null: false
+    t.string "astra_status"
+    t.date "expiration_date"
+    t.boolean "astra_address_verified", default: false, null: false
+    t.string "astra_interchange_category"
+    t.boolean "astra_removed", default: false
+    t.string "tokenized_card_number"
+    t.string "tokenized_card_security_code"
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
+    t.index ["astra_id"], name: "index_counterparties_on_astra_id", unique: true
+    t.index ["astra_status"], name: "index_counterparties_on_astra_status"
     t.index ["blacklisted_at"], name: "index_counterparties_on_blacklisted_at"
     t.index ["cached_routing_number"], name: "index_counterparties_on_cached_routing_number"
     t.index ["context"], name: "index_counterparties_on_context"
@@ -3152,8 +3252,18 @@ ActiveRecord::Schema[7.0].define(version: 2024_01_26_203108) do
     t.string "phone_number"
     t.string "legal_first_name"
     t.integer "active_card_limit_override"
+    t.string "astra_user_intent_id"
+    t.string "astra_user_intent_status"
+    t.string "astra_access_token"
+    t.string "astra_refresh_token"
+    t.datetime "astra_access_token_expires_at"
+    t.datetime "astra_refresh_token_expires_at"
+    t.text "astra_rejection_reasons", default: [], null: false, array: true
+    t.string "astra_id"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
+    t.index ["astra_id"], name: "index_users_on_astra_id", unique: true
+    t.index ["astra_refresh_token_expires_at"], name: "index_users_on_astra_refresh_token_expires_at"
     t.index ["cached_global_id"], name: "index_users_on_cached_global_id"
     t.index ["cohort_id"], name: "index_users_on_cohort_id"
     t.index ["concierge_id"], name: "index_users_on_concierge_id"
@@ -3211,6 +3321,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_01_26_203108) do
     t.datetime "processed_at", precision: nil
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "notes"
     t.index ["source", "processed_at"], name: "index_webhook_records_on_source_and_processed_at"
   end
 

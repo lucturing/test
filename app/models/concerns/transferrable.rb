@@ -11,6 +11,7 @@ module Transferrable
       BillReserve
     ] unless defined?(PROCESSABLE_TYPES)
     ACH_KEY = 'ach' unless defined?(ACH_KEY)
+    ASTRA_KEY = 'astra' unless defined?(ASTRA_KEY)
     BOOK_KEY = LimitRestriction::BOOK_KEY unless defined?(BOOK_KEY)
     CHECK_ISSUE_KEY = LimitRestriction::CHECK_ISSUE_KEY unless defined?(
       CHECK_ISSUE_KEY
@@ -24,6 +25,7 @@ module Transferrable
 
     PROVIDERS = [
       ACH_KEY,
+      ASTRA_KEY,
       BOOK_KEY,
       CHECK_ISSUE_KEY,
       WIRE_KEY,
@@ -146,6 +148,11 @@ module Transferrable
     def zeta_ach?
       ensure_provider_and_limit unless provider
       provider == ZETA_ACH_KEY
+    end
+
+    def astra?
+      ensure_provider_and_limit unless provider
+      provider == ASTRA_KEY
     end
 
     def wire?

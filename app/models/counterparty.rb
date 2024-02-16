@@ -4,6 +4,12 @@
 #
 #  id                                   :bigint           not null, primary key
 #  account_type                         :string           not null
+#  astra_address_verified               :boolean          default(FALSE), not null
+#  astra_interchange_category           :string
+#  astra_pull_enabled                   :boolean          default(FALSE), not null
+#  astra_push_enabled                   :boolean          default(FALSE), not null
+#  astra_removed                        :boolean          default(FALSE)
+#  astra_status                         :string
 #  balances_supported                   :boolean
 #  bank_city                            :string
 #  bank_name                            :string
@@ -18,6 +24,7 @@
 #  deleted_at                           :datetime
 #  email                                :string
 #  encrypted_account_number             :string
+#  expiration_date                      :date
 #  identity_passed                      :boolean          default(FALSE), not null
 #  internal_notes                       :string
 #  last_available_balance               :integer          default(0), not null
@@ -50,11 +57,14 @@
 #  state                                :string
 #  street_line_1                        :string
 #  street_line_2                        :string
+#  tokenized_card_number                :string
+#  tokenized_card_security_code         :string
 #  zeta_identity_assessment             :string           default("unknown"), not null
 #  created_at                           :datetime         not null
 #  updated_at                           :datetime         not null
 #  account_id                           :integer
 #  archived_tp_id                       :string
+#  astra_id                             :string
 #  creator_id                           :integer          not null
 #  deleted_by_id                        :integer
 #  plaid_account_id                     :string
@@ -67,6 +77,8 @@
 #  index_counterparties_on_account_id                     (account_id)
 #  index_counterparties_on_account_id_and_context         (account_id,context) UNIQUE
 #  index_counterparties_on_archived_tp_id                 (archived_tp_id)
+#  index_counterparties_on_astra_id                       (astra_id) UNIQUE
+#  index_counterparties_on_astra_status                   (astra_status)
 #  index_counterparties_on_blacklisted_at                 (blacklisted_at)
 #  index_counterparties_on_cached_routing_number          (cached_routing_number)
 #  index_counterparties_on_context                        (context)
@@ -87,7 +99,7 @@
 
 class Counterparty < ApplicationRecord
   include Automatable
-  PAYMENT_METHODS = %w[ach wire check]
+  PAYMENT_METHODS = %w[ach wire check card]
   AUTO_VERIFICATION_KEY = 'pending_automatic_verification'
   MANUAL_VERIFICATION_KEY = 'pending_manual_verification'
   DEFAULT_PLAID_CLIENT = 'zeta'
@@ -112,6 +124,7 @@ class Counterparty < ApplicationRecord
 
   scope :active, -> { where(deleted_at: nil) }
   scope :visible, -> { where.not(context: :internal) }
+  scope :astra_approved, -> { where(astra_status: 'approved') }
   scope :high_risk, -> { where(risk_score: HIGH_RISK_SCORE) }
   scope :eligible_for_ach_update,
         -> {
@@ -133,6 +146,7 @@ class Counterparty < ApplicationRecord
             .where(risk_score: HIGH_RISK_SCORE, context: 'transfer')
         }
   scope :plaid, -> { where.not(plaid_access_token: nil) }
+  scope :astra, -> { where(context: 'astra') }
 
   after_save :update_funding_options, if: :should_notify_subscriptions?
   after_save :update_fraud_systems, if: :should_update_fraud?
@@ -144,7 +158,8 @@ class Counterparty < ApplicationRecord
   enum context: {
          paysomeone: 'paysomeone',
          transfer: 'transfer',
-         internal: 'internal'
+         internal: 'internal',
+         astra: 'astra'
        }
 
   validates :payment_method, presence: true, inclusion: PAYMENT_METHODS
@@ -199,6 +214,10 @@ class Counterparty < ApplicationRecord
 
   def high_risk?
     risk_score == HIGH_RISK_SCORE
+  end
+
+  def astra?
+    context == 'astra'
   end
 
   def tp_data
@@ -361,7 +380,8 @@ class Counterparty < ApplicationRecord
     saved_change_to_created_at? || saved_change_to_last_available_balance? ||
       saved_change_to_last_current_balance? || saved_change_to_deleted_at? ||
       saved_change_to_name? || saved_change_to_plaid_institution_name? ||
-      saved_change_to_risk_score?
+      saved_change_to_risk_score? || saved_change_to_astra_status? ||
+      saved_change_to_linked?
   end
 
   def update_funding_options

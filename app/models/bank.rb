@@ -4,6 +4,7 @@
 #
 #  id                                         :bigint           not null, primary key
 #  active                                     :boolean          default(TRUE), not null
+#  astra                                      :boolean          default(FALSE), not null
 #  bank_client                                :string
 #  billpay_ach                                :boolean          default(FALSE), not null
 #  billpay_auto                               :boolean          default(FALSE)
@@ -14,6 +15,8 @@
 #  generate_statements                        :boolean
 #  min_day_ach_credit_limit                   :integer
 #  min_day_ach_debit_limit                    :integer
+#  min_day_astra_ach_credit_limit             :integer          default(100000), not null
+#  min_day_astra_ach_debit_limit              :integer          default(100000), not null
 #  min_day_automation_ach_credit_limit        :integer
 #  min_day_check_issue_limit                  :integer
 #  min_day_mrdc_limit                         :integer
@@ -23,6 +26,8 @@
 #  min_day_zeta_pay_limit                     :integer
 #  min_month_ach_credit_limit                 :integer
 #  min_month_ach_debit_limit                  :integer
+#  min_month_astra_ach_credit_limit           :integer          default(100000), not null
+#  min_month_astra_ach_debit_limit            :integer          default(100000), not null
 #  min_month_automation_ach_credit_limit      :integer
 #  min_month_check_issue_limit                :integer
 #  min_month_mrdc_limit                       :integer
@@ -30,6 +35,8 @@
 #  min_month_zeta_pay_limit                   :integer
 #  min_week_ach_credit_limit                  :integer
 #  min_week_ach_debit_limit                   :integer
+#  min_week_astra_ach_credit_limit            :integer          default(100000), not null
+#  min_week_astra_ach_debit_limit             :integer          default(100000), not null
 #  min_week_automation_ach_credit_limit       :integer
 #  min_week_check_issue_limit                 :integer
 #  min_week_mrdc_limit                        :integer
@@ -41,6 +48,8 @@
 #  postal_code                                :string
 #  standard_day_ach_credit_limit              :integer
 #  standard_day_ach_debit_limit               :integer
+#  standard_day_astra_ach_credit_limit        :integer          default(100000), not null
+#  standard_day_astra_ach_debit_limit         :integer          default(100000), not null
 #  standard_day_automation_ach_credit_limit   :integer
 #  standard_day_check_issue_limit             :integer
 #  standard_day_mrdc_limit                    :integer
@@ -50,6 +59,8 @@
 #  standard_day_zeta_pay_limit                :integer
 #  standard_month_ach_credit_limit            :integer
 #  standard_month_ach_debit_limit             :integer
+#  standard_month_astra_ach_credit_limit      :integer          default(100000), not null
+#  standard_month_astra_ach_debit_limit       :integer          default(100000), not null
 #  standard_month_automation_ach_credit_limit :integer
 #  standard_month_check_issue_limit           :integer
 #  standard_month_mrdc_limit                  :integer
@@ -57,6 +68,8 @@
 #  standard_month_zeta_pay_limit              :integer
 #  standard_week_ach_credit_limit             :integer
 #  standard_week_ach_debit_limit              :integer
+#  standard_week_astra_ach_credit_limit       :integer          default(100000), not null
+#  standard_week_astra_ach_debit_limit        :integer          default(100000), not null
 #  standard_week_automation_ach_credit_limit  :integer
 #  standard_week_check_issue_limit            :integer
 #  standard_week_mrdc_limit                   :integer
@@ -78,6 +91,7 @@
 #  index_banks_on_bank_client  (bank_client) UNIQUE
 #
 class Bank < ApplicationRecord
+  ASTRA_FEATURE = 'astra'
   BILLPAY_ACH_FEATURE = 'billpay_ach'
   BILLPAY_AUTO_FEATURE = 'billpay_auto'
   CHECK_ISSUE_FEATURE = 'check_issue'
@@ -88,6 +102,7 @@ class Bank < ApplicationRecord
 
   FEATURES =
     [
+      ASTRA_FEATURE,
       BILLPAY_ACH_FEATURE,
       BILLPAY_AUTO_FEATURE,
       CHECK_ISSUE_FEATURE,

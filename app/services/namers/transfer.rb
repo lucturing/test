@@ -53,6 +53,8 @@ module Namers
         Namers::Transfers::Wire
       when ::Transfer::ZETA_ACH_KEY
         Namers::Transfers::ZetaAch
+      when ::Transfer::ASTRA_KEY
+        Namers::Transfers::Astra
       when ::Transfer::ZETA_BOOK_KEY
         Namers::Transfers::InternalBook
       end
@@ -89,7 +91,11 @@ module Namers
           "from #{from_name} to #{to_name}"
         end
 
-      "#{creator_name}#{frequency} #{xfer_type} #{source_or_destination}"
+      if source.astra?
+        "#{creator_name}#{frequency} instant transfer #{source_or_destination}"
+      else
+        "#{creator_name}#{frequency} #{xfer_type} #{source_or_destination}"
+      end
     end
 
     def recurring_transfer_frequency

@@ -39,10 +39,11 @@ module Transfers
     end
 
     def handle_processed
-      return unless status != 'sent'
       if upstream_cancelation_response.success?
         transfer.update(base_cancel_args)
       else
+        # dont have sentry capture failed attempts to cancel a sent
+        return unless status != 'sent'
         Raven.capture_message(
           "Transfer ##{transfer.id} could not be canceled",
           extra: {

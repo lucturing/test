@@ -37,6 +37,7 @@ describe Subscriptions::FundingOptions do
         expect(subject.subscribe(account_id: account.id)).to eq OpenStruct.new(
              accounts: [],
              counterparties: [],
+             astra_counterparties: [],
              goals: [],
              teams: [],
              errors: [
@@ -72,6 +73,7 @@ describe Subscriptions::FundingOptions do
         expect(subject.update(account_id: account.id)).to eq OpenStruct.new(
              accounts: [],
              counterparties: [],
+             astra_counterparties: [],
              goals: [],
              teams: [],
              errors: [
@@ -90,6 +92,9 @@ describe Subscriptions::FundingOptions do
             id
           }
           counterparties {
+            id
+          }
+          astraCounterparties {
             id
           }
           goals {
@@ -135,6 +140,7 @@ describe Subscriptions::FundingOptions do
                  { 'id' => counterparty.id.to_s },
                  { 'id' => other_counterparty.id.to_s }
                ],
+               'astraCounterparties' => [],
                'teams' => [
                  {
                    'id' => account.team.id.to_s,
