@@ -13,7 +13,7 @@ module Astra
       end
 
       def process
-        if cancel_tp_upstream?
+        if canceled_upstream?
           @canceler =
             Transfers::Canceler.new(
               transfer: transfer,
@@ -30,7 +30,7 @@ module Astra
         end
       end
 
-      def cancel_tp_upstream?
+      def canceled_upstream?
         astra_transfer.status.in? AstraTransfer::CANCELLATION_STATUSES
       end
     end
