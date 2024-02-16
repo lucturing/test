@@ -11,9 +11,9 @@ module Admins
             :automation_rules,
             automation_instances: [
               :automation_disbursements,
-              tran: :applied_rules
-            ],
-            automation_disbursements: %i[target transfer zeta_payee]
+              tran: :applied_rules,
+              automation_disbursements: %i[transfer zeta_payee]
+            ]
           )
           .first
     end
