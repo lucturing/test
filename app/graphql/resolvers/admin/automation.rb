@@ -8,8 +8,6 @@ module Resolvers
       def resolve(id:)
         return nil unless current_admin
 
-        automation = ::Automation.find_by(id: id)
-
         AdminLog.create(
           action: 'Resolvers::Admin::Automation',
           params: {
@@ -20,7 +18,7 @@ module Resolvers
           browser: context.dig(:log_params, :browser)
         )
 
-        automation
+        Admins::AutomationPresenter.new(automation_id: id)
       end
     end
   end
