@@ -7,6 +7,7 @@ module Admins
              :owner,
              :creator,
              :schedule_editable?,
+             :next_predicted_date,
              to: :automation
 
     def initialize(automation:)

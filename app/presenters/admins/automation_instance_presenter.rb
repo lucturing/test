@@ -28,7 +28,7 @@ module Admins
     end
 
     def disbursements
-      automation_disbursements.map do |disbursement|
+      automation_instance.automation_disbursements.map do |disbursement|
         AutomationDisbursementPresenter.new(
           automation_disbursement: disbursement
         )
