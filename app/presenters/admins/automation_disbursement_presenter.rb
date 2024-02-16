@@ -4,7 +4,6 @@ module Admins
 
     def initialize(automation_disbursement:)
       @automation_disbursement = automation_disbursement
-
       singleton =
         class << self
           self

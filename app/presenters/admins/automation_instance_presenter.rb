@@ -52,7 +52,7 @@ module Admins
 
     def results
       automation_instance
-        .results
+        .automation_disbursements
         .compact
         .map do |result|
           AutomationDisbursementPresenter.new(automation_disbursement: result)
