@@ -2,6 +2,8 @@ module Admins
   class AutomationInstancePresenter
     attr_reader :automation_instance
 
+    delegate :manually_processed?, to: :automation_instance
+
     def initialize(automation_instance:)
       @automation_instance = automation_instance
       singleton =

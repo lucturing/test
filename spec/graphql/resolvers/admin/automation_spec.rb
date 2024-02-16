@@ -72,6 +72,10 @@ describe Resolvers::Admin::Automation do
               id
             }
           }
+          active
+          automationType
+          ownerName
+          scheduleEditable
         }
       }
     GRAPHQL
@@ -119,7 +123,11 @@ describe Resolvers::Admin::Automation do
                 'id' => automation_instance.id.to_s,
                 'results' => []
               }
-            ]
+            ],
+            'active' => true,
+            'automationType' => 'Paycheck',
+            'ownerName' => nil,
+            'scheduleEditable' => true
           }
         )
       )

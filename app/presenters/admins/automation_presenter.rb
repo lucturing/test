@@ -2,7 +2,11 @@ module Admins
   class AutomationPresenter
     attr_reader :automation
 
-    delegate :derived_schedule_dates, to: :automation
+    delegate :derived_schedule_dates,
+             :active?,
+             :owner,
+             :schedule_editable?,
+             to: :automation
 
     def initialize(automation:)
       @automation = automation
