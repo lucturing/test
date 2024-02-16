@@ -39,9 +39,6 @@ module Types
           description: 'DEPRECATED'
 
     field :automation_instances, [Types::AutomationInstanceType], null: true
-    def automation_instances
-      object.automation_instances.order(process_on: :desc).first(5)
-    end
 
     field :payday_instances,
           [Types::AutomationInstanceType],

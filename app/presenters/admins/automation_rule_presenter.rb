@@ -4,15 +4,24 @@ module Admins
 
     def initialize(automation_rule:)
       @automation_rule = automation_rule
+      singleton =
+        class << self
+          self
+        end
+      automation_rule.attributes.each do |key, value|
+        singleton.send(:define_method, key) { automation_rule.send(key) }
+      end
     end
 
-    def method_missing(meth, *args)
-      automation_rule.send(meth, *args)
+    def [](key)
+      automation_rule.send(key)
     end
 
     def disbursements
       automation_rule.automation_disbursements.map do |disbursement|
-        AutomationDisbursementPresenter.new(automation_instance: disbursement)
+        AutomationDisbursementPresenter.new(
+          automation_disbursement: disbursement
+        )
       end
     end
   end

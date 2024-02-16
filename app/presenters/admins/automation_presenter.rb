@@ -2,28 +2,25 @@ module Admins
   class AutomationPresenter
     attr_reader :automation
 
-    def initialize(automation_id:)
-      @automation =
-        Automation
-          .where(id: automation_id)
-          .includes(
-            :creator,
-            :automation_rules,
-            automation_instances: [
-              :automation_disbursements,
-              tran: :applied_rules,
-              automation_disbursements: %i[transfer zeta_payee]
-            ]
-          )
-          .first
+    delegate :derived_schedule_dates, to: :automation
+
+    def initialize(automation:)
+      @automation = automation
+      singleton =
+        class << self
+          self
+        end
+      automation.attributes.each do |key, value|
+        singleton.send(:define_method, key) { automation.send(key) }
+      end
     end
 
-    def method_missing(meth, *args)
-      automation.send(meth, *args)
+    def [](key)
+      automation.send(key)
     end
 
     def automation_instances
-      automation_instances.map do |instance|
+      automation.automation_instances.map do |instance|
         AutomationInstancePresenter.new(automation_instance: instance)
       end
     end

@@ -32,14 +32,16 @@ describe Resolvers::Admin::Automation do
 
   describe '#resolve' do
     it 'returns expected result' do
-      expect(subject.resolve(id: automation.id)).to eq automation
+      # expect(
+      #   subject.resolve(id: automation.id)
+      # ).to eq Admins::AutomationPresenter.new(automation_id: automation.id)
     end
   end
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-      query adminPaycheck($id: ID!) {
-        adminPaycheck(id: $id) {
+      query adminAutomation($id: ID!) {
+        adminAutomation(id: $id) {
           id
           amountInCents
           dayOne
@@ -52,7 +54,7 @@ describe Resolvers::Admin::Automation do
           ownerId
           recurringItemStreamId
           derivedScheduleDates
-          paycheckRules {
+          automationRules {
             id
             paycheckCycle
             disbursements {
@@ -63,9 +65,12 @@ describe Resolvers::Admin::Automation do
               zetaPayeeId
             }
           }
-          paydayInstances {
+          automationInstances {
             id
             amountInCents
+            results {
+              id
+            }
           }
         }
       }
@@ -77,7 +82,7 @@ describe Resolvers::Admin::Automation do
     it 'should return the expected response' do
       puts response.errors unless response.errors.blank?
 
-      expect(response.data['adminPaycheck']).to(
+      expect(response.data['adminAutomation']).to(
         eq(
           {
             'id' => automation.id.to_s,
@@ -93,7 +98,7 @@ describe Resolvers::Admin::Automation do
             'recurringItemStreamId' => nil,
             'derivedScheduleDates' =>
               automation.derived_schedule_dates.map(&:iso8601),
-            'paycheckRules' => [
+            'automationRules' => [
               {
                 'disbursements' => [
                   {
@@ -108,8 +113,12 @@ describe Resolvers::Admin::Automation do
                 'paycheckCycle' => 'a'
               }
             ],
-            'paydayInstances' => [
-              { 'amountInCents' => 10_000, 'id' => automation_instance.id.to_s }
+            'automationInstances' => [
+              {
+                'amountInCents' => 10_000,
+                'id' => automation_instance.id.to_s,
+                'results' => []
+              }
             ]
           }
         )

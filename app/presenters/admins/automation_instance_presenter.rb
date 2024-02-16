@@ -4,10 +4,17 @@ module Admins
 
     def initialize(automation_instance:)
       @automation_instance = automation_instance
+      singleton =
+        class << self
+          self
+        end
+      automation_instance.attributes.each do |key, value|
+        singleton.send(:define_method, key) { automation_instance.send(key) }
+      end
     end
 
-    def method_missing(meth, *args)
-      automation_instance.send(meth, *args)
+    def [](key)
+      automation_instance.send(key)
     end
 
     def id

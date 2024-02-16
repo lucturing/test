@@ -18,7 +18,21 @@ module Resolvers
           browser: context.dig(:log_params, :browser)
         )
 
-        Admins::AutomationPresenter.new(automation_id: id)
+        Admins::AutomationPresenter.new(
+          automation:
+            ::Automation
+              .where(id: id)
+              .includes(
+                :creator,
+                :automation_rules,
+                automation_instances: [
+                  :automation_disbursements,
+                  tran: :applied_rules,
+                  automation_disbursements: %i[transfer zeta_payee]
+                ]
+              )
+              .first
+        )
       end
     end
   end

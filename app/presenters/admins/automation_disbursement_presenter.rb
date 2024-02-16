@@ -4,10 +4,20 @@ module Admins
 
     def initialize(automation_disbursement:)
       @automation_disbursement = automation_disbursement
+
+      singleton =
+        class << self
+          self
+        end
+      automation_disbursement.attributes.each do |key, value|
+        singleton.send(:define_method, key) do
+          automation_disbursement.send(key)
+        end
+      end
     end
 
-    def method_missing(meth, *args)
-      automation_disbursement.send(meth, *args)
+    def [](key)
+      automation_disbursement.send(key)
     end
 
     def id
