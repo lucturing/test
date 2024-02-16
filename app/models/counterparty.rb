@@ -380,7 +380,8 @@ class Counterparty < ApplicationRecord
     saved_change_to_created_at? || saved_change_to_last_available_balance? ||
       saved_change_to_last_current_balance? || saved_change_to_deleted_at? ||
       saved_change_to_name? || saved_change_to_plaid_institution_name? ||
-      saved_change_to_risk_score? || saved_change_to_astra_status?
+      saved_change_to_risk_score? || saved_change_to_astra_status? ||
+      saved_change_to_linked?
   end
 
   def update_funding_options
