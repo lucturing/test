@@ -30,6 +30,8 @@ module Admins
     def disbursements
       automation_instance
         .automation_disbursements
+        .order(process_on: :desc)
+        .first(5)
         .compact
         .map do |disbursement|
           AutomationDisbursementPresenter.new(
@@ -53,6 +55,8 @@ module Admins
     def results
       automation_instance
         .automation_disbursements
+        .order(process_on: :desc)
+        .first(5)
         .compact
         .map do |result|
           AutomationDisbursementPresenter.new(automation_disbursement: result)
