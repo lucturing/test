@@ -1,8 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Astra::Cards::Creator, :include_vault_client do
-  let!(:user) { create :user, :with_partner, :with_account }
-  let(:account) { user.accounts.first }
+  let!(:user) { create :user, :with_profile }
 
   subject { described_class.new(user: user, **args) }
 
@@ -28,6 +27,18 @@ RSpec.describe Astra::Cards::Creator, :include_vault_client do
       expect(result).to be_persisted
     end
 
-    pending 'errors and verification of created counterparty'
+    describe 'errors and verification of created counterparty' do
+      context 'when CVV is missing' do
+        let(:args) { super().except(:tokenized_card_security_code) }
+
+        it 'returns an error' do
+          subject.process
+          expect(subject.errors).to include(
+            field: :card_security_code,
+            error: 'Card security code is required'
+          )
+        end
+      end
+    end
   end
 end

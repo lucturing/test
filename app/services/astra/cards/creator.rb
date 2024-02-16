@@ -31,7 +31,10 @@ module Astra
         card_data.to_h.each do |k, v|
           next if k.to_s == 'street_line_2'
           if v.nil? || v.to_s.empty?
-            @errors << { field: k, error: 'is required' }
+            @errors << {
+              field: k,
+              error: "#{k.to_s.humanize.capitalize} is required"
+            }
           end
         end
       end
