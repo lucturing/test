@@ -6,7 +6,7 @@ module Admins
       @automation =
         Automation
           .where(id: automation_id)
-          .joins(
+          .includes(
             :creator,
             :automation_rules,
             automation_instances: [
