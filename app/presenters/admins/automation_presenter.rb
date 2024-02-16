@@ -26,13 +26,9 @@ module Admins
     end
 
     def automation_instances
-      automation
-        .automation_instances
-        .order(process_on: :desc)
-        .first(5)
-        .map do |instance|
-          AutomationInstancePresenter.new(automation_instance: instance)
-        end
+      automation.automation_instances.map do |instance|
+        AutomationInstancePresenter.new(automation_instance: instance)
+      end
     end
 
     def automation_rules
