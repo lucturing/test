@@ -5,6 +5,7 @@ module Admins
     delegate :derived_schedule_dates,
              :active?,
              :owner,
+             :creator,
              :schedule_editable?,
              to: :automation
 
