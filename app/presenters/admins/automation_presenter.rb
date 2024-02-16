@@ -36,11 +36,9 @@ module Admins
     end
 
     def automation_rules
-      automation
-        .automation_rules
-        .order(process_on: :desc)
-        .first(5)
-        .map { |rule| AutomationRulePresenter.new(automation_rule: rule) }
+      automation.automation_rules.map do |rule|
+        AutomationRulePresenter.new(automation_rule: rule)
+      end
     end
   end
 end
