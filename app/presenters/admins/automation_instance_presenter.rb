@@ -28,11 +28,14 @@ module Admins
     end
 
     def disbursements
-      automation_instance.automation_disbursements.map do |disbursement|
-        AutomationDisbursementPresenter.new(
-          automation_disbursement: disbursement
-        )
-      end
+      automation_instance
+        .automation_disbursements
+        .compact
+        .map do |disbursement|
+          AutomationDisbursementPresenter.new(
+            automation_disbursement: disbursement
+          )
+        end
     end
 
     def automation
@@ -48,9 +51,12 @@ module Admins
     end
 
     def results
-      automation_instance.results.map do |result|
-        AutomationDisbursementPresenter.new(automation_disbursement: result)
-      end
+      automation_instance
+        .results
+        .compact
+        .map do |result|
+          AutomationDisbursementPresenter.new(automation_disbursement: result)
+        end
     end
 
     def tran
