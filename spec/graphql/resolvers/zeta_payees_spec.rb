@@ -16,6 +16,13 @@ describe Resolvers::ZetaPayees do
     end
   end
 
+  let!(:zeta_pay_account_1) do
+    create(:account, owners: [other_user], zeta_pay_eligible: true)
+  end
+  let!(:zeta_pay_account_2) do
+    create(:account, owners: [user_with_private_tag], zeta_pay_eligible: true)
+  end
+
   describe '#resolve' do
     context 'without an authenticated user' do
       it 'returns an empty response' do
@@ -55,6 +62,7 @@ describe Resolvers::ZetaPayees do
             name
             firstName
             lastName
+            zetaPayAccountId
             zetaTag
           } 
         }
@@ -74,6 +82,7 @@ describe Resolvers::ZetaPayees do
           name: other_user.name,
           firstName: other_user.first_name,
           lastName: other_user.last_name,
+          zetaPayAccountId: zeta_pay_account_1.id.to_s,
           zetaTag: 'SomeGuy99'
         }.stringify_keys
       )
