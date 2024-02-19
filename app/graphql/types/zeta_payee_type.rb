@@ -9,5 +9,9 @@ module Types
     def avatar
       object&.profile&.avatar
     end
+    field :zeta_tag, String, null: true
+    def zeta_tag
+      object&.zeta_tags.active&.name
+    end
   end
 end
