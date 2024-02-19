@@ -53,6 +53,134 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
   end
 
   describe '#matching_instances' do
+    describe 'processing guard clauses' do
+      let(:name) { 'Meeple morp LLC' }
+      let(:automation) do
+        create(
+          :automation,
+          :with_tran,
+          name: name,
+          account: account,
+          amount_in_cents: 1000_00,
+          disbursement_strategy: strategy
+        )
+      end
+
+      let(:bill) do
+        create(
+          :bill,
+          :manual,
+          account: account,
+          amount_in_cents: 10_00,
+          frequency: 'weekly',
+          day_one: (today + 2.days).wday
+        )
+      end
+      let(:automation_rule) do
+        create(:automation_rule, automation: automation).tap do |pr|
+          pr.automation_disbursements.create(
+            target: bill.bill_reserve,
+            amount_in_cents: 1000_00
+          )
+        end
+      end
+
+      # Choosing a random business day to avoid schedule-based flappers
+      let(:today) { Date.parse('2024-02-20') }
+      before { Timecop.freeze(today) }
+      after { Timecop.return }
+
+      context 'for a lunchlady disbursement strategy' do
+        let(:strategy) { Automation::LUNCH_LADY }
+
+        context 'if the TX amount is >= 90% of what the lunchlady wants to disburse' do
+          let(:tx) do
+            create(
+              :tran,
+              occurred_at: today,
+              amount_in_cents: 90_00, # only 20_00 needed for single bill
+              direct_deposit: true,
+              account: account,
+              name: name
+            )
+          end
+
+          it 'returns the matching instance' do
+            expect(subject.matching_instances).to eq [automation_instance]
+          end
+
+          context 'but the lunchlady has earmarked a larger amount than the estimated amount for disbursement' do
+            let(:tx) do
+              create(
+                :tran,
+                occurred_at: today,
+                amount_in_cents: 900_00, # 6000_00 needed for single bill, but still 90% of expected deposit
+                direct_deposit: true,
+                account: account,
+                name: name
+              )
+            end
+            let(:bill) do
+              create(
+                :bill,
+                :manual,
+                account: account,
+                amount_in_cents: 3000_00,
+                frequency: 'weekly',
+                day_one: (today + 2.days).wday
+              )
+            end
+
+            it 'returns the matching instance' do
+              expect(subject.matching_instances).to eq [automation_instance]
+            end
+          end
+        end
+
+        context 'if the TX amount would not be enough for 90% of what the lunchlady wants to disburse' do
+          let(:tx) do
+            create(
+              :tran,
+              occurred_at: today,
+              amount_in_cents: 17_00, # 20_00 needed for single bill
+              direct_deposit: true,
+              account: account,
+              name: name
+            )
+          end
+          it 'does not return the matching instance' do
+            expect(subject.matching_instances).to eq []
+          end
+        end
+      end
+
+      context 'for a user-defined disbursement strategy' do
+        let(:strategy) { Automation::USER_DEFINED }
+
+        context 'if the TX amount is >= 90% of what the user wants to disburse' do
+          it 'returns the matching instance' do
+            expect(subject.matching_instances).to eq [automation_instance]
+          end
+        end
+
+        context 'if the TX amount is less than 90% of what the user wants to disburse' do
+          let(:tx) do
+            create(
+              :tran,
+              occurred_at: today,
+              amount_in_cents: 800_00,
+              direct_deposit: true,
+              account: account,
+              name: name
+            )
+          end
+          it 'does not return the matching instance' do
+            expect(subject.matching_instances).to eq []
+          end
+        end
+      end
+    end
+
     context 'for an automation disbursement' do
       let(:name) { 'Bobs ur uncle' }
 
