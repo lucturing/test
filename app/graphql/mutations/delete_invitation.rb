@@ -34,7 +34,7 @@ module Mutations
       end
 
       if invitation.update(deleted_at: Time.current, deleter: current_user)
-        return OpenStruct.new(ok: true, error: [])
+        return OpenStruct.new(ok: true, errors: [])
       else
         return OpenStruct.new(ok: false, errors: [model_errors(invitation)])
       end
