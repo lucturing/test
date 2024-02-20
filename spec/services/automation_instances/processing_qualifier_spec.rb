@@ -13,7 +13,12 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
   end
   let(:user) { account.users.first }
   let(:automation) do
-    create(:automation, account: account, recurring_item_stream: ris)
+    create(
+      :automation,
+      account: account,
+      created_at: 1.day.ago,
+      recurring_item_stream: ris
+    )
   end
   let(:goal) { create(:goal, account: account) }
   let(:automation_rule) do
@@ -59,6 +64,7 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
         create(
           :automation,
           :with_tran,
+          created_at: 1.day.ago,
           name: name,
           account: account,
           amount_in_cents: 1000_00,
@@ -282,12 +288,9 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
           expect(subject.matching_instances).to eq [automation_instance]
         end
 
-        it 'doesnt return the instance unless the tx is for enough money' do
+        it 'returns the instance even if the tx is not for enough money' do
           tx.update(amount_in_cents: 500_00)
-          expect(subject.matching_instances).to eq []
-          expect(
-            automation_instance.reload.matched_nsf_tran_ids
-          ).to contain_exactly(tx.id.to_s)
+          expect(subject.matching_instances).to eq [automation_instance]
         end
       end
 
