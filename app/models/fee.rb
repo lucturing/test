@@ -25,6 +25,13 @@ class Fee
   SUBSCRIPTION_INVOICE_FEE_KEY = 'premium_fee'
   SUBSCRIPTION_INVOICE_FEE_RETURN_KEY = 'premium_fee_return'
 
+  # These fees will have TXes assigned to the user as the TX owner
+  USER_ATTRIBUTABLE_FEES = [
+    CARD_REPLACEMENT_KEY,
+    CHECK_ISSUE_KEY,
+    WIRE_KEY
+  ].freeze
+
   FEES = {
     # Service Fees
     astra_ach_credit_fee_percent: 0.0175,
