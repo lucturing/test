@@ -135,7 +135,10 @@ module Mutations
         end
 
         # User not involved with fraudulent accounts.
-        if existing_user.accounts.select { |a| a.involved_in_fraud? }.present?
+        if existing_user
+             .accounts
+             .select { |a| a.involved_in_fraud? || a.locked? }
+             .present?
           return(
             errors(
               'email',
