@@ -101,7 +101,11 @@ module AutomationInstances
               count += 1
               next_automation_on =
                 if next_automation_on
-                  automation.schedule_calc.date_after(date: next_automation_on)
+                  with_settlement_buffer(
+                    automation.schedule_calc.date_after(
+                      date: next_automation_on
+                    )
+                  )
                 else
                   next_automation_date
                 end
@@ -136,14 +140,26 @@ module AutomationInstances
 
       def next_automation_date
         @next_automation_date ||=
-          automation_instance.automation.schedule_calc.date_after(
-            date: automation_instance.process_on
+          with_settlement_buffer(
+            automation_instance.automation.schedule_calc.date_after(
+              date: automation_instance.process_on
+            )
           )
       end
 
       def automations_before_next_due_date
         bill_and_automation_counts.automations_until_next_bill +
           incoming_lunchlady_automation_counts.sum
+      end
+
+      def with_settlement_buffer(date)
+        if automation.source.is_a?(::RecurringTransfer) &&
+             automation.source.ach_pull?
+          BankingDaysFrom.new(from: date, days_to_add: 2, historical: true)
+            .calculate
+        else
+          date
+        end
       end
     end
   end
