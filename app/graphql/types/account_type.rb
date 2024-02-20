@@ -205,6 +205,7 @@ module Types
       context.scoped_set!(:current_account, @object)
       @object.users
     end
+    field :owners, [Types::UserType], null: true, description: 'Account owners'
 
     field :balances, Types::AccountBalancesType, null: true
     def balances

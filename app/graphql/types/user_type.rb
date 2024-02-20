@@ -104,6 +104,7 @@ module Types
             'true/false as to if all the accounts a user has access to are closed'
 
     field :invitations, [Types::InvitationType], null: true
+    field :additional_owner_invitations, [Types::InvitationType], null: true
     field :last_name, String, null: true
     field :onboarding_status,
           String,

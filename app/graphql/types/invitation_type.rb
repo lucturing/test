@@ -27,5 +27,10 @@ module Types
           GraphQL::Types::ISO8601Date,
           null: true,
           method: :expires_at
+    field :account,
+          Types::HouseholdAccountType,
+          null: true,
+          description:
+            'The account this invitation would add the user to (additional owners)'
   end
 end
