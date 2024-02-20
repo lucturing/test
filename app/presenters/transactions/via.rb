@@ -77,7 +77,7 @@ module Transactions
         end
       elsif transfer.astra?
         if transfer.recurring_transfer_id.present?
-          "See #{transfer.frequency} transfer"
+          "See #{transfer.frequency} ⚡️ transfer"
         else
           # no recurring transfer means its an instant.
           'See one-time ⚡️ transfer'
