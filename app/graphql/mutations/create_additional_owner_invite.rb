@@ -168,6 +168,22 @@ module Mutations
         end
       end
 
+      dupe_invitation =
+        Invitation.find_by(account: account, email: normalized_email) ||
+          Invitation.find_by(
+            account: account,
+            phone_number: normalized_phone_number
+          )
+
+      if dupe_invitation
+        return(
+          errors(
+            'email',
+            'Sorry, this looks like a duplicate invitation. Please check the info and try again.'
+          )
+        )
+      end
+
       begin
         IdempotencyKey.create!(key: idempotency_key, user: current_user)
       rescue ActiveRecord::RecordNotUnique
