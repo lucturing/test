@@ -70,6 +70,10 @@ module Types
         Card.none
       end
     end
+    field :ssn_editable,
+          Boolean,
+          null: true,
+          description: 'If this user is allowed to change their SSN'
 
     # DEPRECATED
     field :fbo_pending_migration,

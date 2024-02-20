@@ -875,4 +875,8 @@ class User < ApplicationRecord
     response = Heimdall::User.update(id: identity_id, data: { password: pwd })
     response.data&.id.present?
   end
+
+  def ssn_editable?
+    !accounts.present?
+  end
 end
