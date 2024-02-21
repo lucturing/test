@@ -271,7 +271,7 @@ module Automations
     end
 
     def record_system_log
-      SystemLog.new(
+      SystemLog.create(
         event:
           "automation.create_#{replacing_automation? ? 'replacement' : 'new'}",
         message: 'Automation created.',

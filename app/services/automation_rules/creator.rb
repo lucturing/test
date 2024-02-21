@@ -178,7 +178,7 @@ module AutomationRules
     end
 
     def record_system_log
-      SystemLog.new(
+      SystemLog.create(
         event:
           "automation_rule.#{old_automation.present? ? 'replacement' : 'new'}",
         message: 'Automation rule created.',
