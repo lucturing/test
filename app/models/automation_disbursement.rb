@@ -52,15 +52,44 @@ class AutomationDisbursement < ApplicationRecord
   after_destroy :update_predictions
 
   def expected_or_processed_amount_in_cents
-    if source_type == AutomationInstance.name
+    if source_type == AutomationRule.name
+      lunchlady_estimated_amount_in_cents || amount_in_cents
+    elsif source_type == AutomationInstance.name
       if source.processed_at?
         realized_amount_in_cents || amount_in_cents
       else
-        amount_in_cents
+        lunchlady_estimated_amount_in_cents || amount_in_cents
       end
     else
       amount_in_cents
     end
+  end
+
+  def lunchlady_estimated_amount_in_cents
+    @lunchlady_estimated_amount_in_cents ||=
+      if source.automation.lunchlady?
+        case disbursement_category
+        when AutomationDisbursement::BILL
+          recommendation =
+            AutomationInstances::DisbursementCalculators::BillRecommendation
+              .new(
+              bill: target.bill,
+              automation_instance:
+                if source.is_a?(AutomationInstance)
+                  source
+                else
+                  source.automation.automation_instances.pending.first
+                end,
+              available_amount: source.automation.amount_in_cents
+            )
+          recommendation.amount_in_cents
+        when AutomationDisbursement::GOAL, AutomationDisbursement::OTHER_ACCOUNT
+          allotted = amount_in_cents.clamp(0, source.automation.amount_in_cents)
+          allotted
+        end
+      else
+        nil
+      end
   end
 
   def sort_by_params(user: nil)
