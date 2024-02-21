@@ -46,7 +46,10 @@ module Invitations
 
     def process
       if user.persisted? && user.id != invitation.existing_user_id
-        @errors << { invitation: "Sorry, it doesn't look like your the user that matches this invitation." }
+        @errors << {
+          invitation:
+            "Sorry, it doesn't look like you're the user that matches this invitation."
+        }
         return false
       end
 
@@ -69,7 +72,8 @@ module Invitations
     end
 
     def record_device_token
-invitation.invitation.last_name = user.device_registrations.find_or_create_by(duuid: duuid)
+      if duuid.present?
+        dr = user.device_registrations.find_or_create_by(duuid: duuid)
 
         dr.update(
           platform: os_platform || dr.platform,
