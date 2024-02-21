@@ -55,6 +55,8 @@ module AutomationRules
       update_dependent_automations if old_automation.present?
 
       automation_rule.persisted?
+    ensure
+      record_system_log
     end
 
     def automation_rule
@@ -173,6 +175,20 @@ module AutomationRules
           end
         end
       end
+    end
+
+    def record_system_log
+      SystemLog.new(
+        event:
+          "automation_rule.#{old_automation.present? ? 'replacement' : 'new'}",
+        message: 'Automation rule created.',
+        source: automation,
+        data: {
+          creation_params: disbursements.map(&:to_h),
+          old_automation_id: old_automation&.id,
+          errors: errors
+        }
+      )
     end
   end
 end
