@@ -96,6 +96,8 @@ module Automations
       end
 
       automation.persisted?
+    ensure
+      record_system_log
     end
 
     def replacing_automation?
@@ -266,6 +268,20 @@ module Automations
           }
         )
       end
+    end
+
+    def record_system_log
+      SystemLog.create(
+        event:
+          "automation.create_#{replacing_automation? ? 'replacement' : 'new'}",
+        message: 'Automation created.',
+        source: automation,
+        data: {
+          creation_params: data.to_h,
+          old_automation_id: old_automation&.id,
+          errors: errors
+        }
+      )
     end
   end
 end

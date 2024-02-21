@@ -1,11 +1,12 @@
 module Automations
   class Editor
-    attr_reader :data, :automation, :errors
+    attr_reader :data, :automation, :errors, :initial_state
 
     def initialize(automation:, data:)
       @automation = automation
       @data = OpenStruct.new(data)
       @errors = []
+      @initial_state = automation.attributes
     end
 
     def process
@@ -89,6 +90,8 @@ module Automations
         SystemLog.create(source: automation, event: 'automation_deactivated')
       end
       automation
+    ensure
+      record_system_log
     end
 
     def schedule_will_change?
@@ -117,6 +120,19 @@ module Automations
           @errors << { field: 'amount_in_cents', error: e[:amount_in_cents] }
         end
       end
+    end
+
+    def record_system_log
+      SystemLog.create(
+        event: 'automation.edit',
+        message: 'Automation edit attempted.',
+        source: automation,
+        data: {
+          update_params: data.to_h,
+          previous_state: initial_state.to_h,
+          errors: errors
+        }
+      )
     end
   end
 end

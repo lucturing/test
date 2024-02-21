@@ -19,6 +19,8 @@ module Automations
       automation.recurring_item_stream&.unpromote!
       automation.automation_instances.upcoming.map(&:run_predictions)
       automation.deleted?
+    ensure
+      record_system_log
     end
 
     def archive_rules
@@ -49,6 +51,18 @@ module Automations
         Automations::Destroyer.new(automation: child_automation, editor: editor)
           .process
       end
+    end
+
+    def record_system_log
+      SystemLog.create(
+        event: 'automation.destroy',
+        message: 'Automation deleted.',
+        source: automation,
+        data: {
+          editor_id: editor&.id,
+          replacement_automation_id: replacement_automation&.id
+        }
+      )
     end
   end
 end
