@@ -6,6 +6,7 @@ module Mutations
 
     field :errors, [Types::ErrorType], null: true
     field :ok, Boolean, null: false
+    field :existing_user, Boolean, null: false
 
     def resolve(claim_token:)
       invitation = Invitation.find_by(claim_token: claim_token)
@@ -13,13 +14,10 @@ module Mutations
         return(
           OpenStruct.new(
             ok: false,
-            errors: [error_response('claim_token', 'does not exist')]
+            errors: [error_response('claim_token', 'does not exist')],
+            existing_user: false
           )
         )
-      end
-
-      unless invitation.claim_started_at
-        invitation.update(claim_started_at: Time.current)
       end
 
       validator = Invitations::ClaimValidator.new(invitation: invitation)
@@ -27,7 +25,8 @@ module Mutations
         return(
           OpenStruct.new(
             ok: false,
-            errors: validator.errors.map { |k, v| error_response(k, v) }
+            errors: validator.errors.map { |k, v| error_response(k, v) },
+            existing_user: false
           )
         )
       end
@@ -42,16 +41,20 @@ module Mutations
                 'user_requires_mobile',
                 'It looks like you already have a Zeta account. Please go to your mobile app to continue.'
               )
-            ]
+            ],
+            existing_user: true
           )
         )
       end
 
       invitation.roll_verification_code
-
       invitation.deliver_sms
 
-      OpenStruct.new(ok: true, errors: [])
+      OpenStruct.new(
+        ok: true,
+        errors: [],
+        existing_user: invitation.existing_user.present?
+      )
     end
   end
 end

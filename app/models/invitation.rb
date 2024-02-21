@@ -7,6 +7,7 @@
 #  claim_started_at  :datetime
 #  claim_token       :string           not null
 #  claimed_at        :datetime
+#  declined_at       :datetime
 #  deleted_at        :datetime
 #  deleter_type      :string
 #  delivered_at      :datetime
@@ -14,6 +15,7 @@
 #  expired_at        :datetime
 #  expires_at        :datetime
 #  first_name        :string
+#  full_claimed_at   :datetime
 #  invitation_type   :string           default("new_account"), not null
 #  last_name         :string
 #  phone_number      :string           not null
@@ -22,6 +24,7 @@
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
 #  account_id        :integer
+#  claimed_user_id   :integer
 #  deleter_id        :bigint
 #  existing_user_id  :integer
 #  sender_id         :integer          not null
@@ -30,6 +33,7 @@
 #
 #  index_invitations_on_account_id        (account_id)
 #  index_invitations_on_claim_token       (claim_token) UNIQUE
+#  index_invitations_on_claimed_user_id   (claimed_user_id)
 #  index_invitations_on_deleted_at        (deleted_at)
 #  index_invitations_on_email             (email)
 #  index_invitations_on_existing_user_id  (existing_user_id)
@@ -45,7 +49,7 @@ class Invitation < ApplicationRecord
   belongs_to :sender, class_name: 'User'
   belongs_to :account, optional: true
   belongs_to :deleter, polymorphic: true, optional: true
-  belongs_to :existing_user, optional: true
+  belongs_to :existing_user, optional: true, class_name: User.name
 
   before_create :set_default_values
   before_save :normalize_phone_number
@@ -55,11 +59,13 @@ class Invitation < ApplicationRecord
   scope :unclaimed, -> { where(claimed_at: nil) }
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :not_expired, -> { where(expired_at: nil) }
+  scope :not_full_claimed, -> { where(full_claimed_at: nil) }
   scope :expirable,
         -> {
           unclaimed.not_expired.where('expires_at < ?', Time.current.end_of_day)
         }
   scope :claim_eligible, -> { unclaimed.not_deleted.not_expired }
+  scope :full_claim_eligible, -> { not_full_claimed.not_deleted.not_expired }
 
   def claimed?
     claimed_at.present?

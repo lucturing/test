@@ -70,6 +70,7 @@ class Types::MutationType < Types::BaseObject
   field :create_transfer, mutation: Mutations::CreateTransfer
   field :create_virtual_card, mutation: Mutations::CreateVirtualCard
   field :create_user, mutation: Mutations::CreateUser
+  field :decline_invitation, mutation: Mutations::DeclineInvitation
   field :delete_asset, mutation: Mutations::DeleteAsset
   field :delete_bill, mutation: Mutations::DeleteBill
   field :delete_bill_counterparty, mutation: Mutations::DeleteBillCounterparty

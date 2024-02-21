@@ -9,6 +9,7 @@ module Mutations
     argument :device_name, String, required: false
     argument :os_platform, String, required: false
 
+    field :invitation, Types::InvitationType, null: true
     field :auth_token, String, null: true
     field :user, Types::UserType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -30,21 +31,34 @@ module Mutations
             errors: [error_response('claim_token', 'does not exist')],
             user: nil,
             auth_token: nil,
-            temp_pass: nil
+            temp_pass: nil,
+            invitation: nil
           )
         )
       end
 
       claimer =
-        Invitations::Claimer.new(
-          invitation: invitation,
-          current_user: current_user,
-          verification_code: verification_code,
-          duuid: duuid,
-          request_ip: request_ip,
-          os_platform: os_platform,
-          device_name: device_name
-        )
+        if invitation.additional_owner?
+          Invitations::AdditionalOwnerClaimer.new(
+            invitation: invitation,
+            user: current_user,
+            verification_code: verification_code,
+            duuid: duuid,
+            request_ip: request_ip,
+            os_platform: os_platform,
+            device_name: device_name
+          )
+        else
+          Invitations::Claimer.new(
+            invitation: invitation,
+            current_user: current_user,
+            verification_code: verification_code,
+            duuid: duuid,
+            request_ip: request_ip,
+            os_platform: os_platform,
+            device_name: device_name
+          )
+        end
 
       claimer.process
 
@@ -53,19 +67,19 @@ module Mutations
           errors: [],
           user: claimer.user,
           auth_token: claimer.auth_token,
-          temp_pass: claimer.temp_pass
+          temp_pass: claimer.temp_pass,
+          invitation: invitation
         )
       else
         OpenStruct.new(
-          errors: [
-            error_response(
-              claimer.errors.first.keys.first,
-              claimer.errors.first.values.first
-            )
-          ],
+          errors:
+            claimer.errors.map do |e|
+              error_response(e.keys.first, e.values.first)
+            end,
           user: nil,
           auth_token: nil,
-          temp_pass: nil
+          temp_pass: nil,
+          invitation: nil
         )
       end
     end

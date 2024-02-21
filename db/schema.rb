@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_02_21_173812) do
+ActiveRecord::Schema[7.0].define(version: 2024_02_21_222815) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1861,8 +1861,12 @@ ActiveRecord::Schema[7.0].define(version: 2024_02_21_173812) do
     t.integer "existing_user_id"
     t.datetime "expired_at"
     t.datetime "claim_started_at"
+    t.datetime "declined_at"
+    t.integer "claimed_user_id"
+    t.datetime "full_claimed_at"
     t.index ["account_id"], name: "index_invitations_on_account_id"
     t.index ["claim_token"], name: "index_invitations_on_claim_token", unique: true
+    t.index ["claimed_user_id"], name: "index_invitations_on_claimed_user_id"
     t.index ["deleted_at"], name: "index_invitations_on_deleted_at"
     t.index ["email"], name: "index_invitations_on_email"
     t.index ["existing_user_id"], name: "index_invitations_on_existing_user_id"

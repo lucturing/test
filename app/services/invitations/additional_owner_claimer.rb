@@ -1,7 +1,7 @@
 module Invitations
   class AdditionalOwnerClaimer
     attr_reader :invitation,
-                :current_user,
+                :user,
                 :errors,
                 :verification_code,
                 :identity,
@@ -45,30 +45,32 @@ module Invitations
     end
 
     def process
-      if user.persisted? && user.id != invitation.existing_user_id
-        @errors << {
-          invitation:
-            "Sorry, it doesn't look like you're the user that matches this invitation."
-        }
-        return false
-      end
-
       validate_invitation
       return false if errors.present?
 
-      upsert_identity
-      unless identity.id
-        @errors << {
-          claim_token:
-            'Something went wrong. Please try again or contact us at support@askzeta.com.'
-        }
+      unless user.persisted?
+        upsert_identity
+        return false if errors.present?
       end
 
-      user.update(identity_id: identity.id)
+      invitation.update(
+        claim_started_at: Time.current,
+        claimed_user_id: user.id
+      )
 
-      claim_invitation
       record_device_token
-      track_analytics
+      AnalyticsEvent.create(
+        user: user,
+        name: 'additional-owner-invitation-claim-started',
+        data: {
+          invitation_id: invitation.id,
+          user_id: user.id,
+          os_platform: os_platform,
+          device_name: device_name,
+          duuid: duuid,
+          request_ip: request_ip
+        }
+      )
     end
 
     def record_device_token
@@ -82,57 +84,9 @@ module Invitations
       end
     end
 
-    def track_analytics
-      AnalyticsEvent.create(
-        user: user,
-        name: 'sign-up',
-        data: {
-          user_type: 'partner',
-          path: 'invite'
-        }
-      )
-      Analytics::Tracker.track_p2_claimed(user: user, ip_address: request_ip)
-    end
-
-    def claim_invitation
-      Relationship.create_couple(
-        user: sender,
-        partner: user,
-        status: sender.pending_relationship_status
-      )
-
-      partner_profile = user.onboarding_partner.profile
-      user.profile.update(
-        street_address_1: partner_profile.street_address_1,
-        street_address_2: partner_profile.street_address_2,
-        city: partner_profile.city,
-        state: partner_profile.state,
-        zipcode: partner_profile.zipcode,
-        date_of_birth: sender.pending_partner_date_of_birth,
-        mailing_street_address_1: partner_profile.mailing_street_address_1,
-        mailing_street_address_2: partner_profile.mailing_street_address_2,
-        mailing_city: partner_profile.mailing_city,
-        mailing_state: partner_profile.mailing_state,
-        mailing_zipcode: partner_profile.mailing_zipcode
-      )
-
-      sender.update(
-        pending_partner_first_name: nil,
-        pending_partner_last_name: nil,
-        pending_relationship_status: nil,
-        pending_partner_date_of_birth: nil
-      )
-      invitation.update(claimed_at: Time.current)
-    end
-
     def upsert_identity
-      return @identity if @identity
-      @identity =
-        if user.identity_id
-          Heimdall::User.find_by_id(user.identity_id)&.data
-        else
-          Heimdall::User.find_by_email(invitation.email)&.data
-        end
+      return false if user.identity_id
+      @identity = Heimdall::User.find_by_email(invitation.email)&.data
 
       unless identity.id
         response =
@@ -147,6 +101,15 @@ module Invitations
           )
         @identity = response&.data
       end
+
+      if identity.id
+        user.update(identity_id: identity.id)
+      else
+        @errors << {
+          identity:
+            'Something went wrong. Please try again or contact us at support@askzeta.com.'
+        }
+      end
     end
 
     def validator
@@ -154,16 +117,33 @@ module Invitations
     end
 
     def validate_invitation
+      if invitation.claimed_user_id
+        @errors << { invitation: 'This invitation has already been claimed.' }
+      end
+
+      if user.persisted? && invitation.existing_user_id &&
+           user.id != invitation.existing_user_id
+        @errors << {
+          invitation:
+            "Sorry, it doesn't look like you're the user that matches this invitation."
+        }
+        return false
+      end
+
       if validator.errors.present?
         @errors = validator.errors
         return false
       end
 
-      unless verification_code.to_s == invitation.verification_code.to_s
-        errors << {
-          verification_code: 'Sorry, your verification is not correct.'
-        }
-        return false
+      if invitation.existing_user_id != user.id
+        # if a logged in user is trying to claim an invitation with
+        # their user id on it, dont worry about the verification code.
+        unless verification_code.to_s == invitation.verification_code.to_s
+          errors << {
+            verification_code: 'Sorry, your verification is not correct.'
+          }
+          return false
+        end
       end
     end
   end

@@ -11,7 +11,7 @@ module Invitations
     end
 
     def check_errors
-      return if new_joint?
+      return if invitation.new_joint?
 
       if invitation.claimed?
         @errors << {
@@ -23,6 +23,13 @@ module Invitations
       end
 
       if account
+        if existing_user && account.user_ids.include?(existing_user.id)
+          @errors << {
+            user_already_joined:
+              "Sorry, looks like you've already joined this account."
+          }
+        end
+
         if account.locked?
           @errors << {
             account_locked:
@@ -80,26 +87,10 @@ module Invitations
       end
 
       if existing_user
-        if existing_user.accounts.detect(&:involved_in_fraud?)
-          @errors << {
-            invitation:
-              "Sorry, you can't currently join this account. Please contact your Concierge."
-          }
-        end
-
-        if existing_user.person_applications.denied.present?
-          @errors << {
-            invitation:
-              "Sorry, you can't currently join this account. Please contact your Concierge."
-          }
-        end
-
-        if account && account.user_ids.include?(existing_user.id)
-          @errors << {
-            user_already_joined:
-              "Sorry, looks like you've already joined this account."
-          }
-        end
+        FraudValidator
+          .new(user: existing_user)
+          .errors
+          .each { |error| @errors << error }
       end
     end
   end

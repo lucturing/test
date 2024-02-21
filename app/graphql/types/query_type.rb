@@ -29,6 +29,7 @@ class Types::QueryType < Types::BaseObject
   field :card, resolver: Resolvers::Card
   field :categories, resolver: Resolvers::Categories
   field :check_email_status, resolver: Resolvers::CheckEmailStatus
+  field :check_fraud, resolver: Resolvers::CheckFraud
   field :check_deposit, resolver: Resolvers::CheckDeposit
   field :check_deposits, resolver: Resolvers::CheckDeposits
   field :content_blocks, resolver: Resolvers::ContentBlocks, null: true
