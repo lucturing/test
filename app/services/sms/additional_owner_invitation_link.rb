@@ -17,8 +17,9 @@ module Sms
       TwilioClient.send(to: invitation.phone_number, message: body)
     end
 
+    # this will return a next.askzeta.com url - @todo
     def body
-      "#{invitation.account.owners.map(&:name).to_sentence} invited you to join their Zeta Account. Use this link to accept it: #{invitation.claim_url}"
+      "#{invitation.account.owners.map(&:name).to_sentence} invited you to join their Zeta Account. Use this link to accept it: #{invitation.claim_url.gsub('next.', 'card.')}"
     end
   end
 end

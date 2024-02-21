@@ -202,14 +202,14 @@ module Mutations
       # or i have an identity that doesnt currently exist. This is good.
       invitation =
         Invitation.create!(
-          invitation_type: 'additional_owner',
+          invitation_type: Invitation::AO_TYPE,
           first_name: first_name,
           last_name: last_name,
           email: normalized_email,
           phone_number: normalized_phone_number,
           sender: current_user,
           account: account,
-          existing_user: user_to_invite
+          existing_user: user_to_invite || existing_user
         )
 
       if invitation.persisted?

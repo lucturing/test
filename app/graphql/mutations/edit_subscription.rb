@@ -80,7 +80,7 @@ module Mutations
                .subscriber
                .accounts
                .map(&:id)
-               .includes?(billing_account_id)
+               .include?(billing_account_id)
         return(
           OpenStruct.new(
             subscription: nil,

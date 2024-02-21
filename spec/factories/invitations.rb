@@ -4,12 +4,14 @@
 #
 #  id                :bigint           not null, primary key
 #  body              :text             default("")
+#  claim_started_at  :datetime
 #  claim_token       :string           not null
 #  claimed_at        :datetime
 #  deleted_at        :datetime
 #  deleter_type      :string
 #  delivered_at      :datetime
 #  email             :string           not null
+#  expired_at        :datetime
 #  expires_at        :datetime
 #  first_name        :string
 #  invitation_type   :string           default("new_account"), not null
@@ -31,6 +33,7 @@
 #  index_invitations_on_deleted_at        (deleted_at)
 #  index_invitations_on_email             (email)
 #  index_invitations_on_existing_user_id  (existing_user_id)
+#  index_invitations_on_expired_at        (expired_at)
 #  index_invitations_on_expires_at        (expires_at)
 #  index_invitations_on_sender_id         (sender_id)
 #

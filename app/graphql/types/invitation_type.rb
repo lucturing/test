@@ -32,5 +32,6 @@ module Types
           null: true,
           description:
             'The account this invitation would add the user to (additional owners)'
+    # don't expose existing_user unless you use HouseholdMemberType - keep it limited
   end
 end

@@ -188,6 +188,8 @@ module Maintenance
 
       Holidays::FundReminderJob.perform_later
 
+      Invitations::ExpiryJob.perform_later
+
       Limits::RevertOverrideJob.perform_later
 
       Users::BirthdayJob.perform_later

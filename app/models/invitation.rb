@@ -4,12 +4,14 @@
 #
 #  id                :bigint           not null, primary key
 #  body              :text             default("")
+#  claim_started_at  :datetime
 #  claim_token       :string           not null
 #  claimed_at        :datetime
 #  deleted_at        :datetime
 #  deleter_type      :string
 #  delivered_at      :datetime
 #  email             :string           not null
+#  expired_at        :datetime
 #  expires_at        :datetime
 #  first_name        :string
 #  invitation_type   :string           default("new_account"), not null
@@ -31,12 +33,15 @@
 #  index_invitations_on_deleted_at        (deleted_at)
 #  index_invitations_on_email             (email)
 #  index_invitations_on_existing_user_id  (existing_user_id)
+#  index_invitations_on_expired_at        (expired_at)
 #  index_invitations_on_expires_at        (expires_at)
 #  index_invitations_on_sender_id         (sender_id)
 #
 
 class Invitation < ApplicationRecord
   include RouteHelper
+
+  AO_TYPE = 'additional_owner'
   belongs_to :sender, class_name: 'User'
   belongs_to :account, optional: true
   belongs_to :deleter, polymorphic: true, optional: true
@@ -49,9 +54,27 @@ class Invitation < ApplicationRecord
 
   scope :unclaimed, -> { where(claimed_at: nil) }
   scope :not_deleted, -> { where(deleted_at: nil) }
+  scope :not_expired, -> { where(expired_at: nil) }
+  scope :expirable,
+        -> {
+          unclaimed.not_expired.where('expires_at < ?', Time.current.end_of_day)
+        }
+  scope :claim_eligible, -> { unclaimed.not_deleted.not_expired }
 
   def claimed?
     claimed_at.present?
+  end
+
+  def expired?
+    expired_at.present?
+  end
+
+  def additional_owner?
+    invitation_type == AO_TYPE
+  end
+
+  def new_joint?
+    !additional_owner?
   end
 
   def claim_url
