@@ -52,9 +52,7 @@ class AutomationDisbursement < ApplicationRecord
   after_destroy :update_predictions
 
   def expected_or_processed_amount_in_cents
-    if source_type == AutomationRule.name
-      lunchlady_estimated_amount_in_cents || amount_in_cents
-    elsif source_type == AutomationInstance.name
+    if source_type == AutomationInstance.name
       if source.processed_at?
         realized_amount_in_cents || amount_in_cents
       else
@@ -67,7 +65,9 @@ class AutomationDisbursement < ApplicationRecord
 
   def lunchlady_estimated_amount_in_cents
     @lunchlady_estimated_amount_in_cents ||=
-      if source.automation.lunchlady?
+      if source_type == AutomationRule.name
+        return amount_in_cents # Only calc for automation instances
+      elsif source.automation.lunchlady?
         case disbursement_category
         when AutomationDisbursement::BILL
           recommendation =
