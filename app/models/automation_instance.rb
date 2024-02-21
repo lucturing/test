@@ -122,7 +122,10 @@ class AutomationInstance < ApplicationRecord
   end
 
   def amount_in_cents
-    processable_disbursements.sum(&:expected_or_processed_amount_in_cents)
+    processable_disbursements.sum do |db|
+      # Pass this in for when disbursements have not yet been captured
+      db.expected_or_processed_amount_in_cents(for_instance: self)
+    end
   end
 
   def processable_disbursements

@@ -51,21 +51,36 @@ class AutomationDisbursement < ApplicationRecord
   after_save :update_predictions
   after_destroy :update_predictions
 
-  def expected_or_processed_amount_in_cents
-    if source_type == AutomationInstance.name
-      if source.processed_at?
+  def expected_or_processed_amount_in_cents(for_instance: nil)
+    calc_for_instance =
+      if for_instance.present? && for_instance.is_a?(AutomationInstance)
+        for_instance
+      elsif source.is_a?(AutomationInstance)
+        source
+      end
+
+    if calc_for_instance.present?
+      if calc_for_instance.processed_at?
         realized_amount_in_cents || amount_in_cents
       else
-        lunchlady_estimated_amount_in_cents || amount_in_cents
+        lunchlady_estimated_amount_in_cents(for_instance: calc_for_instance) ||
+          amount_in_cents
       end
     else
       amount_in_cents
     end
   end
 
-  def lunchlady_estimated_amount_in_cents
+  def lunchlady_estimated_amount_in_cents(for_instance: nil)
+    calc_for_instance =
+      if for_instance.present? && for_instance.is_a?(AutomationInstance)
+        for_instance
+      elsif source.is_a?(AutomationInstance)
+        source
+      end
+
     @lunchlady_estimated_amount_in_cents ||=
-      if source_type == AutomationRule.name
+      if calc_for_instance.blank?
         return amount_in_cents # Only calc for automation instances
       elsif source.automation.lunchlady?
         case disbursement_category
@@ -74,12 +89,7 @@ class AutomationDisbursement < ApplicationRecord
             AutomationInstances::DisbursementCalculators::BillRecommendation
               .new(
               bill: target.bill,
-              automation_instance:
-                if source.is_a?(AutomationInstance)
-                  source
-                else
-                  source.automation.automation_instances.pending.first
-                end,
+              automation_instance: calc_for_instance,
               available_amount: source.automation.amount_in_cents
             )
           recommendation.amount_in_cents
