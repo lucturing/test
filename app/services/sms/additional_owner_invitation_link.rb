@@ -1,0 +1,24 @@
+module Sms
+  class AdditionalOwnerInvitationLink
+    attr_reader :invitation, :user
+
+    def initialize(invitation:)
+      @invitation = invitation
+    end
+
+    def deliver
+      return false unless invitation && invitation.account?
+
+      SmsLog.create(
+        recipient: invitation.existing_user,
+        phone_number: invitation.phone_number,
+        message: body
+      )
+      TwilioClient.send(to: invitation.phone_number, message: body)
+    end
+
+    def body
+      "#{invitation.account.owners.map(&:name).to_sentence} invited you to join their Zeta Account. Use this link to accept it: #{invitation.claim_url}"
+    end
+  end
+end
