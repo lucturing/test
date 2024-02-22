@@ -128,7 +128,7 @@ module Mutations
         if existing_user.phone_number != normalized_phone_number
           return(
             errors(
-              'email',
+              'incorrectInfo',
               "Please verify this information with #{first_name} to continue."
             )
           )
@@ -164,7 +164,7 @@ module Mutations
         if existing_user
           return(
             errors(
-              'phone_number',
+              'incorrectInfo',
               "Please verify this information with #{first_name} to continue."
             )
           )
