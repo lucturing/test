@@ -24,12 +24,12 @@ module Accounts
         .pluck(:id)
         .map { |id| UpdaterJob.perform_later(account_id: id) }
 
-      # Update closed accounts for 90 days after theyve been closed.
+      # Update closed accounts for 45 days after theyve been closed.
       Account
         .not_demo
         .closed
-        .where('closed_at > ?', 90.days.ago)
-        .where('last_updated_at <= ?', 8.hours.ago)
+        .where('closed_at > ?', 45.days.ago)
+        .where('last_updated_at <= ?', 24.hours.ago)
         .select(:id)
         .pluck(:id)
         .map { |id| UpdaterJob.perform_later(account_id: id) }
