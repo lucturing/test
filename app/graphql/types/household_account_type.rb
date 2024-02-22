@@ -40,6 +40,14 @@ module Types
       @object.household&.name
     end
 
+    field :household_id,
+          ID,
+          null: true,
+          description: 'The ID of the household this account is in'
+    def household_id
+      @object.household&.id
+    end
+
     field :team_name,
           String,
           null: true,
