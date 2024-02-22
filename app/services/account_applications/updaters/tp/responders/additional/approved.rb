@@ -44,6 +44,7 @@ module AccountApplications
               Teams::Updater.new(account.team, members: [user]).update
 
               account.reload # ensure account object is updated
+              account.household.assign_roles_to_team_members # ensure user is added to household
 
               unless account_application.skip_notifications?
                 Notifications::Event.instrument(
