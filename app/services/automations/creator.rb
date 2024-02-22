@@ -94,15 +94,20 @@ module Automations
               when RecurringTransfer
                 automation.update(source: replacement_recurring_xfer_source)
               when RecurringItemStream
-                ris = old_automation.source
-                automation.update(source: ris, recurring_item_stream: ris)
-                ris.promote!(result: automation, promoter: creator)
+                automation.update(
+                  source: old_automation.source,
+                  recurring_item_stream: old_automation.source
+                )
               when Tran
                 automation.update(source: old_automation.source)
               when AutomationDisbursement
                 # Do nothing - Chained automations are handled separately
                 # in AutomationRules::Creator#update_dependent_automations
               end
+            end
+
+            if automation.source.is_a?(RecurringItemStream)
+              automation.source.promote!(result: automation, promoter: creator)
             end
           end
         end
