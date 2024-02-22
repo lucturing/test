@@ -118,7 +118,7 @@ class Invitation < ApplicationRecord
         ].join("\n")
     end
     generate_verification_code unless verification_code.present?
-    self.expires_at = Time.current + 14.days.from_now.beginning_of_day
+    self.expires_at = (Time.current + 14.days).beginning_of_day
   end
 
   def deliver
