@@ -319,7 +319,9 @@ class Bill < ApplicationRecord
   end
 
   def underfunded_breadline?(target_date: nil)
+    return false if next_unpaid_due_date.after?(60.days.from_now)
     return unless manual_reserve? && bill_reserve.present?
+
     target = target_date || next_unpaid_due_date
     ::AutomationInstances::DisbursementCalculators::CatchUp
       .new(bill: self, target_date: target)
@@ -328,7 +330,9 @@ class Bill < ApplicationRecord
   end
 
   def catch_up_amount_in_cents(target_date: nil)
+    return if next_unpaid_due_date.after?(60.days.from_now)
     return unless manual_reserve? && bill_reserve.present?
+
     target = target_date || next_unpaid_due_date
     ::AutomationInstances::DisbursementCalculators::CatchUp.new(
       bill: self,
