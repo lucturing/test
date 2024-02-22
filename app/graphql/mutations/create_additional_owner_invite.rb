@@ -32,7 +32,7 @@ module Mutations
       unless account
         return(
           errors(
-            'account_id',
+            'notEligible',
             'That account is not eligible for additional owners'
           )
         )
@@ -42,7 +42,7 @@ module Mutations
       if account.closed? || account.pending_close? || account.locked?
         return(
           errors(
-            'account_id',
+            'notEligible',
             'That account is not eligible for additional owners'
           )
         )
@@ -52,7 +52,7 @@ module Mutations
       unless account.household.remaining_member_slots.positive?
         return(
           errors(
-            'account_id',
+            'notEligible',
             'Sorry, the household for that account is at its member limit.'
           )
         )
@@ -141,7 +141,7 @@ module Mutations
              .present?
           return(
             errors(
-              'email',
+              'notEligible',
               'This person is not eligible to be a new member on this account.'
             )
           )
@@ -151,7 +151,7 @@ module Mutations
         if existing_user.person_applications.denied.present?
           return(
             errors(
-              'email',
+              'notEligible',
               'This person is not eligible to be a new member on this account.'
             )
           )
