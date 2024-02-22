@@ -16,6 +16,16 @@ module Mutations
     field :account_application, Types::AccountApplicationType, null: true
     field :errors, [Types::ErrorType], null: true
 
+    def validator_response(validator)
+      OpenStruct.new(
+        account_application: nil,
+        errors:
+          validator.errors.map do |e|
+            error_response(e.keys.first, e.values.first)
+          end
+      )
+    end
+
     def resolve(invitation_id:, idempotency_key:)
       unless current_user
         return(
@@ -26,26 +36,25 @@ module Mutations
         )
       end
 
-      unless Invitations::FraudValidator.new(user: current_user).errors.empty?
+      # Check current user for fraud issues
+      validator = Invitations::FraudValidator.new(user: current_user)
+      unless validator.errors.empty?
         log_event(
-          name: 'additional-owner-app-submission-fraud-failed',
-          source: self.class.name
+          name: 'additional-owner-app-submission-fraud-validation-failed',
+          source: self.class.name,
+          data: validator.errors
         )
 
-        return(
-          OpenStruct.new(
-            account_application: nil,
-            errors: [error_response('user', 'unable to submit application')]
-          )
-        )
+        return validator_response(validator)
       end
 
+      # Find invitation
       invitation =
         Invitation.full_claim_eligible.find_by(
           id: invitation_id,
           claimed_user_id: current_user.id
         )
-      unless invitation
+      unless invitation && invitation.account
         return(
           OpenStruct.new(
             account_application: nil,
@@ -59,13 +68,32 @@ module Mutations
         )
       end
 
-      begin
-        IdempotencyKey.create(
-          key: idempotency_key,
-          location: self.class.name,
-          user_id: current_user.id
+      # Validate account for eligibility
+      validator = Invitations::AccountValidator.new(account: invitation.account)
+      unless validator.errors.empty?
+        log_event(
+          name: 'additional-owner-app-submission-member-validation-failed',
+          source: self.class.name,
+          data: validator.errors
         )
-      rescue ActiveRecord::RecordNotUnique
+
+        return validator_response(validator)
+      end
+
+      # Validate account & household for member limits
+      validator = Invitations::MemberValidator.new(account: invitation.account)
+      unless validator.errors.empty?
+        log_event(
+          name: 'additional-owner-app-submission-member-validation-failed',
+          source: self.class.name,
+          data: validator.errors
+        )
+
+        return validator_response(validator)
+      end
+
+      # Validate idempotency key
+      unless valid_idempotency?(idempotency_key)
         return(
           OpenStruct.new(
             account_application: nil,
@@ -105,7 +133,7 @@ module Mutations
               {
                 path: [],
                 message:
-                  'unable to submit application - person application must be submitted first'
+                  'Creating your application failed, please contact your Concierge for assistance.'
               }
             ]
           )
@@ -115,93 +143,33 @@ module Mutations
       submitter =
         AccountApplications::Creators::Additional.new(
           person_application: person_application,
-          team_id: team_id,
-          account_type: account_type,
-          kyc_model: kyc_model
+          account: invitation.account
         )
-      begin
-        submitter.process
-      rescue ActiveRecord::RecordNotUnique
-        return(
-          OpenStruct.new(
-            account_application: nil,
-            onboarding_status: 'error',
-            errors: [
-              error_response(
-                'response',
-                'Duplicate account application submitted'
-              )
-            ]
-          )
-        )
-      end
-      account_app = submitter.account_application
+      submitter.process
 
-      if account_type == ::Account::INDIVIDUAL_TYPE
-        user = current_user
-        partner = nil
-      elsif current_user.created_at < current_user.onboarding_partner.created_at
-        user = current_user
-        partner = current_user.onboarding_partner
-      else
-        user = current_user.onboarding_partner
-        partner = current_user
-      end
-
-      if account_app&.persisted? && account_app.in_progress?
-        # we're good
+      if submitter.errors.present?
         log_event(
-          name: 'account-app-submitted',
-          source: 'Mutations::SubmitAccountApplication',
+          name: 'additional-owner-app-submission-failed',
+          source: self.class.name,
           data: {
-            id: account_app.id
+            errors: [error_response('response', submitter.response)]
           }
         )
-        user.update(
-          completed_onboarding_at: Time.current,
-          onboarding_status: User::ONBOARDING_STATUSES[:completed]
-        )
-        partner&.update(
-          completed_onboarding_at:
-            current_user.onboarding_partner.completed_onboarding_at ||
-              Time.current,
-          onboarding_status: User::ONBOARDING_STATUSES[:completed]
-        )
-
-        return(
-          OpenStruct.new(
-            account_application: account_app,
-            errors: [],
-            onboarding_status: current_user.onboarding_status
-          )
-        )
+        return validator_response(submitter)
       end
 
-      # the application didnt save
-      user.update(
-        completed_onboarding_at: Time.current,
-        onboarding_status: 'error'
-      )
-      partner&.update(
-        completed_onboarding_at:
-          current_user.onboarding_partner.completed_onboarding_at ||
-            Time.current,
-        onboarding_status: 'error'
-      )
+      account_app = submitter.account_application
+
       log_event(
-        name: 'account-app-submission-failed',
-        source: 'Mutations::SubmitAccountApplication',
+        name: 'additional-owner-app-submitted',
+        source: self.class.name,
         data: {
-          errors: [error_response('response', submitter.response)]
+          id: account_app.id,
+          invitation_id: invitation_id
         }
       )
-      return(
-        OpenStruct.new(
-          account_application: nil,
-          onboarding_status: 'error',
-          errors: [error_response('response', submitter.response)]
-        )
-      )
+
+      return OpenStruct.new(account_application: account_app, errors: [])
     end
   end
 end

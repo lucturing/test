@@ -23,8 +23,7 @@ module AccountApplications
       end
 
       def original_account_application
-        @original_account_application ||=
-          account.account_application.standard.first
+        @original_account_application ||= account.account_application
       end
 
       def process
@@ -84,15 +83,20 @@ module AccountApplications
 
       def validate
         unless person_application.persisted?
-          errors << { user: 'must be present' }
+          errors << {
+            user: 'A user must have a person application to continue.'
+          }
         end
 
         unless user.can_apply_for_account?
-          errors << { user: 'is ineligible for new account' }
+          errors << { user: "Sorry, you aren't able to join this account." }
         end
 
         unless person_application.external_id.present?
-          errors << { user: 'missing valid person application id' }
+          errors << {
+            user:
+              'Sorry, something went wrong with your application. Please contact your Concierge.'
+          }
         end
 
         if account_application&.persisted? && account_application.tp_id

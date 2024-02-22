@@ -153,6 +153,8 @@ class Types::MutationType < Types::BaseObject
   field :skip_transfer, mutation: Mutations::SkipTransfer
   field :submit_account_application,
         mutation: Mutations::SubmitAccountApplication
+  field :submit_additional_owner_application,
+        mutation: Mutations::SubmitAdditionalOwnerApplication
   field :submit_person_application, mutation: Mutations::SubmitPersonApplication
   field :subscribe_to_list, mutation: Mutations::SubscribeToList
   field :track_referral, mutation: Mutations::Referrals::TrackReferral
