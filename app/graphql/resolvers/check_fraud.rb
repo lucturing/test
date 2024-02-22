@@ -4,7 +4,7 @@ module Resolvers
     argument :phone_number, String, required: false
     argument :user_id, ID, required: false
 
-    field :ok, Boolean, null: true
+    type Boolean, null: true
 
     def resolve(email: nil, phone_number: nil, user_id: nil)
       normalized_phone_number = phone_number&.gsub(/\D+/, '')
