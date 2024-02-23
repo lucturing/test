@@ -32,6 +32,20 @@ module Types
           null: true,
           description:
             'The account this invitation would add the user to (additional owners)'
+
     # don't expose existing_user unless you use HouseholdMemberType - keep it limited
+
+    field :status, String, null: true
+    def status
+      if @object.claim_started_at.nil?
+        return 'unstarted'
+      elsif @object.full_claimed_at.present?
+        return 'completed'
+      elsif @object.claimed_user_id.present?
+        return 'started'
+      else
+        nil
+      end
+    end
   end
 end
