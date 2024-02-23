@@ -104,7 +104,10 @@ module Mutations
         )
 
         subscription.update(billing_account: account)
-        subscription.invoices.unprocessed.map { |i| i.update(account: account) }
+        subscription
+          .subscription_invoices
+          .unprocessed
+          .map { |i| i.update(account: account) }
       end
 
       OpenStruct.new(subscription: subscription, errors: [])
