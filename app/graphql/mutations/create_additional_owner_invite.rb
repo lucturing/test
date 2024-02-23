@@ -39,7 +39,8 @@ module Mutations
       end
 
       # Account not closed and not pending closed and not locked.
-      if account.closed? || account.pending_close? || account.locked?
+      if account.closed? || account.pending_close? || account.locked? ||
+           account.individual?
         return(
           errors(
             'notEligible',
