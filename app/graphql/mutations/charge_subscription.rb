@@ -168,6 +168,8 @@ module Mutations
         date_of_billing: Date.today
       )
       subscription.update(
+        first_billing_date: Date.today,
+        free_trial_ends_on: Date.today,
         original_first_billing_date: subscription.first_billing_date,
         original_free_trial_ends_on: subscription.free_trial_ends_on,
         force_billed_at: Time.current,
