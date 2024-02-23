@@ -76,34 +76,36 @@ module Mutations
         )
       end
 
-      unless subscription
-               .subscriber
-               .accounts
-               .map(&:id)
-               .include?(billing_account_id)
-        return(
-          OpenStruct.new(
-            subscription: nil,
-            errors: [
-              error_response(
-                'billing_account_id',
-                'Sorry, we can only bill accounts that are in the subscribed household.'
-              )
-            ]
+      if billing_account_id
+        unless subscription
+                 .subscriber
+                 .accounts
+                 .map(&:id)
+                 .include?(billing_account_id.to_i)
+          return(
+            OpenStruct.new(
+              subscription: nil,
+              errors: [
+                error_response(
+                  'billing_account_id',
+                  'Sorry, we can only bill accounts that are in the subscribed household.'
+                )
+              ]
+            )
           )
+        end
+        log_event(
+          name: 'subscription-billing-account-updated',
+          data: {
+            subscription_id: subscription.id,
+            new_account_id: account.id,
+            original_account_id: subscription.billing_account_id
+          }
         )
-      end
-      log_event(
-        name: 'subscription-billing-account-updated',
-        data: {
-          subscription_id: subscription.id,
-          new_account_id: account.id,
-          original_account_id: subscription.billing_account_id
-        }
-      )
 
-      subscription.update(billing_account: account)
-      subscription.invoices.unprocessed.map { |i| i.update(account: account) }
+        subscription.update(billing_account: account)
+        subscription.invoices.unprocessed.map { |i| i.update(account: account) }
+      end
 
       OpenStruct.new(subscription: subscription, errors: [])
     end
