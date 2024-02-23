@@ -161,6 +161,7 @@ module Types
     field :created_at, GraphQL::Types::ISO8601Date, null: true
 
     field :initially_funded_at, GraphQL::Types::ISO8601Date, null: true
+    field :first_transaction_at, GraphQL::Types::ISO8601Date, null: true
 
     field :funding_transfer_completed, Boolean, null: true
     field :has_funding_transfer, Boolean, null: true
