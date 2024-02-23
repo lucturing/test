@@ -109,6 +109,14 @@ module Types
 
     field :invitations, [Types::InvitationType], null: true
     field :additional_owner_invitations, [Types::InvitationType], null: true
+    def additional_owner_invitations
+      @object
+        .additional_owner_invitations
+        .not_deleted
+        .not_expired
+        .not_full_claimed
+    end
+
     field :last_name, String, null: true
     field :onboarding_status,
           String,

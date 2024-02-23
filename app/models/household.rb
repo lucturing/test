@@ -28,7 +28,7 @@ class Household < ApplicationRecord
            source: :user
 
   def pending_invitations
-    Invitation.unclaimed.not_deleted.where(account: accounts)
+    Invitation.where(account: accounts).not_deleted.not_expired.not_full_claimed
   end
 
   def max_member_count

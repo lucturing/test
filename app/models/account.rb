@@ -303,7 +303,7 @@ class Account < ApplicationRecord
   end
 
   def pending_invitations
-    invitations.unclaimed.not_deleted
+    invitations.not_deleted.not_expired.not_full_claimed
   end
 
   ## Risk ##
