@@ -114,7 +114,20 @@ class AccountMailer < ApplicationMailer
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: 'Are you still interested in you Zeta Account?'
+      subject: 'Are you still interested in your Zeta Account?'
+    )
+  end
+
+  def unfunded_account_closure_warning(user:)
+    @user = user
+    @account_closure_date = 7.days.from_now
+    @cta_url = overview_url
+    headers['X-MC-Tags'] = 'unfunded-account-closure-warning'
+    log_email(__callee__.to_s)
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: "We're closing your account"
     )
   end
 

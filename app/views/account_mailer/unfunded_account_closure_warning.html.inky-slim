@@ -1,0 +1,20 @@
+container
+  row
+    columns
+      = render partial: 'mailer_shared/transactional_header', locals: { \
+        image_path: 'transactionalv2/check.png', 
+        title: "Your account has been scheduled to close" \
+      }
+
+      p
+        | Thanks for your interest in Zeta. 
+        b 
+          | Since you have not funded your account, we are moving forward with closing your account on 
+          = @account_closure_date.strftime("%B %-d, %Y") 
+          | . 
+        | If you'd like to keep using Zeta, you can fund your account before this date.
+      
+      p Please let us know if you have questions.
+
+      = render partial: 'mailer_shared/transactional_cta', locals: { url: @cta_url, text: "Fund my account"}
+      = render partial: 'mailer_shared/concierge_signoff'

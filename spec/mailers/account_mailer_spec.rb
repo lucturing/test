@@ -1,14 +1,48 @@
 require 'rails_helper'
 
 RSpec.describe AccountMailer, type: :mailer do
+  let(:body) { Nokogiri.HTML(subject.body.encoded) }
+  let(:paragraphs) do
+    body.search('#body-content p').to_a.map(&:text).map(&:strip).join("\n")
+  end
+  describe '#unfunded_account_closure_warning' do
+    let(:user) { create :user }
+
+    subject { described_class.unfunded_account_closure_warning(user: user) }
+
+    it 'renders the headers' do
+      expect(subject.subject).to eq("We're closing your account")
+      expect(subject.to).to eq([user.email])
+      expect(subject.from).to eq(['concierge@askzeta.com'])
+    end
+
+    it 'renders the body' do
+      expected = <<~BODY.chomp
+        Thanks for your interest in Zeta. Since you have not funded your account, we are moving forward with closing your account on #{
+        (Date.current + 7.days).strftime('%B %-d, %Y')
+      }. If you'd like to keep using Zeta, you can fund your account before this date.
+        Please let us know if you have questions.
+        Cheers,Your Zeta Concierge
+      BODY
+
+      expect(paragraphs).to eq expected
+    end
+
+    it 'renders the title' do
+      expect(body.search('#body-content h1').text).to eq(
+        'Your account has been scheduled to close'
+      )
+    end
+
+    it 'renders the CTA' do
+      expect(body).to contain_link(path: '/overview', title: 'Fund my account')
+    end
+  end
+
   describe '#monthly_statement' do
     let(:account) { create :account }
     let(:user) { account.primary_user }
     let(:date) { Time.zone.today }
-    let(:body) { Nokogiri.HTML(subject.body.encoded) }
-    let(:paragraphs) do
-      body.search('#body-content p').to_a.map(&:text).map(&:strip).join("\n")
-    end
 
     subject { described_class.monthly_statement(user: user, date: date) }
 
