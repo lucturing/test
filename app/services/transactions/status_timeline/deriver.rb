@@ -45,7 +45,11 @@ module Transactions
             [mrdc_submitted_item, *mrdc_releases, mrdc_remaining_item]
           end
         when Tran::TRANSFER_TYPE, Tran::BILLPAY_TYPE, Tran::PAYDAY_TYPE
-          [xfer_processed_item, tx_posted_item]
+          [
+            xfer_processed_item,
+            tx_posted_item,
+            ach_hold_or_hold_released_item
+          ].compact
         when Tran::INTEREST_TYPE
           [
             {
@@ -154,6 +158,26 @@ module Transactions
           description: xfer_creation_description,
           timestamp: transfer.processed_at
         }
+      end
+
+      def ach_hold_or_hold_released_item
+        return unless transfer && transfer.ach_pull? && tran.hold_release_date
+
+        if tran.hold_release_date.after?(Time.current)
+          {
+            description: 'Bank hold will be released',
+            timestamp:
+              tran
+                .hold_release_date
+                .in_time_zone('Eastern Time (US & Canada)')
+                .change(hour: 18, min: 0, sec: 0)
+          }
+        else
+          {
+            description: 'Bank hold released',
+            timestamp: tran.hold_release_date
+          }
+        end
       end
 
       def tx_posted_item
