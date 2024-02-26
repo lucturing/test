@@ -22,6 +22,30 @@ RSpec.describe AutomationInstances::Upserter do
         expect { subject.process }.to change(AutomationInstance, :count).by(1)
         expect(subject.automation_instance.disbursements).to eq []
       end
+
+      context 'when the automation runs only on business days and the first date is a weekend' do
+        let(:a_thursday) { Date.parse('2024-02-22') }
+        let(:a_friday) { Date.parse('2024-02-23') }
+        let(:a_sunday) { Date.parse('2024-02-25') }
+        let(:automation) do
+          create(
+            :automation,
+            account: account,
+            starts_on: a_sunday,
+            frequency: 'monthly',
+            day_one: a_sunday.day
+          )
+        end
+
+        it 'creates the next instance on the previous business day if available' do
+          Timecop.freeze(a_thursday) do
+            expect { subject.process }.to(
+              change(AutomationInstance, :count).by(1)
+            )
+            expect(subject.automation_instance.process_on).to eq a_friday
+          end
+        end
+      end
     end
 
     context 'when the next instance exists' do
