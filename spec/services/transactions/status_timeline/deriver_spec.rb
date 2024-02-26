@@ -349,7 +349,7 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
                   description: 'Transaction posted',
                   timestamp: tran.occurred_at,
                   position: 2,
-                  active: false
+                  active: true
                 },
                 {
                   description: 'Bank hold will be released',
@@ -359,7 +359,7 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
                       .in_time_zone('Eastern Time (US & Canada)')
                       .change(hour: 18, min: 0, sec: 0),
                   position: 3,
-                  active: true
+                  active: false
                 }
               ]
             )
@@ -370,6 +370,7 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
           let(:tran) do
             create :tran,
                    scheduled_settlement_at: 1.day.ago,
+                   hold_released_at: Time.current.beginning_of_minute,
                    transfer:
                      create(
                        :transfer,

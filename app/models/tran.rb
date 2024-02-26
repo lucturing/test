@@ -265,6 +265,10 @@ class Tran < ApplicationRecord
     scheduled_settlement_at || transfer_completion_estimate
   end
 
+  def subject_to_bank_hold?
+    @subject_to_bank_hold ||= transfer&.ach_pull? && hold_release_date.present?
+  end
+
   def category_name
     category&.name
   end
