@@ -65,7 +65,7 @@ module Mutations
     def valid_idempotency?(key)
       begin
         IdempotencyKey.create(
-          key: idempotency_key,
+          key: key,
           location: self.class.name,
           user_id: current_user&.id
         )
