@@ -115,7 +115,7 @@ module Mutations
 
       creator =
         PersonApplications::Creator.new(
-          user: user,
+          user: current_user,
           kyc_model: ENV.fetch('JOINT_KYC_MODEL', Alloy::Utils::ZETA_MODEL)
         )
       creator.process
