@@ -52,7 +52,7 @@ module Mutations
       invitation =
         Invitation.full_claim_eligible.find_by(
           id: invitation_id,
-          claimed_user_id: current_user.id
+          existing_user_id: current_user.id
         )
       unless invitation && invitation.account
         return(
