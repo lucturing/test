@@ -64,14 +64,15 @@ module Mutations
 
     def valid_idempotency?(key)
       begin
-        IdempotencyKey.create(
-          key: key,
-          location: self.class.name,
-          user_id: current_user&.id
-        )
-        true
+        i =
+          IdempotencyKey.create(
+            key: key,
+            location: self.class.name,
+            user_id: current_user&.id
+          )
+        return i.persisted?
       rescue ActiveRecord::RecordNotUnique
-        false
+        return false
       end
     end
   end
