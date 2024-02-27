@@ -199,6 +199,15 @@ module Mutations
         )
       end
 
+      if existing_user && account.user_ids.include?(existing_user.id.to_i)
+        return(
+          errors(
+            'email',
+            'Sorry, this person is already an account owner for this account.'
+          )
+        )
+      end
+
       # if i got this far, then either i have a valid existing user that can be invited
       # or i have an identity that doesnt currently exist. This is good.
       invitation =
