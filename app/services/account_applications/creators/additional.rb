@@ -77,7 +77,7 @@ module AccountApplications
             bank_client: original_account_application.bank_client,
             skip_notifications: false,
             account_type: original_account_application.account_type,
-            application_type: AccuntApplication::ADDITIONAL_KEY,
+            application_type: AccountApplication::ADDITIONAL_KEY,
             kyc_model: kyc_model,
             # idempotency_key:
             #   Base64.encode64(
