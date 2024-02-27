@@ -29,25 +29,9 @@ module AccountApplications
       def process
         validate
         return false if errors.present?
-        begin
-          unless account_application.save
-            errors << {
-              account_application:
-                "could not be saved: #{
-                  account_application.errors.full_messages.join(', ')
-                }"
-            }
 
-            ErrorLog.create(
-              source: account_application,
-              data: {
-                person_application_id: person_application.id
-              },
-              location: "#{self.class.name}#process",
-              message: 'additional_application_creation_failed'
-            )
-            return false
-          end
+        begin
+          account_application.save
         rescue ActiveRecord::RecordNotUnique => e
           Raven.capture_message(e)
 
@@ -57,6 +41,25 @@ module AccountApplications
                 account_application.errors.full_messages.join(', ')
               }"
           }
+          return false
+        end
+
+        unless account_application.persisted?
+          errors << {
+            account_application:
+              "could not be saved: #{
+                account_application.errors.full_messages.join(', ')
+              }"
+          }
+
+          ErrorLog.create(
+            source: account_application,
+            data: {
+              person_application_id: person_application.id
+            },
+            location: "#{self.class.name}#process",
+            message: 'additional_application_creation_failed'
+          )
           return false
         end
 

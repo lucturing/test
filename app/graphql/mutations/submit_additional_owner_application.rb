@@ -151,6 +151,7 @@ module Mutations
           person_application: person_application,
           account: invitation.account
         )
+
       submitter.process
 
       if submitter.errors.present?
@@ -158,10 +159,15 @@ module Mutations
           name: 'additional-owner-app-submission-failed',
           source: self.class.name,
           data: {
-            errors: [error_response('response', submitter.response)]
+            errors: submitter.errors
           }
         )
-        return validator_response(submitter)
+        return(
+          OpenStruct.new(
+            account_application: nil,
+            errors: validator_response(submitter)
+          )
+        )
       end
 
       account_app = submitter.account_application
