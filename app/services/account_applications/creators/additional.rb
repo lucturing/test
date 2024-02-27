@@ -48,7 +48,9 @@ module AccountApplications
             )
             return false
           end
-        rescue ActiveRecord::RecordNotUnique
+        rescue ActiveRecord::RecordNotUnique => e
+          Raven.capture_message(e)
+
           errors << {
             account_application:
               "could not be saved: #{
@@ -80,9 +82,7 @@ module AccountApplications
             application_type: AccountApplication::ADDITIONAL_KEY,
             kyc_model: kyc_model,
             idempotency_key:
-              Base64.encode64(
-                "additional-application-#{account.id}-#{person_application.user_id}"
-              ),
+              "additional-application-#{account.id}-#{person_application.user_id}",
             team_id: original_account_application.account.team.id
           )
 
