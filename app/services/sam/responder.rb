@@ -72,7 +72,7 @@ module Sam
     end
 
     def comment_type
-      conversation.users.any?(&:team_member?) ? 'sam-no-feedback' : 'sam'
+      'sam-no-feedback'
     end
 
     def response_comment
