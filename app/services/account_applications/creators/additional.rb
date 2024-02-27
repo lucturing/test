@@ -29,23 +29,32 @@ module AccountApplications
       def process
         validate
         return false if errors.present?
+        begin
+          unless account_application.save
+            errors << {
+              account_application:
+                "could not be saved: #{
+                  account_application.errors.full_messages.join(', ')
+                }"
+            }
 
-        unless account_application.save
+            ErrorLog.create(
+              source: account_application,
+              data: {
+                person_application_id: person_application.id
+              },
+              location: "#{self.class.name}#process",
+              message: 'additional_application_creation_failed'
+            )
+            return false
+          end
+        rescue ActiveRecord::RecordNotUnique
           errors << {
             account_application:
               "could not be saved: #{
                 account_application.errors.full_messages.join(', ')
               }"
           }
-
-          ErrorLog.create(
-            source: account_application,
-            data: {
-              person_application_id: person_application.id
-            },
-            location: "#{self.class.name}#process",
-            message: 'additional_application_creation_failed'
-          )
           return false
         end
 
@@ -68,11 +77,12 @@ module AccountApplications
             bank_client: original_account_application.bank_client,
             skip_notifications: false,
             account_type: original_account_application.account_type,
+            application_type: AccuntApplication::ADDITIONAL_KEY,
             kyc_model: kyc_model,
-            idempotency_key:
-              Base64.encode64(
-                "additional-application-#{account.id}-#{person_application.user_id}"
-              ),
+            # idempotency_key:
+            #   Base64.encode64(
+            #     "additional-application-#{account.id}-#{person_application.user_id}"
+            #   ),
             team_id: original_account_application.account.team.id
           )
 
