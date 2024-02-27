@@ -15,7 +15,7 @@ module Invitations
     def initialize(
       invitation:,
       user:,
-      verification_code:,
+      verification_code: nil,
       duuid: nil,
       request_ip: nil,
       os_platform: nil,

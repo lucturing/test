@@ -3,7 +3,7 @@ module Mutations
     description 'Validates the 2FA code to verify a Zeta invitation'
 
     argument :claim_token, String, required: true
-    argument :verification_code, String, required: true
+    argument :verification_code, String, required: false
     argument :duuid, String, required: false
     argument :platform, String, required: false
     argument :device_name, String, required: false
@@ -17,7 +17,7 @@ module Mutations
 
     def resolve(
       claim_token:,
-      verification_code:,
+      verification_code: nil,
       duuid: nil,
       platform: 'mobile',
       device_name: nil,
@@ -29,6 +29,23 @@ module Mutations
         return(
           OpenStruct.new(
             errors: [error_response('claim_token', 'does not exist')],
+            user: nil,
+            auth_token: nil,
+            temp_pass: nil,
+            invitation: nil
+          )
+        )
+      end
+
+      if invitation.new_joint? && !verification_code.present?
+        return(
+          OpenStruct.new(
+            errors: [
+              error_response(
+                'verification_code',
+                'Must be provided to claim this invitation.'
+              )
+            ],
             user: nil,
             auth_token: nil,
             temp_pass: nil,
