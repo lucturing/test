@@ -21,7 +21,6 @@ module AutomationInstances
       return [] if AutomationInstance.exists?(tran_id: tx.id)
       return @matching_instances if @matching_instances
       return [] unless matching_automations.any?
-
       @matching_instances, nsf_instances =
         AutomationInstance
           .unprocessed
