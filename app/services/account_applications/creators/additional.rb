@@ -79,10 +79,10 @@ module AccountApplications
             account_type: original_account_application.account_type,
             application_type: AccountApplication::ADDITIONAL_KEY,
             kyc_model: kyc_model,
-            # idempotency_key:
-            #   Base64.encode64(
-            #     "additional-application-#{account.id}-#{person_application.user_id}"
-            #   ),
+            idempotency_key:
+              Base64.encode64(
+                "additional-application-#{account.id}-#{person_application.user_id}"
+              ),
             team_id: original_account_application.account.team.id
           )
 
