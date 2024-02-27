@@ -7,6 +7,7 @@ module Alloy
     TP_MODEL = 'tp_alloy'
     ZETA_MODEL = 'zeta_alloy'
     ZETA_JOURNEY_V1 = 'zeta_journey_v1'
+    ZETA_ADDITIONAL_MODEL = 'zeta_journey_v1'
 
     class << self
       def mapped_status(st)
