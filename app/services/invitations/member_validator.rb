@@ -24,7 +24,7 @@ module Invitations
 
     def validate
       # above 3 members requires a subscription
-      if !subscriptions || !subscription.has_paid?
+      if !subscription || !subscription.has_paid?
         if household_member_count >= Household::DEFAULT_MAX_MEMBERS
           @errors << { household_not_subscribed: DEFAULT_MESSAGE }
         end
