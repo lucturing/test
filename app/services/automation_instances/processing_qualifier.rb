@@ -32,7 +32,23 @@ module AutomationInstances
           )
           .partition do |instance|
             minimum_amount =
-              instance.amount_in_cents * PROCESSING_AMOUNT_THRESHOLD
+              case instance.automation.disbursement_strategy
+              when Automation::LUNCH_LADY
+                ::AutomationInstances::DisbursementStrategies::Lunchlady
+                  .new(
+                    automation_instance: instance,
+                    trigger_tx:
+                      OpenStruct.new(
+                        amount_in_cents: instance.automation.amount_in_cents
+                      )
+                  )
+                  .disbursement_amounts
+                  .sum { |da| da[:recommended_amount] } *
+                  PROCESSING_AMOUNT_THRESHOLD
+              else
+                instance.amount_in_cents * PROCESSING_AMOUNT_THRESHOLD
+              end
+
             tx.amount_in_cents >= minimum_amount
           end
 
