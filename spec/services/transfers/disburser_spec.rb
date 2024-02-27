@@ -98,5 +98,13 @@ RSpec.describe Transfers::Disburser do
       ).and_return processor
       subject.process
     end
+
+    context 'transfer is in a failed status' do
+      it 'does not call the processor' do
+        transfer.update(status: 'error')
+        expect(subject.processor).to_not receive(:new)
+        subject.process
+      end
+    end
   end
 end
