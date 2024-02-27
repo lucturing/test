@@ -92,26 +92,26 @@ module Mutations
         return validator_response(validator)
       end
 
-      # Validate idempotency key
-      begin
-        IdempotencyKey.create(
-          key: idempotency_key,
-          location: self.class.name,
-          user_id: current_user&.id
-        )
-      rescue ActiveRecord::RecordNotUnique
-        return(
-          OpenStruct.new(
-            account_application: nil,
-            errors: [
-              error_response(
-                'idempotency_key',
-                'Sorry, it looks like this was a duplicate attempt. Please restart your app and try again'
-              )
-            ]
-          )
-        )
-      end
+      # # Validate idempotency key
+      # begin
+      #   IdempotencyKey.create(
+      #     key: idempotency_key,
+      #     location: self.class.name,
+      #     user_id: current_user.id
+      #   )
+      # rescue ActiveRecord::RecordNotUnique
+      #   return(
+      #     OpenStruct.new(
+      #       account_application: nil,
+      #       errors: [
+      #         error_response(
+      #           'idempotency_key',
+      #           'Sorry, it looks like this was a duplicate attempt. Please restart your app and try again'
+      #         )
+      #       ]
+      #     )
+      #   )
+      # end
 
       creator =
         PersonApplications::Creator.new(
