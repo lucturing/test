@@ -41,8 +41,12 @@ module Types
         return 'unstarted'
       elsif @object.full_claimed_at.present?
         return 'completed'
-      elsif @object.claimed_user_id.present?
+      elsif @object.claimed_user_id.present? &&
+            @object.account_application_id.nil?
         return 'started'
+      elsif @object.claimed_user_id.present? &&
+            @object.account_application_id.present?
+        return 'delayed'
       else
         nil
       end

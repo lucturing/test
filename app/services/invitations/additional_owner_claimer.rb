@@ -55,6 +55,7 @@ module Invitations
 
       invitation.update(
         claim_started_at: Time.current,
+        claimed_at: Time.current,
         claimed_user_id: user.id
       )
 

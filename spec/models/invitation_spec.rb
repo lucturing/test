@@ -2,32 +2,33 @@
 #
 # Table name: invitations
 #
-#  id                :bigint           not null, primary key
-#  body              :text             default("")
-#  claim_started_at  :datetime
-#  claim_token       :string           not null
-#  claimed_at        :datetime
-#  declined_at       :datetime
-#  deleted_at        :datetime
-#  deleter_type      :string
-#  delivered_at      :datetime
-#  email             :string           not null
-#  expired_at        :datetime
-#  expires_at        :datetime
-#  first_name        :string
-#  full_claimed_at   :datetime
-#  invitation_type   :string           default("new_account"), not null
-#  last_name         :string
-#  phone_number      :string           not null
-#  subject           :text             default("")
-#  verification_code :string           not null
-#  created_at        :datetime         not null
-#  updated_at        :datetime         not null
-#  account_id        :integer
-#  claimed_user_id   :integer
-#  deleter_id        :bigint
-#  existing_user_id  :integer
-#  sender_id         :integer          not null
+#  id                     :bigint           not null, primary key
+#  body                   :text             default("")
+#  claim_started_at       :datetime
+#  claim_token            :string           not null
+#  claimed_at             :datetime
+#  declined_at            :datetime
+#  deleted_at             :datetime
+#  deleter_type           :string
+#  delivered_at           :datetime
+#  email                  :string           not null
+#  expired_at             :datetime
+#  expires_at             :datetime
+#  first_name             :string
+#  full_claimed_at        :datetime
+#  invitation_type        :string           default("new_account"), not null
+#  last_name              :string
+#  phone_number           :string           not null
+#  subject                :text             default("")
+#  verification_code      :string           not null
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  account_application_id :integer
+#  account_id             :integer
+#  claimed_user_id        :integer
+#  deleter_id             :bigint
+#  existing_user_id       :integer
+#  sender_id              :integer          not null
 #
 # Indexes
 #

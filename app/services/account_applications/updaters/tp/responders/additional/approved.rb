@@ -28,6 +28,12 @@ module AccountApplications
                 )
               end
 
+              account_application.invitations.map do |invite|
+                unless invite.full_claimed_at
+                  invite.update(full_claimed_at: Time.current)
+                end
+              end
+
               # Enroll in OFAC monitoring
               PersonApplications::OfacEnrollmentJob.perform_later(
                 person_application_id:

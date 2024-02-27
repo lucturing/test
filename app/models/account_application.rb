@@ -58,6 +58,8 @@ class AccountApplication < ApplicationRecord
        }
 
   has_one :account
+  has_many :invitations
+
   belongs_to :archiver, class_name: 'Admin', optional: true
   belongs_to :team, optional: true
 
