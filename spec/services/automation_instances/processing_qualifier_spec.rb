@@ -13,7 +13,12 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
   end
   let(:user) { account.users.first }
   let(:automation) do
-    create(:automation, account: account, recurring_item_stream: ris)
+    create(
+      :automation,
+      account: account,
+      created_at: 1.day.ago,
+      recurring_item_stream: ris
+    )
   end
   let(:goal) { create(:goal, account: account) }
   let(:automation_rule) do
@@ -56,14 +61,18 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
     describe 'processing guard clauses' do
       let(:name) { 'Meeple morp LLC' }
       let(:automation) do
-        create(
-          :automation,
-          :with_tran,
-          name: name,
-          account: account,
-          amount_in_cents: 1000_00,
-          disbursement_strategy: strategy
-        )
+        Timecop.freeze(today) do
+          create(
+            :automation,
+            :with_tran,
+            starts_on: today - 1.day,
+            created_at: today - 1.day,
+            name: name,
+            account: account,
+            amount_in_cents: 1000_00,
+            disbursement_strategy: strategy
+          )
+        end
       end
 
       let(:bill) do
@@ -83,6 +92,13 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
             amount_in_cents: 1000_00
           )
         end
+      end
+
+      let!(:automation_instance) do
+        automation_rule
+          .automation_instances
+          .first
+          .tap { |pi| pi.update(process_on: today + 1.day) }
       end
 
       # Choosing a random business day to avoid schedule-based flappers
@@ -142,7 +158,7 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
             create(
               :tran,
               occurred_at: today,
-              amount_in_cents: 17_00, # 20_00 needed for single bill
+              amount_in_cents: 8_50,
               direct_deposit: true,
               account: account,
               name: name
@@ -282,12 +298,9 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
           expect(subject.matching_instances).to eq [automation_instance]
         end
 
-        it 'doesnt return the instance unless the tx is for enough money' do
+        it 'returns the instance even if the tx is not for enough money' do
           tx.update(amount_in_cents: 500_00)
-          expect(subject.matching_instances).to eq []
-          expect(
-            automation_instance.reload.matched_nsf_tran_ids
-          ).to contain_exactly(tx.id.to_s)
+          expect(subject.matching_instances).to eq [automation_instance]
         end
       end
 

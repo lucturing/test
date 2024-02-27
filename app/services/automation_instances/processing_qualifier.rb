@@ -19,10 +19,8 @@ module AutomationInstances
 
     def matching_instances
       return [] if AutomationInstance.exists?(tran_id: tx.id)
-
       return @matching_instances if @matching_instances
       return [] unless matching_automations.any?
-
       @matching_instances, nsf_instances =
         AutomationInstance
           .unprocessed
@@ -31,25 +29,29 @@ module AutomationInstances
             automation: matching_automations
           )
           .partition do |instance|
-            minimum_amount =
-              case instance.automation.disbursement_strategy
-              when Automation::LUNCH_LADY
-                ::AutomationInstances::DisbursementStrategies::Lunchlady
-                  .new(
-                    automation_instance: instance,
-                    trigger_tx:
-                      OpenStruct.new(
-                        amount_in_cents: instance.automation.amount_in_cents
-                      )
-                  )
-                  .disbursement_amounts
-                  .sum { |da| da[:recommended_amount] } *
-                  PROCESSING_AMOUNT_THRESHOLD
-              else
-                instance.amount_in_cents * PROCESSING_AMOUNT_THRESHOLD
-              end
+            if instance.automation.is_a?(Paycheck)
+              true
+            else
+              minimum_amount =
+                case instance.automation.disbursement_strategy
+                when Automation::LUNCH_LADY
+                  ::AutomationInstances::DisbursementStrategies::Lunchlady
+                    .new(
+                      automation_instance: instance,
+                      trigger_tx:
+                        OpenStruct.new(
+                          amount_in_cents: instance.automation.amount_in_cents
+                        )
+                    )
+                    .disbursement_amounts
+                    .sum { |da| da[:recommended_amount] } *
+                    PROCESSING_AMOUNT_THRESHOLD
+                else
+                  instance.amount_in_cents * PROCESSING_AMOUNT_THRESHOLD
+                end
 
-            tx.amount_in_cents >= minimum_amount
+              tx.amount_in_cents >= minimum_amount
+            end
           end
 
       if nsf_instances.any?
