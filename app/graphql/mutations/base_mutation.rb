@@ -61,19 +61,5 @@ module Mutations
     def convert_quotes(str)
       str.gsub('’', "'")
     end
-
-    def valid_idempotency?(key)
-      begin
-        i =
-          IdempotencyKey.create(
-            key: key,
-            location: self.class.name,
-            user_id: current_user&.id
-          )
-        return i.persisted?
-      rescue ActiveRecord::RecordNotUnique
-        return false
-      end
-    end
   end
 end

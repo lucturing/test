@@ -93,7 +93,13 @@ module Mutations
       end
 
       # Validate idempotency key
-      unless valid_idempotency?(idempotency_key)
+      begin
+        IdempotencyKey.create(
+          key: idempotency_key,
+          location: self.class.name,
+          user_id: current_user&.id
+        )
+      rescue ActiveRecord::RecordNotUnique
         return(
           OpenStruct.new(
             account_application: nil,
