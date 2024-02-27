@@ -88,7 +88,7 @@ module AccountApplications
           }
         end
 
-        unless user.can_apply_for_account?
+        unless person_application.user.can_apply_for_account?
           errors << { user: "Sorry, you aren't able to join this account." }
         end
 
