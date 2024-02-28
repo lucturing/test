@@ -118,9 +118,10 @@ class AccountMailer < ApplicationMailer
     )
   end
 
-  def unfunded_account_closure_warning(user:)
+  def unfunded_account_closure_warning(user:, account:)
     @user = user
     @account_closure_date = 7.days.from_now
+    @account = account
     @cta_url = overview_url
     headers['X-MC-Tags'] = 'unfunded-account-closure-warning'
     log_email(__callee__.to_s)

@@ -1,4 +1,4 @@
-ids = []
-ids.each do |id|
-  Mailers::UnfundedAccountClosureWarningJob.perform_later(user_id: id)
+account_ids = []
+account_ids.each do |id|
+  Mailers::UnfundedAccountClosureWarningJob.perform_later(account_id: id)
 end
