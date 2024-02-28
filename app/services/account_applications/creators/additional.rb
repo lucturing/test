@@ -77,7 +77,7 @@ module AccountApplications
         return @account_application if @account_application
         @account_application =
           AccountApplication.new(
-            account: account,
+            result_account: account,
             status: 'pending',
             product: original_account_application.product,
             bank_client: original_account_application.bank_client,
