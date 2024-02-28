@@ -4,12 +4,13 @@ module AccountApplications
       module Responders
         module Additional
           class Approved
-            attr_reader :account_application, :data
+            attr_reader :account_application, :data, :account
 
-            delegate :vault_client, :account, to: :account_application
+            delegate :vault_client, to: :account_application
 
             def initialize(account_application:, data:)
               @account_application = account_application
+              @account = account_application&.result_account
               @data = data
             end
 
