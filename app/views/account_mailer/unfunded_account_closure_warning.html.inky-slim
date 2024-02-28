@@ -3,12 +3,8 @@ container
     columns
       = render partial: 'mailer_shared/transactional_header', locals: { \
         image_path: 'transactionalv2/bank-building.png',
-        title: "Your account has been scheduled to close" \
+        title: "Your #{@account.team.name} account has been scheduled to close" \
       }
-
-      spacer{size="16"}
-      h1 Your #{@account.team.name} account has been scheduled to close
-      spacer{size="16"}
 
       p
         | Thanks for your interest in Zeta. 
