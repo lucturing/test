@@ -72,6 +72,20 @@ class Invitation < ApplicationRecord
   scope :claim_eligible, -> { unclaimed.not_deleted.not_expired }
   scope :full_claim_eligible, -> { not_full_claimed.not_deleted.not_expired }
 
+  def status
+    if claim_started_at.nil?
+      return 'unstarted'
+    elsif full_claimed_at.present?
+      return 'completed'
+    elsif claimed_user_id.present? && account_application_id.nil?
+      return 'started'
+    elsif claimed_user_id.present? && account_application_id.present?
+      return 'delayed'
+    else
+      nil
+    end
+  end
+
   def trigger_client_update
     account&.trigger_client_update
   end
