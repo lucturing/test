@@ -106,25 +106,32 @@ RSpec.describe Transfers::Responders::Returned do
     end
 
     context 'when the transfer has disbursements that led to child transactions' do
-      let_it_be(:goal) { create(:goal, account: account, creator: user) }
+      let_it_be(:bill_reserve) do
+        create(:bill, reserve_mode: :manual, account: account, creator: user)
+          .bill_reserve
+      end
       let_it_be(:parent) { create(:tran, account: account, transfer: transfer) }
       let_it_be(:child) do
         create(
           :tran,
           account: account,
           transfer: transfer,
-          goal: goal,
+          subaccount: bill_reserve,
           parent: parent
         )
       end
 
       it 'reverts the child transaction if its hold has been released and archives' do
         child.update(hold_released_at: Time.current)
-        adj = Transactions::SubaccountAdjuster.new(tx: child, subaccount: goal)
+        adj =
+          Transactions::SubaccountAdjuster.new(
+            tx: child,
+            subaccount: bill_reserve
+          )
         expect(adj).to receive(:revert).and_call_original
         expect(Transactions::SubaccountAdjuster).to receive(:new).with(
           tx: child,
-          subaccount: goal
+          subaccount: bill_reserve
         ).and_return adj
         subject.process
         expect(child.reload.archived_at).to_not eq nil
