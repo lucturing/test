@@ -55,5 +55,13 @@ module Types
     def team_name
       @object.team&.name
     end
+
+    field :team_id,
+          String,
+          null: true,
+          description: 'The ID of the team this account is in'
+    def team_id
+      @object.team&.id
+    end
   end
 end
