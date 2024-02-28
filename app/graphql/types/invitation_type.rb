@@ -13,9 +13,9 @@ module Types
 
     field :claim_token, String, null: true
     field :claim_url, String, null: true
+    field :claim_started_at, GraphQL::Types::ISO8601DateTime, null: true
     field :claimed_at, GraphQL::Types::ISO8601DateTime, null: true
     field :claimed_user_id, ID, null: true
-    field :claimed_started_at, GraphQL::Types::ISO8601DateTime, null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
     field :current_user_is_claiming, Boolean, null: true
     def current_user_is_claiming
