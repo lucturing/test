@@ -58,6 +58,10 @@ class AccountApplication < ApplicationRecord
        }
 
   has_one :account
+  belongs_to :result_account,
+             class_name: Account.name,
+             optional: true,
+             foreign_key: :account_id
   has_many :invitations
 
   belongs_to :archiver, class_name: 'Admin', optional: true
