@@ -171,7 +171,7 @@ module Mutations
       end
 
       account_app = submitter.account_application
-      account_app.update(account_application: account_app)
+      invitation.update(account_application: account_app)
 
       log_event(
         name: 'additional-owner-app-submitted',
