@@ -64,6 +64,7 @@ class Invitation < ApplicationRecord
   scope :unclaimed, -> { where(claimed_at: nil) }
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :not_expired, -> { where(expired_at: nil) }
+  scope :not_declined, -> { where(declined_at: nil) }
   scope :not_full_claimed, -> { where(full_claimed_at: nil) }
   scope :expirable,
         -> {

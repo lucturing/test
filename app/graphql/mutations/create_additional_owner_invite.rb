@@ -173,8 +173,11 @@ module Mutations
       end
 
       dupe_invitation =
-        Invitation.find_by(account: account, email: normalized_email) ||
-          Invitation.find_by(
+        Invitation.not_expired.not_deleted.not_declined.find_by(
+          account: account,
+          email: normalized_email
+        ) ||
+          Invitation.not_expired.not_deleted.not_declined.find_by(
             account: account,
             phone_number: normalized_phone_number
           )
