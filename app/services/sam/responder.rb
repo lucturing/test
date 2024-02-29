@@ -72,7 +72,7 @@ module Sam
     end
 
     def comment_type
-      conversation.users.any?(&:team_member?) ? 'sam-no-feedback' : 'sam'
+      'sam-no-feedback'
     end
 
     def response_comment
@@ -80,7 +80,7 @@ module Sam
         Comment.new(
           body: data.llm_response,
           comment_type: comment_type,
-          creator: Admin.system_account,
+          creator: Admin.sam,
           conversation: conversation,
           external_api_log:
             ExternalApiLog.new(

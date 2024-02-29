@@ -36,6 +36,9 @@ module Transfers
 
       mark_timestamps
       transfer.update_completion_estimate
+
+      return if transfer.status.in?(Transfer::FAILED_STATUSES)
+
       processor.new(tx: tx).process
     end
   end

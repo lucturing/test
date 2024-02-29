@@ -23,7 +23,9 @@ module Users
     end
 
     def success?
-      response.data&.id.present?
+      success = response.data&.id.present?
+      user.profile.sync_with_upstream if success
+      success
     end
 
     def process

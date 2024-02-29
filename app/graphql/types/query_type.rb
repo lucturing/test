@@ -122,6 +122,7 @@ class Types::QueryType < Types::BaseObject
         resolver: Resolvers::TeamFeatureAdoptionLevel
   field :user_referrals, resolver: Resolvers::UserReferrals
   field :verify_address, resolver: Resolvers::VerifyAddress
+  field :zeta_payees, resolver: Resolvers::ZetaPayees
   field :zipcode_autocomplete, resolver: Resolvers::ZipcodeAutocomplete
 
   # Admin

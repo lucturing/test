@@ -57,6 +57,20 @@ module Mutations
         )
       end
 
+      if household.subscriptions.active.present?
+        return(
+          OpenStruct.new(
+            subscription: nil,
+            errors: [
+              error_response(
+                'household_id',
+                'It looks like your household already has an active subscription. If this is in error, please contact your Concierge.'
+              )
+            ]
+          )
+        )
+      end
+
       subscription_plan = SubscriptionPlan.find_by(id: subscription_plan_id)
       unless subscription_plan
         return(

@@ -235,6 +235,8 @@ RSpec.describe Automations::Creator do
           )
         end
 
+        before { stream.promote!(result: existing_paycheck, promoter: user) }
+
         it 'creates a new paycheck and deletes the old one' do
           expect { subject.process }.to change(Paycheck, :count).by(1)
           new_paycheck = subject.automation
@@ -250,6 +252,54 @@ RSpec.describe Automations::Creator do
           subject.process
           expect(subject.automation.starts_on).to eq(today)
           expect(subject.automation.next_predicted_date).to eq(today + 1.day)
+        end
+
+        context 'new paycheck has a non-recurring-item-stream source' do
+          let(:source) do
+            create(
+              :tran,
+              account: account,
+              name: 'Cats r Cool',
+              amount_in_cents: 50_00,
+              occurred_at: Date.today
+            )
+          end
+          let(:data) do
+            {
+              name: 'Cats r Cool',
+              amount_in_cents: 50_00,
+              frequency: 'weekly',
+              starts_on: Date.today,
+              day_one: Date.today.wday,
+              owner_id: user.id,
+              account_id: account.id,
+              source_type: 'Tran',
+              source_id: source.id,
+              automation_id_to_replace: existing_paycheck.id
+            }
+          end
+
+          it 'creates a new paycheck and deletes the old one',
+             :aggregate_failures do
+            expect { subject.process }.to change(Automation, :count).by(1)
+            new_paycheck = subject.automation
+            expect(new_paycheck.name).to eq('Cats r Cool')
+            expect(new_paycheck.deleted_at).to be_nil
+            expect(new_paycheck.recurring_item_stream).to be_nil
+            expect(new_paycheck.source).to eq source
+            expect(existing_paycheck.recurring_item_stream).to eq stream
+            expect(existing_paycheck.reload.deleted_at).not_to be_nil
+          end
+
+          it 'un-promotes the old stream' do
+            expect { subject.process }.to(
+              change do
+                  existing_paycheck.recurring_item_stream.reload.promoted?
+                end
+                .from(true)
+                .to(false)
+            )
+          end
         end
 
         context 'old paycheck was recently processed' do
@@ -350,7 +400,8 @@ RSpec.describe Automations::Creator do
                 creator: partner
               )
             end
-            it 'returns an error' do
+
+            it 'returns an error', :aggregate_failures do
               expect { subject.process }.to_not change(Automation, :count)
               expect(subject.errors).to eq(
                 [

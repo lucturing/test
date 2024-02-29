@@ -124,6 +124,46 @@ RSpec.describe RecurringSchedule do
           ).to eq Date.parse('2023-11-30')
         end
       end
+
+      context 'when the day_one is the last day of the month and its a leap year in february' do
+        it 'returns the expected date' do
+          Timecop.freeze(Date.parse('2024-02-01')) do
+            expect(
+              RecurringSchedule.new(
+                obj:
+                  OpenStruct.new(
+                    frequency: 'semi_monthly',
+                    day_one: 31,
+                    day_two: 15,
+                    starts_on: Date.parse('2024-02-15')
+                  ),
+                exclude_today: false,
+                use_prior_business_day: true
+              ).date_one
+            ).to eq Date.parse('2024-02-29')
+          end
+        end
+      end
+
+      context 'when the day_one is the last day of the month and its NOT a leap year but it is in february' do
+        it 'returns the expected date' do
+          Timecop.freeze(Date.parse('2023-02-01')) do
+            expect(
+              RecurringSchedule.new(
+                obj:
+                  OpenStruct.new(
+                    frequency: 'semi_monthly',
+                    day_one: 31,
+                    day_two: 15,
+                    starts_on: Date.parse('2023-02-15')
+                  ),
+                exclude_today: false,
+                use_prior_business_day: true
+              ).date_one
+            ).to eq Date.parse('2023-02-28')
+          end
+        end
+      end
     end
 
     %w[
@@ -220,6 +260,46 @@ RSpec.describe RecurringSchedule do
             expect(subject.date_two).to eq Date.parse(
                  "#{Time.now.utc.year}-08-08"
                )
+          end
+        end
+
+        context 'when the day_two is the last day of the month and its a leap year in february' do
+          it 'returns the expected date' do
+            Timecop.freeze(Date.parse('2024-02-01')) do
+              expect(
+                RecurringSchedule.new(
+                  obj:
+                    OpenStruct.new(
+                      frequency: 'semi_monthly',
+                      day_one: 15,
+                      day_two: 31,
+                      starts_on: Date.parse('2024-02-01')
+                    ),
+                  exclude_today: false,
+                  use_prior_business_day: true
+                ).date_two
+              ).to eq Date.parse('2024-02-29')
+            end
+          end
+        end
+
+        context 'when the day_two is the last day of the month and its NOT a leap year but it is in february' do
+          it 'returns the expected date' do
+            Timecop.freeze(Date.parse('2023-02-01')) do
+              expect(
+                RecurringSchedule.new(
+                  obj:
+                    OpenStruct.new(
+                      frequency: 'semi_monthly',
+                      day_one: 15,
+                      day_two: 31,
+                      starts_on: Date.parse('2023-02-01')
+                    ),
+                  exclude_today: false,
+                  use_prior_business_day: true
+                ).date_two
+              ).to eq Date.parse('2023-02-28')
+            end
           end
         end
       end

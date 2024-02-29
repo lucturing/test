@@ -172,11 +172,21 @@ class Automation < ApplicationRecord
           frequency: frequency,
           day_one: day_one,
           day_two: day_two,
-          starts_on: starts_on
+          starts_on: starts_on_adjusted_for_business_days
         ),
       exclude_today: schedule_editable?,
       use_prior_business_day: schedule_editable?
     )
+  end
+
+  def starts_on_adjusted_for_business_days
+    return starts_on unless runs_on_business_days_only?
+    @starts_on_adjusted_for_business_days ||=
+      begin
+        d = starts_on
+        d -= 1.day while d.on_weekend? || d.bank_holiday?
+        d
+      end
   end
 
   def schedule_editable?

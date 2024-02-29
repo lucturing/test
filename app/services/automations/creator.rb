@@ -25,6 +25,7 @@ module Automations
             error:
               "Only #{old_automation.source.creator&.first_name || 'your partner'} can edit this automation."
           }
+          return false
         end
       end
 
@@ -42,7 +43,8 @@ module Automations
         }
       end
 
-      return false unless errors.empty?
+      return false if errors.present?
+
       unless automation.save
         automation
           .errors
@@ -75,27 +77,45 @@ module Automations
               replacement_automation: automation
             ).process
 
-            # Ensure new automation has either a replacement source
-            # (ex: Recurring Transfer) or the automation's original source
-            # (ex: Recurring Item Stream, Tran).
-            case old_automation.source
-            when RecurringTransfer
-              automation.update(source: replacement_recurring_xfer_source)
-            when RecurringItemStream
-              ris = old_automation.source
-              automation.update(source: ris, recurring_item_stream: ris)
-              ris.promote!(result: automation, promoter: creator)
-            when Tran
-              automation.update(source: old_automation.source)
-            when AutomationDisbursement
-              # Do nothing - Chained automations are handled separately
-              # in AutomationRules::Creator#update_dependent_automations
+            source_has_been_replaced =
+              automation.source.present? &&
+                automation.source != old_automation.source
+            if source_has_been_replaced
+              # just do some cleanup
+              case old_automation.source
+              when RecurringItemStream
+                old_automation.source.unpromote!
+              end
+            else
+              # Ensure new automation has either a replacement source
+              # (ex: Recurring Transfer) or the automation's original source
+              # (ex: Recurring Item Stream, Tran).
+              case old_automation.source
+              when RecurringTransfer
+                automation.update(source: replacement_recurring_xfer_source)
+              when RecurringItemStream
+                automation.update(
+                  source: old_automation.source,
+                  recurring_item_stream: old_automation.source
+                )
+              when Tran
+                automation.update(source: old_automation.source)
+              when AutomationDisbursement
+                # Do nothing - Chained automations are handled separately
+                # in AutomationRules::Creator#update_dependent_automations
+              end
+            end
+
+            if automation.source.is_a?(RecurringItemStream)
+              automation.source.promote!(result: automation, promoter: creator)
             end
           end
         end
       end
 
       automation.persisted?
+    ensure
+      record_system_log
     end
 
     def replacing_automation?
@@ -266,6 +286,20 @@ module Automations
           }
         )
       end
+    end
+
+    def record_system_log
+      SystemLog.create(
+        event:
+          "automation.create_#{replacing_automation? ? 'replacement' : 'new'}",
+        message: 'Automation created.',
+        source: automation.persisted? ? automation : nil,
+        data: {
+          creation_params: data.to_h,
+          old_automation_id: old_automation&.id,
+          errors: errors
+        }
+      )
     end
   end
 end

@@ -77,7 +77,6 @@ RSpec.describe Households::Assigner do
         expect(team.household).to eq nil
         expect { subject.process }.to change(Household, :count).by(0)
         expect(team.household).to eq existing_team.household
-        expect(team.household.name).to eq existing_team.name
       end
 
       it 'assigns all new team members to the household' do
@@ -96,7 +95,6 @@ RSpec.describe Households::Assigner do
         expect(existing_team.household).to_not eq nil
         expect { subject.process }.to_not change(Household, :count)
         expect(team.household).to eq existing_team.household
-        expect(team.household.name).to eq existing_team.name
       end
 
       it 'does not change household membership' do

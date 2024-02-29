@@ -39,6 +39,7 @@ module Types
           description: 'DEPRECATED'
 
     field :automation_instances, [Types::AutomationInstanceType], null: true
+
     field :payday_instances,
           [Types::AutomationInstanceType],
           null: true,

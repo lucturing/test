@@ -61,9 +61,21 @@ class PendingDisbursement < ApplicationRecord
     target_type.in? %w[Goal BillReserve]
   end
 
+  def parent_successful?
+    return true if transfer&.status == 'sent'
+    case source_type
+    when CheckDeposit.name
+      !source.status.in?(CheckDeposit::FAILED_STATUSES)
+    when Transfer.name
+      source.status == 'sent'
+    end
+  end
+
   def process
     return false if processed_at
-    apply_to_subaccount if affects_subaccount? && !target.archived?
+    if affects_subaccount? && !target.archived? && parent_successful?
+      apply_to_subaccount
+    end
 
     update(processed_at: Time.now.utc)
   end

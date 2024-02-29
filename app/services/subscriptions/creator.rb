@@ -24,11 +24,7 @@ module Subscriptions
     end
 
     def process
-      if household
-           .subscriptions
-           .active
-           .where(subscription_plan: subscription_plan)
-           .exists?
+      if household.subscriptions.active.exists?
         @errors << {
           field: 'billing_account',
           error: 'You already have an active subscription to this plan.'

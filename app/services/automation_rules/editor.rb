@@ -5,7 +5,8 @@ module AutomationRules
                 :disbursements,
                 :editor,
                 :errors,
-                :child_automations_to_update
+                :child_automations_to_update,
+                :initial_state
 
     delegate :automation, to: :automation_rule
     alias creator editor
@@ -17,6 +18,7 @@ module AutomationRules
       @errors = []
       @child_automations_to_update = []
       objectified_disbursements # hydrate state w/ lookups
+      @initial_state = automation_rule.disbursements.map(&:to_h)
     end
 
     def process
@@ -33,6 +35,8 @@ module AutomationRules
         .map do |attr, value|
           @errors << { field: attr.to_s, error: value.join(', ') }
         end
+    ensure
+      record_system_log
     end
 
     def handle_upserts
@@ -90,6 +94,20 @@ module AutomationRules
           disb.destroy
         end
       end
+    end
+
+    def record_system_log
+      SystemLog.create(
+        event: 'automation_rule.edit',
+        message: 'Automation rule edit attempted.',
+        source: automation_rule,
+        data: {
+          child_automation_ids: child_automations.map(&:id),
+          new_disbursements: disbursements.map(&:to_h),
+          old_disbursements: initial_state,
+          errors: errors
+        }
+      )
     end
   end
 end

@@ -56,6 +56,7 @@ class CheckDeposit < ApplicationRecord
     ERRORED_STATUS,
     OCR_FAILED_STATUS
   ]
+  FAILED_STATUSES = [ERRORED_STATUS, OCR_FAILED_STATUS, RETURNED_STATUS]
 
   belongs_to :creator, class_name: 'User'
   belongs_to :to, polymorphic: true
