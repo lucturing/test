@@ -17,6 +17,7 @@ module Invitations
           user_already_joined:
             "Sorry, looks like you've already joined this account."
         }
+        return
       end
 
       if account.locked?
@@ -24,6 +25,7 @@ module Invitations
           account_locked:
             "Sorry, this account currently can't be joined. Please contact your Concierge."
         }
+        return
       end
 
       if account.submitted_for_closure? || account.closed?
@@ -31,6 +33,7 @@ module Invitations
           account_closed:
             "Sorry, this account currently can't be joined. Please contact your Concierge."
         }
+        return
       end
 
       if account.individual?
@@ -38,6 +41,7 @@ module Invitations
           account_ineligible:
             "Sorry, this account currently can't be joined. Please contact your Concierge."
         }
+        return
       end
     end
   end

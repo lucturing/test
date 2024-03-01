@@ -13,6 +13,7 @@ module Invitations
     def check_fraud
       if user.accounts.detect(&:involved_in_fraud?)
         @errors << { invitation: DEFAULT_MESSAGE }
+        return
       end
 
       @errors << { invitation: DEFAULT_MESSAGE } if !user.can_apply_for_account?
