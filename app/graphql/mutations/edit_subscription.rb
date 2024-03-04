@@ -76,7 +76,8 @@ module Mutations
         )
       end
 
-      if billing_account_id
+      if billing_account_id &&
+           billing_account_id != subscription.billing_account_id
         unless subscription
                  .subscriber
                  .accounts
