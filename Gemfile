@@ -4,7 +4,7 @@ git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 ruby '3.2.2'
 
 gem 'dotenv-rails', groups: %i[development test]
-gem 'rails', '~> 7.0.8'
+gem 'rails', '= 7.0.5'
 gem 'apollo_upload_server'
 gem 'aws-sdk-s3'
 gem 'bootsnap', require: false
@@ -70,7 +70,7 @@ group :development, :test do
   gem 'brakeman'
   gem 'bundle-audit'
   gem 'byebug'
-  gem 'clockwork-test'  
+  gem 'clockwork-test'
   gem 'wkhtmltopdf-binary', '0.12.6.6'
   gem 'foreman'
   gem 'terminal-notifier'
