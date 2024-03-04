@@ -77,6 +77,14 @@ class Admin < ApplicationRecord
       Admin.create(email: 'engineering@askzeta.com', password: SecureRandom.hex)
   end
 
+  def self.sam
+    Admin.find_by(email: 'engineering+sam@askzeta.com') ||
+      Admin.create(
+        email: 'engineering+sam@askzeta.com',
+        password: SecureRandom.hex
+      )
+  end
+
   def full_name
     [first_name, last_name].join(' ')
   end

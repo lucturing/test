@@ -4,10 +4,10 @@
 #
 #  id                                   :bigint           not null, primary key
 #  account_type                         :string           not null
-#  astra_address_verified               :boolean          default(FALSE), not null
+#  astra_address_verified               :boolean          default(FALSE)
 #  astra_interchange_category           :string
-#  astra_pull_enabled                   :boolean          default(FALSE), not null
-#  astra_push_enabled                   :boolean          default(FALSE), not null
+#  astra_pull_enabled                   :boolean          default(FALSE)
+#  astra_push_enabled                   :boolean          default(FALSE)
 #  astra_removed                        :boolean          default(FALSE)
 #  astra_status                         :string
 #  balances_supported                   :boolean

@@ -147,7 +147,6 @@ describe Resolvers::Household do
 
       it 'returns a household' do
         puts response.inspect if response.errors.present?
-
         expect(response.data['household']).to eq(
           {
             'id' => household.id.to_s,

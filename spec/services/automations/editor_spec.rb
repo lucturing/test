@@ -47,10 +47,12 @@ RSpec.describe Automations::Editor do
         create(
           :recurring_transfer,
           account: account,
+          creator: user,
           to: account,
           from: counterparty,
           frequency: 'monthly',
-          day_one: 1
+          day_one: 1,
+          creator: user
         )
       end
       let(:automation) do

@@ -57,6 +57,7 @@ class RecurringSchedule
     d = starts_on_base
 
     return d if frequency.in?(%w[onetime daily])
+    last_day_of_month = d.end_of_month.day
     if frequency.in? %w[weekly every_other_week]
       # day one is 1-7. wday is 0-6. This ternary protects against an
       # infinite loop in the case where day_one gets manually set to 0
@@ -65,10 +66,10 @@ class RecurringSchedule
       d += 1.day while d.wday != wday
     elsif frequency.in?(%w[monthly semi_monthly])
       return nil unless day_one
-      if d.month == 2 && day_one > 28
-        d += 1.day while d.day != 28
+      if d.month == 2 && day_one > last_day_of_month
+        d += 1.day while d.day != last_day_of_month
       else
-        if day_one.in?([30, 31])
+        if day_one > last_day_of_month
           d = d.end_of_month
         else
           d += 1.day while d.day != day_one
@@ -80,8 +81,8 @@ class RecurringSchedule
         begin
           Date.parse("#{d.year}-#{month_one}-#{day_one}")
         rescue ArgumentError
-          if d.month == 2 && day_one >= 28
-            Date.parse("#{d.year}-#{month_one}-28")
+          if d.month == 2 && day_one >= last_day_of_month
+            Date.parse("#{d.year}-#{month_one}-#{last_day_of_month}")
           else
             Date.parse("#{d.year}-#{month_one}-#{day_one - 1}")
           end
@@ -95,13 +96,14 @@ class RecurringSchedule
     return nil unless frequency.in? %w[semi_monthly semi_yearly]
     return nil unless day_two
     d = starts_on_base
+    last_day_of_month = d.end_of_month.day
     d =
       if frequency.in?(%w[semi_monthly])
         begin
           Date.parse("#{d.year}-#{d.month}-#{day_two}")
         rescue ArgumentError
-          if d.month == 2 && day_two >= 28
-            Date.parse("#{d.year}-#{d.month}-28")
+          if d.month == 2 && day_two >= last_day_of_month
+            Date.parse("#{d.year}-#{d.month}-#{last_day_of_month}")
           else
             Date.parse("#{d.year}-#{d.month}-#{day_two - 1}")
           end
@@ -110,8 +112,8 @@ class RecurringSchedule
         begin
           Date.parse("#{d.year}-#{month_two}-#{day_two}")
         rescue ArgumentError
-          if d.month == 2 && day_two >= 28
-            Date.parse("#{d.year}-#{d.month}-28")
+          if d.month == 2 && day_two >= last_day_of_month
+            Date.parse("#{d.year}-#{d.month}-#{last_day_of_month}")
           else
             Date.parse("#{d.year}-#{d.month}-#{day_two - 1}")
           end
@@ -158,6 +160,7 @@ class RecurringSchedule
 
   def full_list(limit: nil)
     dates = []
+
     adjusted_limit =
       if limit
         limit
@@ -176,16 +179,18 @@ class RecurringSchedule
     if frequency.in? %w[semi_monthly semi_yearly]
       d = date_one
       d2 = date_two
-
       while d <= adjusted_limit
         dates << d
         d += modifier
-        while day_one >= 28 && day_one > d.day && d.day != d.end_of_month.day
+
+        while day_one >= d.end_of_month.day && day_one > d.day &&
+                d.day != d.end_of_month.day
           d += 1.day
         end
         dates << d2 if d2 <= adjusted_limit
         d2 += modifier
-        while day_two >= 28 && day_two > d2.day && d2.day != d2.end_of_month.day
+        while day_two >= d.end_of_month.day && day_two > d2.day &&
+                d2.day != d2.end_of_month.day
           d2 += 1.day
         end
       end
@@ -202,7 +207,8 @@ class RecurringSchedule
       while modifier && d <= adjusted_limit
         dates << d
         d += modifier
-        while day_one >= 28 && day_one > d.day && d.day != d.end_of_month.day
+        while day_one >= d.end_of_month.day && day_one > d.day &&
+                d.day != d.end_of_month.day
           d += 1.day
         end
       end

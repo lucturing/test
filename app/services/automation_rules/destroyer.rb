@@ -10,11 +10,20 @@ module AutomationRules
 
     def process
       automation_rule.update(deleted_at: Time.current, deleter: editor)
-      automation_rule
-        .automation_instances
-        .upcoming
-        .find_each do |automation|
-          automation.update(status: AutomationInstance::CANCELED)
+      instances = automation_rule.automation_instances.upcoming
+
+      instances
+        .find_each { |i| i.update(status: AutomationInstance::CANCELED) }
+        .tap do
+          SystemLog.create(
+            event: 'automation_rule.destroy',
+            message: 'Automation rule deleted.',
+            source: automation_rule,
+            data: {
+              editor_id: editor&.id,
+              canceled_automation_instance_ids: instances.pluck(:id)
+            }
+          )
         end
     end
   end

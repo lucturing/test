@@ -34,6 +34,11 @@ class Admin::MailController < AdminController
                 )
             )
         )
+      elsif params[:t] == 'unfunded_account_closure_warning'
+        AccountMailer.unfunded_account_closure_warning(
+          user: user,
+          account: OpenStruct.new(team: OpenStruct.new(name: 'Woozles'))
+        )
       elsif params[:t] == 'april-secure-link'
         TaxesMailer.secure_link(
           user:

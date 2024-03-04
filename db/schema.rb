@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_02_09_220408) do
+ActiveRecord::Schema[7.0].define(version: 2024_02_27_210900) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -70,11 +70,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_02_09_220408) do
     t.datetime "updated_at", null: false
     t.string "tp_owner_id"
     t.string "role", default: "owner"
+    t.string "astra_id"
     t.integer "tx_risk_last_20"
     t.integer "tx_risk_last_10"
     t.integer "tx_risk_last_5"
     t.integer "tx_risk_last_1"
-    t.string "astra_id"
     t.index ["astra_id"], name: "index_account_ownerships_on_astra_id"
     t.index ["tp_owner_id"], name: "index_account_ownerships_on_tp_owner_id"
     t.index ["user_id", "account_id"], name: "index_account_ownerships_on_user_id_and_account_id", unique: true
@@ -1233,11 +1233,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_02_09_220408) do
     t.datetime "plaid_historical_update_completed_at", precision: nil
     t.string "internal_notes"
     t.string "astra_id"
-    t.boolean "astra_push_enabled", default: false, null: false
-    t.boolean "astra_pull_enabled", default: false, null: false
+    t.boolean "astra_push_enabled", default: false
+    t.boolean "astra_pull_enabled", default: false
     t.string "astra_status"
     t.date "expiration_date"
-    t.boolean "astra_address_verified", default: false, null: false
+    t.boolean "astra_address_verified", default: false
     t.string "astra_interchange_category"
     t.boolean "astra_removed", default: false
     t.string "tokenized_card_number"
@@ -1850,8 +1850,29 @@ ActiveRecord::Schema[7.0].define(version: 2024_02_09_220408) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "claim_token", null: false
+    t.string "first_name"
+    t.string "last_name"
+    t.integer "account_id"
+    t.string "invitation_type", default: "new_account", null: false
+    t.datetime "deleted_at"
+    t.string "deleter_type"
+    t.bigint "deleter_id"
+    t.datetime "expires_at"
+    t.integer "existing_user_id"
+    t.datetime "expired_at"
+    t.datetime "claim_started_at"
+    t.datetime "declined_at"
+    t.integer "claimed_user_id"
+    t.datetime "full_claimed_at"
+    t.integer "account_application_id"
+    t.index ["account_id"], name: "index_invitations_on_account_id"
     t.index ["claim_token"], name: "index_invitations_on_claim_token", unique: true
+    t.index ["claimed_user_id"], name: "index_invitations_on_claimed_user_id"
+    t.index ["deleted_at"], name: "index_invitations_on_deleted_at"
     t.index ["email"], name: "index_invitations_on_email"
+    t.index ["existing_user_id"], name: "index_invitations_on_existing_user_id"
+    t.index ["expired_at"], name: "index_invitations_on_expired_at"
+    t.index ["expires_at"], name: "index_invitations_on_expires_at"
     t.index ["sender_id"], name: "index_invitations_on_sender_id"
   end
 
@@ -2727,6 +2748,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_02_09_220408) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "error_message"
+    t.date "original_date_of_billing"
     t.index ["account_id"], name: "index_subscription_invoices_on_account_id"
     t.index ["date_of_billing"], name: "index_subscription_invoices_on_date_of_billing"
     t.index ["status"], name: "index_subscription_invoices_on_status"
@@ -2781,6 +2803,10 @@ ActiveRecord::Schema[7.0].define(version: 2024_02_09_220408) do
     t.integer "subscription_plan_id", null: false
     t.string "subscriber_type"
     t.integer "subscriber_id"
+    t.date "original_first_billing_date"
+    t.date "original_free_trial_ends_on"
+    t.datetime "force_billed_at"
+    t.integer "force_billed_by_user_id"
     t.index ["billing_account_id"], name: "index_subscriptions_on_billing_account_id"
     t.index ["status"], name: "index_subscriptions_on_status"
     t.index ["subscriber_type", "subscriber_id"], name: "index_subscriptions_on_subscriber_type_and_subscriber_id"
@@ -3518,72 +3544,29 @@ ActiveRecord::Schema[7.0].define(version: 2024_02_09_220408) do
       tx.owner_id,
       tx.subaccount_id
      FROM ((bills b
-       LEFT JOIN subaccounts s ON (((s.bill_id = b.id) AND ((s.type)::text = 'BillReserve'::text))))
-       LEFT JOIN LATERAL ( SELECT t.id,
-              t.account_id,
-              t.occurred_at,
-              t.amount_in_cents,
-              t.name,
-              t.description,
-              t.created_at,
-              t.updated_at,
-              t.pending,
-              t.tp_id,
-              t.fingerprint,
-              t.tp_ach_id,
-              t.transfer_id,
-              t.account_balance_in_cents,
-              t.tp_wire_id,
-              t.tp_check_id,
-              t.check_number,
-              t.tp_type,
-              t.wire,
-              t.subaccount_id,
-              t.processed_data_at,
-              t.processed_notifications_at,
-              t.code,
-              t.display_date,
-              t.check_deposit_id,
-              t.original_category,
-              t.original_name,
-              t.vendor_matcher_id,
-              t.merchant_hold_expires_at,
-              t.category_id,
-              t.category_editor_id,
-              t.name_editor_id,
-              t.tp_billpay_payment_id,
-              t.bill_payment_id,
-              t.original_description,
-              t.direct_deposit,
-              t.type_source,
-              t.spend_from_editor_id,
-              t.tp_book_id,
-              t.parent_id,
-              t.hold_released_at,
-              t.release_hold_on,
-              t.archived_at,
-              t.archived_reason,
-              t.external_trace_id,
-              t.extended_timestamp,
-              t.related_transfer_ids,
-              t.card_event_id,
-              t.owner_id,
-              t.recurring_transfer_frequency,
-              t.clearance_processed_at,
-              t.bank_timestamp,
-              t.interest,
-              t.tp_issued_check_id,
-              t.merchant_location,
-              t.card_id,
-              t.status_timeline,
-              t.tp_card_id,
-              t.zeta_ownership,
-              t.name_is_stable,
-              t.network_recurring_flagged
-             FROM (trans t
-               LEFT JOIN bill_payments tx_bp ON ((tx_bp.id = t.bill_payment_id)))
-            WHERE ((tx_bp.bill_id = b.id) OR (t.subaccount_id = s.id))) tx ON (true))
-    WHERE (tx.id IS NOT NULL)
+       JOIN bill_payments tx_bp ON ((tx_bp.bill_id = b.id)))
+       JOIN trans tx ON ((tx.bill_payment_id = tx_bp.id)))
+    WHERE (tx.archived_at IS NULL)
+  UNION
+   SELECT b.id AS bill_id,
+      tx.bill_payment_id,
+      tx.id AS tran_id,
+      tx.id,
+      'transaction'::text AS item_type,
+      tx.name,
+      tx.occurred_at AS date,
+          CASE
+              WHEN (tx.pending IS TRUE) THEN 'pending'::text
+              ELSE 'posted'::text
+          END AS status,
+      tx.amount_in_cents,
+      tx.category_id,
+      tx.owner_id,
+      tx.subaccount_id
+     FROM ((bills b
+       JOIN subaccounts s ON (((s.bill_id = b.id) AND ((s.type)::text = 'BillReserve'::text))))
+       JOIN trans tx ON ((tx.subaccount_id = s.id)))
+    WHERE (tx.archived_at IS NULL)
   UNION
    SELECT b.id AS bill_id,
       bp.id AS bill_payment_id,

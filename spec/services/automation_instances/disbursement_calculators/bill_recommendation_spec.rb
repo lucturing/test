@@ -3,6 +3,12 @@ require 'rails_helper'
 RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation do
   let(:today) { Date.new(2023, 10, 16) } # monday
   let!(:user) { create :user, :with_partner, :with_account }
+  let(:source) do
+    create :tran,
+           name: 'Snazzy Cash Money',
+           account: account,
+           amount_in_cents: 100_00
+  end
   let(:account) { user.accounts.first }
   let(:bill) do
     create :bill,
@@ -26,6 +32,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
                day_one: automation_day_one,
                day_two: automation_day_two,
                starts_on: today,
+               source: source,
                account: account
              ),
            account: account,
@@ -74,6 +81,25 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
           it 'returns 0' do
             expect(subject.amount_in_cents).to eq(0)
           end
+
+          context 'when the automation trigger is a RecurringTransfer and the bill is due shortly after automation' do
+            let(:bill_day_one) { 17 }
+
+            let(:source) do
+              create :recurring_transfer,
+                     to: account,
+                     from: create(:counterparty, :ach, creator: user),
+                     amount_in_cents: 10_00,
+                     frequency: automation_frequency,
+                     day_one: automation_day_one,
+                     day_two: automation_day_two,
+                     starts_at: today
+            end
+
+            it 'returns the bill amount' do
+              expect(subject.amount_in_cents).to eq(10_00)
+            end
+          end
         end
 
         context 'the next due date is on the next automation run' do
@@ -102,6 +128,34 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
             before { bill.bill_reserve.update(balance_in_cents: 10_00) }
             it 'returns enough for the next payment' do
               expect(subject.amount_in_cents).to eq(10_00)
+            end
+          end
+
+          context 'when the automation trigger is a RecurringTransfer and the bill is due shortly after automation' do
+            let(:bill_day_one) { 17 }
+
+            let(:source) do
+              create :recurring_transfer,
+                     to: account,
+                     from: create(:counterparty, :ach, creator: user),
+                     amount_in_cents: 10_00,
+                     frequency: automation_frequency,
+                     day_one: automation_day_one,
+                     day_two: automation_day_two,
+                     starts_at: today
+            end
+
+            context 'when the bill has no $ in the reserve' do
+              it 'returns the bill amount * 2' do
+                expect(subject.amount_in_cents).to eq(20_00)
+              end
+            end
+
+            context 'when the bill has enough for just the next due date' do
+              before { bill.bill_reserve.update(balance_in_cents: 10_00) }
+              it 'returns enough for the next 2 payments' do
+                expect(subject.amount_in_cents).to eq(10_00)
+              end
             end
           end
         end
@@ -142,6 +196,39 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
           before { bill.bill_reserve.update(balance_in_cents: 50_00) }
           it 'returns 0' do
             expect(subject.amount_in_cents).to eq(0)
+          end
+        end
+
+        context 'when the automation trigger is a RecurringTransfer and the bill is due shortly after automation' do
+          let(:source) do
+            create :recurring_transfer,
+                   to: account,
+                   from: create(:counterparty, :ach, creator: user),
+                   amount_in_cents: 10_00,
+                   frequency: automation_frequency,
+                   day_one: automation_day_one,
+                   day_two: automation_day_two,
+                   starts_at: today
+          end
+
+          context 'when the bill has no $ in the reserve' do
+            it 'returns the amount the bill will need by the next automation date + 2 business days' do
+              expect(subject.amount_in_cents).to eq(60_00)
+            end
+          end
+
+          context 'when the bill has enough for just the next due date' do
+            before { bill.bill_reserve.update(balance_in_cents: 10_00) }
+            it 'returns the remaining amount the bill will need by the next automation date + 2 business days' do
+              expect(subject.amount_in_cents).to eq(50_00)
+            end
+          end
+
+          context 'when the bill is all funded for all payments until the next automation date + 2 business days' do
+            before { bill.bill_reserve.update(balance_in_cents: 50_00) }
+            it 'returns 0' do
+              expect(subject.amount_in_cents).to eq(10_00)
+            end
           end
         end
       end

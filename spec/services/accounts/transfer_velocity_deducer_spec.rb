@@ -91,7 +91,31 @@ RSpec.describe Accounts::TransferVelocityDeducer do
              },
              ach_debit: {
                date =>
-                 ach_debit.amount_in_cents + recurring_debit.amount_in_cents
+                 ach_debit.amount_in_cents + recurring_debit.amount_in_cents,
+               (Date.parse(date) + 1.month).strftime('%Y-%m-%d') =>
+                 recurring_debit.amount_in_cents,
+               (Date.parse(date) + 2.month).strftime('%Y-%m-%d') =>
+                 recurring_debit.amount_in_cents,
+               (Date.parse(date) + 3.month).strftime('%Y-%m-%d') =>
+                 recurring_debit.amount_in_cents,
+               (Date.parse(date) + 4.month).strftime('%Y-%m-%d') =>
+                 recurring_debit.amount_in_cents,
+               (Date.parse(date) + 5.month).strftime('%Y-%m-%d') =>
+                 recurring_debit.amount_in_cents,
+               (Date.parse(date) + 6.month).strftime('%Y-%m-%d') =>
+                 recurring_debit.amount_in_cents,
+               (Date.parse(date) + 7.month).strftime('%Y-%m-%d') =>
+                 recurring_debit.amount_in_cents,
+               (Date.parse(date) + 8.month).strftime('%Y-%m-%d') =>
+                 recurring_debit.amount_in_cents,
+               (Date.parse(date) + 9.month).strftime('%Y-%m-%d') =>
+                 recurring_debit.amount_in_cents,
+               (Date.parse(date) + 10.month).strftime('%Y-%m-%d') =>
+                 recurring_debit.amount_in_cents,
+               (Date.parse(date) + 11.month).strftime('%Y-%m-%d') =>
+                 recurring_debit.amount_in_cents,
+               (Date.parse(date) + 12.month).strftime('%Y-%m-%d') =>
+                 recurring_debit.amount_in_cents
              },
              ach_credit: {
                date => ach_credit.amount_in_cents
