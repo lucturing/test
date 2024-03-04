@@ -17,4 +17,7 @@
 #  index_api_clients_on_client_secret                (client_secret) UNIQUE
 #
 class ApiClient < ApplicationRecord
+  def self.astra
+    ApiClient.find_by(name: 'Astra')
+  end
 end

@@ -1,5 +1,6 @@
 module InternalAdjustments
   class ChargeCreator
+    ASTRA_MINIMUM_FEE = 50
     attr_reader :source, :creator, :ia, :errors, :billing_account, :ikey
 
     def initialize(source:, creator: nil, billing_account: nil, ikey: nil)
@@ -46,8 +47,23 @@ module InternalAdjustments
       end
     end
 
+    def fee_is_percentage?
+      type_code.in?([Fee::FOREIGN_TRANSACTION_KEY])
+    end
+
     def chargable_amount
-      if type_code == Fee::FOREIGN_TRANSACTION_KEY
+      if type_code == Fee::ASTRA_ACH_CREDIT_FEE_KEY
+        # need to reverse math the percentage to figure out the original amount
+        # the fee was based around to get the diff - thats the fee amount.
+        original_amount =
+          (source.amount_in_cents / (1.00 - Fee::FEES[type_code])).to_i
+        fee_amount = original_amount - source.amount_in_cents
+        if fee_amount >= ASTRA_MINIMUM_FEE
+          fee_amount
+        else
+          ASTRA_MINIMUM_FEE # minimum $0.50 fee
+        end
+      elsif fee_is_percentage?
         (source.amount_in_cents * Fee::FEES[type_code]).ceil.abs
       elsif source.is_a?(SubscriptionInvoice)
         source.amount_in_cents
@@ -62,6 +78,9 @@ module InternalAdjustments
           Fee::WIRE_KEY
         elsif source.is_a?(Transfer) && source.check?
           Fee::CHECK_ISSUE_KEY
+        elsif source.is_a?(Transfer) && source.astra? &&
+              source.astra_transfer_type == 'ach_credit'
+          Fee::ASTRA_ACH_CREDIT_FEE_KEY
         elsif source.is_a?(CardEvent) &&
               source.trace.chargeable_foreign_atm_transaction?
           Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY

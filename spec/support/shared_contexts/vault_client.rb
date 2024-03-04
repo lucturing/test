@@ -31,6 +31,83 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
           request_close: account_get_response,
           daily_balance: account_balances_response
         ),
+      astra_authorize_api:
+        instance_double(
+          'Vault::Interfaces::Astra::Authorize',
+          authorize:
+            build(
+              :api_response,
+              body: {
+                'access_token': 'abc123',
+                'expires_in': 7200,
+                'refresh_token': 'abc123',
+                'token_type': 'Bearer'
+              }
+            ),
+          refresh:
+            build(
+              :api_response,
+              body: {
+                'access_token': 'abc123',
+                'expires_in': 7200,
+                'refresh_token': 'abc123',
+                'token_type': 'Bearer'
+              }
+            )
+        ),
+      astra_user_intent_api:
+        instance_double(
+          'Vault::Interfaces::Astra::UserIntent',
+          create: build(:api_response, body: { 'id': 'string' }),
+          get:
+            build(
+              :api_response,
+              body: {
+                'id': 'string',
+                'user_id': 'string',
+                'email': 'string',
+                'phone': 'string',
+                'first_name': 'string',
+                'last_name': 'string',
+                'preferred_first_name': 'string',
+                'preferred_last_name': 'string',
+                'preferred_pronouns': 'string',
+                'status': 'approved',
+                'kyc_type': 'receive-only'
+              }
+            )
+        ),
+      astra_cards_api:
+        instance_double(
+          'Vault::Interfaces::Astra::Cards',
+          all:
+            build(
+              :api_response,
+              body: {
+                'count': 0,
+                'cards': [astra_card_response_body],
+                'next_cursor_id': 'string',
+                'has_next_page': true
+              }
+            ),
+          create: build(:api_response, body: astra_card_response_body),
+          get: build(:api_response, body: astra_card_response_body)
+        ),
+      astra_identity_api:
+        instance_double(
+          'Vault::Interfaces::Astra::Identity',
+          get_token: build(:api_response, body: { token: 'abc123' }),
+          authorize:
+            build(
+              :api_response,
+              body: {
+                'access_token': 'access_token_abc123',
+                'expires_in': 7200,
+                'refresh_token': 'refresh_token_abc123',
+                'token_type': 'Bearer'
+              }
+            )
+        ),
       card_api:
         instance_double(
           'Vault::Interfaces::Treasury::Card',
@@ -91,6 +168,31 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
 
   let(:not_found_response) do
     Vault::Responses::Generic.new(OpenStruct.new(status: 404, body: '{}'))
+  end
+
+  let(:astra_card_response_body) do
+    {
+      'id': SecureRandom.uuid,
+      'address_verified': true,
+      'card_company': 'Visa',
+      'card_type': 'debit',
+      'city': 'Nokesville',
+      'created': Time.current.iso8601,
+      'expiration_date': '10/24',
+      'first_name': 'Blob',
+      'first_six_digits': '123456',
+      'last_four_digits': '7890',
+      'last_name': 'Blobbo',
+      'pull_enabled': true,
+      'push_enabled': true,
+      'removed': false,
+      'review_status': 'approved',
+      'state': 'NY',
+      'status': 'approved',
+      'street_line_1': '123 3rd St',
+      'street_line_2': nil,
+      'zip_code': '10010'
+    }
   end
 
   let(:pa_create_response) do

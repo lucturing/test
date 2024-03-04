@@ -42,14 +42,14 @@ module Transactions
         @matched_card ||= Card.find_by(tp_id: data.card_id)
       end
 
-      def is_zeta_fee_charge?
+      def is_user_attributable_zeta_fee_charge?
         matched_transfer.present? &&
           matched_transfer.from_internal_adjustment? &&
-          matched_transfer.source.code&.in?(Fee::FEES.keys)
+          matched_transfer.source.code&.in?(Fee::USER_ATTRIBUTABLE_FEES)
       end
 
       def owner_id
-        if is_zeta_fee_charge?
+        if is_user_attributable_zeta_fee_charge?
           if matched_transfer.source&.source&.respond_to?(:creator_id)
             matched_transfer.source&.source&.creator_id
           elsif matched_transfer.source&.source&.respond_to?(:user_id)

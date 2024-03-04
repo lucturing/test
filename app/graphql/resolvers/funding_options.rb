@@ -14,6 +14,7 @@ module Resolvers
           OpenStruct.new(
             accounts: [],
             counterparties: [],
+            astra_counterparties: [],
             goals: [],
             teams: Team.none,
             errors: [error_response('user', 'must be signed in')]
@@ -25,6 +26,8 @@ module Resolvers
 
       # do not return paysomeone counterparties
       counterparties = current_user.counterparties.active.visible.transfer
+      astra_counterparties =
+        current_user.counterparties.active.visible.astra.astra_approved
 
       goals =
         account.present? ? account.goals.active : current_user.goals.active
@@ -34,6 +37,7 @@ module Resolvers
       OpenStruct.new(
         accounts: accounts,
         counterparties: counterparties.to_a,
+        astra_counterparties: astra_counterparties.to_a,
         goals: goals.to_a,
         teams: current_user.teams.active.order(:id).to_a,
         errors: []

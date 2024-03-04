@@ -1,8 +1,11 @@
 class Types::MutationType < Types::BaseObject
+  field :add_zeta_accounts_to_astra, mutation: Mutations::AddZetaAccountsToAstra
+  field :authorize_astra, mutation: Mutations::AuthorizeAstra
   field :abandon_pass_phone, mutation: Mutations::AbandonPassPhone
   field :attach_asset, mutation: Mutations::AttachAsset
   field :claim_invitation, mutation: Mutations::ClaimInvitation
   field :create_analytics_event, mutation: Mutations::CreateAnalyticsEvent
+  field :create_astra_card, mutation: Mutations::CreateAstraCard
   field :create_async_client_events,
         mutation: Mutations::CreateAsyncClientEvents
   field :create_bill, mutation: Mutations::CreateBill
@@ -150,6 +153,7 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::SubmitAccountApplication
   field :submit_person_application, mutation: Mutations::SubmitPersonApplication
   field :subscribe_to_list, mutation: Mutations::SubscribeToList
+  field :sync_astra_counterparties, mutation: Mutations::SyncAstraCounterparties
   field :track_referral, mutation: Mutations::Referrals::TrackReferral
   field :trigger_april_exit, mutation: Mutations::TriggerAprilExit
   field :unarchive_goal, mutation: Mutations::UnarchiveGoal

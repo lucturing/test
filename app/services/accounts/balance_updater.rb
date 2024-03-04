@@ -88,13 +88,17 @@ module Accounts
         .active
         .pluck(:api_client_id)
         .map do |api_client_id|
-          WebhookMessage.create(
-            message: WebhookMessage::BALANCE_UPDATE_MESSAGE,
-            data: {
-              id: id
-            },
-            api_client_id: api_client_id
-          )
+          if api_client_id == ApiClient.astra.id
+            Astra::Accounts::UpdateNotifier.new(account: account).process
+          else
+            WebhookMessage.create(
+              message: WebhookMessage::BALANCE_UPDATE_MESSAGE,
+              data: {
+                id: id
+              },
+              api_client_id: api_client_id
+            )
+          end
         end
     end
   end

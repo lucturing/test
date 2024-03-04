@@ -48,6 +48,7 @@ class InternalAdjustment < ApplicationRecord
         marketing_promo
       ] + [
         INTEREST_DISBURSEMENT_CODE,
+        Fee::ASTRA_ACH_CREDIT_FEE_KEY,
         Fee::WIRE_KEY,
         Fee::WIRE_RETURN_KEY,
         Fee::OUT_OF_NETWORK_ATM_KEY,
@@ -74,7 +75,7 @@ class InternalAdjustment < ApplicationRecord
   belongs_to :to, polymorphic: true
   belongs_to :source, polymorphic: true, optional: true
 
-  has_many :transfers, as: :root_adjustment
+  has_many :transfers, foreign_key: :root_adjustment_id
 
   validates_presence_of :amount_in_cents,
                         :code,

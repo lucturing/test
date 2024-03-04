@@ -57,7 +57,13 @@ module Transfers
           account: obj.account
         )
 
-      @obj.service = meta_deriver.derived_service
+      @obj.service =
+        if to.is_a?(Counterparty) && to.astra?
+          Transfer::ON_DEMAND_SERVICE
+        else
+          meta_deriver.derived_service
+        end
+
       @obj.require_balance_check = meta_deriver.require_balance_check
 
       @obj.ensure_provider_and_limit
@@ -65,21 +71,30 @@ module Transfers
       if @obj.zeta_ach?
         @obj.bypass_ach_limit = true
         @obj.service = Transfer::SAMEDAY_SERVICE
-      elsif @obj.wire?
-        @obj.service = Transfer::ON_DEMAND_SERVICE
-      elsif @obj.check?
+      end
+
+      @obj.service = Transfer::ON_DEMAND_SERVICE if @obj.wire?
+
+      if @obj.check?
         @obj.service = Transfer::SAMEDAY_SERVICE
         @obj.memo = user.name.first(Transfer::MEMO_LIMIT) unless @obj.memo
         @obj.notes = @obj.notes&.first(Transfer::NOTES_LIMIT)
+      end
+
+      if @obj.astra?
+        # insert account feature checking here.
+        # insert user feature checking here.
       end
 
       adjust_process_on
     end
 
     def adjust_process_on
-      # This only applies to checks, ACH credit, and ACH debit. not wires, instant books, internal books
-      if (@obj.internal_book? || @obj.check? || @obj.external_book?) &&
-           @obj.process_now
+      # This only applies to checks, ACH credit, ACH debit, and Astra.
+      if (
+           @obj.internal_book? || @obj.check? || @obj.external_book? ||
+             @obj.astra?
+         ) && @obj.process_now
         return
       end
       return unless (@obj.ach? || @obj.check?) && @obj.process_on <= Date.today
@@ -117,8 +132,10 @@ module Transfers
           link_to_original_transfer
           create_disbursements
           schedule_risk_assessment if obj.ach_pull?
-          if (obj.internal_book? || obj.check? || @obj.external_book?) &&
-               process_now
+          if (
+               obj.internal_book? || obj.check? || @obj.external_book? ||
+                 @obj.astra?
+             ) && process_now
             handle_processing
           end
           send_wire_notifications if obj.wire?

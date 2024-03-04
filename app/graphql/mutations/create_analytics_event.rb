@@ -23,7 +23,11 @@ module Mutations
       product_test_name: nil
     )
       return OpenStruct.new(ok: false) unless current_user
-      current_user.update(last_ip: request_ip)
+      if current_user.last_ip == request_ip
+        current_user.touch # trigger updated_at
+      else
+        current_user.update(last_ip: request_ip)
+      end
 
       data = JSON.parse(data || '{}').with_indifferent_access
 

@@ -1,6 +1,6 @@
 module Transfers
   class Processor
-    attr_reader :transfer, :will_retry, :errors
+    attr_reader :transfer, :will_retry, :errors, :handler_obj
     HOURS_BEFORE_TP_BATCH = 2
 
     delegate :from, :to, :amount_in_cents, :service, to: :transfer
@@ -84,6 +84,8 @@ module Transfers
           Transfers::Handlers::Check
         elsif transfer.wire?
           Transfers::Handlers::Wire
+        elsif transfer.astra?
+          Transfers::Handlers::Astra
         elsif [from.class, to.class].include?(Counterparty)
           Transfers::Handlers::Ach
         else
@@ -138,7 +140,8 @@ module Transfers
                   "#{transfer.id} does not have a handler"
                 )
         end
-        handler.new(transfer: transfer).process
+        @handler_obj = handler.new(transfer: transfer)
+        handler_obj.process
       rescue FailedTransferError, ProcessingError => e
         @errors << { 'id' => e.message }
         unless transfer.cancelation_code.in?(

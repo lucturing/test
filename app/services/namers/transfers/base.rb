@@ -1,6 +1,7 @@
 module Namers
   module Transfers
     class Base
+      include ApplicationHelper
       attr_reader :transfer, :tx
 
       DIRECTIONS = {

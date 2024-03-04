@@ -2,6 +2,7 @@ class Fee
   NONE_KEY = 'none'
 
   # Service Fees
+  ASTRA_ACH_CREDIT_FEE_KEY = 'astra_ach_credit_fee_percent'
   CARD_REPLACEMENT_KEY = 'card_replacement_fee'
   CARD_REPLACEMENT_RETURN_KEY = 'card_replacement_fee_return'
   CHECK_ISSUE_KEY = 'check_issue_fee'
@@ -24,8 +25,16 @@ class Fee
   SUBSCRIPTION_INVOICE_FEE_KEY = 'premium_fee'
   SUBSCRIPTION_INVOICE_FEE_RETURN_KEY = 'premium_fee_return'
 
+  # These fees will have TXes assigned to the user as the TX owner
+  USER_ATTRIBUTABLE_FEES = [
+    CARD_REPLACEMENT_KEY,
+    CHECK_ISSUE_KEY,
+    WIRE_KEY
+  ].freeze
+
   FEES = {
     # Service Fees
+    astra_ach_credit_fee_percent: 0.0175,
     card_replacement_fee: 500,
     check_issue_fee: 200,
     premium_taxes_fee: 2000,
