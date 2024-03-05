@@ -42,23 +42,7 @@ module Counterparties
     end
 
     def delete_in_astra
-      response =
-        Vault::Client.new.astra_cards_api.delete(
-          id: counterparty.astra_id,
-          access_token: user.astra_access_token
-        )
-      if response.success?
-        counterparty.update(astra_status: 'removed')
-      else
-        ErrorLog.create(
-          message: 'Astra card deletion failed',
-          source: counterparty,
-          location: "#{self.class.name}#delete_in_astra",
-          data: {
-            response: response
-          }
-        )
-      end
+      Astra::Cards::Destroyer.new(counterparty: counterparty).process
     end
 
     def cancel_pending_transfers
