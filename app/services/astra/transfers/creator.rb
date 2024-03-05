@@ -94,6 +94,8 @@ module Astra
                 source: astra_transfer,
                 escalation: ErrorLog::SRE_ESCALATION
               )
+            else
+              ia.process(delay_until: 10.seconds.from_now)
             end
           end
         rescue ActiveRecord::RecordNotUnique
