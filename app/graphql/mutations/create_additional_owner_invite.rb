@@ -67,7 +67,8 @@ module Mutations
         end
 
       # Good First Name
-      fname_validator = Users::NameValidator.new(first_name)
+      normalized_fname = first_name&.strip&.remove_smart_quotes
+      fname_validator = Users::NameValidator.new(normalized_fname)
       if fname_validator.invalid?
         return(
           errors(
@@ -78,7 +79,8 @@ module Mutations
       end
 
       # Good Last Name
-      lname_validator = Users::NameValidator.new(last_name)
+      normalized_lname = last_name&.strip&.remove_smart_quotes
+      lname_validator = Users::NameValidator.new(normalized_lname)
       if lname_validator.invalid?
         return(
           errors(
@@ -216,8 +218,8 @@ module Mutations
       invitation =
         Invitation.create!(
           invitation_type: Invitation::AO_TYPE,
-          first_name: first_name,
-          last_name: last_name,
+          first_name: normalized_fname,
+          last_name: normalized_lname,
           email: normalized_email,
           phone_number: normalized_phone_number,
           sender: current_user,
