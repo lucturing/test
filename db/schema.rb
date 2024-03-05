@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_02_27_210900) do
+ActiveRecord::Schema[7.0].define(version: 2024_03_05_171210) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1245,7 +1245,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_02_27_210900) do
     t.index ["account_id", "context"], name: "index_counterparties_on_account_id_and_context", unique: true
     t.index ["account_id"], name: "index_counterparties_on_account_id"
     t.index ["archived_tp_id"], name: "index_counterparties_on_archived_tp_id"
-    t.index ["astra_id"], name: "index_counterparties_on_astra_id", unique: true
+    t.index ["astra_id", "creator_id", "deleted_at"], name: "cp_astra_unique", unique: true
+    t.index ["astra_id"], name: "index_counterparties_on_astra_id"
     t.index ["astra_status"], name: "index_counterparties_on_astra_status"
     t.index ["blacklisted_at"], name: "index_counterparties_on_blacklisted_at"
     t.index ["cached_routing_number"], name: "index_counterparties_on_cached_routing_number"
