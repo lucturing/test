@@ -89,8 +89,16 @@ module Activity
           if s == 'overdrawn'
             @overdrawn_presenters << bp
           elsif s == 'low'
+            cache = low_balance_cache(bp.account.id)
+            next if cache.value == 'true'
+
+            cache.set(true)
             @low_balance_presenters << bp
           elsif s == 'low_bill_reserve'
+            cache = low_balance_cache(bp.account.id)
+            next if cache.value == 'true'
+
+            cache.set(true)
             @low_br_presenters << bp
           else
             @normal_presenters << bp
@@ -154,8 +162,6 @@ module Activity
               no_rollup: true,
               priority: 'high'
             ).create
-          Caching::Counter.new(user, scope: "#{event}_#{p.account.id}")
-            .increment!
         end
       end
 
@@ -199,8 +205,6 @@ module Activity
               no_rollup: true,
               priority: 'high'
             ).create
-          Caching::Counter.new(user, scope: "#{event}_#{p.account.id}")
-            .increment!
         end
       end
 
@@ -263,6 +267,13 @@ module Activity
             no_rollup: true,
             priority: 'high'
           ).create
+      end
+
+      def low_balance_cache(account_id)
+        Caching::SimpleValue.new(
+          "low_balance_alerted.#{account_id}",
+          expire_in: 36.hours
+        )
       end
     end
   end
