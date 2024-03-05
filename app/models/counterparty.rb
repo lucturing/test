@@ -149,6 +149,7 @@ class Counterparty < ApplicationRecord
   scope :plaid, -> { where.not(plaid_access_token: nil) }
   scope :astra, -> { where(context: 'astra') }
 
+  after_create :update_funding_options
   after_save :update_funding_options, if: :should_notify_subscriptions?
   after_save :update_fraud_systems, if: :should_update_fraud?
 
