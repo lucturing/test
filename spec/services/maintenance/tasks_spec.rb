@@ -335,6 +335,11 @@ RSpec.describe Maintenance::Tasks do
       expect(InternalAccounts::UpdaterJob).to receive(:perform_later)
       subject.run_hourly
     end
+
+    it 'runs the astra refresh job' do
+      expect(Astra::TokenRefreshJob).to receive(:perform_later)
+      subject.run_hourly
+    end
   end
 
   describe '#run_daily' do

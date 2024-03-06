@@ -117,6 +117,20 @@ RSpec.describe Activity::Accounts::BalanceUpdate do
           )
         end
 
+        context 'user notified recently' do
+          let(:cache) do
+            Caching::SimpleValue.new("low_balance_alerted.#{joint.id}")
+          end
+          before { cache.set(true) }
+
+          it 'does not create a new notification' do
+            expect { subject.process }.to_not change(PushEvent, :count)
+            expect(subject.push_events.map(&:event)).to_not(
+              include('low_bill_reserve_update')
+            )
+          end
+        end
+
         context 'with multiple underfunded bills' do
           let!(:other_bill) do
             create(

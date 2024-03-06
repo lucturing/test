@@ -1,0 +1,63 @@
+module Astra
+  class Authorizer
+    include Astra::Vaultable
+    include Astra::Authorizable
+
+    REFRESH_EXPIRY_DAYS = 10
+
+    attr_reader :user, :errors
+
+    delegate :astra_access_token,
+             :astra_refresh_token,
+             :astra_access_token_expires_at,
+             :astra_refresh_token_expires_at,
+             to: :user
+
+    def initialize(user:)
+      @user = user
+      @errors = []
+    end
+
+    def authorize
+      # If user has an astra_access_token and astra_access_token_expires_at
+      # is in the future, then the user is already authorized. Refresh
+      # the token if it's expired.
+      if astra_access_token &&
+           astra_access_token_expires_at.after?(Time.current)
+        return true
+      end
+
+      # OTHERWISE,
+      # Create user intent ID or use existing
+      if user.astra_user_intent_id.blank?
+        Astra::UserIntents::Creator.new(user: user).process
+
+        # Make sure Astra user intent ID is present at least
+        if user.reload.astra_user_intent_id.blank?
+          @errors << {
+            code: 'user_intent_not_present',
+            message: 'User has not registered intent.'
+          }
+          return false
+        end
+      end
+
+      # Tokenizer will authorize the user via api using "Trusted Authentication"
+      # This token is used to obtain an access token and refresh token
+      tokenizer = Astra::Identity::Tokenizer.new(user: user)
+      tokenizer.process
+      user.reload
+
+      if tokenizer.errors.present?
+        @errors += tokenizer.errors
+        return false
+      elsif astra_access_token.blank?
+        @errors << { token: 'Failed to get access token' }
+        return false
+      end
+
+      Astra::UserIntents::Updater.new(user: user).process
+      true
+    end
+  end
+end

@@ -54,7 +54,7 @@ module Mutations
           )
         end
 
-        feature = account.bank_features.find_by(name: feature)
+        feature = account.bank_features.find_or_create_by(name: feature)
         if feature.active?
           feature.disable!(admin: current_admin, skip_override: true)
         else

@@ -16,10 +16,15 @@
 class UserFeature < Feature
   PERSONAL_ACCOUNT = 'personal_account'
   AFFIRM = 'affirm'
+  ASTRA = 'astra'
 
   ENABLED_BY_DEFAULT = [PERSONAL_ACCOUNT]
 
-  enum name: { personal_account: PERSONAL_ACCOUNT, affirm: AFFIRM }
+  enum name: {
+         personal_account: PERSONAL_ACCOUNT,
+         affirm: AFFIRM,
+         astra: ASTRA
+       }
 
   def self.set_up_for(user)
     ENABLED_BY_DEFAULT.each do |feature_name|

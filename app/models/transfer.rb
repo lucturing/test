@@ -164,6 +164,8 @@ class Transfer < ApplicationRecord
   has_many :fee_adjustments, class_name: 'InternalAdjustment', as: :source
   has_many :user_notes, as: :source, class_name: 'Note'
 
+  has_one :astra_routine
+
   validates_presence_of :from_id,
                         :from_type,
                         :to_id,
@@ -369,6 +371,24 @@ class Transfer < ApplicationRecord
     processed_at.blank? && tp_id.blank? && !status.in?(FAILED_STATUSES)
   end
 
+  def editable_by_user?(user)
+    return false unless editable?
+
+    # If the transfer is to or from a counterparty,
+    # the user must be the creator of the counterparty
+    counterparties =
+      [from, to].select { |involved| involved.is_a?(Counterparty) }
+    if counterparties.count > 0 &&
+         !counterparties.all? { |cp| cp.creator_id == user.id }
+      return false
+    end
+
+    # If the transfer is from an account, the user must be the account owner
+    return false if from.is_a?(Account) && from.user_ids.exclude?(user.id)
+
+    true
+  end
+
   def expected_hold_days
     return 0 unless provider == 'ach'
     2
@@ -400,7 +420,7 @@ class Transfer < ApplicationRecord
     return @upstream_data if @upstream_data
 
     api =
-      if ach? || internal_ach?
+      if ach? || internal_ach? || astra?
         :ach_api
       elsif external_book?
         :book_api
@@ -654,6 +674,19 @@ class Transfer < ApplicationRecord
 
   def involves_subaccount?
     (from.is_a?(Subaccount) || to.is_a?(Subaccount))
+  end
+
+  def astra_transfer_type
+    from_type == Counterparty.name ? 'ach_debit' : 'ach_credit'
+  end
+
+  def astra_addenda
+    # must be unique per routine
+    if astra_transfer_type == 'ach_debit'
+      "ACH Debit #{idempotency_key || id}"
+    else
+      "ACH Credit #{idempotency_key || id}"
+    end
   end
 
   private

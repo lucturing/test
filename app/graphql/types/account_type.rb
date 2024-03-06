@@ -11,6 +11,11 @@ module Types
     def apy
       @object.user_ids.include?(current_user.id) ? @object.apy_string : nil
     end
+    field :astra_id, String, null: true
+    def astra_id
+      @object.account_ownerships.find_by(user: current_user)&.astra_id
+    end
+
     field :next_month_apy, String, null: true
     def next_month_apy
       if @object.user_ids.include?(current_user.id)

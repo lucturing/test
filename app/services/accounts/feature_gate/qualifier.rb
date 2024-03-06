@@ -2,6 +2,7 @@ module Accounts
   module FeatureGate
     class Qualifier
       EVALUATORS = {
+        astra: Accounts::FeatureGate::Astra,
         physical_cards: Accounts::FeatureGate::PhysicalCards,
         virtual_cards: Accounts::FeatureGate::VirtualCards,
         wires: Accounts::FeatureGate::Wires,

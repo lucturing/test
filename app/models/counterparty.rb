@@ -100,7 +100,7 @@
 
 class Counterparty < ApplicationRecord
   include Automatable
-  PAYMENT_METHODS = %w[ach wire check]
+  PAYMENT_METHODS = %w[ach wire check card]
   AUTO_VERIFICATION_KEY = 'pending_automatic_verification'
   MANUAL_VERIFICATION_KEY = 'pending_manual_verification'
   DEFAULT_PLAID_CLIENT = 'zeta'
@@ -125,6 +125,7 @@ class Counterparty < ApplicationRecord
 
   scope :active, -> { where(deleted_at: nil) }
   scope :visible, -> { where.not(context: :internal) }
+  scope :astra_approved, -> { where(astra_status: 'approved') }
   scope :high_risk, -> { where(risk_score: HIGH_RISK_SCORE) }
   scope :eligible_for_ach_update,
         -> {
@@ -146,7 +147,9 @@ class Counterparty < ApplicationRecord
             .where(risk_score: HIGH_RISK_SCORE, context: 'transfer')
         }
   scope :plaid, -> { where.not(plaid_access_token: nil) }
+  scope :astra, -> { where(context: 'astra') }
 
+  after_create :update_funding_options
   after_save :update_funding_options, if: :should_notify_subscriptions?
   after_save :update_fraud_systems, if: :should_update_fraud?
 
@@ -157,7 +160,8 @@ class Counterparty < ApplicationRecord
   enum context: {
          paysomeone: 'paysomeone',
          transfer: 'transfer',
-         internal: 'internal'
+         internal: 'internal',
+         astra: 'astra'
        }
 
   validates :payment_method, presence: true, inclusion: PAYMENT_METHODS
@@ -212,6 +216,10 @@ class Counterparty < ApplicationRecord
 
   def high_risk?
     risk_score == HIGH_RISK_SCORE
+  end
+
+  def astra?
+    context == 'astra'
   end
 
   def tp_data
@@ -374,7 +382,8 @@ class Counterparty < ApplicationRecord
     saved_change_to_created_at? || saved_change_to_last_available_balance? ||
       saved_change_to_last_current_balance? || saved_change_to_deleted_at? ||
       saved_change_to_name? || saved_change_to_plaid_institution_name? ||
-      saved_change_to_risk_score?
+      saved_change_to_risk_score? || saved_change_to_astra_status? ||
+      saved_change_to_linked?
   end
 
   def update_funding_options

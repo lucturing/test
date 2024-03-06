@@ -61,12 +61,22 @@ module Transactions
           type: Tran::PAYDAY_TYPE,
           user_has_access: transfer.account.users.include?(user)
         }
+      when Tran::FEE_TYPE
+        source_xfer = transfer.source.source
+        if source_xfer.is_a?(Transfer)
+          {
+            name: transfer_via_name(source_xfer),
+            id: source_xfer.id,
+            type: Tran::TRANSFER_TYPE,
+            user_has_access: source_xfer.account.users.include?(user)
+          }
+        end
       else
         nil
       end
     end
 
-    def transfer_via_name
+    def transfer_via_name(xfer = transfer)
       if transfer.paysomeone?
         if transfer.ach?
           'See ACH payment'
@@ -75,10 +85,17 @@ module Transactions
         else
           "See #{transfer.provider} payment"
         end
+      elsif transfer.astra?
+        if transfer.recurring_transfer_id.present?
+          "See #{transfer.frequency.humanize(capitalize: false)} ⚡️ transfer"
+        else
+          # no recurring transfer means its an instant.
+          'See one-time ⚡️ transfer'
+        end
       elsif transfer.zeta_pay?
         'Zeta Pay'
       else
-        "See #{transfer.frequency} transfer"
+        "See #{transfer.frequency.humanize(capitalize: false)} transfer"
       end
     end
   end

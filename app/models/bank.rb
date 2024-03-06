@@ -91,6 +91,7 @@
 #  index_banks_on_bank_client  (bank_client) UNIQUE
 #
 class Bank < ApplicationRecord
+  ASTRA_FEATURE = 'astra'
   BILLPAY_ACH_FEATURE = 'billpay_ach'
   BILLPAY_AUTO_FEATURE = 'billpay_auto'
   CHECK_ISSUE_FEATURE = 'check_issue'
@@ -101,6 +102,7 @@ class Bank < ApplicationRecord
 
   FEATURES =
     [
+      ASTRA_FEATURE,
       BILLPAY_ACH_FEATURE,
       BILLPAY_AUTO_FEATURE,
       CHECK_ISSUE_FEATURE,

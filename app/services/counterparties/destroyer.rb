@@ -11,7 +11,9 @@ module Counterparties
       cancel_pending_transfers
       cancel_recurring_transfers
       delete_in_plaid if counterparty.plaid_access_token.present?
+      delete_in_astra if counterparty.astra_id.present?
       counterparty.update(deleted_at: Time.current, deleted_by_id: user.id)
+      counterparty.update_funding_options
       true
     end
 
@@ -38,6 +40,10 @@ module Counterparties
         linked: false,
         plaid_public_token: nil
       )
+    end
+
+    def delete_in_astra
+      Astra::Cards::Destroyer.new(counterparty: counterparty).process
     end
 
     def cancel_pending_transfers

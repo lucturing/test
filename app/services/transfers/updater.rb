@@ -43,7 +43,7 @@ module Transfers
       return transfer.upstream_data unless HiddenTemple::Client.online?
 
       @treasury_data ||=
-        if transfer.ach? || transfer.internal_ach?
+        if transfer.ach? || transfer.internal_ach? || transfer.astra?
           OpenStruct.new(HiddenTemple::Ach.new(transfer: transfer).retrieve)
         elsif transfer.external_book?
           OpenStruct.new(HiddenTemple::Book.new(transfer: transfer).retrieve)

@@ -10,6 +10,7 @@ module ApiRoutes
       post '/webhooks/alloy', to: 'webhooks#alloy'
       post '/webhooks/sam', to: 'webhooks#sam'
       post '/webhooks/april', to: 'webhooks#april'
+      post '/webhooks/astra', to: 'webhooks#astra'
 
       # IVR
       namespace :hal do
@@ -33,6 +34,8 @@ module ApiRoutes
         post '/in_app_provisioning/apple', to: 'in_app_provisioning#apple'
         post '/pusher/auth', to: 'pusher#auth'
         post '/data_ingest/log', to: 'data_ingest#log'
+        get '/astra/transfers/:id', to: 'astra#transfer'
+        get '/astra/customers/:id', to: 'astra#customer'
       end
 
       mount ActionCable.server, at: '/cable'

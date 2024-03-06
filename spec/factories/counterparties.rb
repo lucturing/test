@@ -122,6 +122,14 @@ FactoryBot.define do
       payment_method { 'ach' }
     end
 
+    trait :astra do
+      name { "#{creator.first_name.possessive} Card" }
+      payment_method { 'card' }
+      context { Transfer::ASTRA_KEY }
+      astra_id { SecureRandom.hex(3) }
+      astra_status { 'approved' }
+    end
+
     trait :check do
       payment_method { 'check' }
       street_line_1 { Faker::Address.street_address }

@@ -42,7 +42,7 @@ module Counterparties
             }
           )
       end
-      counterparty
+      counterparty.tap { |c| c.reload.update_funding_options }
     end
   end
 end

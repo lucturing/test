@@ -52,6 +52,8 @@ module Types
     def accounts
       @object.id == current_user&.id ? @object.accounts : Account.none
     end
+    field :astra_user_intent_id, String, null: true
+    field :astra_access_token, String, null: true
     field :awaiting_documentation,
           Boolean,
           null: true,

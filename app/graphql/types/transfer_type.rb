@@ -3,7 +3,8 @@ module Types
     # 🚨 UPDATE PaydayAutomationTransfer when adding new fields 🚨
     implements Types::Interface::Model
     field :amount_in_cents, Integer, null: true
-    field :canceled_at, String, null: true
+    field :canceled_at, GraphQL::Types::ISO8601DateTime, null: true
+
     field :canceled_by_user, Boolean, null: true
     field :cancelation_code, String, null: true
     field :completion_estimate, GraphQL::Types::ISO8601Date, null: true
@@ -12,7 +13,10 @@ module Types
     field :creator, Types::Union::TransferCreatorType, null: true
     field :direction, String, null: true, method: :account_direction
     field :disbursements, [Types::DisbursementType], null: true
-    field :editable, Boolean, null: true, method: :editable?
+    field :editable, Boolean, null: true
+    def editable
+      current_admin.present? ? true : @object.editable_by_user?(current_user)
+    end
     field :eligible_for_retry, Boolean, null: true
     def eligible_for_retry
       @object.retryable_by_user?(current_user)

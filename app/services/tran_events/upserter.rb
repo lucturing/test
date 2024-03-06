@@ -24,7 +24,7 @@
 # trace ID indicates its card transaction related, but doesnt necessarily have a card event
 module TranEvents
   class Upserter
-    attr_reader :account, :data, :tx, :subaccount_adjuster
+    attr_reader :account, :data, :tx, :subaccount_adjuster, :matched_transfer
 
     def initialize(account:, data:)
       @account = account
@@ -88,6 +88,19 @@ module TranEvents
       tran_event.tran = tx
       tran_event.processed_at = Time.current unless tran_event.processed_at
 
+      # Get the updater object to pull select things off it.
+      upd = Transactions::Handlers::Updater.new(tx: tx, data: data)
+      @matched_transfer = upd.matched_transfer
+      new_transfer_match = tx.transfer_id.nil? && matched_transfer.present?
+
+      # check for updates to the ACH id
+      tx.scheduled_settlement_at = matched_transfer&.scheduled_settlement
+
+      if new_transfer_match
+        tx.transfer_id = matched_transfer.id
+        tx.tp_ach_id = tran_event.ach_id
+      end
+
       tx.chargeback_type = chargeback_type
 
       # Record the updated amount and track if theres a change.
@@ -138,17 +151,6 @@ module TranEvents
       if this_event_clears? && !tx.clearance_processed_at
         tx.clearance_processed_at = Time.current
         trace.update(clearance_processed_at: Time.current) if trace
-      end
-
-      # check for updates to the ACH id
-      upd = Transactions::Handlers::Updater.new(tx: tx, data: data)
-
-      new_transfer_match = tx.transfer_id.nil? && upd.matched_transfer.present?
-      tx.scheduled_settlement_at = upd.matched_transfer&.scheduled_settlement
-
-      if new_transfer_match
-        tx.transfer_id = upd.matched_transfer.id
-        tx.tp_ach_id = tran_event.ach_id
       end
 
       # save it! raise errors if it cant save
@@ -296,6 +298,8 @@ module TranEvents
 
     def in_archived_state?
       return false if chargeback_type.present?
+
+      return true if matched_transfer&.status == Transfer::CANCELED_STATUS
       return false if is_ach? # never archive ACH
 
       # if theres oustanding funds, it cant be archived.

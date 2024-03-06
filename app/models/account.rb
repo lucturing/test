@@ -912,4 +912,8 @@ class Account < ApplicationRecord
         household.pending_invitations.where(account: self).count
     ct.negative? ? 0 : ct
   end
+
+  def astra_id_for(user:)
+    account_ownerships.find_by(user_id: user.id).astra_id
+  end
 end
