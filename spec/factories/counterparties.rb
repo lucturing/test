@@ -74,10 +74,11 @@
 #
 # Indexes
 #
+#  cp_astra_unique                                        (astra_id,creator_id,deleted_at) UNIQUE
 #  index_counterparties_on_account_id                     (account_id)
 #  index_counterparties_on_account_id_and_context         (account_id,context) UNIQUE
 #  index_counterparties_on_archived_tp_id                 (archived_tp_id)
-#  index_counterparties_on_astra_id                       (astra_id) UNIQUE
+#  index_counterparties_on_astra_id                       (astra_id)
 #  index_counterparties_on_astra_status                   (astra_status)
 #  index_counterparties_on_blacklisted_at                 (blacklisted_at)
 #  index_counterparties_on_cached_routing_number          (cached_routing_number)
