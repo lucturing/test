@@ -14,7 +14,27 @@ module AccountApplications
               @data = data
             end
 
+            def needs_sre?
+              account_application
+                .users
+                .select { |u| u.accounts.open.present? }
+                .present?
+            end
+
             def process
+              if needs_sre?
+                ErrorLog.create(
+                  location: "#{self.class}#process",
+                  source: account_application,
+                  message: 'Additional Owner Application Rejected',
+                  escalation: ErrorLog::SRE_ESCALATION,
+                  data: {
+                    account_application_id: account_application.id,
+                    data: data
+                  }
+                )
+              end
+
               AccountApplications::Updaters::Tp::Responders::Standard::Rejected
                 .new(account_application: account_application, data: data)
                 .process
