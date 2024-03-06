@@ -84,6 +84,9 @@ module Accounts
       if initial_user
         Analytics::Tracker.track_account_closed(user: initial_user)
       end
+      account.users.map do |user|
+        Users::AccountClosedHandler.new(user: user).process
+      end
     end
 
     def cancel_subscriptions
