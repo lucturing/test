@@ -25,6 +25,7 @@ class TeamFeature < Feature
   ENABLED_BY_DEFAULT = [ZETA_PAY].freeze
 
   enum name: {
+         additional_owners: ADDITIONAL_OWNERS,
          cards_plus: CARDS_PLUS,
          smart_bills: SMART_BILLS,
          paycheck_automation: PAYCHECK_AUTOMATION,
