@@ -86,6 +86,7 @@ class Recommendation
 
     def should_show_additional_owner?(team:)
       return false if !team.accounts.open.first.initially_funded_at
+      return false unless team.feature_enabled?(TeamFeature::ADDITIONAL_OWNERS)
 
       # maxed out
       return false if team.household.members.count == 4

@@ -49,6 +49,15 @@ module Mutations
         )
       end
 
+      unless account.team.feature_enabled?(TeamFeature::ADDITIONAL_OWNERS)
+        return(
+          errors(
+            'notEligible',
+            'This person is not eligible to be a new member on this account. Please contact Concierge.'
+          )
+        )
+      end
+
       # household has enough slots.
       unless account.household.remaining_member_slots.positive?
         return(

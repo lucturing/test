@@ -146,6 +146,32 @@ module Mutations
         )
       end
 
+      unless invitation.account.team.feature_enabled?(
+               TeamFeature::ADDITIONAL_OWNERS
+             )
+        log_event(
+          name: 'additional-owner-personal-app-submission-failed',
+          source: self.class.name,
+          data: {
+            reason: 'feature_not_enabled',
+            errors: creator.errors,
+            person_application_id: person_application&.id
+          }
+        )
+        return(
+          OpenStruct.new(
+            account_application: nil,
+            errors: [
+              {
+                path: [],
+                message:
+                  'This account is not currently eligible for additional owners. Please contact your Concierge for assistance.'
+              }
+            ]
+          )
+        )
+      end
+
       submitter =
         AccountApplications::Creators::Additional.new(
           person_application: person_application,

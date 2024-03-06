@@ -14,6 +14,7 @@
 #  index_features_on_name  (name) UNIQUE
 #
 class TeamFeature < Feature
+  ADDITIONAL_OWNERS = 'additional_owners'
   CARDS_PLUS = 'cards_plus'
   SMART_BILLS = 'smart_bills'
   PAYCHECK_AUTOMATION = 'paycheck_automation'
