@@ -5,9 +5,11 @@ module PaySomeone
     # @TODO - move to Transfers namespace
     def perform(obj_id: nil, obj_type: nil)
       return unless obj_id && obj_type
+      obj = Transfer.find_by(id: obj_id, counterparty_notified_at: nil)
+
+      return unless obj
 
       if obj_type == 'Transfer'
-        obj = Transfer.find_by(id: obj_id, counterparty_notified_at: nil)
         case obj.to
         when Account
           # TODO: send Zeta pay mailer
