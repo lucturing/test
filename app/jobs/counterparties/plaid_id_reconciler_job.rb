@@ -1,6 +1,6 @@
 module Counterparties
   class PlaidIdReconcilerJob < ActiveJob::Base
-    queue_as :urgent
+    queue_as :ultralow
 
     def perform(id:)
       cp = Counterparty.find_by(id: id)

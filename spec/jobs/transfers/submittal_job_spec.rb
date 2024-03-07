@@ -25,7 +25,7 @@ RSpec.describe Transfers::SubmittalJob, type: :job do
   end
 
   it 'is in the urgent queue' do
-    expect(described_class.new.queue_name).to eq('urgent')
+    expect(described_class.new.queue_name).to eq('transfers')
   end
 
   it 'processes a transfer if provided an id' do

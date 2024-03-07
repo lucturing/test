@@ -20,7 +20,7 @@ RSpec.describe BatchTrackers::ProcessorJob, type: :job do
   end
 
   it 'is in urgent queue' do
-    expect(described_class.new.queue_name).to eq('urgent')
+    expect(described_class.new.queue_name).to eq('transfers')
   end
 
   it 'processes a single batch if an id is provided' do

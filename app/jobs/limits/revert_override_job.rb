@@ -1,6 +1,6 @@
 module Limits
   class RevertOverrideJob < ActiveJob::Base
-    queue_as :urgent
+    queue_as :low
 
     def perform(limit_restriction_id: nil)
       if limit_restriction_id

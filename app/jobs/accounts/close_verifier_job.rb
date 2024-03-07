@@ -1,6 +1,6 @@
 module Accounts
   class CloseVerifierJob < ActiveJob::Base
-    queue_as :urgent
+    queue_as :ultralow
 
     def perform(id:)
       return true # pause this job - its taking forever.

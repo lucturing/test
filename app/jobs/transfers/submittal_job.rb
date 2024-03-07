@@ -1,6 +1,6 @@
 module Transfers
   class SubmittalJob < ActiveJob::Base
-    queue_as :urgent
+    queue_as :transfers
 
     def perform(transfer_id:)
       xfer = Transfer.find_by(id: transfer_id)

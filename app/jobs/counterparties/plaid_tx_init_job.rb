@@ -1,6 +1,6 @@
 module Counterparties
   class PlaidTxInitJob < ActiveJob::Base
-    queue_as :urgent
+    queue_as :low
 
     def perform(id:)
       cp = Counterparty.find_by(id: id)

@@ -1,6 +1,6 @@
 module Statements
   class GenerateJob < ActiveJob::Base
-    queue_as :urgent
+    queue_as :low
 
     def perform(
       team_id: nil,

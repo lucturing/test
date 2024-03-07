@@ -14,7 +14,7 @@ RSpec.describe CheckDeposits::UpdaterJob, type: :job do
   end
 
   it 'is in urgent queue' do
-    expect(described_class.new.queue_name).to eq('urgent')
+    expect(described_class.new.queue_name).to eq('low')
   end
 
   it 'updates a single deposit if provided an id' do

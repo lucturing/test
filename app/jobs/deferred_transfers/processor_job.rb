@@ -1,6 +1,6 @@
 module DeferredTransfers
   class ProcessorJob < ActiveJob::Base
-    queue_as :urgent
+    queue_as :low
 
     def perform(id:)
       DeferredTransfers::Processor.new(
