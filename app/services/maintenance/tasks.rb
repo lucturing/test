@@ -33,7 +33,6 @@ module Maintenance
     end
 
     def run_ten_minutes
-      # Accounts::UpdaterJob.perform_later
       Cards::LimitUpdaterJob.perform_later
       Transactions::HoldReleaserJob.perform_later
       true
@@ -42,6 +41,7 @@ module Maintenance
     def run_hourly
       run_specific_hour_jobs
       run_every_hour_jobs
+      Accounts::UpdaterJob.perform_later
       true
     end
 
@@ -128,6 +128,7 @@ module Maintenance
     end
 
     def run_every_hour_jobs
+      Accounts::UpdaterJob.perform_later
       Users::IvrKeyExpiryJob.perform_later
       CheckDeposits::UpdaterJob.perform_later
       Predictive::CullJob.perform_later
@@ -202,7 +203,7 @@ module Maintenance
 
       Transfers::DepositNotifierJob.perform_later
       Counterparties::UnusedArchiverJob.perform_later
-
+      Accounts::Updater.enqueue_closed
       true
     end
 

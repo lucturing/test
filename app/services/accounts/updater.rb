@@ -33,7 +33,9 @@ module Accounts
         .select(:id)
         .pluck(:id)
         .map { |id| LowUpdaterJob.perform_later(account_id: id) }
+    end
 
+    def self.enqueue_closed
       Account
         .not_demo
         .where(closed_at: nil)
