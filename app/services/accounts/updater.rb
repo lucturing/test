@@ -24,22 +24,22 @@ module Accounts
         .pluck(:id)
         .map { |id| LowUpdaterJob.perform_later(account_id: id) }
 
-      # Update closed accounts for 45 days after theyve been closed.
       Account
         .not_demo
-        .closed
-        .where('closed_at > ?', 45.days.ago)
-        .where('last_updated_at <= ?', 24.hours.ago)
+        .where(closed_at: nil)
+        .where.not(close_requested_at: nil)
         .select(:id)
         .pluck(:id)
         .map { |id| LowUpdaterJob.perform_later(account_id: id) }
     end
 
     def self.enqueue_closed
+      # Update closed accounts for 45 days after theyve been closed.
       Account
         .not_demo
-        .where(closed_at: nil)
-        .where.not(close_requested_at: nil)
+        .closed
+        .where('closed_at > ?', 45.days.ago)
+        .where('last_updated_at <= ?', 24.hours.ago)
         .select(:id)
         .pluck(:id)
         .map { |id| LowUpdaterJob.perform_later(account_id: id) }
