@@ -389,6 +389,14 @@ class Admin::MailController < AdminController
                 )
             )
         )
+      elsif params[:t] == 'close_inactive_account'
+        AccountMailer.close_inactive_account(
+          user: user,
+          account:
+            OpenStruct.new(
+              Account.new.attributes.merge(team: Team.new(name: 'BoBo'))
+            )
+        )
       elsif params[:t] == 'direct-deposit-form'
         AccountMailer.direct_deposit(
           user: user,

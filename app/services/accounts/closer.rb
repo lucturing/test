@@ -52,13 +52,16 @@ module Accounts
             user: user,
             possible_close_date: possible_close_date
           ).deliver
+        elsif by.is_a?(Admin) && initiated_by == 'inactive account'
+          AccountMailer.close_inactive_account(user: user, account: account)
+            .deliver
         end
       end
 
       account.users.map do |user|
-        last_team_id = user.accounts.open.fbo.last&.team&.id
-        if last_team_id
-          user.preferences['defaultTeamId'] = last_team_id.to_s
+        default_team_id = user.accounts.open.fbo.first&.team&.id
+        if default_team_id
+          user.preferences['defaultTeamId'] = default_team_id.to_s
           user.save
         end
       end

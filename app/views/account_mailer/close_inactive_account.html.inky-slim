@@ -1,0 +1,13 @@
+container
+  row
+    columns
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/timer.png', title: 'Your account is closing' }
+
+      p #{@user.first_name}, thanks for trying Zeta.
+      p Since you have yet to fund your #{@team_name} account, it will close effective today. You will no longer be able to access it via the Zeta app. 
+      p Please note, we are required to keep your name and email on file for regulatory reasons.        
+      p If you have any questions you can contact your Concierge by replying to this email.
+      
+      = render partial: 'mailer_shared/concierge_signoff'
+
+      

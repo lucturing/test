@@ -162,6 +162,11 @@
     = link_to "Close Joint Account ($1.00 balance)", "/admin/mail-preview?t=close_account&zero_bal=false&team=joint", class: 'btn btn-primary mb-2', target: "_blank"
 .row.box
   .col
+    = link_to "Close Inactive Account", "/admin/mail-preview?t=close_inactive_account", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when the account is requested for closure for inactivity
+.row.box
+  .col
     = link_to "Account Locked", "/admin/mail-preview?t=account_locked", class: 'btn btn-primary mb-2', target: "_blank"
   .col
     p Sent when the account locks automatically or by CX
