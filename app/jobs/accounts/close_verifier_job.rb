@@ -3,6 +3,7 @@ module Accounts
     queue_as :urgent
 
     def perform(id:)
+      return true # pause this job - its taking forever.
       account = Account.find_by(id: id)
       account.update_from_tp
       unless account.status == 'closed' &&
