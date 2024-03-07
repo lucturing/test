@@ -70,6 +70,28 @@ class AccountMailer < ApplicationMailer
     )
   end
 
+  def close_inactive_account(user:, account:)
+    @user = user
+    @account = account
+    @team_name = account.team.name
+
+    headers['X-MC-Tags'] = 'close-inactive-account'
+
+    if user&.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: 'AccountMailer',
+        mailer: 'close_inactive_account'
+      )
+    end
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: "Your #{@team_name} account is closing"
+    )
+  end
+
   def close_account(user:, account:)
     @user = user
     @account = account

@@ -9,7 +9,7 @@ module Accounts
         .where(last_updated_at: nil)
         .select(:id)
         .pluck(:id)
-        .map { |id| UpdaterJob.perform_later(account_id: id) }
+        .map { |id| LowUpdaterJob.perform_later(account_id: id) }
 
       # Update every account not updated in last 8 hours that has a funded balance
       # $0 accounts we're going to rely on a) the user opening their app or b) a webhook
@@ -22,7 +22,7 @@ module Accounts
         .order(:last_updated_at)
         .select(:id)
         .pluck(:id)
-        .map { |id| UpdaterJob.perform_later(account_id: id) }
+        .map { |id| LowUpdaterJob.perform_later(account_id: id) }
 
       # Update closed accounts for 45 days after theyve been closed.
       Account
@@ -32,7 +32,7 @@ module Accounts
         .where('last_updated_at <= ?', 24.hours.ago)
         .select(:id)
         .pluck(:id)
-        .map { |id| UpdaterJob.perform_later(account_id: id) }
+        .map { |id| LowUpdaterJob.perform_later(account_id: id) }
 
       Account
         .not_demo
@@ -40,7 +40,7 @@ module Accounts
         .where.not(close_requested_at: nil)
         .select(:id)
         .pluck(:id)
-        .map { |id| UpdaterJob.perform_later(account_id: id) }
+        .map { |id| LowUpdaterJob.perform_later(account_id: id) }
     end
 
     attr_accessor :account, :force_refresh

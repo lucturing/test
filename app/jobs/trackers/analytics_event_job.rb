@@ -1,6 +1,6 @@
 module Trackers
   class AnalyticsEventJob < ActiveJob::Base
-    queue_as :urgent
+    queue_as :low
 
     def perform(id)
       evt = AnalyticsEvent.find_by(id: id)

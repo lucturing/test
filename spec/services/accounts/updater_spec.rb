@@ -19,7 +19,7 @@ RSpec.describe Accounts::Updater do
     it 'it enqueues a job for the expected slice size plus any never updated accounts' do
       expected_ids = [account.id] + @accounts.map(&:id)
       expected_ids.map do |id|
-        expect(Accounts::UpdaterJob).to receive(:perform_later).with(
+        expect(Accounts::LowUpdaterJob).to receive(:perform_later).with(
           account_id: id
         )
       end

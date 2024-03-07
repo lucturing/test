@@ -33,7 +33,7 @@ module Maintenance
     end
 
     def run_ten_minutes
-      Accounts::UpdaterJob.perform_later
+      # Accounts::UpdaterJob.perform_later
       Cards::LimitUpdaterJob.perform_later
       Transactions::HoldReleaserJob.perform_later
       true

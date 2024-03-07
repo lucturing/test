@@ -1,6 +1,6 @@
 module Accounts
   class UpdaterJob < ActiveJob::Base
-    queue_as :urgent
+    queue_as :accountupdates
 
     def perform(account_id: nil)
       if account_id

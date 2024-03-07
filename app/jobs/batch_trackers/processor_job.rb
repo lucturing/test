@@ -1,6 +1,6 @@
 module BatchTrackers
   class ProcessorJob < ActiveJob::Base
-    queue_as :urgent
+    queue_as :transfers
 
     def perform(id:)
       batch = BatchTracker.find_by(id: id)

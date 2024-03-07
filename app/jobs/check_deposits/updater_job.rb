@@ -1,6 +1,6 @@
 module CheckDeposits
   class UpdaterJob < ActiveJob::Base
-    queue_as :urgent
+    queue_as :low
 
     def perform(id: nil, retry_until_submitted: false)
       if id

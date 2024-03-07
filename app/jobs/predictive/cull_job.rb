@@ -1,6 +1,6 @@
 module Predictive
   class CullJob < ActiveJob::Base
-    queue_as :urgent
+    queue_as :low
 
     def perform
       PossibleTran

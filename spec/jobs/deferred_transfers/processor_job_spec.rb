@@ -14,7 +14,7 @@ RSpec.describe DeferredTransfers::ProcessorJob, type: :job do
   end
 
   it 'is in low queue' do
-    expect(described_class.new.queue_name).to eq('urgent')
+    expect(described_class.new.queue_name).to eq('low')
   end
 
   context 'with an id' do
