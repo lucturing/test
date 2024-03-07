@@ -11,7 +11,7 @@ module Accounts
         .new(account: account, by: system_admin)
         .mark_pending_closure(
           closure_reason: 'account is inactive and unfunded',
-          initiated_by: 'inactive account'
+          initiated_by: 'inactive account - retry'
         )
     end
   end
