@@ -163,11 +163,11 @@ module Mutations
         }
       )
 
-      invoice.update(
+      invoice.reload.update(
         original_date_of_billing: invoice.date_of_billing,
         date_of_billing: Date.today
       )
-      subscription.update(
+      subscription.reload.update(
         first_billing_date: Date.today,
         free_trial_ends_on: Date.today,
         original_first_billing_date: subscription.first_billing_date,

@@ -124,7 +124,6 @@ class Subscription < ApplicationRecord
   end
 
   def has_paid?
-    return false if first_billing_date > Date.today
     subscription_invoices.where(status: SubscriptionInvoice::COMPLETED_KEY)
       .present?
   end
