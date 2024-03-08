@@ -76,7 +76,7 @@ class Api::PusherController < Api::BaseController
   end
 
   def user_can_access_household?(household_id)
-    current_user.household.pluck(:id).include?(household_id.to_i)
+    current_user.households.pluck(:id).include?(household_id.to_i)
   end
 
   def user_on_team?(team_id)
