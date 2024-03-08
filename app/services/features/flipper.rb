@@ -14,12 +14,24 @@ module Features
       return false if restricted_feature?
       record = feature_accesses.create_or_find_by(owner: owner)
       record.update(activated_at: Time.current)
+      if owner.is_a?(Team)
+        PusherClient.new.trigger(
+          channel: "private-household-#{owner.household_id}",
+          message: 'card updated'
+        )
+      end
       enabler&.process
     end
 
     def disable
       record = feature_accesses.create_or_find_by(owner: owner)
       record.update(activated_at: nil)
+      if owner.is_a?(Team)
+        PusherClient.new.trigger(
+          channel: "private-household-#{owner.household_id}",
+          message: 'card updated'
+        )
+      end
       disabler&.process
     end
 
