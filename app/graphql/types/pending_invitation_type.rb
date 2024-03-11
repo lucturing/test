@@ -18,5 +18,12 @@ module Types
     end
 
     field :email, String, null: true
+
+    field :account_members, [Types::HouseholdMemberType], null: true
+    def account_members
+      return [] unless @object.account
+
+      @object.account.users.map { |u| OpenStruct.new(first_name: u.first_name) }
+    end
   end
 end
