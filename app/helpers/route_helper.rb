@@ -15,6 +15,10 @@ module RouteHelper
     to_url "auth/invited/welcome/confirm-invite?claimToken=#{token}"
   end
 
+  def additional_owner_claim_url(token)
+    to_next_url "additional-invite?token=#{token}"
+  end
+
   def overview_url
     to_url 'overview'
   end
@@ -81,6 +85,10 @@ module RouteHelper
 
   def to_url(path)
     ENV.fetch('EMAIL_HOST_URL', 'http://localhost:3000') + '/' + path
+  end
+
+  def to_next_url(path)
+    ENV.fetch('NEXT_HOST_URL', 'https://next-preprod.askzeta.com') + '/' + path
   end
 
   def april_filing_url(user:)

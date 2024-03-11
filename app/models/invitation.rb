@@ -108,7 +108,11 @@ class Invitation < ApplicationRecord
   end
 
   def claim_url
-    invitation_claim_url(claim_token)
+    if additional_owner?
+      additional_owner_claim_url(claim_token)
+    else
+      invitation_claim_url(claim_token)
+    end
   end
 
   def normalize_phone_number
