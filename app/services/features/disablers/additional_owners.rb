@@ -10,7 +10,7 @@ module Features
       def process
         return false unless owner.is_a?(Team)
         Invitation
-          .where(account: team.accounts)
+          .where(account: owner.accounts)
           .not_full_claimed
           .each do |invitation|
             invitation.update(

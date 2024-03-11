@@ -89,7 +89,7 @@ class Recommendation
       return false unless team.feature_enabled?(TeamFeature::ADDITIONAL_OWNERS)
 
       # maxed out
-      return false if team.household.members.count == 4
+      return false if team.household.remaining_member_slots == 0
 
       # not on individual account teams
       return false if team.accounts.one? && team.accounts.first.individual?
