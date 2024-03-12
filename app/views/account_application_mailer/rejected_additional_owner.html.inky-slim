@@ -1,0 +1,22 @@
+container
+  row
+    columns
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/rolodex2v2.png', title: "An update on your application" }
+
+      p #{@user.first_name}, thanks for your interest in Zeta. After careful review, we are unable to open a new Zeta Account with #{@account.users.map(&:name).to_sentence}. The decision to decline your application is based on our partner bank's overall evaluated risk and is re-evaluated periodically. We are unable to provide more information at this time but encourage you to try applying again in the future. We've also sent #{@account.users.map(&:name).to_sentence} a message so they are in the loop.
+      spacer{size="16"}  
+      p
+        ' With regret,
+        br
+        ' Your Zeta Concierge
+      spacer{size="16"}
+      p
+        em{ style='font-size: 14px;'}
+          | *Please do not reply to this email with your private information*
+      
+
+
+
+
+
+

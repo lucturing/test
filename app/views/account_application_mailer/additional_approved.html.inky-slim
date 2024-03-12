@@ -1,0 +1,24 @@
+container
+  row
+    columns
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/happyanniversaryv2.png', title: "Shared money, made easy" }
+      p
+        | Welcome to Zeta!
+      spacer{size="16"}
+      p By joining Team #{@account.team.name} you've successfully opened your Zeta Account with #{@account.users.select{|u| u.id != @user.id}.map(&:name).to_sentence}. This is a big milestone so take a minute to celebrate. 🎉
+      p Our goal is to streamline and simplify your shared financial life. As such, Zeta Accounts can be tailored to fit the unique needs of your family. Take a moment to explore your account and start spending, tracking and saving together.
+
+      spacer{size="16"}
+      p
+        ' Cheers!
+        br
+        ' Aditi Shekar
+        br
+        ' Zeta CEO
+        
+      spacer{size="16"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Head to Your Account"}
+      spacer{size="16"}
+      p P.S. As part of your Zeta Account, you're assigned a Zeta Concierge who is there for anything you need - whether it's help with your account, an answer to a question, or swap pics of your dog. You can find your Concierge by messaging them directly in the Zeta app.
+      
+

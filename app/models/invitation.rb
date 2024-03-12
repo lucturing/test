@@ -143,16 +143,15 @@ class Invitation < ApplicationRecord
   end
 
   def deliver
-    InvitationMailer.invited(self).deliver
+    if additional_owner?
+      InvitationMailer.additional_owner_invited(self).deliver
+    else
+      InvitationMailer.invited(self).deliver
+    end
   end
 
   def enqueue_delivery
     Mailers::InvitationMailerJob.perform_later(id: id)
-  end
-
-  def handle_delivery
-    enqueue_delivery
-    sender.track_event(event: 'partner-invited', meta: { invitation_id: id })
   end
 
   def generate_verification_code

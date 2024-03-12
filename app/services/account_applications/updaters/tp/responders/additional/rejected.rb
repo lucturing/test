@@ -14,30 +14,31 @@ module AccountApplications
               @data = data
             end
 
-            def needs_sre?
-              account_application
-                .users
-                .select { |u| u.accounts.open.present? }
-                .present?
-            end
-
             def process
-              if needs_sre?
-                ErrorLog.create(
-                  location: "#{self.class}#process",
-                  source: account_application,
-                  message: 'Additional Owner Application Rejected',
-                  escalation: ErrorLog::SRE_ESCALATION,
-                  data: {
-                    account_application_id: account_application.id,
-                    data: data
-                  }
-                )
+              return unless data.status == Treasury::Utils::REJECTED_STATUS
+              to_update = { status: data.status }
+
+              unless account_application.original_status
+                to_update[:original_status] = Treasury::Utils::REJECTED_STATUS
               end
 
-              AccountApplications::Updaters::Tp::Responders::Standard::Rejected
-                .new(account_application: account_application, data: data)
-                .process
+              unless account_application.final_decisioned_at
+                to_update[:final_decisioned_at] = Time.current
+              end
+
+              account_application.update(to_update)
+
+              unless account_application.skip_notifications?
+                account_application.users.map do |u|
+                  ActivityEvent.create(
+                    event: Activity::Accounts::Denied::EVENT,
+                    user: u,
+                    meta: {
+                      id: account_application.id
+                    }
+                  )
+                end
+              end
             end
           end
         end

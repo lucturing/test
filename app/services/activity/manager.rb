@@ -9,6 +9,7 @@ module Activity
       account_card_on_its_way: Activity::Accounts::CardOnItsWay,
       account_not_yet_funded: Activity::Accounts::AccountNotYetFunded,
       add_anniversary: Activity::Users::AddAnniversary,
+      additional_owners_denied: Activity::AdditionalOwners::Denied,
       anniversary: Activity::Users::Anniversary,
       automation_rule_created: Activity::AutomationPlus::AutomationRuleCreated,
       automation_delayed: Activity::AutomationPlus::AutomationDelayed,

@@ -190,6 +190,7 @@ module Maintenance
 
       Holidays::FundReminderJob.perform_later
 
+      Invitations::AdditionalOwnerReminderJob.perform_later
       Invitations::ExpiryJob.perform_later
 
       Limits::RevertOverrideJob.perform_later

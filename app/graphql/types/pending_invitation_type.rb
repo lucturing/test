@@ -2,6 +2,8 @@ module Types
   class PendingInvitationType < BaseObject
     description 'A pending invitation for a Zeta account'
 
+    field :id, ID, null: true
+
     field :phone_number_digits, String, null: true
     def phone_number_digits
       @object.phone_number.last(2)

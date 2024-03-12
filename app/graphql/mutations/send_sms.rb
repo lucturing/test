@@ -22,7 +22,7 @@ module Mutations
       end
 
       if message_type == 'ao_invitation_link'
-        invitation = Invitation.find_by(id: invitation_id)
+        invitation = Invitation.find_by(id: object_id)
         unless invitation
           return(
             OpenStruct.new(

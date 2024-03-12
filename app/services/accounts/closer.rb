@@ -58,6 +58,16 @@ module Accounts
         end
       end
 
+      Invitation
+        .where(account: account)
+        .not_expired
+        .not_deleted
+        .not_full_claimed
+        .map do |invite|
+          invite.update(deleted_at: Time.current)
+          InvitationMailer.additional_account_closed_notifier(invite)
+        end
+
       account.users.map do |user|
         default_team_id = user.accounts.open.fbo.first&.team&.id
         if default_team_id

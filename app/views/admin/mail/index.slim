@@ -46,6 +46,11 @@
     p 
       | The email sent to the primary user on a joint account where funding has not occurred and the account was opened from an affiliate referral link. 
       b Note that the email is currently hard-coded to assume Girls Just Wanna Have Funds and a $25 bonus.
+.row.box
+  .col
+    = link_to "Approved Additional", "/admin/mail-preview?t=additional_approved", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent to the additional owner added to an account when their application is approved.
 .row.mt-5
   .col
     h5 Approved Individual (Solo Pass)
@@ -55,6 +60,7 @@
     = link_to "Approved", "/admin/mail-preview?t=individual_account_approved", class: 'btn btn-primary mb-2', target: "_blank"
   .col
     p Sent to the new individual account owner (1 person) regardless of funding, but still after the window above
+
 .row.mt-5
   .col
     h5 Rejected applications
@@ -68,6 +74,11 @@
     = link_to "Rejected (Individual)", "/admin/mail-preview?t=rejected_individual", class: 'btn btn-primary mb-2', target: "_blank"
   .col
     p Sent to the user on an individual account when the account application is rejected.
+.row.box
+  .col
+    = link_to "Rejected (Additional Owner)", "/admin/mail-preview?t=additional_owner_rejected", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent to the user that was invited to be an additional owner when the account application is rejected.
     
 .row.mt-5
   .col
@@ -327,6 +338,11 @@
     p Sent when a person application has hit manual review. #{link_to 'Reqs', 'https://docs.google.com/document/d/1iYJHZNJGwe5FFA-jjMnwzielrHDFpCTrI6wrSR4s1ew/edit'}
 .row.box
   .col
+    = link_to "Documentation Request (Additional Owner)", "/admin/mail-preview?t=doc_request_additional", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when a additional owner person application has hit manual review. #{link_to 'Reqs', 'https://docs.google.com/document/d/1pQXRn-fcL4ict3aARwbrWY4tECpYQXxtU5GXcAW8c9g/edit'}
+.row.box
+  .col
     = link_to "Partner Manual Review", "/admin/mail-preview?t=partner_manual_review", class: 'btn btn-primary mb-2', target: "_blank"
   .col
     p The message sent to a partner on the joint application that does not need manual review to have them remind their partner.
@@ -359,6 +375,56 @@
     = link_to "Invite Reminder", "/admin/mail-preview?t=invite_reminder", class: 'btn btn-primary mb-2', target: "_blank"
   .col
     p Is sent to the invited email address when the invitation is unclaimed for 5 days
+.row.box
+  .col
+    = link_to "Additional Owner (New Identity)", "/admin/mail-preview?t=additional_owner_invite&user_type=new", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent to the identity invited to be an additional owner, and the identity has no existing user.
+.row.box
+  .col
+    = link_to "Additional Owner (Existing, no open accounts)", "/admin/mail-preview?t=additional_owner_invite&user_type=existing_no_accounts", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent to the identity invited to be an additional owner, and the user exists but has no open accounts.
+.row.box
+  .col
+    = link_to "Additional Owner (Existing w/ accounts)", "/admin/mail-preview?t=additional_owner_invite&user_type=existing_with_accounts", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent to the identity invited to be an additional owner, and the user exists and has open accounts.
+.row.box
+  .col
+    = link_to "Additional Owner Reminder (New Identity)", "/admin/mail-preview?t=additional_owner_invite_reminder&user_type=new", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent to the identity invited to be an additional owner, and the identity has no existing user.
+.row.box
+  .col
+    = link_to "Additional Owner Reminder (Existing, no open accounts)", "/admin/mail-preview?t=additional_owner_invite_reminder&user_type=existing_no_accounts", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent to the identity invited to be an additional owner, and the user exists but has no open accounts.
+.row.box
+  .col
+    = link_to "Additional Owner Reminder (Existing w/ accounts)", "/admin/mail-preview?t=additional_owner_invite_reminder&user_type=existing_with_accounts", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent to the identity invited to be an additional owner, and the user exists and has open accounts.
+.row.box
+  .col
+    = link_to "Notify Existing Owner of Additional Owner Invite", "/admin/mail-preview?t=additional_owner_notifier", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent to the existing account owners when a new invitation is created.
+.row.box
+  .col
+    = link_to "Additional Owner Invite Revoked (to Owners)", "/admin/mail-preview?t=additional_owner_revoked", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent to the existing account owners when a new invitation is revoked.
+.row.box
+  .col
+    = link_to "Additional Owner Revoked (Account Closure)", "/admin/mail-preview?t=additional_account_closed_notifier", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent to the invitee when the host account is closed.
+.row.box
+  .col
+    = link_to "Additional Owner Revoked (Account Closure w/ Fraud)", "/admin/mail-preview?t=additional_account_closed_notifier&fraud=true", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent to the invitee when the host account is closed for fraud reasons.
 
 .row.mt-5
   .col

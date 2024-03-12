@@ -28,6 +28,21 @@ class AccountApplicationMailer < ApplicationMailer
     )
   end
 
+  def additional_approved(user:, account:)
+    @user = user
+    @account = account
+    @cta_url = overview_url
+
+    headers['X-MC-Tags'] = 'account-additional-approved'
+    log_email(__callee__)
+
+    mail(
+      to: user.email,
+      from: '"Aditi, CEO of Zeta" <concierge@askzeta.com>',
+      subject: "You're Approved - Welcome to Zeta"
+    )
+  end
+
   def rejected_joint(user)
     @user = user
     @account_owner_names =
@@ -55,6 +70,18 @@ class AccountApplicationMailer < ApplicationMailer
       to: @user.email,
       from: 'Team Zeta <hello@askzeta.com>',
       subject: 'Your Personal Zeta Account Application'
+    )
+  end
+
+  def rejected_additional_owner(user:, account:)
+    @user = user
+    @account = account
+    headers['X-MC-Tags'] = 'account-denied'
+    log_email(__callee__)
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Your Zeta account application'
     )
   end
 

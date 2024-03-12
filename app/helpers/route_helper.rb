@@ -27,6 +27,10 @@ module RouteHelper
     to_url 'movemoney'
   end
 
+  def manage_account_url(account_id)
+    to_url "manage_account?id=#{account_id}"
+  end
+
   def check_deposit_returned_url(obj)
     to_url "check_deposits/returned?id=#{obj.id}"
   end

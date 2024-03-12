@@ -237,6 +237,13 @@ module Mutations
         )
 
       if invitation.persisted?
+        invitation.enqueue_delivery
+        invitation
+          .account
+          .users
+          .map do |user|
+            InvitationMailer.additional_owner_notifier(user, invitation).deliver
+          end
         return OpenStruct.new(invitation: invitation, errors: [])
       else
         return(

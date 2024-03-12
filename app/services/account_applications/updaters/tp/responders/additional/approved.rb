@@ -53,22 +53,23 @@ module AccountApplications
               account.reload # ensure account object is updated
               account.household.assign_roles_to_team_members # ensure user is added to household
 
-              unless account_application.skip_notifications?
-                Notifications::Event.instrument(
-                  Notifications::Event::ACCOUNT_APPROVED,
-                  account_id: account.reload.id,
-                  user_id: user.id
-                )
-                AccountApplications::ApprovedMailerJob.perform_later(
-                  id: account.id
-                )
-              end
-
               account_application.update(
                 status: Treasury::Utils::APPROVED_STATUS,
                 final_decisioned_at: Time.current,
                 account_id: account.id
               )
+
+              unless account_application.skip_notifications?
+                Notifications::Event.instrument(
+                  Notifications::Event::ACCOUNT_APPROVED,
+                  account_id: account.id,
+                  user_id: user.id
+                )
+                AccountApplicationMailer.additional_approved(
+                  user: user,
+                  account: account
+                )
+              end
               account_application.save
             end
 

@@ -29,10 +29,12 @@ module Kyc
 
       def notify_person_app(pa)
         unless pa.awaiting_documentation || pa.manual_review?
-          DocumentationRequestMailer.partner_manual_review(
-            user: pa.user,
-            account_application: account_application
-          ).deliver
+          unless account_application.additional?
+            DocumentationRequestMailer.partner_manual_review(
+              user: pa.user,
+              account_application: account_application
+            ).deliver
+          end
           return
         end
 
