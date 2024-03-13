@@ -1,7 +1,7 @@
 module Activity
   module AdditionalOwners
-    class ApplicationDeniedOwnerNotifier < Activity::Base
-      EVENT = 'additional_owner_application_denied_owner_notifier'
+    class InviteArchivedDueToFraud < Activity::Base
+      EVENT = 'additional_owner_application_invite_archived_due_to_fraud'
 
       def invitation
         @invitation ||= Invitation.find_by(id: meta['id'])

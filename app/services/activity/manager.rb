@@ -20,6 +20,8 @@ module Activity
         Activity::AdditionalOwners::ApplicationDeniedOwnerNotifier,
       additional_owner_manual_review_owner_notifier:
         Activity::AdditionalOwners::ManualReviewOwnerNotifier,
+      additional_owner_application_invite_archived_due_to_fraud:
+        Activity::AdditionalOwners::InviteArchivedDueToFraud,
       anniversary: Activity::Users::Anniversary,
       automation_rule_created: Activity::AutomationPlus::AutomationRuleCreated,
       automation_delayed: Activity::AutomationPlus::AutomationDelayed,
