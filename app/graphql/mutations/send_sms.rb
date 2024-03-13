@@ -36,10 +36,7 @@ module Mutations
             )
           )
         end
-        Sms::AdditionalOwnerInvitationLink.new(
-          invitation: invitation,
-          user: current_user
-        ).deliver
+        Sms::AdditionalOwnerInvitationLink.new(invitation: invitation).deliver
       else
         if message_type == 'applink'
           Sms::AppLink.new(user: current_user).deliver

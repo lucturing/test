@@ -1,6 +1,6 @@
 module Sms
   class AdditionalOwnerInvitationLink
-    attr_reader :invitation, :user
+    attr_reader :invitation
 
     def initialize(invitation:)
       @invitation = invitation
