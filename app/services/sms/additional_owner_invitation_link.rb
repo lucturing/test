@@ -7,7 +7,7 @@ module Sms
     end
 
     def deliver
-      return false unless invitation && invitation.account?
+      return false unless invitation && invitation.account.present?
 
       SmsLog.create(
         recipient: invitation.existing_user,
