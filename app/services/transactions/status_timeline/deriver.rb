@@ -13,13 +13,16 @@ module Transactions
       def timeline
         @timeline ||=
           begin
-            active_index = items.rindex { |item| item[:timestamp].present? }
-            items
-              .compact
-              .map
-              .with_index do |item, index|
+            if items.any? { |item| item[:active].present? }
+              items.map.with_index do |item, index|
+                item.merge(position: index + 1, active: !!item[:active])
+              end
+            else
+              active_index = items.rindex { |item| item[:timestamp].present? }
+              items.map.with_index do |item, index|
                 item.merge(position: index + 1, active: index == active_index)
               end
+            end
           end
       end
 
@@ -45,7 +48,7 @@ module Transactions
             [mrdc_submitted_item, *mrdc_releases, mrdc_remaining_item]
           end
         when Tran::TRANSFER_TYPE, Tran::BILLPAY_TYPE, Tran::PAYDAY_TYPE
-          [xfer_processed_item, tx_posted_item]
+          [xfer_processed_item, tx_posted_item, ach_hold_or_hold_released_item]
         when Tran::INTEREST_TYPE
           [
             {
@@ -84,7 +87,7 @@ module Transactions
           end
         else
           tran.pending? ? [tx_pending_item] : [tx_posted_item]
-        end
+        end.compact
       end
 
       def card_swiped_item
@@ -156,12 +159,34 @@ module Transactions
         }
       end
 
+      def ach_hold_or_hold_released_item
+        return unless tran.subject_to_bank_hold?
+
+        if tran.hold_type.present?
+          {
+            description: 'Bank hold will be released',
+            timestamp:
+              tran
+                .hold_release_date
+                .in_time_zone('Eastern Time (US & Canada)')
+                .change(hour: 18, min: 0, sec: 0)
+          }
+        else
+          {
+            description: 'Bank hold released',
+            timestamp: tran.hold_release_date
+          }
+        end
+      end
+
       def tx_posted_item
         {
           description: 'Transaction posted',
           timestamp:
             tran.bank_timestamp || tran.transfer&.transaction_appeared_at ||
-              tran.occurred_at
+              tran.occurred_at,
+          active:
+            tran.subject_to_bank_hold? && tran.hold_type.present? ? true : nil
         }
       end
 
