@@ -40,7 +40,9 @@ module Types
 
     field :amount_in_cents, Integer, null: true
     def amount_in_cents
-      if @object.respond_to?(:amount_in_cents)
+      if @object.respond_to?(:expected_or_processed_amount_in_cents)
+        @object.expected_or_processed_amount_in_cents
+      elsif @object.respond_to?(:amount_in_cents)
         @object.amount_in_cents
       else
         @object['amount_in_cents']

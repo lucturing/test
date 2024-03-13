@@ -19,6 +19,7 @@ module Types
     field :deleter_id, ID, null: true
     field :deleter_type, String, null: true
     field :derived_schedule_dates, [GraphQL::Types::ISO8601Date], null: true
+    field :disbursement_strategy, String, null: true
     field :frequency, String, null: true
     field :name, String, null: true
     field :next_predicted_date, GraphQL::Types::ISO8601Date, null: true

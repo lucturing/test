@@ -76,10 +76,13 @@ class AutomationRule < ApplicationRecord
     disbursements.map { |d| d['amount_in_cents'] }.sum
   end
 
-  def disbursements
+  # Allow AutomationInstance to be passed in to accurately
+  # calculate disbursements for a specific instance
+  def disbursements(for_instance: nil)
     automation_disbursements.map do |d|
       OpenStruct.new(
-        amount_in_cents: d.amount_in_cents,
+        amount_in_cents:
+          d.expected_or_processed_amount_in_cents(for_instance: for_instance),
         priority: d.priority,
         to_type: d.target_type,
         to_id: d.target_id,
