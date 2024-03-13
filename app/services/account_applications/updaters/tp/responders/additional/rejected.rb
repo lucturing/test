@@ -37,6 +37,19 @@ module AccountApplications
                       id: account_application.id
                     }
                   )
+                  account_application
+                    .account
+                    .users
+                    .map do |u|
+                      ActivityEvent.create(
+                        event:
+                          Activity::AdditionalOwners::ApplicationDeniedOwnerNotifier::EVENT,
+                        user: u,
+                        meta: {
+                          id: account_application.id
+                        }
+                      )
+                    end
                 end
               end
             end

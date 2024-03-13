@@ -68,6 +68,39 @@ module Accounts
           InvitationMailer.additional_account_closed_notifier(invite)
         end
 
+      # if this account is being closed for fraud, we need to find any invitations
+      # sent to owners on this account, delete them, and notify those invitation
+      # account owners that the invitation is rejected.
+      if initiated_by.in?(['charge off', 'fraud with charge off', 'fraud'])
+        account.users.map do |user|
+          Invitation
+            .where(existing_user: user)
+            .not_expired
+            .not_deleted
+            .not_full_claimed
+            .map do |i2|
+              i2.update(deleted_at: Time.current)
+              if i2.account && i2.account.open?
+                i2
+                  .account
+                  .users
+                  .map do |u2|
+                    ActivityEvent.create(
+                      user: u2,
+                      event:
+                        Activity::AdditionalOwners::InviteArchivedDueToFraud::EVENT,
+                      meta: {
+                        id: i2.id,
+                        fraud_account_id: account.id,
+                        async: true
+                      }
+                    )
+                  end
+              end
+            end
+        end
+      end
+
       account.users.map do |user|
         default_team_id = user.accounts.open.fbo.first&.team&.id
         if default_team_id

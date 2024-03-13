@@ -19,6 +19,19 @@ module Mutations
       end
 
       invitation.update(declined_at: Time.current, expired_at: Time.current)
+      invitation
+        .account
+        .users
+        .map do |user|
+          ActivityEvent.create(
+            user: user,
+            event: Activity::AdditionalOwners::InviteeDeclined::EVENT,
+            meta: {
+              id: invitation.id,
+              async: true
+            }
+          )
+        end
       if current_user.person_applications.empty?
         eraser =
           ::Users::IdentityEraser.new(

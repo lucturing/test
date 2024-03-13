@@ -16,8 +16,6 @@ container
           li Confirm your personal details
           li Submit your application
 
-      p Your invitation to #{@invitation.account.team.name} will expire on . 
-      
       p If you have any questions, contact your Zeta Concierge by replying to this email.
       
       = render partial: 'mailer_shared/transactional_cta', locals: { url: @claim_url, text: "View invite"}

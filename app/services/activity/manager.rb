@@ -10,6 +10,16 @@ module Activity
       account_not_yet_funded: Activity::Accounts::AccountNotYetFunded,
       add_anniversary: Activity::Users::AddAnniversary,
       additional_owners_denied: Activity::AdditionalOwners::Denied,
+      additional_owners_invitation_created:
+        Activity::AdditionalOwners::InvitationCreated,
+      additional_owners_existing_user_invited:
+        Activity::AdditionalOwners::ExistingUserInvited,
+      additional_owner_invitee_declined:
+        Activity::AdditionalOwners::InviteeDeclined,
+      additional_owner_application_denied_owner_notifier:
+        Activity::AdditionalOwners::ApplicationDeniedOwnerNotifier,
+      additional_owner_manual_review_owner_notifier:
+        Activity::AdditionalOwners::ManualReviewOwnerNotifier,
       anniversary: Activity::Users::Anniversary,
       automation_rule_created: Activity::AutomationPlus::AutomationRuleCreated,
       automation_delayed: Activity::AutomationPlus::AutomationDelayed,

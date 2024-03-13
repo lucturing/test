@@ -10,7 +10,7 @@ container
       - if @invitation.existing_user && @invitation.existing_user.accounts.open.present?
         ol
           li Login to the app
-          li Tap on the invitation on your Zeta HQ.
+          li Tap on the invitation on your Zeta HQ
       - else
         ol
           li Confirm your personal details

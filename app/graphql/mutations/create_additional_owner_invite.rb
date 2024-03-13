@@ -242,8 +242,25 @@ module Mutations
           .account
           .users
           .map do |user|
-            InvitationMailer.additional_owner_notifier(user, invitation).deliver
+            ActivityEvent.create(
+              user: user,
+              event: Activity::AdditionalOwners::InvitationCreated::EVENT,
+              meta: {
+                id: invitation.id,
+                async: true
+              }
+            )
           end
+        if invitation.existing_user
+          ActivityEvent.create(
+            user: invitation.existing_user,
+            event: Activity::AdditionalOwners::ExistingUserInvited::EVENT,
+            meta: {
+              id: invitation.id,
+              async: true
+            }
+          )
+        end
         return OpenStruct.new(invitation: invitation, errors: [])
       else
         return(
