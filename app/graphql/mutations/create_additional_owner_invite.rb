@@ -27,6 +27,8 @@ module Mutations
       idempotency_key:
     )
       return errors('user', 'Must be signed in') unless current_user
+      normalized_email = email.downcase
+      normalized_phone_number = phone_number&.gsub(/\D+/, '')
 
       account = current_user.accounts.open.find_by(id: account_id)
       unless account
@@ -47,6 +49,24 @@ module Mutations
             'That account is not eligible for additional owners'
           )
         )
+      end
+
+      existing_invite =
+        Invitation
+          .where(
+            account: account,
+            email: normalized_email,
+            phone_number: normalized_phone_number
+          )
+          .not_expired
+          .not_deleted
+          .not_declined
+          .unclaimed
+          .not_full_claimed
+          .exists?
+
+      if existing_invite
+        return OpenStruct.new(invitation: existing_invite, errors: [])
       end
 
       unless account.team.feature_enabled?(TeamFeature::ADDITIONAL_OWNERS)
@@ -100,7 +120,7 @@ module Mutations
       end
 
       # Good Email
-      normalized_email = email.downcase
+
       if Users::EmailValidator.new(normalized_email).invalid?
         return(
           errors('email', 'Sorry, your email is not a valid email address.')
@@ -116,7 +136,6 @@ module Mutations
       end
 
       # Good Phone Number
-      normalized_phone_number = phone_number&.gsub(/\D+/, '')
       unless normalized_phone_number&.length == 10
         return(
           errors(
