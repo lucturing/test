@@ -16,7 +16,7 @@ module RouteHelper
   end
 
   def additional_owner_claim_url(token)
-    to_next_url "additional-invite?token=#{token}"
+    to_website_url "additional-invite?token=#{token}"
   end
 
   def overview_url
@@ -93,6 +93,10 @@ module RouteHelper
 
   def to_next_url(path)
     ENV.fetch('NEXT_HOST_URL', 'https://next-preprod.askzeta.com') + '/' + path
+  end
+
+  def to_website_url(path)
+    ENV.fetch('WEBSITE_URL', 'https://askzeta.com') + '/' + path
   end
 
   def april_filing_url(user:)
