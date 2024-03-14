@@ -63,7 +63,7 @@ module Mutations
           .not_declined
           .unclaimed
           .not_full_claimed
-          .exists?
+          .first
 
       if existing_invite
         return OpenStruct.new(invitation: existing_invite, errors: [])
