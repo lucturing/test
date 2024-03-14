@@ -8,14 +8,18 @@ module Transfers
 
     def process
       return false if transfer.provider == Transfer::ZETA_BOOK_KEY
-      return false if transfer.service == Transfer::ON_DEMAND_SERVICE
+      if transfer.service == Transfer::ON_DEMAND_SERVICE && !transfer.astra?
+        return false
+      end
       unless transfer.status.in?(%w[pending sent]) && transfer.processed_at
         return false
       end
       if transfer.context == PaySomeone::Query::CONTEXT
         transfer.add_to_payment_digest
       else
-        return false unless transfer_digest && !transfer.process_now
+        return false unless transfer_digest
+        return false if transfer.process_now && !transfer.astra?
+
         transfer_digest.update(
           obj_ids: (transfer_digest.obj_ids + [transfer.id]).uniq
         )
