@@ -3,6 +3,7 @@ module AutomationInstances
     # If the transaction amount is less than 90% of the automation amount,
     # we don't want to process it.
     PROCESSING_AMOUNT_THRESHOLD = 0.9
+    PAYCHECK_AMOUNT_THRESHOLD = 0.5
     BUFFER_DAYS = 5
     attr_reader :tx, :errors
 
@@ -21,6 +22,7 @@ module AutomationInstances
       return [] if AutomationInstance.exists?(tran_id: tx.id)
       return @matching_instances if @matching_instances
       return [] unless matching_automations.any?
+
       @matching_instances, nsf_instances =
         AutomationInstance
           .unprocessed
@@ -29,29 +31,31 @@ module AutomationInstances
             automation: matching_automations
           )
           .partition do |instance|
-            if instance.automation.is_a?(Paycheck)
-              true
-            else
-              minimum_amount =
-                case instance.automation.disbursement_strategy
-                when Automation::LUNCH_LADY
-                  ::AutomationInstances::DisbursementStrategies::Lunchlady
-                    .new(
-                      automation_instance: instance,
-                      trigger_tx:
-                        OpenStruct.new(
-                          amount_in_cents: instance.automation.amount_in_cents
-                        )
-                    )
-                    .disbursement_amounts
-                    .sum { |da| da[:recommended_amount] } *
-                    PROCESSING_AMOUNT_THRESHOLD
-                else
-                  instance.amount_in_cents * PROCESSING_AMOUNT_THRESHOLD
-                end
+            threshold =
+              if instance.automation.is_a?(Paycheck)
+                PAYCHECK_AMOUNT_THRESHOLD
+              else
+                PROCESSING_AMOUNT_THRESHOLD
+              end
 
-              tx.amount_in_cents >= minimum_amount
-            end
+            minimum_amount =
+              case instance.automation.disbursement_strategy
+              when Automation::LUNCH_LADY
+                ::AutomationInstances::DisbursementStrategies::Lunchlady
+                  .new(
+                    automation_instance: instance,
+                    trigger_tx:
+                      OpenStruct.new(
+                        amount_in_cents: instance.automation.amount_in_cents
+                      )
+                  )
+                  .disbursement_amounts
+                  .sum { |da| da[:recommended_amount] } * threshold
+              else
+                instance.amount_in_cents * threshold
+              end
+
+            tx.amount_in_cents >= minimum_amount
           end
 
       if nsf_instances.any?
