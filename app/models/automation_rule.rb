@@ -87,6 +87,11 @@ class AutomationRule < ApplicationRecord
       OpenStruct.new(
         amount_in_cents:
           d.expected_or_processed_amount_in_cents(for_instance: for_instance),
+        # force-get the lunchlady amount
+        lunchlady_amount_in_cents:
+          d.expected_or_processed_amount_in_cents(
+            for_instance: for_instance || next_instance
+          ),
         priority: d.priority,
         to_type: d.target_type,
         to_id: d.target_id,
