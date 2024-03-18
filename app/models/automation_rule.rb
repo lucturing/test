@@ -93,7 +93,7 @@ class AutomationRule < ApplicationRecord
           d.expected_or_processed_amount_in_cents(for_instance: for_instance),
         # force-get the lunchlady amount
         lunchlady_amount_in_cents:
-          d.expected_or_processed_amount_in_cents(
+          d.lunchlady_estimated_amount_in_cents(
             for_instance: for_instance || next_instance
           ),
         priority: d.priority,
