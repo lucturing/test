@@ -31,6 +31,10 @@ class Household < ApplicationRecord
     Invitation.where(account: accounts).full_claim_eligible
   end
 
+  def global_max_member_limit
+    active_subscription_plans.first&.member_limit || 4
+  end
+
   def max_member_count
     if subscriptions.active.count.zero?
       DEFAULT_MAX_MEMBERS

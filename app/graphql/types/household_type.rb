@@ -9,6 +9,11 @@ module Types
           Integer,
           null: true,
           description: 'The max number of members allowed in the household'
+    field :global_max_member_limit,
+          Integer,
+          null: true,
+          description:
+            'The absolute max number of members allowed in the household if subscribed'
     field :remaining_member_slots,
           Integer,
           null: true,
