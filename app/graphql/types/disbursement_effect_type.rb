@@ -49,6 +49,19 @@ module Types
       end
     end
 
+    field :lunchlady_amount_in_cents, Integer, null: true
+    def expected_amount_in_cents
+      unless @object.is_a?(::AutomationDisbursement) &&
+               @object.source.is_a?(::AutomationRule) &&
+               @object.source.next_instance
+        return @object.amount_in_cents || @object['amount_in_cents']
+      end
+
+      @object.lunchlady_estimated_amount_in_cents(
+        for_instance: @object.source.next_instance
+      )
+    end
+
     field :priority, Integer, null: true
     def priority
       @object.respond_to?(:priority) ? @object.priority : @object['priority']

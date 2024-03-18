@@ -54,6 +54,10 @@ class AutomationRule < ApplicationRecord
     automation.schedule_calc.next_date
   end
 
+  def next_instance
+    @next_instance ||= automation_instances.unprocessed.order(:process_on).first
+  end
+
   def schedule
     automation.schedule_calc.list
   end
