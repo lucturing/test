@@ -9,10 +9,10 @@ module Activity
       account_card_on_its_way: Activity::Accounts::CardOnItsWay,
       account_not_yet_funded: Activity::Accounts::AccountNotYetFunded,
       add_anniversary: Activity::Users::AddAnniversary,
-      additional_owners_denied: Activity::AdditionalOwners::Denied,
-      additional_owners_invitation_created:
+      additional_owner_denied: Activity::AdditionalOwners::Denied,
+      additional_owner_invitation_created:
         Activity::AdditionalOwners::InvitationCreated,
-      additional_owners_existing_user_invited:
+      additional_owner_existing_user_invited:
         Activity::AdditionalOwners::ExistingUserInvited,
       additional_owner_invitee_declined:
         Activity::AdditionalOwners::InviteeDeclined,
