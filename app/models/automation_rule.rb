@@ -55,7 +55,11 @@ class AutomationRule < ApplicationRecord
   end
 
   def next_instance
-    @next_instance ||= automation_instances.unprocessed.order(:process_on).first
+    @next_instance ||=
+      automation_instances.unprocessed.where(
+        'process_on >= ?',
+        Date.today - AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
+      )
   end
 
   def schedule
