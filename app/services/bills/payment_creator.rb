@@ -29,7 +29,7 @@ module Bills
 
       if BillPayment
            .where(bill: bill)
-           .where('due_date >= ?', starting_from)
+           .where('due_date > ?', starting_from)
            .not_canceled
            .empty?
         i = 0
