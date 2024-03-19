@@ -8,7 +8,8 @@ module Invitations
                 :duuid,
                 :request_ip,
                 :device_name,
-                :os_platform
+                :os_platform,
+                :temp_pass
 
     delegate :email, :phone_number, :sender, to: :invitation
 
@@ -30,11 +31,6 @@ module Invitations
       @os_platform = os_platform
       @device_name = device_name
       @errors = []
-    end
-
-    def temp_pass
-      return nil unless @needs_temp_pass # if existing user is signed in, no password overriding
-      @temp_pass ||= SecureRandom.hex
     end
 
     def auth_token
@@ -87,6 +83,7 @@ module Invitations
       @identity = Heimdall::User.find_by_email(invitation.email)&.data
 
       unless identity.id
+        @temp_pass = SecureRandom.hex
         response =
           Heimdall::User.create(
             data: {
