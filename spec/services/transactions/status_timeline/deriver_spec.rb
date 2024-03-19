@@ -128,8 +128,8 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
                  transfer:
                    create(
                      :transfer,
-                     from: ach_counterparty,
-                     to: account,
+                     to: ach_counterparty,
+                     from: account,
                      account: account,
                      processed_at: Time.current.beginning_of_minute
                    )
@@ -321,9 +321,10 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
       end
 
       context 'with a recurring transfer' do
-        context 'with an incoming transfer' do
+        context 'with an unsettled incoming transfer' do
           let(:tran) do
             create :tran,
+                   scheduled_settlement_at: 1.day.from_now.beginning_of_minute,
                    transfer:
                      create(
                        :transfer,
@@ -335,20 +336,74 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
           end
 
           it 'contains the correct status line items' do
-            expect(subject.timeline).to contain_exactly(
-              {
-                description:
-                  "Zeta initiated a transfer for #{tran.transfer.creator.first_name}",
-                timestamp: tran.transfer.processed_at,
-                position: 1,
-                active: false
-              },
-              {
-                description: 'Transaction posted',
-                timestamp: tran.occurred_at,
-                position: 2,
-                active: true
-              }
+            expect(subject.timeline).to eq(
+              [
+                {
+                  description:
+                    "Zeta initiated a transfer for #{tran.transfer.creator.first_name}",
+                  timestamp: tran.transfer.processed_at,
+                  position: 1,
+                  active: false
+                },
+                {
+                  description: 'Transaction posted',
+                  timestamp: tran.occurred_at,
+                  position: 2,
+                  active: true
+                },
+                {
+                  description: 'Bank hold will be released',
+                  timestamp:
+                    tran
+                      .hold_release_date
+                      .in_time_zone('Eastern Time (US & Canada)')
+                      .change(hour: 18, min: 0, sec: 0),
+                  position: 3,
+                  active: false
+                }
+              ]
+            )
+          end
+        end
+
+        context 'with a settled incoming transfer' do
+          let(:tran) do
+            create :tran,
+                   scheduled_settlement_at: 1.day.ago,
+                   hold_released_at: Time.current.beginning_of_minute,
+                   transfer:
+                     create(
+                       :transfer,
+                       :ach_debit,
+                       :recurring,
+                       account: account,
+                       processed_at: Time.current.beginning_of_minute
+                     )
+          end
+
+          it 'contains the correct status line items' do
+            expect(subject.timeline).to eq(
+              [
+                {
+                  description:
+                    "Zeta initiated a transfer for #{tran.transfer.creator.first_name}",
+                  timestamp: tran.transfer.processed_at,
+                  position: 1,
+                  active: false
+                },
+                {
+                  description: 'Transaction posted',
+                  timestamp: tran.occurred_at,
+                  position: 2,
+                  active: false
+                },
+                {
+                  description: 'Bank hold released',
+                  timestamp: tran.hold_release_date,
+                  position: 3,
+                  active: true
+                }
+              ]
             )
           end
         end

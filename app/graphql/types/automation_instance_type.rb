@@ -8,7 +8,8 @@ module Types
     def disbursements
       if current_admin.present? ||
            object.automation.account_id.in?(current_user.accounts.map(&:id))
-        object.disbursements.presence || object.automation_rule.disbursements
+        object.disbursements.presence ||
+          object.automation_rule.disbursements(for_instance: object)
       else
         []
       end

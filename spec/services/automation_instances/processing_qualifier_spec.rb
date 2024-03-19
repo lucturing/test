@@ -153,12 +153,12 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
           end
         end
 
-        context 'if the TX amount would not be enough for 90% of what the lunchlady wants to disburse' do
+        context 'if the paycheck TX amount would not be enough for 50% of what the lunchlady wants to disburse' do
           let(:tx) do
             create(
               :tran,
               occurred_at: today,
-              amount_in_cents: 8_50,
+              amount_in_cents: 2_00, # 20 needed for single bill
               direct_deposit: true,
               account: account,
               name: name

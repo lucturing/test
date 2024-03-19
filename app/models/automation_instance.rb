@@ -122,7 +122,10 @@ class AutomationInstance < ApplicationRecord
   end
 
   def amount_in_cents
-    processable_disbursements.sum(&:amount_in_cents)
+    processable_disbursements.sum do |db|
+      # Pass this in for when disbursements have not yet been captured
+      db.expected_or_processed_amount_in_cents(for_instance: self)
+    end
   end
 
   def processable_disbursements
@@ -171,7 +174,7 @@ class AutomationInstance < ApplicationRecord
   def disbursements
     automation_disbursements.map do |d|
       OpenStruct.new(
-        amount_in_cents: d.amount_in_cents,
+        amount_in_cents: d.expected_or_processed_amount_in_cents,
         to_type: d.target_type,
         to_id: d.target_id,
         transfer_context: d.transfer_context,
