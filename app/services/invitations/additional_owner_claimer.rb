@@ -23,7 +23,7 @@ module Invitations
     )
       @invitation = invitation
       @user = user || invitation.existing_user || User.new
-      @needs_temp_pass = !user.persisted?
+      @needs_temp_pass = !@user.persisted?
       @verification_code = verification_code
       @duuid = duuid
       @request_ip = request_ip
