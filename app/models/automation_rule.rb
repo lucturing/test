@@ -54,6 +54,14 @@ class AutomationRule < ApplicationRecord
     automation.schedule_calc.next_date
   end
 
+  def next_instance
+    @next_instance ||=
+      automation_instances.unprocessed.where(
+        'process_on >= ?',
+        Date.today - AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
+      )
+  end
+
   def schedule
     automation.schedule_calc.list
   end
@@ -83,6 +91,11 @@ class AutomationRule < ApplicationRecord
       OpenStruct.new(
         amount_in_cents:
           d.expected_or_processed_amount_in_cents(for_instance: for_instance),
+        # force-get the lunchlady amount
+        lunchlady_amount_in_cents:
+          d.lunchlady_estimated_amount_in_cents(
+            for_instance: for_instance || next_instance
+          ),
         priority: d.priority,
         to_type: d.target_type,
         to_id: d.target_id,
