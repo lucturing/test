@@ -35,6 +35,10 @@ class Household < ApplicationRecord
     active_subscription_plans.first&.member_limit || 4
   end
 
+  def globally_maxed_out?
+    household_seats_consumed >= global_max_member_limit
+  end
+
   def max_member_count
     if subscriptions.active.count.zero?
       DEFAULT_MAX_MEMBERS
@@ -43,8 +47,12 @@ class Household < ApplicationRecord
     end
   end
 
+  def household_seats_consumed
+    members.count - pending_invitations.count
+  end
+
   def remaining_member_slots
-    ct = max_member_count - members.count - pending_invitations.count
+    ct = max_member_count - household_seats_consumed
     ct.negative? ? 0 : ct
   end
 
