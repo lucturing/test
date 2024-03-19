@@ -113,7 +113,7 @@ module AutomationInstances
                 bill
                   .schedule
                   .filter_map do |date|
-                    next unless date
+                    next unless date && next_automation_on
                     bp = bill.bill_payments.not_canceled.find_by(due_date: date)
                     next if bp.present? && !bp.outstanding?
                     next unless Date.parse(date) <= next_automation_on
