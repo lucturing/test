@@ -22,7 +22,8 @@ module Invitations
       device_name: nil
     )
       @invitation = invitation
-      @user = user || User.new
+      @user = user || invitation.existing_user || User.new
+      @needs_temp_pass = !user.persisted?
       @verification_code = verification_code
       @duuid = duuid
       @request_ip = request_ip
@@ -32,7 +33,7 @@ module Invitations
     end
 
     def temp_pass
-      return nil if user&.persisted? # if existing user is signed in, no password overriding
+      return nil unless @needs_temp_pass # if existing user is signed in, no password overriding
       @temp_pass ||= SecureRandom.hex
     end
 
