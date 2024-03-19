@@ -33,8 +33,13 @@ module Invitations
       @errors = []
     end
 
+    # dont return auth token for existing users - force them to login after.
     def auth_token
-      identity&.auth_token ? identity&.auth_token : user.auth_token
+      if @needs_temp_pass
+        identity&.auth_token ? identity&.auth_token : user.auth_token
+      else
+        nil
+      end
     end
 
     def process
