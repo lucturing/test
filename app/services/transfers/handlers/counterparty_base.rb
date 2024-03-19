@@ -46,6 +46,11 @@ module Transfers
                   'Transfer has already been processed'
                 )
         end
+        if transfer.amount_in_cents == 0
+          raise Transfers::ProcessingError.new(
+                  '$0 transfers cannot be processed'
+                )
+        end
 
         unless transfer.from.present?
           cancel!(msg: 'invalid from_type')
