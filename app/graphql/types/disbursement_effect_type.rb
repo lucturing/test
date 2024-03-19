@@ -49,6 +49,15 @@ module Types
       end
     end
 
+    field :lunchlady_amount_in_cents, Integer, null: true
+    def expected_amount_in_cents
+      if @object.respond_to?(:lunchlady_amount_in_cents)
+        @object.lunchlady_amount_in_cents
+      else
+        @object['lunchlady_amount_in_cents']
+      end
+    end
+
     field :priority, Integer, null: true
     def priority
       @object.respond_to?(:priority) ? @object.priority : @object['priority']
