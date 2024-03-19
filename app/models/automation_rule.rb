@@ -56,10 +56,14 @@ class AutomationRule < ApplicationRecord
 
   def next_instance
     @next_instance ||=
-      automation_instances.unprocessed.where(
-        'process_on >= ?',
-        Date.today - AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
-      )
+      automation_instances
+        .unprocessed
+        .where(
+          'process_on >= ?',
+          Date.today -
+            AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
+        )
+        .first
   end
 
   def schedule
@@ -87,21 +91,21 @@ class AutomationRule < ApplicationRecord
   # Allow AutomationInstance to be passed in to accurately
   # calculate disbursements for a specific instance
   def disbursements(for_instance: nil)
-    automation_disbursements.map do |d|
+    automation_disbursements.map do |ad|
       OpenStruct.new(
         amount_in_cents:
-          d.expected_or_processed_amount_in_cents(for_instance: for_instance),
+          ad.expected_or_processed_amount_in_cents(for_instance: for_instance),
         # force-get the lunchlady amount
         lunchlady_amount_in_cents:
-          d.lunchlady_estimated_amount_in_cents(
+          ad.lunchlady_estimated_amount_in_cents(
             for_instance: for_instance || next_instance
           ),
-        priority: d.priority,
-        to_type: d.target_type,
-        to_id: d.target_id,
-        transfer_context: d.transfer_context || Transfer::DEFAULT_CONTEXT,
-        zeta_payee_id: d.zeta_payee_id,
-        zeta_payee: d.zeta_payee
+        priority: ad.priority,
+        to_type: ad.target_type,
+        to_id: ad.target_id,
+        transfer_context: ad.transfer_context || Transfer::DEFAULT_CONTEXT,
+        zeta_payee_id: ad.zeta_payee_id,
+        zeta_payee: ad.zeta_payee
       )
     end || []
   end
