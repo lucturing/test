@@ -9,11 +9,13 @@ module Sms
     def deliver
       return false unless invitation && invitation.account.present?
 
-      SmsLog.create(
-        recipient: invitation.existing_user,
-        phone_number: invitation.phone_number,
-        message: body
-      )
+      if invitation.existing_user
+        SmsLog.create(
+          recipient: invitation.existing_user,
+          phone_number: invitation.phone_number,
+          message: body
+        )
+      end
       TwilioClient.send(to: invitation.phone_number, message: body)
     end
 

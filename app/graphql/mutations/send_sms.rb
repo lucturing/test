@@ -36,7 +36,21 @@ module Mutations
             )
           )
         end
-        Sms::AdditionalOwnerInvitationLink.new(invitation: invitation).deliver
+        if Sms::AdditionalOwnerInvitationLink.new(invitation: invitation)
+             .deliver
+          return OpenStruct.new(ok: true, errors: [])
+        else
+          return(
+            OpenStruct.new(
+              ok: false,
+              errors:
+                error_response(
+                  'object_id',
+                  'Sorry, we were unable to text the number on file.'
+                )
+            )
+          )
+        end
       else
         if message_type == 'applink'
           Sms::AppLink.new(user: current_user).deliver
