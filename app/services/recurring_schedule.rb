@@ -222,6 +222,7 @@ class RecurringSchedule
 
   def adjust_for_banking_days(date)
     d = date
+    return d unless d
     d -= 1.day while d.on_weekend? || d.bank_holiday?
     d
   end
