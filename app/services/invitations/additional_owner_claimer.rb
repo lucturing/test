@@ -22,17 +22,13 @@ module Invitations
       device_name: nil
     )
       @invitation = invitation
-      @user = user
+      @user = user || User.new
       @verification_code = verification_code
       @duuid = duuid
       @request_ip = request_ip
       @os_platform = os_platform
       @device_name = device_name
       @errors = []
-    end
-
-    def user
-      @user ||= user || User.new
     end
 
     def temp_pass
