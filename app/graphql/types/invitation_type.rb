@@ -46,5 +46,9 @@ module Types
     field :sender, Types::UserType, null: true
     field :status, String, null: true
     field :subject, String, null: true
+    field :claim_token, String, null: true
+    def claim_token
+      current_admin?.id ? @object.claim_token : nil
+    end
   end
 end
