@@ -82,6 +82,10 @@ class Invitation < ApplicationRecord
       return 'started'
     elsif claimed_user_id.present? && account_application_id.present?
       return 'delayed'
+    elsif deleted_at.present?
+      'revoked'
+    elsif expired_at.present?
+      'expired'
     else
       nil
     end
