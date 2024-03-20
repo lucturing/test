@@ -29,17 +29,13 @@ module Mutations
         )
       end
 
-      if invitation.deleted_at.present?
+      if invitation.update(deleted_at: Time.current, deleter: current_user)
         invitation
           .account
           .users
           .map do |user|
             InvitationMailer.additional_owner_revoked(user, invitation)
           end
-        return OpenStruct.new(ok: true, errors: [])
-      end
-
-      if invitation.update(deleted_at: Time.current, deleter: current_user)
         return OpenStruct.new(ok: true, errors: [])
       else
         return OpenStruct.new(ok: false, errors: [model_errors(invitation)])

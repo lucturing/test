@@ -206,6 +206,8 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::Admin::DeleteContentUpdate
   field :admin_delete_conversation_category,
         mutation: Mutations::Admin::DeleteConversationCategory
+  field :admin_delete_invitation,
+        mutation: Mutations::Admin::AdminDeleteInvitation
 
   field :admin_delete_recurring_transfer,
         mutation: Mutations::Admin::AdminDeleteRecurringTransfer
