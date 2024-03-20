@@ -93,7 +93,7 @@ module Mutations
 
       user_to_invite =
         if existing_user_id
-          account.household.household_users.find_by(id: existing_user_id)
+          account.household.members.find_by(id: existing_user_id)
         else
           nil
         end
