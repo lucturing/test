@@ -23,7 +23,9 @@ module Invitations
       device_name: nil
     )
       @invitation = invitation
-      @user = user || invitation.existing_user || User.new
+      @user =
+        user || invitation.existing_user ||
+          User.new(email: invitation.email.downcase)
       @needs_temp_pass = !@user.persisted?
       @verification_code = verification_code
       @duuid = duuid
@@ -103,7 +105,13 @@ module Invitations
       end
 
       if identity.id
-        user.update(identity_id: identity.id)
+        user.update(
+          identity_id: identity.id,
+          email: identity.email,
+          phone_number: identity.phone_number,
+          first_name: invitation.first_name,
+          last_name: invitation.last_name
+        )
       else
         @errors << {
           identity:
