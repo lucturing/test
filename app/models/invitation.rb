@@ -74,7 +74,11 @@ class Invitation < ApplicationRecord
   scope :full_claim_eligible, -> { not_full_claimed.not_deleted.not_expired }
 
   def status
-    if claim_started_at.nil?
+    if deleted_at.present?
+      return 'revoked'
+    elsif expired_at.present?
+      return 'expired'
+    elsif claim_started_at.nil?
       return 'unstarted'
     elsif full_claimed_at.present?
       return 'completed'
@@ -82,10 +86,6 @@ class Invitation < ApplicationRecord
       return 'started'
     elsif claimed_user_id.present? && account_application_id.present?
       return 'delayed'
-    elsif deleted_at.present?
-      'revoked'
-    elsif expired_at.present?
-      'expired'
     else
       nil
     end
