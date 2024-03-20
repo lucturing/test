@@ -70,6 +70,19 @@ module Mutations
       end
 
       unless account.team.feature_enabled?(TeamFeature::ADDITIONAL_OWNERS)
+        ErrorLog.create(
+          location: "#{self.class}#resolve",
+          data: {
+            first_name: first_name,
+            last_name: last_name,
+            email: email,
+            phone_number: phone_number,
+            account_id: account_id,
+            existing_user_id: existing_user_id,
+            idempotency_key: idempotency_key
+          },
+          message: 'team feature not enabled'
+        )
         return(
           errors(
             'notEligible',
@@ -88,6 +101,19 @@ module Mutations
       if !user_to_invite
         # this is a net new user, so check open slots
         unless account.household.remaining_member_slots.positive?
+          ErrorLog.create(
+            location: "#{self.class}#resolve",
+            data: {
+              first_name: first_name,
+              last_name: last_name,
+              email: email,
+              phone_number: phone_number,
+              account_id: account_id,
+              existing_user_id: existing_user_id,
+              idempotency_key: idempotency_key
+            },
+            message: 'household out of slots'
+          )
           return(
             errors(
               'notEligible',
@@ -172,6 +198,19 @@ module Mutations
              .accounts
              .select { |a| a.involved_in_fraud? || a.locked? }
              .present?
+          ErrorLog.create(
+            location: "#{self.class}#resolve",
+            data: {
+              first_name: first_name,
+              last_name: last_name,
+              email: email,
+              phone_number: phone_number,
+              account_id: account_id,
+              existing_user_id: existing_user_id,
+              idempotency_key: idempotency_key
+            },
+            message: 'user involved in fraud / locked'
+          )
           return(
             errors(
               'notEligible',
@@ -182,6 +221,19 @@ module Mutations
 
         # User has not been denied before
         if existing_user.person_applications.denied.present?
+          ErrorLog.create(
+            location: "#{self.class}#resolve",
+            data: {
+              first_name: first_name,
+              last_name: last_name,
+              email: email,
+              phone_number: phone_number,
+              account_id: account_id,
+              existing_user_id: existing_user_id,
+              idempotency_key: idempotency_key
+            },
+            message: 'user has denied person applications'
+          )
           return(
             errors(
               'notEligible',
