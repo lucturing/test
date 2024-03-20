@@ -78,22 +78,24 @@ module Mutations
         )
       end
 
-      # household has enough slots.
-      unless account.household.remaining_member_slots.positive?
-        return(
-          errors(
-            'notEligible',
-            'Sorry, the household for that account is at its member limit.'
-          )
-        )
-      end
-
       user_to_invite =
         if existing_user_id
           account.household.household_users.find_by(id: existing_user_id)
         else
           nil
         end
+
+      if !user_to_invite
+        # this is a net new user, so check open slots
+        unless account.household.remaining_member_slots.positive?
+          return(
+            errors(
+              'notEligible',
+              'Sorry, the household for that account is at its member limit.'
+            )
+          )
+        end
+      end
 
       # Good First Name
       normalized_fname = first_name&.strip&.remove_smart_quotes
