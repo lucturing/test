@@ -88,7 +88,7 @@ module Invitations
       @identity = Heimdall::User.find_by_email(invitation.email)&.data
 
       unless identity.id
-        @temp_pass = SecureRandom.hex
+        @temp_pass ||= SecureRandom.hex
         response =
           Heimdall::User.create(
             data: {
