@@ -48,7 +48,7 @@ module Types
     field :subject, String, null: true
     field :verification_code, String, null: true
     def verification_code
-      current_admin?.id ? @object.verification_code : nil
+      current_admin&.id ? @object.verification_code : nil
     end
   end
 end
