@@ -46,9 +46,9 @@ module Types
     field :sender, Types::UserType, null: true
     field :status, String, null: true
     field :subject, String, null: true
-    field :claim_token, String, null: true
-    def claim_token
-      current_admin?.id ? @object.claim_token : nil
+    field :verification_code, String, null: true
+    def verification_code
+      current_admin?.id ? @object.verification_code : nil
     end
   end
 end
