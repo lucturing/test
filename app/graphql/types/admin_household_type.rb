@@ -1,5 +1,6 @@
 module Types
   class AdminHouseholdType < Types::HouseholdType
+    field :additional_owner_invitations, [Types::InvitationType], null: true
     field :teams,
           [Types::AdminTeamType],
           null: true,

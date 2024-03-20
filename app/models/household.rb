@@ -28,7 +28,11 @@ class Household < ApplicationRecord
            source: :user
 
   def pending_invitations
-    Invitation.where(account: accounts).full_claim_eligible
+    additional_owner_invitations.full_claim_eligible
+  end
+
+  def additional_owner_invitations
+    Invitation.where(account: accounts)
   end
 
   def global_max_member_limit
