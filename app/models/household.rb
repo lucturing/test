@@ -52,7 +52,7 @@ class Household < ApplicationRecord
   end
 
   def household_seats_consumed
-    members.count + pending_invitations.count
+    members.count + pending_invitations.where(is_new_to_household: true).count
   end
 
   def remaining_member_slots
