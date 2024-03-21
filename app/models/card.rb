@@ -165,11 +165,7 @@ class Card < ApplicationRecord
     return @raw_card_data if @raw_card_data
     @raw_card_data =
       if demo
-        {
-          pan: '4111111111111111',
-          cvv: '123',
-          expiration: expiration.gsub('/', '')
-        }
+        { pan: '4111111111111111', cvv: '123', expiration: '0529' }
       else
         Rails
           .cache

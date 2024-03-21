@@ -386,15 +386,23 @@ class Account < ApplicationRecord
   end
 
   def routing_number
-    Caching::SimpleValue
-      .new(routing_cache_key, expire_in: 3.months)
-      .fetch_no_nil { tp_data&.routing_number }
+    if demo
+      '111111111111'
+    else
+      Caching::SimpleValue
+        .new(routing_cache_key, expire_in: 3.months)
+        .fetch_no_nil { tp_data&.routing_number }
+    end
   end
 
   def account_number
-    Caching::SimpleValue
-      .new(account_number_cache_key, expire_in: 8.hours)
-      .fetch_no_nil { tp_data&.account_number }
+    if demo
+      '00000000000'
+    else
+      Caching::SimpleValue
+        .new(account_number_cache_key, expire_in: 8.hours)
+        .fetch_no_nil { tp_data&.account_number }
+    end
   end
 
   def current_month_snapshot
