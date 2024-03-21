@@ -297,6 +297,7 @@ module Mutations
 
       # if i got this far, then either i have a valid existing user that can be invited
       # or i have an identity that doesnt currently exist. This is good.
+      user = user_to_invite || existing_user
       invitation =
         Invitation.create!(
           invitation_type: Invitation::AO_TYPE,
@@ -306,7 +307,9 @@ module Mutations
           phone_number: normalized_phone_number,
           sender: current_user,
           account: account,
-          existing_user: user_to_invite || existing_user
+          existing_user: user,
+          is_new_to_household:
+            user ? !account.household.includes_member?(user: user) : true
         )
 
       if invitation.persisted?

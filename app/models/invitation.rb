@@ -17,6 +17,7 @@
 #  first_name             :string
 #  full_claimed_at        :datetime
 #  invitation_type        :string           default("new_account"), not null
+#  is_new_to_household    :boolean          default(TRUE)
 #  last_name              :string
 #  phone_number           :string           not null
 #  subject                :text             default("")

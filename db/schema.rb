@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_03_06_164116) do
+ActiveRecord::Schema[7.0].define(version: 2024_03_21_180852) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1866,6 +1866,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_03_06_164116) do
     t.integer "claimed_user_id"
     t.datetime "full_claimed_at"
     t.integer "account_application_id"
+    t.boolean "is_new_to_household", default: true
     t.index ["account_id"], name: "index_invitations_on_account_id"
     t.index ["claim_token"], name: "index_invitations_on_claim_token", unique: true
     t.index ["claimed_user_id"], name: "index_invitations_on_claimed_user_id"
