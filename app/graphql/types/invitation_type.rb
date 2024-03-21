@@ -38,6 +38,10 @@ module Types
     field :full_claimed_at, GraphQL::Types::ISO8601DateTime, null: true
 
     field :invitation_type, String, null: true
+    field :is_new_to_household,
+          Boolean,
+          null: true,
+          description: 'If the user invited is new to the household'
 
     field :last_name, String, null: true
 
