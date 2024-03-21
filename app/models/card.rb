@@ -164,12 +164,20 @@ class Card < ApplicationRecord
   def raw_card_data
     return @raw_card_data if @raw_card_data
     @raw_card_data =
-      Rails
-        .cache
-        .fetch("raw-card-data-#{id}", expires_in: 6.hours) do
-          # fun way of saying "try once, if fails, try again"
-          get_raw_card_data || get_raw_card_data
-        end
+      if demo
+        {
+          pan: '4111111111111111',
+          cvv: '123',
+          expiration: expiration.gsub('/', '')
+        }
+      else
+        Rails
+          .cache
+          .fetch("raw-card-data-#{id}", expires_in: 6.hours) do
+            # fun way of saying "try once, if fails, try again"
+            get_raw_card_data || get_raw_card_data
+          end
+      end
   end
 
   def get_raw_card_data
