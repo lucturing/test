@@ -90,6 +90,7 @@ class CardProduct < ApplicationRecord
     def default_rotating_virtual_for_account(account:, user:)
       base =
         where(modality: VIRTUAL_KEY, bank_client: account.bank_client).active
+      return base.first if account.demo?
       products =
         if account.individual?
           base.where(eligible_individual: true)
