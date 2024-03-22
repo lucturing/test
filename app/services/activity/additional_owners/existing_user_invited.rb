@@ -19,7 +19,11 @@ module Activity
             body:
               "#{invitation.sender.name} invited you to their #{invitation.account.team.name} account. Tap to see the invite.",
             event: EVENT,
-            meta: meta.merge(grouping: 'teamHQ', team_id: account&.team&.id)
+            meta:
+              meta.merge(
+                grouping: 'teamHQ',
+                team_id: invitation.account&.team&.id
+              )
           ).create
         end
       end
