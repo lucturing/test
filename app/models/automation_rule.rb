@@ -95,8 +95,7 @@ class AutomationRule < ApplicationRecord
       if next_instance
         AutomationInstances::DisbursementStrategies::Lunchlady.new(
           automation_instance: next_instance,
-          trigger_tx:
-            OpenStruct.new(amount_in_cents: automation.amount_in_cents)
+          trigger_tx: OpenStruct.new(amount_in_cents: 1_000_000_00) # insanely high number just to get the raw amounts
         ).disbursement_amounts
       else
         []
@@ -115,7 +114,7 @@ class AutomationRule < ApplicationRecord
               for_instance: for_instance || next_instance
             )
           end,
-        priority: ad.priority,
+        priority: ll_matcher ? ll_matcher[:priority] : ad.priority,
         to_type: ad.target_type,
         to_id: ad.target_id,
         transfer_context: ad.transfer_context || Transfer::DEFAULT_CONTEXT,
