@@ -109,7 +109,7 @@ class AutomationRule < ApplicationRecord
           ad.expected_or_processed_amount_in_cents(for_instance: for_instance),
         lunchlady_amount_in_cents:
           if ll_matcher
-            ll_matcher[:requested_amount]
+            ll_matcher[:recommended_amount]
           else
             ad.lunchlady_estimated_amount_in_cents(
               for_instance: for_instance || next_instance
