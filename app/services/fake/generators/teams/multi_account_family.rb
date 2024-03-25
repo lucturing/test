@@ -79,7 +79,7 @@ module Fake
             AccountApplications::Creators::Standard.new(
               person_applications:
                 first_set.map { |u| u.reload.person_applications.last },
-              team_id: teams.first.id,
+              team_id: first_team.id,
               account_type: ::Account::JOINT_TYPE,
               async_submit: false
             )
@@ -90,7 +90,7 @@ module Fake
             AccountApplications::Creators::Standard.new(
               person_applications:
                 second_set.map { |u| u.reload.person_applications.last },
-              team_id: teams.last.id,
+              team_id: second_team.id,
               account_type: ::Account::JOINT_TYPE,
               async_submit: false
             )
@@ -99,8 +99,8 @@ module Fake
           poll_for_approval
 
           Households::TeamAdder.new(
-            household: teams.first.reload.household,
-            team: teams.last.reload
+            household: first_team.reload.household,
+            team: second_team.reload
           ).process
         end
       end
