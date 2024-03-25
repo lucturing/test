@@ -50,7 +50,7 @@ module Types
     end
 
     field :lunchlady_amount_in_cents, Integer, null: true
-    def expected_amount_in_cents
+    def lunchlady_amount_in_cents
       if @object.respond_to?(:lunchlady_amount_in_cents)
         @object.lunchlady_amount_in_cents
       else
