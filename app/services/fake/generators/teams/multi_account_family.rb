@@ -44,6 +44,7 @@ module Fake
               name: name,
               creator: first_set.first
             )
+          creator.create
           first_team = creator.result
           creator =
             ::Teams::Creator.new(
@@ -51,7 +52,7 @@ module Fake
               name: Faker::Games::DnD.monster.pluralize,
               creator: second_set.first
             )
-
+          creator.create
           second_team = creator.result
 
           @teams = [first_team, second_team]
