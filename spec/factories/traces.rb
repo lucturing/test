@@ -13,6 +13,7 @@
 #  force_skip_fees        :boolean          default(FALSE), not null
 #  foreign_transaction    :boolean          default(FALSE), not null
 #  fraud_risk_score       :integer
+#  network                :string
 #  out_of_network_atm     :boolean          default(FALSE), not null
 #  pin_present            :boolean          default(FALSE)
 #  source_type            :string

@@ -308,6 +308,7 @@ module Mutations
           sender: current_user,
           account: account,
           existing_user: user,
+          subtype: user?.id ? 'existing_user' : 'new_user',
           is_new_to_household:
             user ? !account.household.includes_member?(user: user) : true
         )

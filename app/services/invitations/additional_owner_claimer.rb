@@ -56,7 +56,8 @@ module Invitations
       invitation.update(
         claim_started_at: Time.current,
         claimed_at: Time.current,
-        claimed_user_id: user.id
+        claimed_user_id: user.id,
+        existing_user_id: invitation.existing_user_id || user.id
       )
 
       record_device_token

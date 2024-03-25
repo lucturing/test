@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_03_21_180852) do
+ActiveRecord::Schema[7.0].define(version: 2024_03_25_183218) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1867,6 +1867,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_03_21_180852) do
     t.datetime "full_claimed_at"
     t.integer "account_application_id"
     t.boolean "is_new_to_household", default: true
+    t.string "subtype"
     t.index ["account_id"], name: "index_invitations_on_account_id"
     t.index ["claim_token"], name: "index_invitations_on_claim_token", unique: true
     t.index ["claimed_user_id"], name: "index_invitations_on_claimed_user_id"
@@ -2934,6 +2935,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_03_21_180852) do
     t.boolean "pin_present", default: false
     t.boolean "force_skip_fees", default: false, null: false
     t.integer "fraud_risk_score"
+    t.string "network"
     t.index ["atm_transaction"], name: "index_traces_on_atm_transaction"
     t.index ["card_present"], name: "index_traces_on_card_present"
     t.index ["decline"], name: "index_traces_on_decline"
