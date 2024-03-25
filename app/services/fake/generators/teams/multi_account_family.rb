@@ -44,7 +44,7 @@ module Fake
               name: name,
               creator: first_set.first
             )
-          @teams << creator.result
+          first_team = creator.result
           creator =
             ::Teams::Creator.new(
               members: second_set,
@@ -52,7 +52,9 @@ module Fake
               creator: second_set.first
             )
 
-          @teams << creator.result
+          second_team = creator.result
+
+          @teams = [first_team, second_team]
 
           @person_applications = []
           users.map do |user|
