@@ -48,15 +48,11 @@ module Fake
           creator =
             ::Teams::Creator.new(
               members: second_set,
-              name: name,
+              name: Faker::Games::DnD.monster.pluralize,
               creator: second_set.first
             )
-          team = creator.result
-          Households::TeamAdder.new(
-            household: teams.first.household,
-            team: team
-          ).process
-          @teams << team
+
+          @teams << creator.result
 
           @person_applications = []
           users.map do |user|
@@ -87,6 +83,7 @@ module Fake
             )
           submitter.process
           @account_application = submitter.account_application
+          poll_for_approval
           @submitter =
             AccountApplications::Creators::Standard.new(
               person_applications:
@@ -97,8 +94,12 @@ module Fake
             )
           submitter.process
           @account_application = submitter.account_application
-
           poll_for_approval
+
+          Households::TeamAdder.new(
+            household: teams.first.reload.household,
+            team: teams.last.reload
+          ).process
         end
       end
     end
