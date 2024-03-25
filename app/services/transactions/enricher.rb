@@ -57,9 +57,10 @@ module Transactions
 
             # find any non-card rules that wouldve applied
             non_card_applicable_rules =
-              rules.not_card.select do |r|
-                Rules::Matcher.new(tx: tx, rule: r).matches?
-              end
+              rules
+                .not_card
+                .category
+                .select { |r| Rules::Matcher.new(tx: tx, rule: r).matches? }
             if non_card_applicable_rules.present? &&
                  !tx.processed_notifications_at.present?
               ActivityEvent.create(
