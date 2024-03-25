@@ -51,7 +51,12 @@ module Fake
               name: name,
               creator: second_set.first
             )
-          @teams << creator.result
+          team = creator.result
+          Households::TeamAdder.new(
+            household: teams.first.household,
+            team: team
+          ).process
+          @teams << team
 
           @person_applications = []
           users.map do |user|
