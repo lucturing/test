@@ -26,7 +26,7 @@ module Fake
         end
 
         def email_prefix
-          'f'
+          'maf'
         end
 
         def generate
