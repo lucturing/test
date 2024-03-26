@@ -60,6 +60,15 @@ module Types
           .distinct
       end
     end
+    field :actual_member_count,
+          Integer,
+          null: true,
+          description:
+            'The full count of the members on the team regardless of current user visibility'
+    def actual_member_count
+      object.members.count
+    end
+
     field :managers,
           [Types::HouseholdMemberType],
           null: true,
