@@ -11,7 +11,8 @@ class DocumentationRequestMailer < ApplicationMailer
         ''
       end
     @additional = doc_req.source&.account_applications&.last&.additional?
-    @existing_account = doc_req.source&.account_applications&.last&.account
+    @existing_account =
+      doc_req.source&.account_applications&.last&.result_account
     @reminder = reminder
     bcc = ENV['SERVER_ENV'] == 'production' ? 'vip@askzeta.com' : nil
 
