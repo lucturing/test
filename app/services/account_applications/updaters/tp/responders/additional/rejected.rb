@@ -26,6 +26,18 @@ module AccountApplications
                 to_update[:final_decisioned_at] = Time.current
               end
 
+              account_application.invitations.map do |invite|
+                unless invite.full_claimed_at
+                  invite.update(full_claimed_at: Time.current)
+                end
+                unless invite.deleted_at
+                  invite.update(
+                    deleted_at: Time.current,
+                    deleter: Admin.system_account
+                  )
+                end
+              end
+
               account_application.update(to_update)
 
               unless account_application.skip_notifications?
