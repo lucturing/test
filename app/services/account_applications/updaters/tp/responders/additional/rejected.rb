@@ -50,7 +50,7 @@ module AccountApplications
                     }
                   )
                   account_application
-                    .account
+                    .result_account
                     .users
                     .map do |u|
                       ActivityEvent.create(
