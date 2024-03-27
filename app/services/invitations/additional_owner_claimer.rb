@@ -148,7 +148,7 @@ module Invitations
            verification_code == User::PREPROD_2FA_CODE
         return true
       end
-      if invitation.existing_user_id == user.id
+      if invitation.existing_user_id && invitation.existing_user_id == user.id
         # if a logged in user is trying to claim an invitation with
         # their user id on it, dont worry about the verification code.
         return true
