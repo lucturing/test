@@ -16,8 +16,11 @@ module Activity
             title: "We could not add #{name}",
             subtitle: "We've emailed them with more information.",
             event: EVENT,
-            team: invitation.account&.team,
-            meta: meta.merge(account_id: invitation.account_id)
+            team: account_application.invitations.last&.account&.team,
+            meta:
+              meta.merge(
+                account_id: account_application.invitations.last&.account_id
+              )
           )
       end
 
