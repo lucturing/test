@@ -208,7 +208,7 @@ class AccountMailer < ApplicationMailer
 
     mail(
       to: user.email,
-      from: 'Zeta Concierge  <vip@askzeta.com>',
+      from: 'Zeta Concierge  <concierge@askzeta.com>',
       subject: 'Your account balance is below $0'
     )
   end

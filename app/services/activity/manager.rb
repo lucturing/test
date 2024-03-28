@@ -16,8 +16,6 @@ module Activity
         Activity::AdditionalOwners::ExistingUserInvited,
       additional_owner_invitee_declined:
         Activity::AdditionalOwners::InviteeDeclined,
-      additional_owner_invitation_created:
-        Activity::AdditionalOwners::InvitationCreated,
       additional_owner_application_denied_owner_notifier:
         Activity::AdditionalOwners::ApplicationDeniedOwnerNotifier,
       additional_owner_manual_review_owner_notifier:

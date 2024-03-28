@@ -29,6 +29,11 @@ module Activity
           AccountApplicationMailer.rejected_joint(user).deliver
         elsif account_app.individual?
           AccountApplicationMailer.rejected_individual(user: user).deliver
+        elsif account_app.additional?
+          AccountApplicationMailer.rejected_additional_owner(
+            user: user,
+            account: account_app.result_account
+          ).deliver
         end
       end
 
