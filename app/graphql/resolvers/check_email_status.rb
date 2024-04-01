@@ -21,7 +21,8 @@ module Resolvers
             registered: user.present?,
             pending_invitation_token: invitation.claim_token,
             first_name: invitation.sender.pending_partner_first_name,
-            partner_first_name: invitation.sender.first_name
+            partner_first_name: invitation.sender.first_name,
+            pending_invitation_type: invitation.invitation_type
           )
         )
       end
@@ -33,7 +34,8 @@ module Resolvers
             registered: user.persisted? || false,
             pending_invitation_token: nil,
             first_name: user.first_name,
-            partner_first_name: nil
+            partner_first_name: nil,
+            pending_invitation_type: nil
           )
         )
       end
@@ -43,7 +45,8 @@ module Resolvers
         registered: false,
         pending_invitation_token: nil,
         first_name: nil,
-        partner_first_name: nil
+        partner_first_name: nil,
+        pending_invitation_type: nil
       )
     end
   end

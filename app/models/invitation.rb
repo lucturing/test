@@ -49,6 +49,7 @@ class Invitation < ApplicationRecord
   include RouteHelper
 
   AO_TYPE = 'additional_owner'
+  NEW_TYPE = 'new_account'
   belongs_to :sender, class_name: 'User'
   belongs_to :account, optional: true
   belongs_to :deleter, polymorphic: true, optional: true
@@ -63,6 +64,7 @@ class Invitation < ApplicationRecord
 
   validates_presence_of :sender_id, :email, :phone_number
 
+  scope :new_account, -> { where(invitation_type: NEW_TYPE) }
   scope :unclaimed, -> { where(claimed_at: nil) }
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :not_expired, -> { where(expired_at: nil) }

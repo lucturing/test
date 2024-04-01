@@ -32,7 +32,8 @@ describe Resolvers::CheckEmailStatus do
              registered: false,
              pending_invitation_token: nil,
              first_name: nil,
-             partner_first_name: nil
+             partner_first_name: nil,
+             pending_invitation_type: nil
            )
       end
     end
@@ -46,7 +47,8 @@ describe Resolvers::CheckEmailStatus do
              registered: false,
              pending_invitation_token: nil,
              first_name: identity.first_name,
-             partner_first_name: nil
+             partner_first_name: nil,
+             pending_invitation_type: nil
            )
       end
     end
@@ -63,7 +65,8 @@ describe Resolvers::CheckEmailStatus do
              registered: true,
              pending_invitation_token: nil,
              first_name: user.first_name,
-             partner_first_name: nil
+             partner_first_name: nil,
+             pending_invitation_type: nil
            )
       end
     end
@@ -92,7 +95,8 @@ describe Resolvers::CheckEmailStatus do
              registered: false,
              pending_invitation_token: invitation.claim_token,
              first_name: user.pending_partner_first_name,
-             partner_first_name: user.first_name
+             partner_first_name: user.first_name,
+             pending_invitation_type: 'new_account'
            )
       end
 
@@ -103,7 +107,8 @@ describe Resolvers::CheckEmailStatus do
              registered: false,
              pending_invitation_token: invitation.claim_token,
              first_name: user.pending_partner_first_name,
-             partner_first_name: user.first_name
+             partner_first_name: user.first_name,
+             pending_invitation_type: 'new_account'
            )
       end
     end

@@ -109,7 +109,10 @@ module Types
           description:
             'true/false as to if all the accounts a user has access to are closed'
 
-    field :invitations, [Types::InvitationType], null: true
+    field :invitations,
+          [Types::InvitationType],
+          null: true,
+          description: 'Invitations sent by this user'
     field :additional_owner_invitations, [Types::InvitationType], null: true
     def additional_owner_invitations
       @object.additional_owner_invitations.full_claim_eligible
