@@ -74,7 +74,7 @@ class Subscription < ApplicationRecord
 
   def notify_household
     PusherClient.new.trigger(
-      channel: "private-household-#{billing_account.household_id}",
+      channel: "private-household-#{billing_account.household.id}",
       message: 'card updated'
     )
   end
