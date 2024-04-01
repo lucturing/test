@@ -21,9 +21,9 @@ module Kyc
           person_applications.map { |pa| notify_person_app(pa) }
 
           if account_application.additional? &&
-               account_application.account.present?
+               account_application.result_account.present?
             account_application
-              .account
+              .result_account
               .users
               .map do |user|
                 ActivityEvent.create(

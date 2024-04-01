@@ -9,7 +9,7 @@ module Activity
 
       def process
         return unless account_application.present?
-        invitations = account_application.invitations
+
         names =
           account_application
             .person_applications
@@ -23,7 +23,7 @@ module Activity
             title: "We need more info for #{names}",
             subtitle: 'Tap to send them a reminder.',
             event: EVENT,
-            team: invitation.account&.team,
+            team: account_application.result_account&.team,
             meta: meta
           )
       end
