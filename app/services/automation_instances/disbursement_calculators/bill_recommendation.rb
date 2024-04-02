@@ -48,12 +48,36 @@ module AutomationInstances
             .targeting(bill.bill_reserve)
       end
 
+      # B&S have 2 automation instances today.
+      # S runs first. S's sees B's instance date and it hasnt been processed.
+      # B's runs later. B's sees S's instance date, but it has been processed so dont include in count
+
       def incoming_lunchlady_automation_counts
         incoming_automations.lunchlady.filter_map do |automation|
           count =
             automation
-              .derived_schedule_dates
-              .select { |date| date <= next_due_date }
+              .derived_schedule_dates(force_include_today: true)
+              .select do |date|
+                date <= next_due_date &&
+                  automation
+                    .automation_instances
+                    .where(
+                      process_on:
+                        (
+                          (
+                            date -
+                              AutomationInstances::ProcessingQualifier::BUFFER_DAYS
+                                .days
+                          )..(
+                            date +
+                              AutomationInstances::ProcessingQualifier::BUFFER_DAYS
+                                .days
+                          )
+                        ),
+                      processed_at: nil
+                    )
+                    .empty?
+              end
               .count
           count.positive? && count
         end
