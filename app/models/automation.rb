@@ -145,8 +145,9 @@ class Automation < ApplicationRecord
     end
   end
 
-  def derived_schedule_dates
-    schedule_calc.list.map { |d| d.to_date }
+  def derived_schedule_dates(force_include_today: false)
+    (force_include_today ? schedule_calc_including_today : schedule_calc).list
+      .map { |d| d.to_date }
   end
 
   def derived_completion_dates
@@ -175,6 +176,21 @@ class Automation < ApplicationRecord
           starts_on: starts_on_adjusted_for_business_days
         ),
       exclude_today: schedule_editable?,
+      use_prior_business_day: schedule_editable?
+    )
+  end
+
+  # special usecase. See DisbursementCalculators::BillRecommendation
+  def schedule_calc_including_today
+    RecurringSchedule.new(
+      obj:
+        OpenStruct.new(
+          frequency: frequency,
+          day_one: day_one,
+          day_two: day_two,
+          starts_on: starts_on_adjusted_for_business_days
+        ),
+      exclude_today: false,
       use_prior_business_day: schedule_editable?
     )
   end
