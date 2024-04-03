@@ -105,9 +105,11 @@ module Mutations
         )
 
         subscription.update(billing_account: account)
+
+        # this needs to be sure to include invoices that are in a billing error state
         subscription
           .subscription_invoices
-          .unprocessed
+          .processable
           .map { |i| i.update(account: account) }
       end
 
