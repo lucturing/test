@@ -6,13 +6,7 @@ container
         title: "Your #{@account.team.name} account has been scheduled to close" \
       }
 
-      p
-        | Thanks for your interest in Zeta. 
-        b 
-          | Since you have not funded your #{@account.team.name} account, we are moving forward with closing your account on 
-          = @account_closure_date.strftime("%B %-d, %Y") 
-          | . 
-        | If you'd like to keep using Zeta, you can fund your account before this date.
+      p Thanks for your interest in Zeta. Since your #{@team_name} account has not had any activity for 60+ days, we are moving forward with closing your account on #{(@account_closure_date.strftime("%B %-d, %Y"))}. If you want to keep using Zeta, you can fund your account before this date.
       
       p Please let us know if you have questions.
 
