@@ -23,7 +23,7 @@ class AccountApplicationMailer < ApplicationMailer
 
     mail(
       to: user.email,
-      from: '"Aditi, CEO of Zeta" <hello@askzeta.com>',
+      from: '"Aditi, CEO of Zeta" <concierge@askzeta.com>',
       subject: "You're Approved - Welcome to Zeta"
     )
   end
@@ -56,8 +56,8 @@ class AccountApplicationMailer < ApplicationMailer
     log_email(__callee__)
     mail(
       to: user.email,
-      from: 'Team Zeta <hello@askzeta.com>',
-      subject: 'Your Zeta Account Application'
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Your Zeta Joint Account Application'
     )
   end
 
@@ -68,7 +68,7 @@ class AccountApplicationMailer < ApplicationMailer
 
     mail(
       to: @user.email,
-      from: 'Team Zeta <hello@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Your Personal Zeta Account Application'
     )
   end
@@ -81,7 +81,7 @@ class AccountApplicationMailer < ApplicationMailer
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: 'Your Zeta account application'
+      subject: 'Your Zeta Join Account Application'
     )
   end
 
