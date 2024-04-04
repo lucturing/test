@@ -150,7 +150,7 @@ class AccountMailer < ApplicationMailer
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: "We're closing your account"
+      subject: "Your #{@account.team.name} account is scheduled to close"
     )
   end
 
