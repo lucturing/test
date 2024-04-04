@@ -81,7 +81,11 @@ module Mutations
       end
 
       # Validate account & household for member limits
-      validator = Invitations::MemberValidator.new(account: invitation.account)
+      validator =
+        Invitations::MemberValidator.new(
+          account: invitation.account,
+          user: current_user
+        )
       unless validator.errors.empty?
         log_event(
           name: 'additional-owner-app-submission-member-validation-failed',

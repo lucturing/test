@@ -2,10 +2,11 @@ module Invitations
   class MemberValidator
     DEFAULT_MESSAGE =
       "Sorry, you can't currently join this account. Please contact your Concierge."
-    attr_reader :account, :errors
+    attr_reader :account, :user, :errors
 
-    def initialize(account:)
+    def initialize(account:, user:)
       @account = account
+      @user = user
       @errors = []
       validate
     end
@@ -22,15 +23,19 @@ module Invitations
       account.owners.count
     end
 
+    def new_member?
+      account.household.members_ids.include?(user.id)
+    end
+
     def validate
       # above 3 members requires a subscription
-      if !subscription || !subscription.has_paid?
+      if new_member && (!subscription || !subscription.has_paid?)
         if household_member_count >= Household::DEFAULT_MAX_MEMBERS
           @errors << { household_not_subscribed: DEFAULT_MESSAGE }
           return
         end
       else
-        # has been paid
+        # has been paid or its an existing household member
         if household_member_count >= account.household.max_member_count
           @errors << { household_max_members: DEFAULT_MESSAGE }
           return
