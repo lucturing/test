@@ -50,7 +50,11 @@ module Mutations
       user = User.find_by_email(email)
 
       unless user
-        pending_invitation = Invitation.unclaimed.find_by(email: email.downcase)
+        pending_invitation =
+          Invitation.new_account.unclaimed.find_by(email: email.downcase) ||
+            Invitation.additional.full_claim_eligible.find_by(
+              email: email.downcase
+            )
         if pending_invitation
           ErrorLog.create(
             message: 'login_pending_invitation_found',
