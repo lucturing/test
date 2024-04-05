@@ -25,7 +25,7 @@ module Invitations
 
     def new_member?
       return true unless user
-      account.household.members_ids.include?(user.id)
+      account.household.member_ids.include?(user.id)
     end
 
     def validate
