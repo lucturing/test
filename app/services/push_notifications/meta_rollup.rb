@@ -16,7 +16,8 @@ module PushNotifications
           h.merge!(m)
           ids << OpenStruct.new(m).id
         end
-      h['ids'] = ids.compact if ids.present?
+      ids.compact!
+      h['ids'] = ids if ids.present?
 
       h
     end
