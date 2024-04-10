@@ -8,7 +8,7 @@ module Users
         convo =
           Conversation.create(
             chat_enabled: true,
-            subject: 'Personal Accounts are in Full Bloom',
+            subject: 'Special Access',
             helpdesk: true,
             code: Conversation::PRODUCT_CODE
           )
@@ -22,7 +22,7 @@ module Users
           convo.comments.create(
             creator: Admin.system_account,
             body:
-              'Spring is here and Zeta Personal Accounts are in full bloom. For a limited time, you can share this link with anyone to open a Personal Account. No joint account needed. https://askzeta.com/solo-pass-invite/spring-savings'
+              'Spring is here and Zeta Personal Accounts are in full bloom. For a limited time, you can share this link with anyone to open a Personal Account. No joint account needed. [https://askzeta.com/solo-pass-invite/spring-savings](https://askzeta.com/solo-pass-invite/spring-savings)'
           )
         convo.update(status: 'closed')
       else
