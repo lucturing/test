@@ -19,7 +19,7 @@ module Accounts
       account.updated_balance_data
       account.reload
 
-      if account.last_current_balance != 0 && account.last_current_balance < 0
+      if account.last_current_balance < 0
         charge_off_adjustment =
           Accounts::ChargeOff::Creator.new(account: account).create_charge_off
       end
