@@ -6,8 +6,8 @@ module Resolvers
     def resolve(zeta_app_key:)
       end_time = Time.parse('2024-04-17 2:00:00 EDT')
       status_message =
-        if Time.current.after?(end_time)
-          'There will be planned maintenance from 7 PM PST to 11 PM PST 4/16/24. Card controls, transactions, and balance updates may be affected during this time.'
+        if Time.current.before?(end_time)
+          'There will be planned maintenance from 7PM PST to 11PM PST 4/16/24. Card controls, transactions, and balance updates may be affected during this time.'
         else
           SystemFeature.get(feature: 'platform_status_message')&.value
         end
