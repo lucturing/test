@@ -15,6 +15,7 @@
 #
 class TeamFeature < Feature
   CARDS_PLUS = 'cards_plus'
+  COMPANIONS = 'companions'
   SMART_BILLS = 'smart_bills'
   PAYCHECK_AUTOMATION = 'paycheck_automation'
   MULTI_DISBURSEMENT_TRANSFERS = 'multi_disbursement_transfers'
@@ -25,6 +26,7 @@ class TeamFeature < Feature
 
   enum name: {
          cards_plus: CARDS_PLUS,
+         companions: COMPANIONS,
          smart_bills: SMART_BILLS,
          paycheck_automation: PAYCHECK_AUTOMATION,
          multi_disbursement_transfers: MULTI_DISBURSEMENT_TRANSFERS,
