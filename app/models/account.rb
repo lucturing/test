@@ -391,7 +391,13 @@ class Account < ApplicationRecord
     else
       Caching::SimpleValue
         .new(routing_cache_key, expire_in: 3.months)
-        .fetch_no_nil { tp_data&.routing_number }
+        .fetch_no_nil do
+          begin
+            tp_data&.routing_number
+          rescue StandardError
+            nil
+          end
+        end
     end
   end
 
@@ -401,7 +407,13 @@ class Account < ApplicationRecord
     else
       Caching::SimpleValue
         .new(account_number_cache_key, expire_in: 8.hours)
-        .fetch_no_nil { tp_data&.account_number }
+        .fetch_no_nil do
+          begin
+            tp_data&.account_number
+          rescue StandardError
+            nil
+          end
+        end
     end
   end
 
