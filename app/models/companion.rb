@@ -47,6 +47,7 @@ class Companion < ApplicationRecord
              primary_key: :identity_id,
              optional: true
   belongs_to :deleter, polymorphic: true, optional: true
+  has_many :cards, as: :owner
 
   validates :first_name,
             :last_name,
@@ -67,4 +68,8 @@ class Companion < ApplicationRecord
             presence: true
 
   scope :active, -> { where(deleted_at: nil) }
+
+  def active?
+    deleted_at.nil?
+  end
 end
