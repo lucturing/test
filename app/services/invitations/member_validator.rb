@@ -36,11 +36,13 @@ module Invitations
           return
         end
       else
-        # has been paid or its an existing household member
-        if household_member_count >= account.household.max_member_count
+        # has been paid
+        if new_member? &&
+             household_member_count >= account.household.max_member_count
           @errors << { household_max_members: DEFAULT_MESSAGE }
           return
         end
+
         if account_owner_count >= Account::MAX_PARTICIPANTS
           @errors << { account_max_owners: DEFAULT_MESSAGE }
           return
