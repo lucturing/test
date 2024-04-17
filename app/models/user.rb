@@ -207,6 +207,10 @@ class User < ApplicationRecord
       find_by(deleted_at: nil)
     end
   end
+  has_many :companion_profiles,
+           primary_key: :identity_id,
+           foreign_key: :identity_id,
+           class_name: Companion.name
 
   after_create :log_creation
   after_create :initialize_identity

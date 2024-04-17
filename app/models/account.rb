@@ -170,6 +170,7 @@ class Account < ApplicationRecord
   has_many :automations
   has_many :automation_rules, through: :automations
   has_many :recurring_item_streams, as: :source
+  has_many :companions
 
   has_one :referral_log,
           foreign_key: :referred_account_id,

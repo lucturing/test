@@ -46,6 +46,7 @@ class Companion < ApplicationRecord
              foreign_key: :identity_id,
              primary_key: :identity_id,
              optional: true
+  belongs_to :deleter, polymorphic: true, optional: true
 
   validates :first_name,
             :last_name,
@@ -64,4 +65,6 @@ class Companion < ApplicationRecord
             :mailing_state,
             :mailing_zipcode,
             presence: true
+
+  scope :active, -> { where(deleted_at: nil) }
 end
