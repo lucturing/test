@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_03_22_154945) do
+ActiveRecord::Schema[7.0].define(version: 2024_04_17_212529) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1096,6 +1096,40 @@ ActiveRecord::Schema[7.0].define(version: 2024_03_22_154945) do
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"
   end
 
+  create_table "companions", force: :cascade do |t|
+    t.string "first_name", null: false
+    t.string "last_name", null: false
+    t.string "phone_number", null: false
+    t.string "email", null: false
+    t.integer "account_id", null: false
+    t.integer "host_user_id", null: false
+    t.string "identity_id", null: false
+    t.date "date_of_birth", null: false
+    t.string "external_id"
+    t.string "ssn_token"
+    t.string "ssn_last_4"
+    t.string "street_address_1", null: false
+    t.string "street_address_2"
+    t.string "city", null: false
+    t.string "state", null: false
+    t.string "zipcode", null: false
+    t.string "mailing_street_address_1", null: false
+    t.string "mailing_street_address_2"
+    t.string "mailing_city", null: false
+    t.string "mailing_state", null: false
+    t.string "mailing_zipcode", null: false
+    t.datetime "deleted_at"
+    t.integer "deleter_id"
+    t.string "deleter_type"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_companions_on_account_id"
+    t.index ["deleted_at"], name: "index_companions_on_deleted_at"
+    t.index ["email", "phone_number"], name: "index_companions_on_email_and_phone_number"
+    t.index ["external_id"], name: "index_companions_on_external_id"
+    t.index ["identity_id"], name: "index_companions_on_identity_id"
+  end
+
   create_table "content_blocks", force: :cascade do |t|
     t.string "key", null: false
     t.string "content_type", default: "markdown", null: false
@@ -1867,6 +1901,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_03_22_154945) do
     t.datetime "full_claimed_at"
     t.integer "account_application_id"
     t.boolean "is_new_to_household", default: true
+    t.string "subtype"
     t.index ["account_id"], name: "index_invitations_on_account_id"
     t.index ["claim_token"], name: "index_invitations_on_claim_token", unique: true
     t.index ["claimed_user_id"], name: "index_invitations_on_claimed_user_id"

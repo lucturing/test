@@ -21,6 +21,7 @@
 #  last_name              :string
 #  phone_number           :string           not null
 #  subject                :text             default("")
+#  subtype                :string
 #  verification_code      :string           not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
