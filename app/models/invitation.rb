@@ -47,21 +47,81 @@
 
 class Invitation < ApplicationRecord
   include RouteHelper
+
+  AO_TYPE = 'additional_owner'
+  NEW_TYPE = 'new_account'
   belongs_to :sender, class_name: 'User'
+  belongs_to :account, optional: true
+  belongs_to :deleter, polymorphic: true, optional: true
+  belongs_to :existing_user, optional: true, class_name: User.name
+  belongs_to :account_application, optional: true
 
   before_create :set_default_values
   before_save :normalize_phone_number
+  after_create :trigger_client_update
+
+  after_save :trigger_client_update
 
   validates_presence_of :sender_id, :email, :phone_number
 
+  scope :new_account, -> { where(invitation_type: NEW_TYPE) }
+  scope :additional, -> { where(invitation_type: AO_TYPE) }
   scope :unclaimed, -> { where(claimed_at: nil) }
+  scope :not_deleted, -> { where(deleted_at: nil) }
+  scope :not_expired, -> { where(expired_at: nil) }
+  scope :not_declined, -> { where(declined_at: nil) }
+  scope :not_full_claimed, -> { where(full_claimed_at: nil) }
+  scope :expirable,
+        -> {
+          unclaimed.not_expired.where('expires_at < ?', Time.current.end_of_day)
+        }
+  scope :claim_eligible, -> { unclaimed.not_deleted.not_expired }
+  scope :full_claim_eligible, -> { not_full_claimed.not_deleted.not_expired }
+
+  def status
+    if deleted_at.present?
+      return 'revoked'
+    elsif expired_at.present?
+      return 'expired'
+    elsif claim_started_at.nil?
+      return 'unstarted'
+    elsif full_claimed_at.present?
+      return 'completed'
+    elsif claimed_user_id.present? && account_application_id.nil?
+      return 'started'
+    elsif claimed_user_id.present? && account_application_id.present?
+      return 'delayed'
+    else
+      nil
+    end
+  end
+
+  def trigger_client_update
+    account&.trigger_client_update
+  end
 
   def claimed?
     claimed_at.present?
   end
 
+  def expired?
+    expired_at.present?
+  end
+
+  def additional_owner?
+    invitation_type == AO_TYPE
+  end
+
+  def new_joint?
+    !additional_owner?
+  end
+
   def claim_url
-    invitation_claim_url(claim_token)
+    if additional_owner?
+      additional_owner_claim_url(claim_token)
+    else
+      invitation_claim_url(claim_token)
+    end
   end
 
   def normalize_phone_number
@@ -69,7 +129,12 @@ class Invitation < ApplicationRecord
   end
 
   def set_default_values
-    self.claim_token = SecureRandom.hex unless claim_token.present?
+    token = claim_token || SecureRandom.hex
+    token = SecureRandom.hex while Invitation.where(claim_token: token).exists?
+
+    self.claim_token = token
+
+    # @todo - kevin, when we do invitation mailers, update this.
     unless subject.present?
       self.subject = "Invitation to join Zeta Banking with #{sender.first_name}"
     end
@@ -83,19 +148,19 @@ class Invitation < ApplicationRecord
         ].join("\n")
     end
     generate_verification_code unless verification_code.present?
+    self.expires_at = (Time.current + 14.days).beginning_of_day
   end
 
   def deliver
-    InvitationMailer.invited(self).deliver
+    if additional_owner?
+      InvitationMailer.additional_owner_invited(self).deliver
+    else
+      InvitationMailer.invited(self).deliver
+    end
   end
 
   def enqueue_delivery
     Mailers::InvitationMailerJob.perform_later(id: id)
-  end
-
-  def handle_delivery
-    enqueue_delivery
-    sender.track_event(event: 'partner-invited', meta: { invitation_id: id })
   end
 
   def generate_verification_code

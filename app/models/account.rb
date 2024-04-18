@@ -111,6 +111,7 @@ class Account < ApplicationRecord
   JOINT_TYPE = 'joint'
   INDIVIDUAL_TYPE = 'individual'
   ACCOUNT_TYPES = [JOINT_TYPE, INDIVIDUAL_TYPE]
+  MAX_PARTICIPANTS = 4
 
   BANK_LOCK_REASONS = %w[
     transactions_being_investigated_wire
@@ -171,6 +172,7 @@ class Account < ApplicationRecord
   has_many :automation_rules, through: :automations
   has_many :recurring_item_streams, as: :source
   has_many :companions
+  has_many :invitations
 
   has_one :referral_log,
           foreign_key: :referred_account_id,
@@ -299,6 +301,10 @@ class Account < ApplicationRecord
 
   def user_ids
     users.map(&:id)
+  end
+
+  def pending_invitations
+    invitations.not_deleted.not_expired.not_full_claimed
   end
 
   ## Risk ##
@@ -911,6 +917,21 @@ class Account < ApplicationRecord
       close_requested_at: nil
     )
     update_from_tp
+  end
+
+  def involved_in_fraud?
+    closed_for_fraud ||
+      ['fraud', 'charge off', 'chargeoff'].any? do |item|
+        closure_initiated_by.to_s&.downcase.include?(item)
+      end
+  end
+
+  def remaining_owner_slots
+    return 0 if individual?
+    ct =
+      MAX_PARTICIPANTS - account_ownerships.count -
+        household.pending_invitations.where(account: self).count
+    ct.negative? ? 0 : ct
   end
 
   def astra_id_for(user:)

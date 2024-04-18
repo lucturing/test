@@ -22,16 +22,39 @@ module Mutations
              String,
              required: true,
              description: 'The codename of the event'
+    argument :data,
+             String,
+             required: false,
+             description:
+               'Any arbitrary data needed for this events functionality - JSON string'
 
     field :async_client_events, [Types::AsyncClientEventType], null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(user_ids:, obj_id: nil, obj_type: nil, name:, target: 'user')
+    def resolve(
+      user_ids:,
+      obj_id: nil,
+      obj_type: nil,
+      name:,
+      target: 'user',
+      data: ''.to_json
+    )
       unless current_user
         return(
           OpenStruct.new(
             async_client_events: [],
             errors: [error_response('user', 'must be signed in')]
+          )
+        )
+      end
+
+      begin
+        parsed_data = JSON.parse(data)
+      rescue StandardError
+        return(
+          OpenStruct.new(
+            async_client_events: [],
+            errors: [error_response('data', 'Must be a valid JSON string')]
           )
         )
       end
@@ -45,7 +68,8 @@ module Mutations
             obj_id: obj_id,
             obj_type: obj_type,
             name: name,
-            target: target
+            target: target,
+            data: parsed_data
           ).process
         end
 

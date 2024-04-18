@@ -33,7 +33,26 @@ module Mutations
         return(
           OpenStruct.new(
             subscription: nil,
-            errors: [error_response('household_id', 'could not be found')]
+            errors: [
+              error_response(
+                'household_id',
+                'Sorry, we could not subscribe your household.'
+              )
+            ]
+          )
+        )
+      end
+
+      if household.subscriptions.active.present?
+        return(
+          OpenStruct.new(
+            subscription: nil,
+            errors: [
+              error_response(
+                'household_id',
+                'It looks like your household already has an active subscription. If this is in error, please contact your Concierge.'
+              )
+            ]
           )
         )
       end
@@ -58,7 +77,10 @@ module Mutations
           OpenStruct.new(
             subscription: nil,
             errors: [
-              error_response('subscription_plan_id', 'could not be found')
+              error_response(
+                'subscription_plan_id',
+                'Sorry, that subscription plan is not currently available.'
+              )
             ]
           )
         )
@@ -68,7 +90,12 @@ module Mutations
         return(
           OpenStruct.new(
             subscription: nil,
-            errors: [error_response('billing_account_id', 'could not be found')]
+            errors: [
+              error_response(
+                'billing_account_id',
+                'Sorry, that account cannot be used for billing.'
+              )
+            ]
           )
         )
       end

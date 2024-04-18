@@ -26,5 +26,42 @@ module Types
     def is_vip
       @object.is_vip? if @object.user_ids.include?(current_user.id)
     end
+
+    field :owners,
+          [Types::HouseholdMemberType],
+          null: true,
+          description: 'Account owners (limited info)'
+
+    field :household_name,
+          String,
+          null: true,
+          description: 'The name of the household this account is in'
+    def household_name
+      @object.household&.name
+    end
+
+    field :household_id,
+          ID,
+          null: true,
+          description: 'The ID of the household this account is in'
+    def household_id
+      @object.household&.id
+    end
+
+    field :team_name,
+          String,
+          null: true,
+          description: 'The name of the team this account is in'
+    def team_name
+      @object.team&.name
+    end
+
+    field :team_id,
+          String,
+          null: true,
+          description: 'The ID of the team this account is in'
+    def team_id
+      @object.team&.id
+    end
   end
 end

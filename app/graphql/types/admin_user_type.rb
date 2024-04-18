@@ -37,7 +37,15 @@ module Types
     field :first_name_updated_at, GraphQL::Types::ISO8601DateTime, null: true
     field :legal_first_name, String, null: true
     field :internal_status, String, null: true
-    field :invitations, [Types::InvitationType], null: true
+    field :invitations,
+          [Types::InvitationType],
+          null: true,
+          description: 'Invitations this user has sent'
+    field :additional_owner_invitations,
+          [Types::InvitationType],
+          null: true,
+          description:
+            'Invitations this user has received for additional owners'
     field :is_cab, Boolean, null: true
     field :last_name, String, null: true
     field :locked_at, String, null: true

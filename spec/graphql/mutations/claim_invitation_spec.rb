@@ -92,7 +92,8 @@ describe Mutations::ClaimInvitation do
            errors: [
              { path: %w[attributes claimToken], message: 'does not exist' }
            ],
-           temp_pass: nil
+           temp_pass: nil,
+           invitation: nil
          )
     end
 
@@ -108,7 +109,8 @@ describe Mutations::ClaimInvitation do
            errors: [
              { path: %w[attributes verificationCode], message: 'is invalid' }
            ],
-           temp_pass: nil
+           temp_pass: nil,
+           invitation: nil
          )
     end
 
@@ -131,7 +133,8 @@ describe Mutations::ClaimInvitation do
                message: "#{invitation.email} already has a partner"
              }
            ],
-           temp_pass: nil
+           temp_pass: nil,
+           invitation: nil
          )
     end
 
@@ -146,7 +149,8 @@ describe Mutations::ClaimInvitation do
                message: 'is invalid, sender doesnt exist'
              }
            ],
-           temp_pass: nil
+           temp_pass: nil,
+           invitation: nil
          )
     end
 
@@ -158,7 +162,8 @@ describe Mutations::ClaimInvitation do
            errors: [
              { path: %w[attributes claimToken], message: 'is already claimed' }
            ],
-           temp_pass: nil
+           temp_pass: nil,
+           invitation: nil
          )
     end
 

@@ -15,12 +15,20 @@ module RouteHelper
     to_url "auth/invited/welcome/confirm-invite?claimToken=#{token}"
   end
 
+  def additional_owner_claim_url(token)
+    to_website_url "additional-invite?token=#{token}"
+  end
+
   def overview_url
     to_url 'overview'
   end
 
   def move_money_url
     to_url 'movemoney'
+  end
+
+  def manage_account_url(account_id)
+    to_url "manage_account?id=#{account_id}"
   end
 
   def check_deposit_returned_url(obj)
@@ -81,6 +89,14 @@ module RouteHelper
 
   def to_url(path)
     ENV.fetch('EMAIL_HOST_URL', 'http://localhost:3000') + '/' + path
+  end
+
+  def to_next_url(path)
+    ENV.fetch('NEXT_HOST_URL', 'https://next-preprod.askzeta.com') + '/' + path
+  end
+
+  def to_website_url(path)
+    ENV.fetch('WEBSITE_URL', 'https://askzeta.com') + '/' + path
   end
 
   def april_filing_url(user:)

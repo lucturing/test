@@ -72,6 +72,10 @@ module Types
         Card.none
       end
     end
+    field :ssn_editable,
+          Boolean,
+          null: true,
+          description: 'If this user is allowed to change their SSN'
 
     # DEPRECATED
     field :fbo_pending_migration,
@@ -105,7 +109,15 @@ module Types
           description:
             'true/false as to if all the accounts a user has access to are closed'
 
-    field :invitations, [Types::InvitationType], null: true
+    field :invitations,
+          [Types::InvitationType],
+          null: true,
+          description: 'Invitations sent by this user'
+    field :additional_owner_invitations, [Types::InvitationType], null: true
+    def additional_owner_invitations
+      @object.additional_owner_invitations.full_claim_eligible
+    end
+
     field :last_name, String, null: true
     field :onboarding_status,
           String,

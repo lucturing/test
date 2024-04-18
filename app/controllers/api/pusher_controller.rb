@@ -35,6 +35,12 @@ class Api::PusherController < Api::BaseController
       )
     end
 
+    if channel_name.include?('private-household')
+      return(
+        user_can_access_household?(channel_name.gsub('private-household-', ''))
+      )
+    end
+
     if channel_name.include?('private-teamFeatures')
       return user_on_team?(channel_name.gsub('private-teamFeatures-', ''))
     end
@@ -67,6 +73,10 @@ class Api::PusherController < Api::BaseController
 
   def user_can_access_account?(account_id)
     current_user.accounts.pluck(:id).map(&:to_s).include?(account_id)
+  end
+
+  def user_can_access_household?(household_id)
+    current_user.households.pluck(:id).include?(household_id.to_i)
   end
 
   def user_on_team?(team_id)

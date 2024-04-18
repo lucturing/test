@@ -32,7 +32,7 @@ class FilesController < ApplicationController
       return(
         render status: 503,
                body:
-                 'That statement is currently unavailable. Please try again later. If the problem persists, please contact vip@askzeta.com'
+                 'That statement is currently unavailable. Please try again later. If the problem persists, please contact concierge@askzeta.com'
       )
     end
     send_data response.body,

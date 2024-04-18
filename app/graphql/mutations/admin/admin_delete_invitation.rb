@@ -1,0 +1,40 @@
+module Mutations
+  module Admin
+    class AdminDeleteInvitation < BaseMutation
+      description 'Archives an invitation'
+
+      argument :id, String, required: true
+
+      field :ok, Boolean, null: true
+      field :errors, [Types::ErrorType], null: true
+
+      def resolve(id:)
+        unless current_admin
+          return(
+            OpenStruct.new(
+              ok: false,
+              errors: [error_response('admin', 'must be signed in')]
+            )
+          )
+        end
+
+        invitation = Invitation.unclaimed.find_by(id: id)
+
+        unless invitation
+          return(
+            OpenStruct.new(
+              ok: false,
+              errors: [error_response('id', 'could not be found')]
+            )
+          )
+        end
+
+        if invitation.update(deleted_at: Time.current, deleter: current_admin)
+          return OpenStruct.new(ok: true, errors: [])
+        else
+          return OpenStruct.new(ok: false, errors: [model_errors(invitation)])
+        end
+      end
+    end
+  end
+end

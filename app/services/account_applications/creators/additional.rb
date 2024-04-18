@@ -23,15 +23,28 @@ module AccountApplications
       end
 
       def original_account_application
-        @original_account_application ||=
-          account.account_application.standard.first
+        @original_account_application ||= account.account_application
       end
 
       def process
         validate
         return false if errors.present?
 
-        unless account_application.save
+        begin
+          account_application.save
+        rescue ActiveRecord::RecordNotUnique => e
+          Raven.capture_message(e)
+
+          errors << {
+            account_application:
+              "could not be saved: #{
+                account_application.errors.full_messages.join(', ')
+              }"
+          }
+          return false
+        end
+
+        unless account_application.persisted?
           errors << {
             account_application:
               "could not be saved: #{
@@ -64,16 +77,16 @@ module AccountApplications
         return @account_application if @account_application
         @account_application =
           AccountApplication.new(
+            result_account: account,
             status: 'pending',
             product: original_account_application.product,
             bank_client: original_account_application.bank_client,
             skip_notifications: false,
             account_type: original_account_application.account_type,
+            application_type: AccountApplication::ADDITIONAL_KEY,
             kyc_model: kyc_model,
             idempotency_key:
-              Base64.encode64(
-                "additional-application-#{account.id}-#{person_application.user_id}"
-              ),
+              "additional-application-#{account.id}-#{person_application.user_id}",
             team_id: original_account_application.account.team.id
           )
 
@@ -84,15 +97,20 @@ module AccountApplications
 
       def validate
         unless person_application.persisted?
-          errors << { user: 'must be present' }
+          errors << {
+            user: 'A user must have a person application to continue.'
+          }
         end
 
-        unless user.can_apply_for_account?
-          errors << { user: 'is ineligible for new account' }
+        unless person_application.user.can_apply_for_account?
+          errors << { user: "Sorry, you aren't able to join this account." }
         end
 
         unless person_application.external_id.present?
-          errors << { user: 'missing valid person application id' }
+          errors << {
+            user:
+              'Sorry, something went wrong with your application. Please contact your Concierge.'
+          }
         end
 
         if account_application&.persisted? && account_application.tp_id

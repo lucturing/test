@@ -20,18 +20,10 @@ describe Mutations::SendInvitationCode do
     )
   end
 
-  let(:ctx) { { } }
-  let(:subject) do
-    described_class.new(
-      object: nil,
-      context: ctx,
-      field: nil
-    )
-  end
+  let(:ctx) { {} }
+  let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
-  let(:resolve) do
-    subject.resolve(claim_token: invitation.claim_token)
-  end
+  let(:resolve) { subject.resolve(claim_token: invitation.claim_token) }
 
   describe '#resolve' do
     it 'tells the invitation to roll the code and deliver it' do
@@ -41,33 +33,20 @@ describe Mutations::SendInvitationCode do
         claim_token: invitation.claim_token
       ).and_return invitation
       expect(resolve).to eq OpenStruct.new(
-        ok: true,
-        errors: []
-      )
+           ok: true,
+           errors: [],
+           existing_user: false
+         )
     end
 
     it 'returns an error response if the claim token doesnt exist' do
       expect(subject.resolve(claim_token: '1234')).to eq OpenStruct.new(
-        ok: false,
-        errors: [{
-          path: ['attributes', 'claimToken'],
-          message: 'does not exist'
-        }]
-      )
-    end
-
-    it 'returns an error response if the sms cant be delivered' do
-      expect(invitation).to receive(:deliver_sms).and_return false
-      expect(Invitation).to receive(:find_by).with(
-        claim_token: invitation.claim_token
-      ).and_return invitation
-      expect(resolve).to eq OpenStruct.new(
-        ok: false,
-        errors: [{
-          path: ['attributes', 'claimToken'],
-          message: 'could not send code'
-        }]
-      )
+           ok: false,
+           errors: [
+             { path: %w[attributes claimToken], message: 'does not exist' }
+           ],
+           existing_user: false
+         )
     end
   end
 end

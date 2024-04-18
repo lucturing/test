@@ -134,7 +134,11 @@ module Invitations
         pending_relationship_status: nil,
         pending_partner_date_of_birth: nil
       )
-      invitation.update(claimed_at: Time.current)
+      invitation.update(
+        claimed_at: Time.current,
+        full_claimed_at: Time.current,
+        claimed_user_id: user.id
+      )
     end
 
     def upsert_identity

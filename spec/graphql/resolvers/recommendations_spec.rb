@@ -2,7 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::Recommendations do
-  let!(:account) { create(:account) }
+  let!(:account) { create(:account, initially_funded_at: Time.current) }
   let!(:user) { account.users.first }
   let!(:partner) { account.users.last }
   let!(:team) { create :team, members: account.users, accounts: [account] }
@@ -61,7 +61,7 @@ describe Resolvers::Recommendations do
           'imgUrl' =>
             'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/zetacoins.png',
           'backgroundColor' => '#B0E6F2',
-          'position' => 2
+          'position' => 1
         }
       end
 
@@ -103,27 +103,27 @@ describe Resolvers::Recommendations do
         }
       end
 
+      let(:add_owner) do
+        {
+          'title' => 'Add members on your account',
+          'body' => 'Up to 4 members can share access.',
+          'ctaLocation' => 'addAdditionalOwner',
+          'imgUrl' =>
+            'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/additionalowner.png',
+          'backgroundColor' => '#B0E6F2',
+          'position' => 2
+        }
+      end
+
       it 'should return the expected response' do
         recos = response.data.dig('recommendations')
-        expect(recos).to eq([dd_tier, sync, setup])
+        expect(recos).to eq([dd_tier, add_owner, love_note, sync, setup])
       end
 
       it 'doesnt return DD reco if team has an ineligible interest account' do
         account.update(interest_eligible: false)
         recos = response.data.dig('recommendations')
-        expect(recos).to eq([sync, setup])
-      end
-
-      context 'with sufficient app version for love notes' do
-        let(:context) { { current_user: user, app_version: 500 } }
-
-        before { stub_const('Recommendation::LOVE_NOTE_APP_VERSION', '5.0.0') }
-
-        it 'should return the expected response' do
-          Features::Flipper.new(owner: user, feature: feature).enable
-          recos = response.data.dig('recommendations')
-          expect(recos).to contain_exactly(love_note, dd_tier, sync, setup)
-        end
+        expect(recos).to eq([add_owner, love_note, sync, setup])
       end
     end
   end

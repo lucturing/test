@@ -318,6 +318,18 @@ class Admin::MailController < AdminController
             needs_funding: params[:funded] == 'false'
           )
         end
+      elsif params[:t] == 'additional_approved'
+        AccountApplicationMailer.additional_approved(
+          user: user,
+          account:
+            OpenStruct.new(
+              team: OpenStruct.new(name: 'The Wiggles'),
+              users: [
+                OpenStruct.new(id: 1, name: 'Greg'),
+                OpenStruct.new(id: 2, name: 'Murray')
+              ]
+            )
+        )
       elsif params[:t] == 'individual_account_approved'
         AccountApplicationMailer.individual_account_approved(user: user)
       elsif params[:t] == 'approved_with_referral'
@@ -415,11 +427,47 @@ class Admin::MailController < AdminController
         DocumentationRequestMailer.application_manual_review(
           user: OpenStruct.new(email: 'test@askzeta.com', first_name: 'boop'),
           doc_req:
-            DocumentationRequest.new(
+            OpenStruct.new(
               file_request_link: 'https://placekitten.com/',
-              requested_documents: [
-                Kyc::ManualReview::OutcomeMapper::ADDRESS_AND_SSN_COPY
-              ]
+              rendered_docs:
+                DocumentationRequest.new(
+                  requested_documents: [
+                    Kyc::ManualReview::OutcomeMapper::ADDRESS_AND_SSN_COPY
+                  ]
+                ).rendered_docs,
+              source:
+                OpenStruct.new(
+                  account_applications: [OpenStruct.new(joint?: true)]
+                )
+            )
+        )
+      elsif params[:t] == 'doc_request_additional'
+        DocumentationRequestMailer.application_manual_review(
+          user: OpenStruct.new(email: 'test@askzeta.com', first_name: 'boop'),
+          doc_req:
+            OpenStruct.new(
+              file_request_link: 'https://placekitten.com/',
+              rendered_docs:
+                DocumentationRequest.new(
+                  requested_documents: [
+                    Kyc::ManualReview::OutcomeMapper::ADDRESS_AND_SSN_COPY
+                  ]
+                ).rendered_docs,
+              source:
+                OpenStruct.new(
+                  account_applications: [
+                    OpenStruct.new(
+                      additional?: true,
+                      account:
+                        OpenStruct.new(
+                          users: [
+                            OpenStruct.new(name: 'Kevin Hopperkins'),
+                            OpenStruct.new(name: 'BigKev Hopperkins')
+                          ]
+                        )
+                    )
+                  ]
+                )
             )
         )
       elsif params[:t] == 'doc_request_manual'
@@ -935,6 +983,155 @@ class Admin::MailController < AdminController
           date: Date.current,
           start_time: '8pm',
           end_time: '10pm EDT'
+        )
+      elsif params[:t] == 'additional_owner_revoked'
+        user = OpenStruct.new(email: 'bogus@askzeta.com')
+        invitation =
+          OpenStruct.new(
+            first_name: 'Lilmater',
+            last_name: 'Tomater',
+            account:
+              OpenStruct.new(
+                team: OpenStruct.new(name: 'Garden Kingdom'),
+                users: [
+                  User.new(first_name: 'Kevin', last_name: 'Hopperkins'),
+                  User.new(first_name: 'Master', last_name: 'Tomater')
+                ]
+              )
+          )
+        InvitationMailer.additional_owner_revoked(user, invitation)
+      elsif params[:t] == 'additional_account_closed_notifier'
+        invitation =
+          OpenStruct.new(
+            first_name: 'Lilmater',
+            last_name: 'Tomater',
+            account:
+              OpenStruct.new(
+                involved_in_fraud?: params[:fraud] == 'true' ? true : false,
+                team: OpenStruct.new(name: 'Garden Kingdom'),
+                users: [
+                  User.new(first_name: 'Kevin', last_name: 'Hopperkins'),
+                  User.new(first_name: 'Master', last_name: 'Tomater')
+                ]
+              )
+          )
+        InvitationMailer.additional_account_closed_notifier(invitation)
+      elsif params[:t] == 'additional_owner_notifier'
+        user = OpenStruct.new(email: 'bogus@askzeta.com')
+        invitation =
+          OpenStruct.new(
+            first_name: 'Lilmater',
+            last_name: 'Tomater',
+            sender: User.new(first_name: 'Kevin', last_name: 'Hopperkins'),
+            claim_url: 'https://askzeta.com/thisDoesntExist',
+            account:
+              OpenStruct.new(
+                users: [
+                  User.new(first_name: 'Kevin', last_name: 'Hopperkins'),
+                  User.new(first_name: 'Master', last_name: 'Tomater')
+                ],
+                team: OpenStruct.new(name: 'Garden Kingdom')
+              ),
+            expires_at: 10.days.from_now
+          )
+        InvitationMailer.additional_owner_notifier(user, invitation)
+      elsif params[:t] == 'additional_owner_invite'
+        account =
+          OpenStruct.new(
+            users: [
+              User.new(first_name: 'Kevin', last_name: 'Hopperkins'),
+              User.new(first_name: 'Master', last_name: 'Tomater')
+            ],
+            team: OpenStruct.new(name: 'Garden Kingdom')
+          )
+        base = {
+          first_name: 'Lilmater',
+          last_name: 'Tomater',
+          sender: User.new(first_name: 'Kevin', last_name: 'Hopperkins'),
+          claim_url: 'https://askzeta.com/thisDoesntExist',
+          account: account,
+          expires_at: 10.days.from_now
+        }
+        invitation =
+          if params[:user_type] == 'new'
+            OpenStruct.new(base)
+          elsif params[:user_type] == 'existing_no_accounts'
+            OpenStruct.new(
+              base.merge(
+                existing_user:
+                  OpenStruct.new(accounts: OpenStruct.new(open: []))
+              )
+            )
+          else
+            OpenStruct.new(
+              base.merge(
+                existing_user:
+                  OpenStruct.new(
+                    accounts:
+                      OpenStruct.new(
+                        open: [Account.new(team: Team.new(name: 'Woozles'))]
+                      )
+                  )
+              )
+            )
+          end
+
+        InvitationMailer.additional_owner_invited(invitation)
+      elsif params[:t] == 'additional_owner_invite_reminder'
+        account =
+          OpenStruct.new(
+            users: [
+              User.new(first_name: 'Kevin', last_name: 'Hopperkins'),
+              User.new(first_name: 'Master', last_name: 'Tomater')
+            ],
+            team: OpenStruct.new(name: 'Garden Kingdom')
+          )
+        base = {
+          first_name: 'Lilmater',
+          last_name: 'Tomater',
+          sender: User.new(first_name: 'Kevin', last_name: 'Hopperkins'),
+          claim_url: 'https://askzeta.com/thisDoesntExist',
+          account: account,
+          expires_at: 10.days.from_now
+        }
+        invitation =
+          if params[:user_type] == 'new'
+            OpenStruct.new(base)
+          elsif params[:user_type] == 'existing_no_accounts'
+            OpenStruct.new(
+              base.merge(
+                existing_user:
+                  OpenStruct.new(accounts: OpenStruct.new(open: []))
+              )
+            )
+          else
+            OpenStruct.new(
+              base.merge(
+                existing_user:
+                  OpenStruct.new(
+                    accounts:
+                      OpenStruct.new(
+                        open: [Account.new(team: Team.new(name: 'Woozles'))]
+                      )
+                  )
+              )
+            )
+          end
+
+        InvitationMailer.additional_owner_invited_reminder(invitation)
+      elsif params[:t] == 'additional_owner_rejected'
+        user = OpenStruct.new(email: '', first_name: 'Fraudy')
+        account =
+          OpenStruct.new(
+            users: [
+              User.new(first_name: 'Kevin', last_name: 'Hopperkins'),
+              User.new(first_name: 'Master', last_name: 'Tomater')
+            ],
+            team: OpenStruct.new(name: 'Garden Kingdom')
+          )
+        AccountApplicationMailer.rejected_additional_owner(
+          user: user,
+          account: account
         )
       else
         OpenStruct.new(body: '')

@@ -11,14 +11,27 @@ module Features
 
     def enable
       return true if enabled?
+      return false if restricted_feature?
       record = feature_accesses.create_or_find_by(owner: owner)
       record.update(activated_at: Time.current)
+      if owner.is_a?(Team)
+        PusherClient.new.trigger(
+          channel: "private-household-#{owner.household_id}",
+          message: 'card updated'
+        )
+      end
       enabler&.process
     end
 
     def disable
       record = feature_accesses.create_or_find_by(owner: owner)
       record.update(activated_at: nil)
+      if owner.is_a?(Team)
+        PusherClient.new.trigger(
+          channel: "private-household-#{owner.household_id}",
+          message: 'card updated'
+        )
+      end
       disabler&.process
     end
 
@@ -38,6 +51,8 @@ module Features
           Disablers::AutomationPlus.new(owner: owner)
         elsif feature.name == TeamFeature::CARDS_PLUS
           Disablers::CardsPlus.new(owner: owner)
+        elsif feature.name == TeamFeature::ADDITIONAL_OWNERS
+          Disablers::AdditionalOwners.new(owner: owner)
         end
     end
 
@@ -46,6 +61,14 @@ module Features
         if feature.name == TeamFeature::PAYCHECK_AUTOMATION
           Enablers::AutomationPlus.new(owner: owner)
         end
+    end
+
+    def restricted_feature?
+      if feature.name == TeamFeature::ADDITIONAL_OWNERS
+        owner.accounts.joint.empty?
+      else
+        return false
+      end
     end
   end
 end

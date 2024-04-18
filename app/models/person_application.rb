@@ -56,6 +56,7 @@ class PersonApplication < ApplicationRecord
   scope :approved, -> { where(kyc_status: 'approved') }
   scope :denied, -> { where(kyc_status: 'denied') }
   scope :manual_review, -> { where(kyc_status: 'manual_review') }
+  scope :valid, -> { where(invalidated_at: nil) }
 
   after_save :unset_kyc_required, if: :saved_change_to_kyc_status?
 

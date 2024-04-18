@@ -20,6 +20,23 @@ module Kyc
 
           person_applications.map { |pa| notify_person_app(pa) }
 
+          if account_application.additional? &&
+               account_application.result_account.present?
+            account_application
+              .result_account
+              .users
+              .map do |user|
+                ActivityEvent.create(
+                  user: user,
+                  event:
+                    Activity::AdditionalOwners::ManualReviewOwnerNotifier::EVENT,
+                  meta: {
+                    id: account_application.id
+                  }
+                )
+              end
+          end
+
           account_application.update(
             manual_review_mailers_sent_at: Time.current,
             send_manual_review_reminders_on: 3.days.from_now
@@ -29,10 +46,12 @@ module Kyc
 
       def notify_person_app(pa)
         unless pa.awaiting_documentation || pa.manual_review?
-          DocumentationRequestMailer.partner_manual_review(
-            user: pa.user,
-            account_application: account_application
-          ).deliver
+          unless account_application.additional?
+            DocumentationRequestMailer.partner_manual_review(
+              user: pa.user,
+              account_application: account_application
+            ).deliver
+          end
           return
         end
 

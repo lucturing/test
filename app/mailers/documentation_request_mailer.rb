@@ -10,8 +10,11 @@ class DocumentationRequestMailer < ApplicationMailer
       else
         ''
       end
+    @additional = doc_req.source&.account_applications&.last&.additional?
+    @existing_account =
+      doc_req.source&.account_applications&.last&.result_account
     @reminder = reminder
-    bcc = ENV['SERVER_ENV'] == 'production' ? 'vip@askzeta.com' : nil
+    bcc = ENV['SERVER_ENV'] == 'production' ? 'concierge@askzeta.com' : nil
 
     headers['X-MC-Tags'] =
       reminder ? 'documentation-request-reminder' : 'documentation-request'
@@ -28,7 +31,7 @@ class DocumentationRequestMailer < ApplicationMailer
 
     mail(
       to: user.email,
-      from: 'Zeta Team <vip@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       bcc: bcc,
       subject: subject
     )
@@ -57,7 +60,11 @@ class DocumentationRequestMailer < ApplicationMailer
 
     log_email(__callee__.to_s)
     subject = 'Zeta Application Review - Documentation Needed'
-    mail(to: user.email, from: 'Zeta Team <vip@askzeta.com>', subject: subject)
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: subject
+    )
   end
 
   def manually_sent_reminder(user:, doc_req:)
@@ -68,7 +75,11 @@ class DocumentationRequestMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'MANUAL-documentation-request-reminder'
     subject = '🚨 Action Required: Account Status Pending'
 
-    mail(to: user.email, from: 'Team Zeta <vip@askzeta.com>', subject: subject)
+    mail(
+      to: user.email,
+      from: 'Team Zeta <concierge@askzeta.com>',
+      subject: subject
+    )
   end
 
   def manually_sent_partner_reminder(user:)
@@ -85,6 +96,10 @@ class DocumentationRequestMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'MANUAL-documentation-request-partner-reminder'
     subject = '🚨 Reminder: Account Status Pending'
 
-    mail(to: user.email, from: 'Team Zeta <vip@askzeta.com>', subject: subject)
+    mail(
+      to: user.email,
+      from: 'Team Zeta <concierge@askzeta.com>',
+      subject: subject
+    )
   end
 end

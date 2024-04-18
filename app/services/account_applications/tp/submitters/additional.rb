@@ -47,7 +47,7 @@ module AccountApplications
 
         def submission_params
           {
-            account_id: account_application.account_id,
+            account_id: account_application.result_account.tp_id,
             person_application_id:
               account_application.person_applications.first.external_id,
             role: 'owner'

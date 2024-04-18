@@ -31,6 +31,8 @@ class SubscriptionPlan < ApplicationRecord
   TIER_TWO_YEARLY_KEY = 'tier_2_yearly'
   TIER_TWO_MONTHLY_RESUB_KEY = 'tier_2_monthly_resub'
   TIER_TWO_YEARLY_RESUB_KEY = 'tier_2_yearly_resub'
+  TIER_TWO_MONTHLY_INSTANT_KEY = 'tier_2_monthly_instant'
+  TIER_TWO_YEARLY_INSTANT_KEY = 'tier_2_yearly_instant'
 
   scope :active, -> { where(active: true) }
 
