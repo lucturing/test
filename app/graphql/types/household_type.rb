@@ -60,6 +60,12 @@ module Types
           .distinct
       end
     end
+
+    field :companions, [Types::CompanionType], null: true
+    def companions
+      Companion.active.where(account_id: @object.accounts.pluck(:id))
+    end
+
     field :actual_member_count,
           Integer,
           null: true,
