@@ -40,5 +40,14 @@ module Types
     field :street_address_2, String, null: true
     field :updated_at, GraphQL::Types::ISO8601DateTime, null: true
     field :zipcode, String, null: true
+
+    field :cards, [Types::CardType], null: true
+    def cards
+      if @object.account.user_ids.include?(current_user.id)
+        @object.cards.not_canceled
+      else
+        Card.none
+      end
+    end
   end
 end
