@@ -25,12 +25,12 @@ module AccountApplications
                 kyc_model: account_application.kyc_model
               )
             end
-            pa =
-              PersonApplications::KycRunner.new(
-                person_application: person_applications[i]
-              ).process
 
-            if pa.kyc_status == PersonApplication::DENIED_STATUS
+            pa = person_applications[i]
+
+            # Run KYC
+            pa.kyc_creator.process
+            if pa.reload.kyc_status == PersonApplication::DENIED_STATUS
               hit_rejection = true
             end
           end
@@ -84,15 +84,12 @@ module AccountApplications
 
       def submitter
         @submitter ||=
-          if account_application.additional?
-            AccountApplications::Tp::Submitters::Additional.new(
-              account_application: account_application
-            )
+          if account_application.standard?
+            AccountApplications::Tp::Submitters::Standard
           else
-            AccountApplications::Tp::Submitters::Standard.new(
-              account_application: account_application
-            )
-          end
+            # additional owner and companions
+            AccountApplications::Tp::Submitters::Additional
+          end.new(account_application: account_application)
       end
 
       # If all approved, approve the app

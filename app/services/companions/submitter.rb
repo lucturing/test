@@ -35,7 +35,7 @@ module Companions
     end
 
     def kyc_model
-      if companion.date_of_birth <= 18.years.ago
+      if companion.is_adult?
         Alloy::Utils::COMPANION_ADULT_MODEL
       else
         Alloy::Utils::COMPANION_MINOR_MODEL

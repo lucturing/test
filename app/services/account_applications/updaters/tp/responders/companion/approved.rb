@@ -1,0 +1,49 @@
+module AccountApplications
+  module Updaters
+    module Tp
+      module Responders
+        module Companion
+          class Approved
+            attr_reader :account_application, :data, :account
+
+            delegate :vault_client, to: :account_application
+
+            def initialize(account_application:, data:)
+              @account_application = account_application
+              @account = account_application&.result_account
+              @data = data
+            end
+
+            def companion
+              # companion applications only have one user
+              account_application.person_applications.first.user
+            end
+
+            def process
+              return unless data.account_id && account && companion
+
+              unless account_application.original_status
+                account_application.update(
+                  original_status: Treasury::Utils::APPROVED_STATUS
+                )
+              end
+
+              # Enroll in OFAC monitoring
+              if companion.is_adult?
+                PersonApplications::OfacEnrollmentJob.perform_later(
+                  person_application_id:
+                    account_application.person_applications.first.id
+                )
+              end
+
+              account_application.update(
+                status: Treasury::Utils::APPROVED_STATUS,
+                final_decisioned_at: Time.current
+              )
+            end
+          end
+        end
+      end
+    end
+  end
+end

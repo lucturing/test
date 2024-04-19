@@ -88,8 +88,16 @@ class AccountApplication < ApplicationRecord
 
   validates_presence_of :idempotency_key, :kyc_model
 
+  def standard?
+    application_type == STANDARD_KEY
+  end
+
   def additional?
     application_type == ADDITIONAL_KEY
+  end
+
+  def companion?
+    application_type == COMPANION_KEY
   end
 
   def update_user_trackers
@@ -150,18 +158,13 @@ class AccountApplication < ApplicationRecord
 
   def in_progress?
     return false if status.in?(COMPLETED_STATUSES)
-    if kyc_model.in?(
-         [
-           Alloy::Utils::ZETA_JOURNEY_V1,
-           Alloy::Utils::ZETA_MODEL,
-           Alloy::Utils::ZETA_ADDITIONAL_MODEL
-         ]
-       )
-      # zeta_alloy model has no TP id until KYC passes
-      !tp_id.present?
-    else
+
+    if kyc_model == Alloy::Utils::TP_MODEL
       # tp_alloy model has a tp id while KYC is being run
       tp_id.present?
+    else
+      # zeta models have no TP id until KYC passes
+      !tp_id.present?
     end
   end
 

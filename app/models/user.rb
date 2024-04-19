@@ -189,7 +189,7 @@ class User < ApplicationRecord
   has_many :payment_digests
   has_many :risk_datum, as: :source
   has_many :link_logs
-  has_many :monitoring_enrollments
+  has_many :monitoring_enrollments, as: :owner
   has_many :feature_accesses, as: :owner
   has_many :features, through: :feature_accesses
   has_many :enabled_feature_accesses,

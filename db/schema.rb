@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_04_19_141810) do
+ActiveRecord::Schema[7.0].define(version: 2024_04_19_193551) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -970,9 +970,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_04_19_141810) do
     t.string "template", default: "standard", null: false
     t.boolean "terminate_after_first_use", default: false, null: false
     t.integer "position"
+    t.integer "companion_id"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"
+    t.index ["companion_id"], name: "index_cards_on_companion_id"
     t.index ["demo"], name: "index_cards_on_demo"
     t.index ["last_transaction_at"], name: "index_cards_on_last_transaction_at"
     t.index ["modality"], name: "index_cards_on_modality"
@@ -2046,7 +2048,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_04_19_141810) do
   end
 
   create_table "monitoring_enrollments", force: :cascade do |t|
-    t.bigint "user_id", null: false
+    t.bigint "owner_id", null: false
     t.string "client"
     t.string "enrollment_id"
     t.datetime "enrolled_at", precision: nil
@@ -2055,9 +2057,10 @@ ActiveRecord::Schema[7.0].define(version: 2024_04_19_141810) do
     t.bigint "ref_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "owner_type", default: "User", null: false
+    t.index ["owner_id", "monitor_type", "client"], name: "index_monitoring_enrollments_on_type_user_and_client", unique: true
+    t.index ["owner_id", "owner_type"], name: "index_monitoring_enrollments_on_owner_id_and_owner_type"
     t.index ["ref_type", "ref_id"], name: "index_monitoring_enrollments_on_ref"
-    t.index ["user_id", "monitor_type", "client"], name: "index_monitoring_enrollments_on_type_user_and_client", unique: true
-    t.index ["user_id"], name: "index_monitoring_enrollments_on_user_id"
   end
 
   create_table "monthly_account_snapshots", force: :cascade do |t|
@@ -3412,7 +3415,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_04_19_141810) do
   add_foreign_key "automations", "users", column: "creator_id"
   add_foreign_key "automations", "users", column: "owner_id"
   add_foreign_key "feature_accesses", "features"
-  add_foreign_key "monitoring_enrollments", "users"
+  add_foreign_key "monitoring_enrollments", "users", column: "owner_id"
   add_foreign_key "payment_digests", "users"
   add_foreign_key "tax_filings", "users"
   add_foreign_key "team_memberships", "teams"

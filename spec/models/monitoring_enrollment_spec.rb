@@ -6,22 +6,23 @@
 #  client        :string
 #  enrolled_at   :datetime
 #  monitor_type  :string
+#  owner_type    :string           default("User"), not null
 #  ref_type      :string
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
 #  enrollment_id :string
+#  owner_id      :bigint           not null
 #  ref_id        :bigint
-#  user_id       :bigint           not null
 #
 # Indexes
 #
-#  index_monitoring_enrollments_on_ref                   (ref_type,ref_id)
-#  index_monitoring_enrollments_on_type_user_and_client  (user_id,monitor_type,client) UNIQUE
-#  index_monitoring_enrollments_on_user_id               (user_id)
+#  index_monitoring_enrollments_on_owner_id_and_owner_type  (owner_id,owner_type)
+#  index_monitoring_enrollments_on_ref                      (ref_type,ref_id)
+#  index_monitoring_enrollments_on_type_user_and_client     (owner_id,monitor_type,client) UNIQUE
 #
 # Foreign Keys
 #
-#  fk_rails_...  (user_id => users.id)
+#  fk_rails_...  (owner_id => users.id)
 #
 require 'rails_helper'
 

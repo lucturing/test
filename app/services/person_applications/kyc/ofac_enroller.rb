@@ -7,15 +7,19 @@ module PersonApplications
         @person_application = person_application
       end
 
-      def process
-        return unless person_application.present?
+      def target
+        @target ||= person_application.user
+      end
 
-        user = person_application.user
-        return unless user.present?
+      def process
+        return unless person_application.present? && target.present?
+
+        # dont enroll minors
+        return true if target.is_a?(Companion) && !target.is_adult?
 
         enrollment =
-          user.monitoring_enrollments.create_or_find_by(
-            user: user,
+          target.monitoring_enrollments.create_or_find_by(
+            owner: target,
             client: 'alloy',
             monitor_type: 'ofac'
           )
@@ -50,7 +54,7 @@ module PersonApplications
           ::Vault::Client
             .new(context: nil)
             .ofac_screening_api
-            .enroll(person_application: person_application)
+            .enroll(data: enrollment_data)
 
         if response.alloy_success?
           enrollment.update(
@@ -67,6 +71,40 @@ module PersonApplications
             location: self.class,
             message: 'Did not receive a 201 response from Alloy'
           )
+        end
+      end
+
+      def enrollment_data
+        if target.is_a?(User)
+          {
+            email_address: target.email,
+            name_first: target.legal_first_name || target.first_name,
+            name_last: target.last_name,
+            address_line_1: target.profile.street_address_1,
+            address_line_2: target.profile.street_address_2,
+            address_city: target.profile.city,
+            address_state: target.profile.state,
+            address_postal_code: target.profile.zipcode,
+            document_ssn_last4: target.profile.ssn_last_4,
+            birth_date: target.profile.date_of_birth,
+            phone_number: target.phone_number,
+            address_country_code: 'US'
+          }
+        else
+          {
+            email_address: target.email,
+            name_first: target.first_name,
+            name_last: target.last_name,
+            address_line_1: target.street_address_1,
+            address_line_2: target.street_address_2,
+            address_city: target.city,
+            address_state: target.state,
+            address_postal_code: target.zipcode,
+            document_ssn_last4: target.ssn_last_4,
+            birth_date: target.date_of_birth,
+            phone_number: target.phone_number,
+            address_country_code: 'US'
+          }
         end
       end
     end

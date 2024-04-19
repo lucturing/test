@@ -90,4 +90,21 @@ class PersonApplication < ApplicationRecord
   def approved?
     kyc_status == APPROVED_STATUS
   end
+
+  def evaluations?
+    kyc_model.in?([Alloy::Utils::ZETA_MODEL, Alloy::Utils::TP_MODEL])
+  end
+
+  def companion?
+    kyc_model.in?(
+      [Alloy::Utils::COMPANION_MINOR_MODEL, Alloy::Utils::COMPANION_ADULT_MODEL]
+    )
+  end
+
+  def kyc_creator
+    @kyc_creator ||=
+      (evaluations? ? Kyc::Evaluations::Creator : Kyc::Journeys::Creator).new(
+        person_application: self
+      )
+  end
 end

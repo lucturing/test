@@ -47,9 +47,10 @@ class Companion < ApplicationRecord
              primary_key: :identity_id,
              optional: true
   belongs_to :deleter, polymorphic: true, optional: true
-  has_many :cards, as: :owner
+  has_many :cards
   has_many :person_applications, as: :user
   has_many :account_applications, through: :person_applications
+  has_many :monitoring_enrollments, as: :owner
 
   validates :first_name,
             :last_name,
@@ -73,5 +74,9 @@ class Companion < ApplicationRecord
 
   def active?
     deleted_at.nil?
+  end
+
+  def is_adult?
+    date_of_birth <= 18.years.ago
   end
 end
