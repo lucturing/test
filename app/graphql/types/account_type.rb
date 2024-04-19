@@ -134,6 +134,10 @@ module Types
       @object.team&.id
     end
     field :team, Types::TeamType, null: true
+    field :companions, [Types::CompanionType], null: true
+    def companions
+      @object.companions.active
+    end
 
     field :virtual_cards,
           [Types::CardType],
