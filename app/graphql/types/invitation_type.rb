@@ -15,11 +15,10 @@ module Types
     field :claim_url, String, null: true
     field :claim_started_at, GraphQL::Types::ISO8601DateTime, null: true
     field :claimed_at, GraphQL::Types::ISO8601DateTime, null: true
-    field :claimed_user_id, ID, null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
     field :current_user_is_claiming, Boolean, null: true
     def current_user_is_claiming
-      @object.claimed_user_id == current_user&.id
+      @object.claimer == current_user
     end
 
     field :declined_at, GraphQL::Types::ISO8601DateTime, null: true

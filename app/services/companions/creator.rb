@@ -1,0 +1,173 @@
+module Companions
+  class Creator
+    attr_reader :host,
+                :account,
+                :profile,
+                :errors,
+                :account_application,
+                :identity
+
+    delegate :first_name,
+             :last_name,
+             :email,
+             :phone_number,
+             :date_of_birth,
+             :ssn_last_4,
+             :ssn_token,
+             :persona,
+             :city,
+             :state,
+             :street_address_1,
+             :street_address_2,
+             :zipcode,
+             to: :profile
+
+    def initialize(host:, account:, profile:, identity:)
+      @host = host
+      @account = account
+      @identity = identity
+      @profile = OpenStruct.new(profile)
+      @errors = []
+    end
+
+    def companion
+      @companion ||=
+        Companion.new(
+          first_name: first_name,
+          last_name: last_name,
+          email: email,
+          phone_number: phone_number,
+          account_id: account.id,
+          host_user_id: host.id,
+          identity_id: identity.id,
+          date_of_birth: date_of_birth,
+          ssn_last_4: ssn_last_4,
+          ssn_token: ssn_token,
+          city: city,
+          state: state,
+          street_address_1: street_address_1,
+          street_address_2: street_address_2,
+          zipcode: zipcode,
+          mailing_city: host.profile.mailing_city,
+          mailing_state: host.profile.mailing_state,
+          mailing_street_address_1: host.profile.mailing_street_address_1,
+          mailing_street_address_2: host.profile.mailing_street_address_2,
+          mailing_zipcode: host.profile.mailing_zipcode
+        )
+    end
+
+    def existing_user
+      @existing_user = User.find_by(identity_id: identity.id)
+    end
+
+    def process
+      %i[
+        validate_profile_info
+        validate_account
+        validate_household_member
+        validate_existing_user
+      ].each do |meth|
+        send(:meth)
+        return false if errors.present?
+      end
+
+      unless companion.save
+        companion.errors.each do |error|
+          errors << { "#{error.attribute}" => error.full_message }
+        end
+        return false
+      end
+
+      Invitation.create(
+        account_id: account.id,
+        sender: host,
+        claimer: companion,
+        email: email,
+        phone_number: phone_number,
+        first_name: first_name,
+        last_name: last_name,
+        claim_started_at: Time.current,
+        full_claimed_at: Time.current,
+        persona: persona,
+        subtype: 'companion',
+        skip_client_update: true
+      )
+      submitter.process
+
+      @account_application = submitter.account_application
+    end
+
+    def validate_existing_user
+      return unless existing_user.present?
+
+      if existing_user.accounts.select(&:involved_in_fraud?).any?
+        errors << {
+          email: 'Sorry, this person cannot be added as a companion.'
+        }
+      end
+
+      if existing_user.person_applications.denied.any?
+        errors << {
+          email: 'Sorry, this person cannot be added as a companion.'
+        }
+      end
+    end
+
+    def validate_profile_info
+      profile_validator =
+        Companions::ProfileValidator.new(
+          first_name: first_name,
+          last_name: last_name,
+          email: email,
+          phone_number: phone_number,
+          street_address_1: street_address_1,
+          street_address_2: street_address_2,
+          city: city,
+          state: state,
+          zipcode: zipcode,
+          ssn_token: ssn_token,
+          ssn_last_4: ssn_last_4
+        )
+      @errors = profile_validator.errors if profile_validator.errors.present?
+    end
+
+    def submitter
+      @submitter ||= Companions::Submitter.new(companion: companion)
+    end
+
+    def validate_identity
+      # make sure the identity isnt already associated with this account.
+      identity_set =
+        (
+          account.owners.map(&:identity_id) +
+            account.companions.map(&:identity_id)
+        ).uniq.compact
+
+      if identity_set.include?(identity.id)
+        errors << {
+          email: 'Sorry, this email is already associated with this account.'
+        }
+      end
+    end
+
+    def validate_account
+      if account.closed?
+        errors << { account_id: 'Sorry, this account is closed.' }
+      end
+
+      if account.close_requested_at.present?
+        errors << { account_id: 'Sorry, this account is closing.' }
+      end
+    end
+
+    def validate_household_member
+      validator =
+        Invitations::MemberValidator.new(account: account, user: existing_user)
+      validator.validate
+
+      if validator.errors.present?
+        validator.errors.each { |error| errors << error }
+      end
+    end
+  end
+end

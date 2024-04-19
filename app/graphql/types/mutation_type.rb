@@ -33,7 +33,7 @@ class Types::MutationType < Types::BaseObject
   field :create_link_log, mutation: Mutations::CreateLinkLog
   field :create_note, mutation: Mutations::CreateNote
 
-  # Automation
+  # START Automation
   field :create_paycheck, mutation: Mutations::CreatePaycheck # DEPRECATED
   field :create_automation, mutation: Mutations::CreateAutomation
 
@@ -59,7 +59,14 @@ class Types::MutationType < Types::BaseObject
   field :process_automation_instance,
         mutation: Mutations::ProcessAutomationInstance
 
-  # End Automation
+  # END Automation
+
+  # START Companions
+  field :create_companion_identity, mutation: Mutations::CreateCompanionIdentity
+  field :create_companion, mutation: Mutations::CreateCompanion
+  field :delete_companion, mutation: Mutations::DeleteCompanion
+
+  # END Companions
 
   field :create_physical_card, mutation: Mutations::CreatePhysicalCard
   field :create_prediction_feedback,
@@ -81,7 +88,6 @@ class Types::MutationType < Types::BaseObject
   field :delete_category, mutation: Mutations::DeleteCategory
   field :delete_category_tracking, mutation: Mutations::DeleteCategoryTracking
   field :delete_comment, mutation: Mutations::DeleteComment
-  field :delete_companion, mutation: Mutations::DeleteCompanion
   field :delete_conversation, mutation: Mutations::DeleteConversation
   field :delete_counterparty, mutation: Mutations::DeleteCounterparty
   field :delete_external_account, mutation: Mutations::DeleteExternalAccount

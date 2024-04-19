@@ -1,0 +1,59 @@
+module Companions
+  class IdentityFinder
+    attr_reader :errors, :identity
+
+    def initialize(email:, phone_number:)
+      @email = email
+      @phone_number = phone_number
+      @errors = []
+    end
+
+    def heimdall_email_identity
+      @heimdall_email_identity ||= Heimdall::User.find_by_email(email)
+    end
+
+    def heimdall_phone_identity
+      @heimdall_phone_identity =
+        Heimdall::User.find_by_phone_number(phone_number)
+    end
+
+    def process
+      if heimdall_email_identity.nil? && heimdall_phone_identity.nil?
+        # super happy path - noone exists with this info.
+        @identity = nil
+        return
+      end
+
+      if heimdall_email_identity.present? && heimdall_phone_identity.nil?
+        # email exists, phone doesnt match
+        errors << {
+          phone_number:
+            "Sorry, that doesn't match what we have on file for #{email}"
+        }
+      end
+      if heimdall_email_identity.nil? && heimdall_phone_identity.present?
+        # phone exists, email doesnt match
+        errors << {
+          email:
+            "Sorry, that doesn't match what we have on file for #{phone_number}"
+        }
+      end
+
+      unless heimdall_email_identity.present? &&
+               heimdall_phone_identity.present?
+        return
+      end
+
+      unless heimdall_email_identity.id == heimdall_phone_identity.id
+        # email and phone exist, but belong to different users.
+        errors << {
+          phone_number:
+            "Sorry, that doesn't match what we have on file for #{email}"
+        }
+      end
+
+      # the same identity exists for both email and phone
+      @identity = heimdall_email_identity
+    end
+  end
+end

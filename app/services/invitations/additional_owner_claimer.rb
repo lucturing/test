@@ -56,7 +56,7 @@ module Invitations
       invitation.update(
         claim_started_at: Time.current,
         claimed_at: Time.current,
-        claimed_user_id: user.id,
+        claimer: user,
         existing_user_id: invitation.existing_user_id || user.id
       )
 
@@ -126,7 +126,7 @@ module Invitations
     end
 
     def validate_invitation
-      if invitation.claimed_user_id
+      if invitation.claimer_id
         @errors << { invitation: 'This invitation has already been claimed.' }
       end
 

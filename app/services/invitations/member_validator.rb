@@ -16,11 +16,12 @@ module Invitations
     end
 
     def household_member_count
-      account.household.members.count
+      account.household.members.count +
+        account.companions.where.not(user: account.household.members).count
     end
 
-    def account_owner_count
-      account.owners.count
+    def account_member_count
+      account.owners.count + account.companions.count
     end
 
     def new_member?
@@ -30,7 +31,7 @@ module Invitations
 
     def validate
       # an account can never have more than the max
-      if account_owner_count >= Account::MAX_PARTICIPANTS
+      if account_member_count >= Account::MAX_PARTICIPANTS
         @errors << { account_max_owners: DEFAULT_MESSAGE }
         return
       end
