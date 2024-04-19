@@ -155,11 +155,11 @@ module Types
           description:
             'Collection of unterminated physical cards the current user has for this account'
     def physical_cards
-      @object
-        .cards
+      Card
+        .where(account: @object)
         .not_canceled
         .physical
-        .where(user: current_user)
+        .where('user_id = ? OR companion_id IS NOT NULL', current_user.id)
         .order(created_at: :desc)
     end
 
