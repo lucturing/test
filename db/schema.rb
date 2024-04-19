@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_04_19_193551) do
+ActiveRecord::Schema[7.0].define(version: 2024_04_19_203952) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -3088,6 +3088,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_04_19_193551) do
     t.integer "related_automation_instance_id"
     t.integer "incoming_ach_datum_id"
     t.datetime "scheduled_settlement_at"
+    t.string "owner_type"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
@@ -3102,7 +3103,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_04_19_193551) do
     t.index ["external_trace_id"], name: "index_trans_on_external_trace_id", unique: true
     t.index ["interest"], name: "index_trans_on_interest"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
-    t.index ["owner_id"], name: "index_trans_on_owner_id"
+    t.index ["owner_id", "owner_type"], name: "index_trans_on_owner_id_and_owner_type"
     t.index ["parent_id"], name: "index_trans_on_parent_id"
     t.index ["pending"], name: "index_trans_on_pending"
     t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"

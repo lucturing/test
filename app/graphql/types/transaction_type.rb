@@ -287,13 +287,25 @@ module Types
           Types::UserType,
           null: true,
           description:
-            'The person who originated this transaction. If nil, ownership is shared or indeterminate'
+            '[DEPRECATED] The person who originated this transaction. If nil, ownership is shared or indeterminate'
     def owner
       # Makes the account available to the user type as context[:current_account]!
       # https://graphql-ruby.org/queries/executing_queries#scoped-context
       context.scoped_set!(:current_account, @object.account)
+
+      # this doesnt support polymorphic and now companions can own transactions
+      @object.owner.is_a?(User) ? @object.owner : nil
+    end
+
+    field :owner_v2,
+          Types::Union::TransactionOwnerType,
+          null: true,
+          description: 'The polymorphic owner of this transaction'
+    def owner_v2
+      context.scoped_set!(:current_account, @object.account)
       @object.owner
     end
+
     field :recurring_transfer_frequency,
           String,
           null: true,

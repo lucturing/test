@@ -28,6 +28,7 @@
 #  original_category              :string           default("other expense"), not null
 #  original_description           :string
 #  original_name                  :string
+#  owner_type                     :string
 #  pending                        :boolean          default(FALSE)
 #  processed_data_at              :datetime
 #  processed_name                 :string
@@ -87,7 +88,7 @@
 #  index_trans_on_external_trace_id            (external_trace_id) UNIQUE
 #  index_trans_on_interest                     (interest)
 #  index_trans_on_occurred_at                  (occurred_at)
-#  index_trans_on_owner_id                     (owner_id)
+#  index_trans_on_owner_id_and_owner_type      (owner_id,owner_type)
 #  index_trans_on_parent_id                    (parent_id)
 #  index_trans_on_pending                      (pending)
 #  index_trans_on_processed_data_at            (processed_data_at)
@@ -150,7 +151,7 @@ class Tran < ApplicationRecord
   has_many :cx_complaints, through: :cx_complaint_trans
 
   belongs_to :card, optional: true
-  belongs_to :owner, optional: true, class_name: 'User', foreign_key: :owner_id
+  belongs_to :owner, optional: true, polymorphic: true
 
   has_many :children, class_name: 'Tran', foreign_key: :parent_id
 
