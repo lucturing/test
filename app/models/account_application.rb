@@ -45,6 +45,8 @@
 class AccountApplication < ApplicationRecord
   STANDARD_KEY = 'standard'.freeze
   ADDITIONAL_KEY = 'additional'.freeze
+  COMPANION_KEY = 'companion'.freeze
+
   COMPLETED_STATUSES = [
     Treasury::Utils::APPROVED_STATUS,
     Treasury::Utils::REJECTED_STATUS

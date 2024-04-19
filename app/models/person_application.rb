@@ -16,6 +16,7 @@
 #  kyc_status             :string
 #  kyced_at               :datetime
 #  submitted_at           :datetime
+#  user_type              :string           default("User"), not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
 #  external_id            :string
@@ -30,14 +31,14 @@
 #  index_person_applications_on_kyc_evaluation_token    (kyc_evaluation_token) UNIQUE
 #  index_person_applications_on_kyc_journey_token       (kyc_journey_token)
 #  index_person_applications_on_kyc_status              (kyc_status)
-#  index_person_applications_on_user_id                 (user_id)
+#  index_person_applications_on_user_id_and_user_type   (user_id,user_type)
 #
 class PersonApplication < ApplicationRecord
   APPROVED_STATUS = 'approved'
   DENIED_STATUS = 'denied'
   MANUAL_REVIEW_STATUS = 'manual_review'
 
-  belongs_to :user
+  belongs_to :user, polymorphic: true # Can be user or companion
   belongs_to :kyced_parent, class_name: 'PersonApplication', optional: true
   has_one :kyc_datum
   has_one :documentation_request, as: :source
@@ -59,6 +60,8 @@ class PersonApplication < ApplicationRecord
   scope :valid, -> { where(invalidated_at: nil) }
 
   after_save :unset_kyc_required, if: :saved_change_to_kyc_status?
+
+  validates :user_type, presence: true, inclusion: { in: %w[User Companion] }
 
   def alloy_entity_token
     kyc_entity_token || kyc_datum&.alloy&.fetch('entity_token', nil)

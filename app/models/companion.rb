@@ -48,6 +48,8 @@ class Companion < ApplicationRecord
              optional: true
   belongs_to :deleter, polymorphic: true, optional: true
   has_many :cards, as: :owner
+  has_many :person_applications, as: :user
+  has_many :account_applications, through: :person_applications
 
   validates :first_name,
             :last_name,

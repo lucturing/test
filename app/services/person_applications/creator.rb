@@ -45,13 +45,30 @@ module PersonApplications
     end
 
     def store_legal_first_name
+      return unless user.is_a?(User) # companions dont have this.
       return if user.legal_first_name.present?
       user.update(legal_first_name: user.first_name)
     end
 
+    def companion_app?
+      kyc_model.in?(
+        [
+          Alloy::Utils::COMPANION_ADULT_MODEL,
+          Alloy::Utils::COMPANION_MINOR_MODEL
+        ]
+      )
+    end
+
     def person_application
       return @person_application if @person_application
-      existing = user.person_applications.valid.usable.order(:submitted_at).last
+
+      existing =
+        if companion_app?
+          nil
+        else
+          user.person_applications.valid.usable.order(:submitted_at).last
+        end
+
       if force_new_application || existing.nil?
         user.person_applications.valid.map(&:invalidate)
         @person_application =
@@ -68,6 +85,8 @@ module PersonApplications
     end
 
     def previously_approved
+      return nil if companion_app?
+
       @previously_approved ||=
         user
           .person_applications

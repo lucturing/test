@@ -4,10 +4,12 @@ module Alloy
     MANUAL_REVIEW = 'Manual Review'
     DENIED = 'Denied'
 
-    TP_MODEL = 'tp_alloy'
-    ZETA_MODEL = 'zeta_alloy'
-    ZETA_JOURNEY_V1 = 'zeta_journey_v1'
-    ZETA_ADDITIONAL_MODEL = 'zeta_journey_v1'
+    TP_MODEL = 'tp_alloy' # When TP was running KYC
+    ZETA_MODEL = 'zeta_alloy' # When Zeta was running KYC without journeys
+    ZETA_JOURNEY_V1 = 'zeta_journey_v1' # Zeta run KYC with journeys
+    ZETA_ADDITIONAL_MODEL = 'zeta_journey_v1' # Zeta run KYC with journeys
+    COMPANION_MINOR_MODEL = 'companion_minor_v1' # Companion KYC for minors
+    COMPANION_ADULT_MODEL = 'companion_adult_v1' # Companion KYC for adults
 
     class << self
       def mapped_status(st)

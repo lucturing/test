@@ -92,9 +92,14 @@ module Companions
         subtype: 'companion',
         skip_client_update: true
       )
-      submitter.process
 
-      @account_application = submitter.account_application
+      if submitter.process
+        @account_application = submitter.account_application
+      else
+        submitter.errors.each { |error| errors << error }
+      end
+
+      account_application && account_application.persisted?
     end
 
     def validate_existing_user
