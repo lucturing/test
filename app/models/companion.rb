@@ -72,11 +72,34 @@ class Companion < ApplicationRecord
 
   scope :active, -> { where(deleted_at: nil) }
 
+  after_save :sync_with_upstream, if: :needs_upstream_updated?
+
   def active?
     deleted_at.nil?
   end
 
   def is_adult?
     date_of_birth <= 18.years.ago
+  end
+
+  def needs_upstream_updated?
+    return false unless external_id.present?
+
+    saved_change_to_city? || saved_change_to_state? ||
+      saved_change_to_street_address_1? || saved_change_to_street_address_2? ||
+      saved_change_to_zipcode? || saved_change_to_mailing_city? ||
+      saved_change_to_mailing_state? ||
+      saved_change_to_mailing_street_address_1? ||
+      saved_change_to_mailing_street_address_2? ||
+      saved_change_to_mailing_zipcode? || saved_change_to_email ||
+      saved_change_to_phone_number
+  end
+
+  def sync_with_upstream
+    Companions::TpUpdaterJob.perform_later(companion_id: id)
+  end
+
+  def upstream_updater
+    @upstream_updater ||= Companions::TpUpdater.new(companion: self)
   end
 end
