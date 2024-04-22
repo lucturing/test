@@ -6,12 +6,16 @@ module Mutations
              ID,
              required: true,
              description: 'The ID of the account to issue the card to'
+    argument :companion_id,
+             ID,
+             required: false,
+             description: 'The ID of the companion to issue the card to'
     argument :idempotency_key, String, required: false
 
     field :card, Types::CardType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(account_id:, idempotency_key: nil)
+    def resolve(account_id:, idempotency_key: nil, companion_id: nil)
       unless current_user
         return(
           OpenStruct.new(
@@ -33,6 +37,13 @@ module Mutations
           )
         )
       end
+
+      companion =
+        if companion_id.present?
+          account.companions.active.find_by(id: companion_id)
+        else
+          nil
+        end
 
       issuer = Cards::PhysicalIssuer.new(account: account, user: current_user)
       unless issuer.validator.allowed?

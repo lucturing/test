@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_04_19_203952) do
+ActiveRecord::Schema[7.0].define(version: 2024_04_22_195601) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -912,6 +912,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_04_19_203952) do
     t.string "fee_override_reason"
     t.datetime "notifications_sent_at"
     t.string "template", default: "standard", null: false
+    t.integer "companion_id"
     t.index ["account_id", "user_id"], name: "index_card_issue_records_on_account_id_and_user_id"
     t.index ["card_id"], name: "index_card_issue_records_on_card_id"
     t.index ["idempotency_key"], name: "index_card_issue_records_on_idempotency_key", unique: true

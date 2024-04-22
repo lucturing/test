@@ -16,6 +16,7 @@
 #  account_id                :integer
 #  card_id                   :integer
 #  card_product_id           :integer
+#  companion_id              :integer
 #  replaces_card_id          :integer
 #  user_id                   :integer
 #
