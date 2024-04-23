@@ -26,9 +26,4 @@ class ContentUpdate < ApplicationRecord
          not_subscribed: 'not_subscribed', # viewable by users not on a subscribed household
          subscribed: 'subscribed' # viewable by users who have a subscribed household
        }
-
-  # Pass in any additional segments that the user has access to.
-  # Always returns `unrestricted` updates.
-  scope :including_segments,
-        ->(*segments) { where(segment: [*segments, 'unrestricted']) }
 end

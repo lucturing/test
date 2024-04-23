@@ -8,7 +8,7 @@ module Resolvers
       return ContentUpdate.none unless current_user
       queryable_version = app_version.gsub('.', '').to_i
 
-      segments = []
+      segments = ['unrestricted']
       segments << 'vip' if current_user.accounts.any?(&:is_vip?)
 
       if current_user.households.detect(&:zeta_plus_subscribed?).present?
@@ -25,7 +25,7 @@ module Resolvers
             )
           else
             ContentUpdate.all
-          end.including_segments(segments)
+          end.where(segment: segments)
           .where('app_version <= ?', queryable_version)
           .order(created_at: :desc)
           .limit(3)
