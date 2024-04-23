@@ -13,6 +13,8 @@ module Resolvers
 
       if current_user.households.detect(&:zeta_plus_subscribed?).present?
         segments << 'subscribed'
+      else
+        segments << 'not_subscribed'
       end
 
       updates =
