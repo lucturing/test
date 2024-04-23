@@ -45,7 +45,26 @@ module Mutations
           nil
         end
 
-      issuer = Cards::PhysicalIssuer.new(account: account, user: current_user)
+      if companion_id && companion.blank?
+        return(
+          OpenStruct.new(
+            card: nil,
+            errors: [
+              error_response(
+                'companion_id',
+                'That companion could not be found'
+              )
+            ]
+          )
+        )
+      end
+
+      issuer =
+        Cards::PhysicalIssuer.new(
+          account: account,
+          user: current_user,
+          companion: companion
+        )
       unless issuer.validator.allowed?
         return(
           OpenStruct.new(

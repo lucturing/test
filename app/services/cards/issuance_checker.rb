@@ -4,6 +4,7 @@ module Cards
 
     attr_reader :user,
                 :account,
+                :companion,
                 :card_product,
                 :template,
                 :skip_subscriber_check,
@@ -12,12 +13,14 @@ module Cards
     def initialize(
       user:,
       account:,
+      companion: nil,
       card_product:,
       template: Card.templates[:standard],
       skip_subscriber_check: false
     )
       @user = user
       @account = account
+      @companion = companion
       @card_product = card_product
       @template = template
       @skip_subscriber_check = skip_subscriber_check
@@ -32,7 +35,16 @@ module Cards
         return false
       end
 
-      if user.total_card_issuances_remaining < 1
+      if card_product.virtual? && companion.present?
+        @errors << {
+          account: "Companion's are not able to have virtual cards."
+        }
+        return false
+      end
+
+      if companion.present?
+        # true
+      elsif user.total_card_issuances_remaining < 1
         @errors << {
           account:
             'You have reached the maximum number of cards for this account.'

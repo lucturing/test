@@ -1,10 +1,11 @@
 module Cards
   class PhysicalIssuer
-    attr_reader :account, :user, :cir, :card, :issuer, :errors
+    attr_reader :account, :user, :companion, :cir, :card, :issuer, :errors
 
-    def initialize(account:, user:)
+    def initialize(account:, user:, companion: nil)
       @account = account
       @user = user
+      @companion = companion
       @errors = []
     end
 
