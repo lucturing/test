@@ -23,7 +23,7 @@ class ContentUpdate < ApplicationRecord
   enum segment: {
          unrestricted: 'unrestricted', # viewable by any user with sufficient version number
          vip: 'vip', # viewable by users with any currently VIP accounts
-         not_subscribed: 'not_subscribed' # viewable by users not on a subscribed household
+         not_subscribed: 'not_subscribed', # viewable by users not on a subscribed household
          subscribed: 'subscribed' # viewable by users who have a subscribed household
        }
 
