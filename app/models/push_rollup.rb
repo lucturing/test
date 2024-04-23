@@ -79,6 +79,7 @@ class PushRollup < ApplicationRecord
   def deliver_to_push_tokens
     @deliveries = []
     user.push_tokens.map do |token|
+      next unless token.present? # sometimes nil or empty
       args = {
         token: token,
         title: delivered_title,
