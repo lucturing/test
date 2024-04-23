@@ -177,6 +177,7 @@ module AutomationInstances
       end
 
       def with_settlement_buffer(date)
+        return nil unless date # sometimes for yearly things, it runs out of dates
         if automation.source.is_a?(::RecurringTransfer) &&
              automation.source.ach_pull?
           BankingDaysFrom.new(from: date, days_to_add: 2, historical: true)
