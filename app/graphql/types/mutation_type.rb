@@ -153,6 +153,8 @@ class Types::MutationType < Types::BaseObject
   field :send_invitation_reminder, mutation: Mutations::SendInvitationReminder
   field :send_direct_deposit, mutation: Mutations::SendDirectDeposit
   field :send_love_note, mutation: Mutations::SendLoveNote
+  field :send_manual_review_notifiers,
+        mutation: Mutations::SendManualReviewNotifiers
   field :send_password_reset, mutation: Mutations::SendPasswordReset
   field :send_partner_bill_info_event,
         mutation: Mutations::SendPartnerBillInfoEvent
