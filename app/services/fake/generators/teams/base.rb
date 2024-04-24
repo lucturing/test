@@ -15,11 +15,12 @@ module Fake
           to_return = seq
           i = 0
           while match.present?
+            puts seq
             if i == 25
-              seq += "#{base}a"
+              seq += 'a'
               i = 0
             elsif i == 50
-              seq += "#{base}b"
+              seq += 'b'
               i = 0
             end
 

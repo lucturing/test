@@ -24,7 +24,8 @@ module CheckDeposits
         when CheckDeposit::RETURNED_STATUS
           handle_returned
         when CheckDeposit::OCR_FAILED_STATUS
-          handle_errored
+          # this error happens in-line in the request. No need to notify
+          nil
         else
           nil
         end

@@ -98,7 +98,7 @@ class Subscription < ApplicationRecord
 
   def last_billed_invoice
     subscription_invoices
-      .where('date_of_billing < ?', Date.today)
+      .where('date_of_billing <= ?', Date.today)
       .order(:date_of_billing)
       .last
   end

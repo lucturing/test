@@ -91,16 +91,30 @@ class AutomationRule < ApplicationRecord
   # Allow AutomationInstance to be passed in to accurately
   # calculate disbursements for a specific instance
   def disbursements(for_instance: nil)
+    set =
+      if next_instance
+        AutomationInstances::DisbursementStrategies::Lunchlady.new(
+          automation_instance: next_instance,
+          trigger_tx: OpenStruct.new(amount_in_cents: 1_000_000_00) # insanely high number just to get the raw amounts
+        ).disbursement_amounts
+      else
+        []
+      end
+
     automation_disbursements.map do |ad|
+      ll_matcher = set.select { |s| s[:disbursement].id == ad.id }.first
       OpenStruct.new(
         amount_in_cents:
           ad.expected_or_processed_amount_in_cents(for_instance: for_instance),
-        # force-get the lunchlady amount
         lunchlady_amount_in_cents:
-          ad.lunchlady_estimated_amount_in_cents(
-            for_instance: for_instance || next_instance
-          ),
-        priority: ad.priority,
+          if ll_matcher
+            ll_matcher[:recommended_amount]
+          else
+            ad.lunchlady_estimated_amount_in_cents(
+              for_instance: for_instance || next_instance
+            )
+          end,
+        priority: ll_matcher ? ll_matcher[:priority] : ad.priority,
         to_type: ad.target_type,
         to_id: ad.target_id,
         transfer_context: ad.transfer_context || Transfer::DEFAULT_CONTEXT,

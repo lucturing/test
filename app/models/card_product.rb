@@ -5,6 +5,7 @@
 #  id                       :bigint           not null, primary key
 #  bank_client              :string           default("fbo"), not null
 #  default                  :boolean          default(FALSE), not null
+#  eligible_companion       :boolean          default(FALSE), not null
 #  eligible_individual      :boolean          default(FALSE)
 #  eligible_joint           :boolean          default(FALSE)
 #  icon_bottom_color        :string           default("0D342D"), not null
@@ -25,6 +26,7 @@
 # Indexes
 #
 #  index_card_products_on_default_and_modality_and_bank_client  (default,modality,bank_client)
+#  index_card_products_on_eligible_companion                    (eligible_companion)
 #  index_card_products_on_position                              (position)
 #  index_card_products_on_status                                (status)
 #
@@ -90,6 +92,7 @@ class CardProduct < ApplicationRecord
     def default_rotating_virtual_for_account(account:, user:)
       base =
         where(modality: VIRTUAL_KEY, bank_client: account.bank_client).active
+      return base.first if account.demo?
       products =
         if account.individual?
           base.where(eligible_individual: true)

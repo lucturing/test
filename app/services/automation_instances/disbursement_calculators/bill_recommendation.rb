@@ -50,11 +50,34 @@ module AutomationInstances
 
       def incoming_lunchlady_automation_counts
         incoming_automations.lunchlady.filter_map do |automation|
+          # get eligible dates for the automation. This must include today
+          # for the case a sibling automation is targeting this bill that is supposed
+          # to trigger on the same date.
+          dates =
+            automation
+              .derived_schedule_dates(force_include_today: true)
+              .select { |date| date <= next_due_date }
+
+          # map the dates into an array of ranges including buffer days for processing
+          process_dates =
+            dates.map do |date|
+              (
+                date -
+                  AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
+              )..(
+                date +
+                  AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
+              )
+            end
+
+          # get the # of automation instances for this automation that share the bill balance
           count =
             automation
-              .derived_schedule_dates
-              .select { |date| date <= next_due_date }
+              .automation_instances
+              .unprocessed
+              .where(process_on: process_dates)
               .count
+
           count.positive? && count
         end
       end
@@ -113,6 +136,7 @@ module AutomationInstances
                 bill
                   .schedule
                   .filter_map do |date|
+                    next unless date && next_automation_on
                     bp = bill.bill_payments.not_canceled.find_by(due_date: date)
                     next if bp.present? && !bp.outstanding?
                     next unless Date.parse(date) <= next_automation_on
@@ -153,6 +177,7 @@ module AutomationInstances
       end
 
       def with_settlement_buffer(date)
+        return nil unless date # sometimes for yearly things, it runs out of dates
         if automation.source.is_a?(::RecurringTransfer) &&
              automation.source.ach_pull?
           BankingDaysFrom.new(from: date, days_to_add: 2, historical: true)

@@ -142,7 +142,7 @@ class AccountMailer < ApplicationMailer
 
   def unfunded_account_closure_warning(user:, account:)
     @user = user
-    @account_closure_date = 7.days.from_now
+    @account_closure_date = Date.parse('2024-05-06')
     @account = account
     @cta_url = overview_url
     headers['X-MC-Tags'] = 'unfunded-account-closure-warning'
@@ -150,7 +150,7 @@ class AccountMailer < ApplicationMailer
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: "We're closing your account"
+      subject: "Your #{@account.team.name} account is scheduled to close"
     )
   end
 

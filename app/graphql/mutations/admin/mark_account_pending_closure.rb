@@ -77,7 +77,7 @@ module Mutations
           )
         end
 
-        if account.last_current_balance != 0 &&
+        if account.last_current_balance < 0 &&
              !admin_confirms_balance_adjustment
           return(
             OpenStruct.new(

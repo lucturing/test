@@ -23,6 +23,12 @@ module Users
           ::User.where(
             id: ::AccountApplication.find_by(tp_id: search_criteria)&.user_ids
           )
+      elsif search_criteria.include?('phone ')
+        users = ::User.where(phone_number: search_criteria.gsub('phone ', ''))
+      elsif search_criteria.include?('household ')
+        users =
+          Household.find_by(id: search_criteria.gsub('household ', ''))
+            &.members || User.none
       elsif search_criteria == 'closed' || search_criteria == 'open'
         users =
           ::User.joins(:accounts).where(accounts: { status: search_criteria })

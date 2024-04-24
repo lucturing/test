@@ -29,6 +29,7 @@
 #  updated_at                :datetime         not null
 #  account_id                :integer          not null
 #  card_product_id           :integer
+#  companion_id              :integer
 #  tp_id                     :string           not null
 #  user_id                   :integer          not null
 #
@@ -37,6 +38,7 @@
 #  index_cards_on_account_id           (account_id)
 #  index_cards_on_activated_at         (activated_at)
 #  index_cards_on_card_product_id      (card_product_id)
+#  index_cards_on_companion_id         (companion_id)
 #  index_cards_on_demo                 (demo)
 #  index_cards_on_last_transaction_at  (last_transaction_at)
 #  index_cards_on_modality             (modality)

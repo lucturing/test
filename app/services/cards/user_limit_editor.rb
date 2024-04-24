@@ -23,6 +23,14 @@ module Cards
     def reset(period:)
       limit_restriction = card.limit_restrictions.find_by(period: period)
       return unless limit_restriction
+
+      if limit_restriction.admin_overrider_id
+        @errors << {
+          card: 'Please contact your Concierge to reset the limit on this card.'
+        }
+        return
+      end
+
       if period == LimitRestriction::PERIOD_MONTH
         limit_restriction.update(
           user_set_limit_at: nil,
@@ -91,6 +99,14 @@ module Cards
           }
         )
         return true
+      end
+
+      if limit_restriction.admin_overrider_id &&
+           limit_restriction.amount_in_cents < amount_in_cents
+        @errors << {
+          card: 'Please contact your Concierge to reset the limit on this card.'
+        }
+        return
       end
 
       if limit_restriction.update(

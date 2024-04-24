@@ -124,7 +124,7 @@ module Mutations
               reason: reason,
               amount_in_cents: amount_in_cents,
               idempotency_key:
-                "internal-adjustment-#{account.id}-#{direction}-#{Time.current.beginning_of_hour.iso8601}"
+                "internal-adjustment-#{account.id}-#{direction}-#{Time.current.beginning_of_minute.iso8601}"
             )
 
           unless ia.persisted?

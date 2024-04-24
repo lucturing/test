@@ -23,6 +23,10 @@ module Fake
             )
           elsif persona == 'family'
             Teams::Family.new(not_team_member: options.not_team_member)
+          elsif persona == 'multi_account_family'
+            Teams::MultiAccountFamily.new(
+              not_team_member: options.not_team_member
+            )
           end
 
         creator.generate

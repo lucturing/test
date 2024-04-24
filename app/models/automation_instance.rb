@@ -172,15 +172,30 @@ class AutomationInstance < ApplicationRecord
   end
 
   def disbursements
+    set =
+      if automation.lunchlady?
+        AutomationInstances::DisbursementStrategies::Lunchlady.new(
+          automation_instance: self,
+          trigger_tx: OpenStruct.new(amount_in_cents: 1_000_000_00) # insanely high number just to get the raw amounts
+        ).disbursement_amounts
+      else
+        []
+      end
     automation_disbursements.map do |d|
+      ll_matcher = set.select { |s| s[:disbursement].id == d.id }.first
       OpenStruct.new(
-        amount_in_cents: d.expected_or_processed_amount_in_cents,
+        amount_in_cents:
+          if ll_matcher && !processed_at
+            ll_matcher[:recommended_amount]
+          else
+            d.expected_or_processed_amount_in_cents
+          end,
         to_type: d.target_type,
         to_id: d.target_id,
         transfer_context: d.transfer_context,
         zeta_payee_id: d.zeta_payee_id,
         zeta_payee: d.zeta_payee,
-        priority: d.priority
+        priority: ll_matcher ? ll_matcher[:priority] : d.priority
       )
     end || []
   end

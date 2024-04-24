@@ -39,9 +39,21 @@ class DocumentationRequestMailer < ApplicationMailer
 
   def partner_manual_review(user:, account_application:, partner: nil)
     @user = user
+    partners_needing_docs =
+      account_application
+        .person_applications
+        .select { |pa| pa.user_id != user.id }
+        .map(&:user)
     @partner_name =
-      partner&.first_name || user.onboarding_partner&.first_name ||
+      if partner
+        partner&.first_name
+      elsif partners_needing_docs.present?
+        partners_needing_docs.map(&:first_name).to_sentence
+      elsif user.onboarding_partner
+        user.onboarding_partner.first_name
+      else
         'your partner'
+      end
     @account_type = account_application.joint? ? 'Joint' : ''
 
     headers['X-MC-Tags'] = 'partner-manual-review'

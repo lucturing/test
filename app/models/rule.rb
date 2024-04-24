@@ -50,6 +50,8 @@ class Rule < ApplicationRecord
 
   scope :active, -> { where(deleted_at: nil) }
   scope :not_card, -> { where.not(source_type: Card.name) }
+  scope :category, -> { where(rule_type: 'category') }
+
   class << self
     def for_team(team)
       where('account_ids @> ?::TEXT[]', "{#{team.account_ids.join(',')}}")

@@ -176,38 +176,6 @@ module Mutations
         end
       end
 
-      # Limit Handling
-      if cards_plus_enabled && limit_amount_in_cents
-        updater =
-          Limits::RestrictionUpdater.new(
-            limit_restriction: card.limit_restrictions.first,
-            amount_in_cents: limit_amount_in_cents,
-            notes:
-              "User #{current_user.id} modified card limit to #{limit_amount_in_cents}",
-            creator: current_user,
-            process_on: Date.current
-          )
-        updater.process
-        if updater.errors.present?
-          return(
-            OpenStruct.new(
-              card: card.reload,
-              errors:
-                updater.errors.map do |e|
-                  error_response(
-                    if e[:field] == 'amount_in_cents'
-                      'limitAmountInCents'
-                    else
-                      e[:field]
-                    end,
-                    e[:error]
-                  )
-                end
-            )
-          )
-        end
-      end
-
       updater = ::Cards::Updater.new(card: card, user: current_user)
 
       # Pin Handling

@@ -192,9 +192,17 @@ class Counterparty < ApplicationRecord
     payment_info =
       case payment_method
       when 'wire'
-        tp_data&.wire
+        begin
+          tp_data&.wire
+        rescue StandardError
+          {}
+        end
       when 'ach'
-        tp_data&.ach
+        begin
+          tp_data&.ach
+        rescue StandardError
+          {}
+        end
       else
         nil
       end

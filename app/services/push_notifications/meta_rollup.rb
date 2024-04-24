@@ -10,11 +10,14 @@ module PushNotifications
     def to_h
       h = { 'push_rollup_id' => push_rollup.id }
       ids = []
-      push_events.map(&:meta).map do |m|
-        h.merge!(m)
-        ids << OpenStruct.new(m).id
-      end
-      h['ids'] = ids.compact
+      push_events
+        .map(&:meta)
+        .map do |m|
+          h.merge!(m)
+          ids << OpenStruct.new(m).id
+        end
+      ids.compact!
+      h['ids'] = ids if ids.present?
 
       h
     end

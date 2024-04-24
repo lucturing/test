@@ -41,9 +41,30 @@ class Api::InAppProvisioningController < Api::BaseController
     )
     render status: 200,
            json: {
-             activationData: response.data.activation_data,
-             ephemeralPublicKey: response.data.ephemeral_public_key,
-             encryptedPassData: response.data.encrypted_pass_data
+             activationData:
+               (
+                 begin
+                   response.data.activation_data
+                 rescue StandardError
+                   nil
+                 end
+               ),
+             ephemeralPublicKey:
+               (
+                 begin
+                   response.data.ephemeral_public_key
+                 rescue StandardError
+                   nil
+                 end
+               ),
+             encryptedPassData:
+               (
+                 begin
+                   response.data.encrypted_pass_data
+                 rescue StandardError
+                   nil
+                 end
+               )
            }
   end
 end

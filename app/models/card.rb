@@ -29,6 +29,7 @@
 #  updated_at                :datetime         not null
 #  account_id                :integer          not null
 #  card_product_id           :integer
+#  companion_id              :integer
 #  tp_id                     :string           not null
 #  user_id                   :integer          not null
 #
@@ -37,6 +38,7 @@
 #  index_cards_on_account_id           (account_id)
 #  index_cards_on_activated_at         (activated_at)
 #  index_cards_on_card_product_id      (card_product_id)
+#  index_cards_on_companion_id         (companion_id)
 #  index_cards_on_demo                 (demo)
 #  index_cards_on_last_transaction_at  (last_transaction_at)
 #  index_cards_on_modality             (modality)
@@ -164,12 +166,16 @@ class Card < ApplicationRecord
   def raw_card_data
     return @raw_card_data if @raw_card_data
     @raw_card_data =
-      Rails
-        .cache
-        .fetch("raw-card-data-#{id}", expires_in: 6.hours) do
-          # fun way of saying "try once, if fails, try again"
-          get_raw_card_data || get_raw_card_data
-        end
+      if demo
+        { pan: '4111111111111111', cvv: '123', expiration: '0529' }
+      else
+        Rails
+          .cache
+          .fetch("raw-card-data-#{id}", expires_in: 6.hours) do
+            # fun way of saying "try once, if fails, try again"
+            get_raw_card_data || get_raw_card_data
+          end
+      end
   end
 
   def get_raw_card_data

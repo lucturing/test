@@ -4,6 +4,8 @@ module Users
 
     def perform(id:)
       user = User.find(id)
+      return true if user.demo?
+
       sync = Users::IdentitySync.new(user: user)
       sync.process
 

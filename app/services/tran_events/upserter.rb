@@ -82,7 +82,14 @@ module TranEvents
         end
       end
 
-      return nil unless tx.persisted?
+      unless tx&.persisted?
+        ErrorLog.create(
+          message: 'Transaction could not persist',
+          location: 'TranEvents::Upserter#process.85',
+          data: data
+        )
+        return nil
+      end
 
       # updates for ALL tran event types
       tran_event.tran = tx
