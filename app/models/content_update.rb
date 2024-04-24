@@ -22,11 +22,8 @@ class ContentUpdate < ApplicationRecord
   belongs_to :creator, class_name: 'Admin'
   enum segment: {
          unrestricted: 'unrestricted', # viewable by any user with sufficient version number
-         vip: 'vip' # viewable by users with any currently VIP accounts
+         vip: 'vip', # viewable by users with any currently VIP accounts
+         not_subscribed: 'not_subscribed', # viewable by users not on a subscribed household
+         subscribed: 'subscribed' # viewable by users who have a subscribed household
        }
-
-  # Pass in any additional segments that the user has access to.
-  # Always returns `unrestricted` updates.
-  scope :including_segments,
-        ->(*segments) { where(segment: [*segments, 'unrestricted']) }
 end

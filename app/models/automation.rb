@@ -146,7 +146,9 @@ class Automation < ApplicationRecord
   end
 
   def derived_schedule_dates(force_include_today: false)
-    (force_include_today ? schedule_calc_including_today : schedule_calc).list
+    (force_include_today ? schedule_calc_including_today : schedule_calc).list(
+      limit: 2.years.from_now
+    ) # need to have a long enough range in case there are yearly bills and one gets skipped
       .map { |d| d.to_date }
   end
 
