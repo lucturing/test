@@ -69,16 +69,23 @@ module Cards
 
     def card_product
       @card_product ||=
-        CardProduct.default_physical(
-          bank_client: account.bank_client,
-          account_type: account.account_type
-        )
+        if companion.present?
+          CardProduct.default_companion_physical(
+            bank_client: account.bank_client
+          )
+        else
+          CardProduct.default_physical(
+            bank_client: account.bank_client,
+            account_type: account.account_type
+          )
+        end
     end
 
     def validator
       @validator ||=
         Cards::IssuanceChecker.new(
           user: user,
+          companion: companion,
           account: account,
           card_product: card_product
         )
@@ -88,6 +95,7 @@ module Cards
       @record ||=
         Cards::IssuanceRecorder.new(
           user: user,
+          companion: companion,
           account: account,
           skip_notifications: true,
           card_product: card_product,
@@ -101,6 +109,7 @@ module Cards
         Cards::FeeCodeDeriver.new(
           account: account,
           user: user,
+          companion: companion,
           override_fees: false
         )
     end

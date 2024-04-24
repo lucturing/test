@@ -612,7 +612,7 @@ class User < ApplicationRecord
     end
   end
 
-  # How many virtual cards a user could potentially issue before hitting their max active card limit
+  # How many active cards a user could potentially issue before hitting their max active card limit
   # (can't be negative; account for limit override to < user's current active cards)
   def total_card_issuances_remaining
     [total_active_card_limit - cards.active.count, 0].max

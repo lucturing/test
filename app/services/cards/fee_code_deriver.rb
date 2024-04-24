@@ -5,15 +5,16 @@ module Cards
     ACTIVE_REPLACEMENT_CODE = 'active_replacement_fee'
     CX_OVERRIDE = 'cx_override_free'
 
-    attr_reader :account, :user, :override_fees
+    attr_reader :account, :user, :companion, :override_fees
 
     def self.chargeable?(fee_code)
       fee_code == ACTIVE_REPLACEMENT_CODE
     end
 
-    def initialize(account:, user:, override_fees: false)
+    def initialize(account:, user:, override_fees: false, companion: nil)
       @account = account
       @user = user
+      @companion = companion
       @override_fees = override_fees
     end
 
@@ -51,7 +52,7 @@ module Cards
     def has_other_active_cards?
       user
         .cards
-        .where(account: account)
+        .where(account: account, companion: companion)
         .physical
         .active
         .where.not(id: most_recent_card.id)
@@ -66,7 +67,7 @@ module Cards
       @most_recent_card ||=
         user
           .cards
-          .where(account: account)
+          .where(account: account, companion: companion)
           .physical
           .order(created_at: :desc)
           .first

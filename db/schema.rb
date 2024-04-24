@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_04_22_195601) do
+ActiveRecord::Schema[7.0].define(version: 2024_04_24_160511) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -937,7 +937,9 @@ ActiveRecord::Schema[7.0].define(version: 2024_04_22_195601) do
     t.string "icon_bottom_color", default: "0D342D", null: false
     t.integer "position", default: 0, null: false
     t.text "restricted_mids", default: [], null: false, array: true
+    t.boolean "eligible_companion", default: false, null: false
     t.index ["default", "modality", "bank_client"], name: "index_card_products_on_default_and_modality_and_bank_client"
+    t.index ["eligible_companion"], name: "index_card_products_on_eligible_companion"
     t.index ["position"], name: "index_card_products_on_position"
     t.index ["status"], name: "index_card_products_on_status"
   end

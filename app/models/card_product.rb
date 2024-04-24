@@ -5,6 +5,7 @@
 #  id                       :bigint           not null, primary key
 #  bank_client              :string           default("fbo"), not null
 #  default                  :boolean          default(FALSE), not null
+#  eligible_companion       :boolean          default(FALSE), not null
 #  eligible_individual      :boolean          default(FALSE)
 #  eligible_joint           :boolean          default(FALSE)
 #  icon_bottom_color        :string           default("0D342D"), not null
@@ -25,6 +26,7 @@
 # Indexes
 #
 #  index_card_products_on_default_and_modality_and_bank_client  (default,modality,bank_client)
+#  index_card_products_on_eligible_companion                    (eligible_companion)
 #  index_card_products_on_position                              (position)
 #  index_card_products_on_status                                (status)
 #
@@ -36,6 +38,8 @@ class CardProduct < ApplicationRecord
   scope :active, -> { where(status: ACTIVE_KEY) }
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :defaults, -> { where(default: true) }
+  scope :companion, -> { where(eligible_companion: true) }
+  scope :not_companion, -> { where(eligible_companion: false) }
 
   class << self
     def sync_upstream
@@ -64,13 +68,17 @@ class CardProduct < ApplicationRecord
       account_type: Account::JOINT_TYPE
     )
       if account_type == Account::JOINT_TYPE
-        where(eligible_joint: true)
-      else
-        where(eligible_individual: true)
-      end.active.defaults.find_by(
-        modality: PHYSICAL_KEY,
-        bank_client: bank_client
-      )
+          where(eligible_joint: true)
+        else
+          where(eligible_individual: true)
+        end.active
+        .not_companion
+        .defaults
+        .find_by(modality: PHYSICAL_KEY, bank_client: bank_client)
+    end
+
+    def default_companion_physical(bank_client: Vault::Client::TP_FBO_KEY)
+      companion.active.find_by(modality: PHYSICAL_KEY, bank_client: bank_client)
     end
 
     def default_virtual(
@@ -78,18 +86,19 @@ class CardProduct < ApplicationRecord
       account_type: Account::JOINT_TYPE
     )
       if account_type == Account::JOINT_TYPE
-        where(eligible_joint: true)
-      else
-        where(eligible_individual: true)
-      end.active.defaults.find_by(
-        modality: VIRTUAL_KEY,
-        bank_client: bank_client
-      )
+          where(eligible_joint: true)
+        else
+          where(eligible_individual: true)
+        end.active
+        .not_companion
+        .defaults
+        .find_by(modality: VIRTUAL_KEY, bank_client: bank_client)
     end
 
     def default_rotating_virtual_for_account(account:, user:)
       base =
-        where(modality: VIRTUAL_KEY, bank_client: account.bank_client).active
+        where(modality: VIRTUAL_KEY, bank_client: account.bank_client)
+          .not_companion.active
       return base.first if account.demo?
       products =
         if account.individual?

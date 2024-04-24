@@ -102,4 +102,8 @@ class Companion < ApplicationRecord
   def upstream_updater
     @upstream_updater ||= Companions::TpUpdater.new(companion: self)
   end
+
+  def total_card_issuances_remaining
+    1 - cards.active.count
+  end
 end
