@@ -185,9 +185,11 @@ class AccountApplication < ApplicationRecord
     account_type == Account::JOINT_TYPE
   end
 
+  def submitter
+    @submitter ||= AccountApplications::Processor.new(account_application: self)
+  end
+
   def submit
-    AccountApplications::Processor
-      .new(account_application: self)
-      .process(async: false)
+    submitter.process(async: false)
   end
 end

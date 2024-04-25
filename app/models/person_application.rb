@@ -103,8 +103,12 @@ class PersonApplication < ApplicationRecord
 
   def kyc_creator
     @kyc_creator ||=
-      (evaluations? ? Kyc::Evaluations::Creator : Kyc::Journeys::Creator).new(
-        person_application: self
-      )
+      (
+        if evaluations?
+          PersonApplications::Kyc::Evaluations::Creator
+        else
+          PersonApplications::Kyc::Journeys::Creator
+        end
+      ).new(person_application: self)
   end
 end
