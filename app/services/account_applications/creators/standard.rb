@@ -95,9 +95,7 @@ module AccountApplications
               if @override_ikey
                 SecureRandom.hex
               else
-                Base64.encode64(
-                  "#{person_applications.map(&:user_id).join(',')}-#{AccountApplication::PRODUCT}-#{person_applications.first.bank_client}-1"
-                )
+                "#{person_applications.map(&:user_id).join(',')}-#{AccountApplication::PRODUCT}-#{person_applications.first.bank_client}-1"
               end,
             team_id: team_id
           )
