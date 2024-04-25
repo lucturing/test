@@ -52,6 +52,11 @@ class Companion < ApplicationRecord
   has_many :account_applications, through: :person_applications
   has_many :monitoring_enrollments, as: :owner
 
+  has_one :avatar,
+          -> { where(deleted_at: nil) },
+          class_name: 'Asset',
+          as: :parent
+
   validates :first_name,
             :last_name,
             :phone_number,
