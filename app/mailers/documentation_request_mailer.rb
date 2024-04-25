@@ -37,6 +37,44 @@ class DocumentationRequestMailer < ApplicationMailer
     )
   end
 
+  def companion_manual_review(user:, doc_req:, reminder: false)
+    @user = user
+    @doc_req = doc_req
+    @account_type =
+      if doc_req.source&.account_applications&.last&.joint?
+        'Joint'
+      elsif doc_req.source&.account_applications&.last&.individual?
+        'Personal'
+      else
+        ''
+      end
+    @additional = doc_req.source&.account_applications&.last&.additional?
+    @existing_account =
+      doc_req.source&.account_applications&.last&.result_account
+    @reminder = reminder
+    bcc = ENV['SERVER_ENV'] == 'production' ? 'concierge@askzeta.com' : nil
+
+    headers['X-MC-Tags'] =
+      reminder ? 'documentation-request-reminder' : 'documentation-request'
+    if user.is_a?(User) && user.persisted?
+      EmailLog.create(
+        user: user,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: __callee__
+      )
+    end
+
+    subject = 'Zeta Application Review - Documentation Needed'
+
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      bcc: bcc,
+      subject: subject
+    )
+  end
+
   def partner_manual_review(user:, account_application:, partner: nil)
     @user = user
     partners_needing_docs =

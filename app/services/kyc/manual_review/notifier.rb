@@ -20,7 +20,9 @@ module Kyc
             end
           end
 
-          person_applications.map { |pa| notify_person_app(pa) }
+          person_applications.map do |pa|
+            notify_person_app(pa: pa, force_resend: force_resend)
+          end
 
           if account_application.additional? &&
                account_application.result_account.present?
@@ -46,7 +48,7 @@ module Kyc
         end
       end
 
-      def notify_person_app(pa)
+      def notify_person_app(pa:, force_resend: false)
         unless pa.awaiting_documentation || pa.manual_review?
           unless account_application.additional?
             DocumentationRequestMailer.partner_manual_review(
@@ -59,7 +61,7 @@ module Kyc
 
         doc_req =
           DocumentationRequest.find_or_initialize_by(user: pa.user, source: pa)
-        return if doc_req.sent_at.present?
+        return if doc_req.sent_at.present? unless force_resend
 
         doc_req.requested_documents =
           Kyc::ManualReview::OutcomeMapper.new(

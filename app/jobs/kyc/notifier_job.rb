@@ -14,8 +14,19 @@ module Kyc
         return
       end
 
-      Kyc::ManualReview::Notifier.new(account_application: account_application)
-        .process
+      if account_application.companion?
+        Kyc::ManualReview::CompanionNotifier.new(
+          account_application: account_application
+        ).process
+      elsif account_application.additional?
+        Kyc::ManualReview::AdditionalOwnerNotifier.new(
+          account_application: account_application
+        ).process
+      else
+        Kyc::ManualReview::Notifier.new(
+          account_application: account_application
+        ).process
+      end
     rescue RedisMutex::LockError
       raise SafeJobRetryError, 'Could not obtain lock, will retry'
     end

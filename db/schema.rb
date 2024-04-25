@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_04_24_160511) do
+ActiveRecord::Schema[7.0].define(version: 2024_04_25_151753) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1514,6 +1514,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_04_24_160511) do
     t.string "folder_id"
     t.datetime "reminder_sent_at", precision: nil
     t.datetime "docs_uploaded_at", precision: nil
+    t.integer "companion_id"
+    t.index ["companion_id"], name: "index_documentation_requests_on_companion_id"
     t.index ["source_type", "source_id"], name: "index_documentation_requests_on_source_type_and_source_id", unique: true
     t.index ["user_id"], name: "index_documentation_requests_on_user_id"
   end
