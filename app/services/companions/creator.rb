@@ -78,6 +78,15 @@ module Companions
         return false
       end
 
+      if existing_user && existing_user.avatar.present?
+        Asset.create(
+          cdn_short_url: existing_user.avatar.cdn_short_url,
+          format: existing_user.avatar.format,
+          key: existing_user.avatar.key,
+          parent: companion
+        )
+      end
+
       Invitation.create(
         account_id: account.id,
         sender: host,
