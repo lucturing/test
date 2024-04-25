@@ -34,6 +34,9 @@ module Types
       end
     end
 
+    field :manual_review_mailers_sent_at,
+          GraphQL::Types::ISO8601DateTime,
+          null: true
     field :tp_id, String, null: true
     field :person_applications, [Types::PersonApplicationType], null: true
   end
