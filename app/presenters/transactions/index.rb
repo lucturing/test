@@ -53,7 +53,6 @@ module Transactions
                 :bill,
                 :bill_payment,
                 :originated_bills,
-                :owner,
                 :memories,
                 :recurring_item_stream,
                 :related_automation_instance
