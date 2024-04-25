@@ -35,6 +35,6 @@ module Types
     end
 
     field :tp_id, String, null: true
-    field :users, [Types::UserType], null: true
+    field :person_applications, [Types::PersonApplicationType], null: true
   end
 end
