@@ -54,7 +54,7 @@ module PersonApplications
           ::Vault::Client
             .new(context: nil)
             .ofac_screening_api
-            .enroll(data: enrollment_data)
+            .enroll(data: enrollment_data, entity_token: entity_token)
 
         if response.alloy_success?
           enrollment.update(

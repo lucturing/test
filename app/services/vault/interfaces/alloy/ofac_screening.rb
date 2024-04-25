@@ -4,11 +4,10 @@ module Vault
       class OfacScreening < Base
         RESOURCE = '/v1/evaluations'
 
-        def enroll(data:)
-          entity_token = person_application.alloy_entity_token
+        def enroll(data:, entity_token:)
           if entity_token.blank?
             raise ArgumentError,
-                  "Cannot enroll PersonApplication #{person_application.id} without an Alloy entity token"
+                  "Cannot enroll PersonApplication #{data[:email_address]} without an Alloy entity token"
           end
 
           client.post(
