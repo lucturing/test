@@ -32,9 +32,10 @@ module Mutations
         account_application.users.map(&:id).include?(current_user.id)
       is_for_companion =
         account_application
-          .companions
-          .detect { |c| c.account_id.in?(current_user.accounts.map(&:id)) }
-          .present?
+          .person_applications
+          .where(user_type: Companion.name)
+          .map(&:user_id)
+          .include?(current_user.id)
 
       unless current_user_is_on_it || is_for_companion
         return(

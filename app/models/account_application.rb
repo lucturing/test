@@ -73,7 +73,6 @@ class AccountApplication < ApplicationRecord
   has_many :person_applications, through: :account_person_applications
 
   has_many :users, through: :person_applications, source_type: 'User'
-  has_many :companions, through: :person_applications, source_type: 'Companion'
 
   scope :not_demo, -> { where(demo: false) }
   scope :not_archived, -> { where(archived_at: nil) }
