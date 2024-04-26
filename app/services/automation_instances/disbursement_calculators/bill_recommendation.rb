@@ -43,8 +43,6 @@ module AutomationInstances
             .not_deleted
             .active
             .where.not(id: automation.id)
-            .not_deleted
-            .active
             .targeting(bill.bill_reserve)
       end
 
@@ -159,7 +157,9 @@ module AutomationInstances
       end
 
       def next_due_date
-        @next_due_date ||= bill.next_unpaid_due_date
+        @next_due_date ||=
+          bill.schedule_calc.date_after(date: automation_instance.process_on) ||
+            bill.next_unpaid_due_date
       end
 
       def next_automation_date
