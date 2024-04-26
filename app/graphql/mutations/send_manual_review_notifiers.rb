@@ -2,12 +2,12 @@ module Mutations
   class SendManualReviewNotifiers < BaseMutation
     description 'Triggers a re-delivery of the manual review notifiers for an account application'
 
-    argument :account_application_id, ID, required: true
+    argument :id, ID, required: true
 
     field :ok, Boolean, null: false
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(account_application_id:)
+    def resolve(id:)
       unless current_user
         return(
           OpenStruct.new(
@@ -17,19 +17,13 @@ module Mutations
         )
       end
 
-      account_application =
-        AccountApplication.find_by(id: account_application_id)
+      account_application = AccountApplication.find_by(id: id)
 
       unless account_application.manual_review?
         return(
           OpenStruct.new(
             ok: false,
-            errors: [
-              error_response(
-                'account_application_id',
-                'is not in manual review'
-              )
-            ]
+            errors: [error_response('id', 'is not in manual review')]
           )
         )
       end
@@ -46,12 +40,7 @@ module Mutations
         return(
           OpenStruct.new(
             ok: false,
-            errors: [
-              error_response(
-                'account_application_id',
-                'could not be found for this user'
-              )
-            ]
+            errors: [error_response('id', 'could not be found for this user')]
           )
         )
       end
