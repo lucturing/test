@@ -54,7 +54,7 @@ module Astra
               astra_id: d.id,
               tokenized_card_number: card_data.card_number,
               tokenized_card_security_code: card_data.card_security_code,
-              name: "#{d.first_name} #{d.last_name} Card",
+              name: "#{d.card_company} #{d.last_four_digits}",
               mask: d.last_four_digits,
               account_type: d.card_type,
               bank_name: d.card_company,
@@ -79,6 +79,16 @@ module Astra
           )
 
         creator.process
+        if d.status == Astra::Utils::FLAGGED_CARD_STATUS
+          Escalations::Cx.notify(
+            summary: 'Astra Card marked as Flagged',
+            data: {
+              counterparty_id: creator.counterpart&.id,
+              mask: d.last_four_digits,
+              owner: "#{d.first_name} #{d.last_name}"
+            }
+          )
+        end
         @counterparty = creator.counterparty
       end
 
