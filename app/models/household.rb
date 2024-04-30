@@ -52,7 +52,8 @@ class Household < ApplicationRecord
   end
 
   def household_seats_consumed
-    members.count + pending_invitations.where(is_new_to_household: true).count
+    members.count + pending_invitations.where(is_new_to_household: true).count +
+      accounts.map { |a| a.companions.map(&:identity_id) }.flatten.uniq.count
   end
 
   def remaining_member_slots
@@ -130,7 +131,6 @@ class Household < ApplicationRecord
     subscriptions.active.present?
   end
 
-  # @anna to do - make sure this is all the teams the provided user can access in this household.
   def usable_teams(user:)
     teams
       .joins(:team_memberships)

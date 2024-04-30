@@ -926,10 +926,17 @@ class Account < ApplicationRecord
       end
   end
 
-  def remaining_owner_slots
-    return 0 if individual?
+  # this uses the same logic as remaining owners but doesnt have
+  # an exclusion rule for individual accounts
+  def remaining_companion_slots
+    remaining_owner_slots(allow_individual_accounts: true)
+  end
+
+  def remaining_owner_slots(allow_individual_accounts: false)
+    return 0 if individual? && !allow_individual_accounts
     ct =
       MAX_PARTICIPANTS - account_ownerships.count -
+        account.companions.active.count -
         household.pending_invitations.where(account: self).count
     ct.negative? ? 0 : ct
   end
