@@ -30,10 +30,29 @@ module Astra
         # This has been deleted on astra side.
         run_deletion = d.removed && !counterparty.astra_removed
 
+        status =
+          if ENV['SERVER_ENV'] == 'preprod'
+            ENV.fetch('FORCE_ASTRA_CARD_STATUS', d.status)
+          else
+            d.status
+          end
+
+        # going from unflagged to flagged
+        if counterparty.astra_status != Astra::Utils::FLAGGED_CARD_STATUS &&
+             status == Astra::Utils::FLAGGED_CARD_STATUS
+          Escalations::Cx.notify(
+            summary: 'Astra Card marked as Flagged',
+            data: {
+              counterparty_id: creator.counterparty&.id,
+              mask: d.last_four_digits,
+              owner: "#{d.first_name} #{d.last_name}"
+            }
+          )
+        end
         counterparty.update(
           astra_push_enabled: d.push_enabled,
           astra_pull_enabled: d.pull_enabled,
-          astra_status: d.status,
+          astra_status: status,
           astra_address_verified: d.address_verified,
           astra_interchange_category: d.interchange_category,
           astra_removed: d.removed

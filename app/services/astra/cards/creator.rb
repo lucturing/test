@@ -45,6 +45,13 @@ module Astra
         return false unless response.success?
         d = response.data
 
+        status =
+          if ENV['SERVER_ENV'] == 'preprod'
+            ENV.fetch('FORCE_ASTRA_CARD_STATUS', d.status)
+          else
+            d.status
+          end
+
         creator =
           Counterparties::ManualCreator.new(
             user: user,
@@ -67,7 +74,7 @@ module Astra
               },
               astra_push_enabled: d.push_enabled,
               astra_pull_enabled: d.pull_enabled,
-              astra_status: d.status,
+              astra_status: status,
               expiration_date:
                 Date.parse(
                   "20#{d.expiration_date.split('/')[1]}-#{d.expiration_date.split('/')[0]}-01"
@@ -79,11 +86,11 @@ module Astra
           )
 
         creator.process
-        if d.status == Astra::Utils::FLAGGED_CARD_STATUS
+        if status == Astra::Utils::FLAGGED_CARD_STATUS
           Escalations::Cx.notify(
             summary: 'Astra Card marked as Flagged',
             data: {
-              counterparty_id: creator.counterpart&.id,
+              counterparty_id: creator.counterparty&.id,
               mask: d.last_four_digits,
               owner: "#{d.first_name} #{d.last_name}"
             }
