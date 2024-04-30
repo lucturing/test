@@ -87,7 +87,7 @@ module Astra
 
         creator.process
         if status == Astra::Utils::FLAGGED_CARD_STATUS
-          Escalations::Cx.notify(
+          Canary::Escalations::Cx.notify(
             summary: 'Astra Card marked as Flagged',
             data: {
               counterparty_id: creator.counterparty&.id,

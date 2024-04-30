@@ -40,7 +40,7 @@ module Astra
         # going from unflagged to flagged
         if counterparty.astra_status != Astra::Utils::FLAGGED_CARD_STATUS &&
              status == Astra::Utils::FLAGGED_CARD_STATUS
-          Escalations::Cx.notify(
+          Canary::Escalations::Cx.notify(
             summary: 'Astra Card marked as Flagged',
             data: {
               counterparty_id: creator.counterparty&.id,
