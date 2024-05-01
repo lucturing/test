@@ -10,6 +10,8 @@ module Activity
       account_not_yet_funded: Activity::Accounts::AccountNotYetFunded,
       add_anniversary: Activity::Users::AddAnniversary,
       anniversary: Activity::Users::Anniversary,
+      astra_review_approved: Activity::Astra::ReviewApproved,
+      astra_review_rejected: Activity::Astra::ReviewRejected,
       automation_rule_created: Activity::AutomationPlus::AutomationRuleCreated,
       automation_delayed: Activity::AutomationPlus::AutomationDelayed,
       automation_failed: Activity::AutomationPlus::AutomationFailed,

@@ -112,6 +112,8 @@ class TransferMailer < ApplicationMailer
         'there was a problem with your linked account'
       elsif transfer.error_category == 'funds'
         'there were not enough funds in the account'
+      elsif transfer.error_category == 'astra_card'
+        'your linked card has not been approved for instant transfers.'
       else
         'there was an error'
       end

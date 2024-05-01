@@ -37,9 +37,10 @@ module Astra
             d.status
           end
 
-        # going from unflagged to flagged
         if counterparty.astra_status != Astra::Utils::FLAGGED_CARD_STATUS &&
              status == Astra::Utils::FLAGGED_CARD_STATUS
+          # going from unflagged to flagged
+
           Canary::Escalations::Cx.notify(
             summary: 'Astra Card marked as Flagged',
             data: {
@@ -48,7 +49,30 @@ module Astra
               owner: "#{d.first_name} #{d.last_name}"
             }
           )
+        elsif counterparty.astra_status == Astra::Utils::FLAGGED_CARD_STATUS &&
+              status == Astra::Utils::REJECTED_CARD_STATUS
+          # got rejected
+          ActivityEvent.create(
+            event: Activity::Astra::ReviewRejected::EVENT,
+            user: counterparty.creator,
+            meta: {
+              id: counterparty.id,
+              async: true
+            }
+          )
+        elsif counterparty.astra_status == Astra::Utils::FLAGGED_CARD_STATUS &&
+              status == Astra::Utils::ACTIVE_CARD_STATUS
+          # got approved
+          ActivityEvent.create(
+            event: Activity::Astra::ReviewApproved::EVENT,
+            user: counterparty.creator,
+            meta: {
+              id: counterparty.id,
+              async: true
+            }
+          )
         end
+
         counterparty.update(
           astra_push_enabled: d.push_enabled,
           astra_pull_enabled: d.pull_enabled,
