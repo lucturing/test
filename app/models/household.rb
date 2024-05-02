@@ -39,6 +39,7 @@ class Household < ApplicationRecord
   end
 
   def global_max_member_limit
+    return LEADS_MAX if id == LEADS_ID
     active_subscription_plans.first&.member_limit || 4
   end
 
