@@ -1,99 +1,71 @@
 module PersonApplications
-  class Creator
-    attr_reader :user,
-                :person_application,
-                :submission_params,
-                :errors,
-                :bank_client,
-                :kyc_model,
-                :submit_to_baas,
-                :force_new_application
-    :response
+  module Creators
+    class Owner
+      attr_reader :user,
+                  :errors,
+                  :bank_client,
+                  :kyc_model,
+                  :force_new_application
 
-    def initialize(
-      user:,
-      kyc_model: Alloy::Utils::ZETA_MODEL,
-      bank_client: nil,
-      submit_to_baas: true,
-      force_new_application: false
-    )
-      @user = user
-      @bank_client = bank_client || Bank.default_bank.bank_client
-      @kyc_model = kyc_model
-      @submit_to_baas = submit_to_baas
-      @force_new_application = force_new_application
-      @errors = []
-    end
-
-    def process
-      store_legal_first_name
-      return false unless person_application.persisted?
-      if submit_to_baas && person_application.external_id.nil?
-        submitter.process
-        if submitter.success?
-          return person_application.reload
-        else
-          @errors = submitter.errors
-          return false
-        end
-      end
-      person_application
-    end
-
-    def submitter
-      @submitter ||= Tp::Submitter.new(person_application: person_application)
-    end
-
-    def store_legal_first_name
-      return unless user.is_a?(User) # companions dont have this.
-      return if user.legal_first_name.present?
-      user.update(legal_first_name: user.first_name)
-    end
-
-    def companion_app?
-      kyc_model.in?(
-        [
-          Alloy::Utils::COMPANION_ADULT_MODEL,
-          Alloy::Utils::COMPANION_MINOR_MODEL
-        ]
+      def initialize(
+        user:,
+        kyc_model: Alloy::Utils::ZETA_MODEL,
+        bank_client: nil,
+        force_new_application: false
       )
-    end
-
-    def person_application
-      return @person_application if @person_application
-
-      existing =
-        if companion_app?
-          nil
-        else
-          user.person_applications.valid.usable.order(:submitted_at).last
-        end
-
-      if force_new_application || existing.nil?
-        user.person_applications.valid.map(&:invalidate)
-        @person_application =
-          user.person_applications.create(
-            bank_client: bank_client,
-            kyc_model: kyc_model,
-            kyc_required: previously_approved.present? ? false : true,
-            kyc_status: previously_approved&.kyc_status,
-            kyced_parent: previously_approved
-          )
-      else
-        @person_application = existing
+        @user = user
+        @bank_client = bank_client || Bank.default_bank.bank_client
+        @kyc_model = kyc_model
+        @force_new_application = force_new_application
+        @errors = []
       end
-    end
 
-    def previously_approved
-      return nil if companion_app?
+      def process
+        store_legal_first_name
+        person_application
+      end
 
-      @previously_approved ||=
-        user
-          .person_applications
-          .valid
-          .where(kyc_status: PersonApplication::APPROVED_STATUS)
-          .order(:updated_at)
-          .last
+      def store_legal_first_name
+        unless user.legal_first_name.present?
+          user.update(legal_first_name: user.first_name)
+        end
+      end
+
+      def person_application
+        return @person_application if @person_application
+
+        if force_new_application || existing_approval.nil?
+          # invalidate previous applications from KYC reusage
+          user.person_applications.valid.map(&:invalidate)
+
+          @person_application =
+            user.person_applications.create(
+              bank_client: bank_client,
+              kyc_model: kyc_model,
+              identity_id: user.identity_id,
+              kyc_required: existing_approval.present? ? false : true,
+              kyc_status: existing_approval&.kyc_status,
+              kyc_entity_token: existing_approval&.kyc_entity_token,
+              kyc_journey_token: existing_approval&.kyc_journey_token,
+              kyc_journey_status: existing_approval&.kyc_journey_status,
+              kyced_at: existing_approval&.kyced_at,
+              kyced_parent: existing_approval
+            )
+        else
+          @person_application = previously_approved
+        end
+      end
+
+      def existing_approval
+        @existing_approval ||=
+          user
+            .person_applications
+            .valid
+            .usable
+            .where(kyc_status: PersonApplication::APPROVED_STATUS)
+            .order(:updated_at)
+            .last
+      end
     end
   end
 end

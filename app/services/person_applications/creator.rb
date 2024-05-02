@@ -1,14 +1,11 @@
 module PersonApplications
   class Creator
     attr_reader :user,
-                :person_application,
-                :submission_params,
                 :errors,
                 :bank_client,
                 :kyc_model,
                 :submit_to_baas,
                 :force_new_application
-    :response
 
     def initialize(
       user:,
@@ -31,12 +28,9 @@ module PersonApplications
       return person_application unless submit_to_baas
 
       submitter.process
-      if submitter.success?
-        person_application.reload
-      else
-        @errors = submitter.errors
-        return nil
-      end
+      @errors = submitter.errors unless submitter.success?
+
+      person_application.reload
     end
 
     def submitter
