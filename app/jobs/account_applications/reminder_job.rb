@@ -48,6 +48,7 @@ module AccountApplications
         .map do |user|
           next if user.onboarding_status.in? User::ONBOARDING_STATUSES.values
           next if user.account_applications.present? # just in case
+          next if user.additional_owner_invitations.present?
 
           begin
             Mailchimp::Journeys.new(user: user, journey_name: journey).process
@@ -63,6 +64,7 @@ module AccountApplications
         .map do |user|
           next if user.onboarding_status.in? User::ONBOARDING_STATUSES.values
           next if user.account_applications.present? # just in case
+          next if user.additional_owner_invitations.present?
 
           ActivityEvent.create(
             user: user,

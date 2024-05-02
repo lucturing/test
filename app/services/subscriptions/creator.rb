@@ -44,6 +44,12 @@ module Subscriptions
           charger.process
 
           unless charger.invoice.completed?
+            Subscriptions::Canceler
+              .new(
+                subscription: subscription.reload,
+                canceler: Admin.system_account
+              )
+              .process(revoke_features_immediately: true)
             @errors << {
               field: 'billing_account',
               error:

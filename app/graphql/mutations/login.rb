@@ -21,6 +21,10 @@ module Mutations
     field :needs_beta_listed, Boolean, null: true
     field :new_user, Boolean, null: true
     field :pending_invitation_token, String, null: true
+    field :pending_invitation_type,
+          String,
+          null: true,
+          description: 'The type of invitation the token is for'
     field :token, String, null: true
     field :user, Types::UserType, null: true
 
@@ -46,7 +50,11 @@ module Mutations
       user = User.find_by_email(email)
 
       unless user
-        pending_invitation = Invitation.unclaimed.find_by(email: email.downcase)
+        pending_invitation =
+          Invitation.new_account.unclaimed.find_by(email: email.downcase) ||
+            Invitation.additional.full_claim_eligible.find_by(
+              email: email.downcase
+            )
         if pending_invitation
           ErrorLog.create(
             message: 'login_pending_invitation_found',
@@ -60,6 +68,7 @@ module Mutations
               user: nil,
               token: nil,
               pending_invitation_token: pending_invitation.claim_token,
+              pending_invitation_type: pending_invitation.invitation_type,
               new_user: false,
               login_unlocks_at: nil,
               requires_2fa: false,
@@ -84,6 +93,7 @@ module Mutations
                 token: nil,
                 new_user: false,
                 pending_invitation_token: nil,
+                pending_invitation_type: nil,
                 login_unlocks_at: nil,
                 requires_2fa: false,
                 errors: [
@@ -135,6 +145,7 @@ module Mutations
               token: nil,
               new_user: false,
               pending_invitation_token: nil,
+              pending_invitation_type: nil,
               login_unlocks_at: user.login_unlocks_at,
               requires_2fa: false,
               errors: [error],
@@ -162,6 +173,7 @@ module Mutations
               token: nil,
               new_user: false,
               pending_invitation_token: nil,
+              pending_invitation_type: nil,
               login_unlocks_at: user.login_unlocks_at,
               requires_2fa: false,
               errors: [
@@ -199,6 +211,7 @@ module Mutations
             token: nil,
             new_user: false,
             pending_invitation_token: nil,
+            pending_invitation_type: nil,
             login_unlocks_at: user.login_unlocks_at,
             requires_2fa: !recognized_device,
             errors: [],
@@ -221,6 +234,7 @@ module Mutations
           token: user.auth_token,
           new_user: false,
           pending_invitation_token: nil,
+          pending_invitation_type: nil,
           login_unlocks_at: user.login_unlocks_at,
           requires_2fa: false,
           errors: [],

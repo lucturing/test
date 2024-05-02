@@ -64,11 +64,19 @@ class Subscription < ApplicationRecord
         -> { active.where('free_trial_ends_on = ?', 5.days.from_now) }
 
   after_create :create_subscription_invoices
+  after_save :notify_household
 
   delegate :yearly?, :monthly?, :code, to: :subscription_plan
 
   def active?
     status == ACTIVE_KEY
+  end
+
+  def notify_household
+    PusherClient.new.trigger(
+      channel: "private-household-#{billing_account.household.id}",
+      message: 'card updated'
+    )
   end
 
   def invoice_creator
@@ -121,5 +129,10 @@ class Subscription < ApplicationRecord
         SubscriptionMailer.nsf_canceled(user: user, subscription: self).deliver
       end
     end
+  end
+
+  def has_paid?
+    subscription_invoices.where(status: SubscriptionInvoice::COMPLETED_KEY)
+      .present?
   end
 end

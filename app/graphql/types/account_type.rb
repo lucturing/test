@@ -34,18 +34,10 @@ module Types
       end
     end
 
-    field :pending_invitations, [Types::InvitationType], null: true
-    def pending_invitations
-      []
-    end
-
     field :remaining_owner_slots,
           Int,
           null: true,
           description: 'How many more owners can be added to the account'
-    def remaining_owner_slots
-      0
-    end
 
     field :on_dd_tier,
           Boolean,
@@ -174,6 +166,7 @@ module Types
     field :created_at, GraphQL::Types::ISO8601Date, null: true
 
     field :initially_funded_at, GraphQL::Types::ISO8601Date, null: true
+    field :first_transaction_at, GraphQL::Types::ISO8601Date, null: true
 
     field :funding_transfer_completed, Boolean, null: true
     field :has_funding_transfer, Boolean, null: true
@@ -218,6 +211,7 @@ module Types
       context.scoped_set!(:current_account, @object)
       @object.users
     end
+    field :owners, [Types::UserType], null: true, description: 'Account owners'
 
     field :balances, Types::AccountBalancesType, null: true
     def balances
@@ -291,5 +285,7 @@ module Types
     def default_virtual_card_product
       @object.default_virtual_card_product(user: current_user)
     end
+
+    field :pending_invitations, [Types::InvitationType], null: true
   end
 end

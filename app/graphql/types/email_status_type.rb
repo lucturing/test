@@ -25,5 +25,9 @@ module Types
           null: true,
           description:
             'The first name of the partner associated with this email'
+    field :pending_invitation_type,
+          String,
+          null: true,
+          description: 'The type of invitation the token is for'
   end
 end

@@ -1,0 +1,23 @@
+container
+  row
+    columns
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/clock.png', title: "You're invited to join a Zeta Account" }
+      p You've been invited to become a co-owner of a Zeta Joint Account with #{@invitation.account.users.map(&:name).to_sentence}. This invitation will expire on #{@invitation.expires_at.strftime('%b %d, %Y')}.
+
+      p As a co-owner, you will have equal ownership and control rights over the account, enabling seamless financial collaboration and coordination.
+
+      p As a next step, we'll need you to:
+      - if @invitation.existing_user && @invitation.existing_user.accounts.open.present?
+        ol
+          li Login to the app
+          li Tap on the invitation on your Zeta HQ.
+      - else
+        ol
+          li Confirm your personal details
+          li Submit your application
+
+      p If you have any questions, contact your Zeta Concierge by replying to this email.
+      
+      = render partial: 'mailer_shared/transactional_cta', locals: { url: @claim_url, text: "View invite"}
+      = render partial: 'mailer_shared/concierge_signoff'
+      

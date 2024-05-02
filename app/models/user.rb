@@ -127,6 +127,9 @@ class User < ApplicationRecord
     end
   end
   has_many :invitations, foreign_key: :sender_id
+  has_many :additional_owner_invitations,
+           foreign_key: :existing_user_id,
+           class_name: Invitation.name
   has_many :authored_comments, foreign_key: :creator_id, class_name: 'Comment'
   has_many :analytics_events
   has_many :user_conversations
@@ -871,5 +874,9 @@ class User < ApplicationRecord
   def update_password(pwd)
     response = Heimdall::User.update(id: identity_id, data: { password: pwd })
     response.data&.id.present?
+  end
+
+  def ssn_editable?
+    !accounts.present?
   end
 end

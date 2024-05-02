@@ -58,6 +58,12 @@ class AccountApplication < ApplicationRecord
        }
 
   has_one :account
+  belongs_to :result_account,
+             class_name: Account.name,
+             optional: true,
+             foreign_key: :account_id
+  has_many :invitations
+
   belongs_to :archiver, class_name: 'Admin', optional: true
   belongs_to :team, optional: true
 
@@ -142,7 +148,13 @@ class AccountApplication < ApplicationRecord
 
   def in_progress?
     return false if status.in?(COMPLETED_STATUSES)
-    if kyc_model.in?([Alloy::Utils::ZETA_JOURNEY_V1, Alloy::Utils::ZETA_MODEL])
+    if kyc_model.in?(
+         [
+           Alloy::Utils::ZETA_JOURNEY_V1,
+           Alloy::Utils::ZETA_MODEL,
+           Alloy::Utils::ZETA_ADDITIONAL_MODEL
+         ]
+       )
       # zeta_alloy model has no TP id until KYC passes
       !tp_id.present?
     else

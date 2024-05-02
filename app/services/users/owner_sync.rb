@@ -29,12 +29,28 @@ module Users
         reenqueue
         return false
       end
+
+      # find normal person applications from originating account application
       person_app_id =
         account
           .account_application
           .person_applications
           .find_by(user: user)
           &.external_id
+
+      # find additional owner applications
+      unless person_app_id
+        person_app_id =
+          AccountApplication
+            .additional
+            .where(account_id: account.id)
+            .map(&:person_applications)
+            .flatten
+            .select { |pa| pa.user_id == user.id }
+            .last
+            &.external_id
+      end
+
       return false unless person_app_id
       person_app =
         account.vault_client.person_application_api.get(id: person_app_id)&.data

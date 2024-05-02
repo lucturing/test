@@ -3,7 +3,10 @@ class Types::MutationType < Types::BaseObject
   field :authorize_astra, mutation: Mutations::AuthorizeAstra
   field :abandon_pass_phone, mutation: Mutations::AbandonPassPhone
   field :attach_asset, mutation: Mutations::AttachAsset
+  field :charge_subscription, mutation: Mutations::ChargeSubscription
   field :claim_invitation, mutation: Mutations::ClaimInvitation
+  field :create_additional_owner_invite,
+        mutation: Mutations::CreateAdditionalOwnerInvite
   field :create_analytics_event, mutation: Mutations::CreateAnalyticsEvent
   field :create_astra_card, mutation: Mutations::CreateAstraCard
   field :create_async_client_events,
@@ -43,7 +46,6 @@ class Types::MutationType < Types::BaseObject
 
   field :delete_automation, mutation: Mutations::DeleteAutomation
   field :delete_paycheck, mutation: Mutations::DeletePaycheck # DEPRECATED
-
   field :delete_automation_rule, mutation: Mutations::DeleteAutomationRule
   field :delete_paycheck_rule, mutation: Mutations::DeletePaycheckRule # DEPRECATED
 
@@ -71,6 +73,7 @@ class Types::MutationType < Types::BaseObject
   field :create_transfer, mutation: Mutations::CreateTransfer
   field :create_virtual_card, mutation: Mutations::CreateVirtualCard
   field :create_user, mutation: Mutations::CreateUser
+  field :decline_invitation, mutation: Mutations::DeclineInvitation
   field :delete_asset, mutation: Mutations::DeleteAsset
   field :delete_bill, mutation: Mutations::DeleteBill
   field :delete_bill_counterparty, mutation: Mutations::DeleteBillCounterparty
@@ -82,6 +85,7 @@ class Types::MutationType < Types::BaseObject
   field :delete_counterparty, mutation: Mutations::DeleteCounterparty
   field :delete_external_account, mutation: Mutations::DeleteExternalAccount
   field :delete_goal, mutation: Mutations::DeleteGoal
+  field :delete_invitation, mutation: Mutations::DeleteInvitation
 
   field :delete_recurring_transfer, mutation: Mutations::DeleteRecurringTransfer
   field :delete_rule, mutation: Mutations::DeleteRule
@@ -109,6 +113,7 @@ class Types::MutationType < Types::BaseObject
   field :edit_rule, mutation: Mutations::EditRule
   field :edit_rule_from_transaction,
         mutation: Mutations::EditRuleFromTransaction
+  field :edit_subscription, mutation: Mutations::EditSubscription
   field :edit_team, mutation: Mutations::EditTeam
   field :edit_transaction, mutation: Mutations::EditTransaction
   field :edit_transfer, mutation: Mutations::EditTransfer
@@ -151,6 +156,8 @@ class Types::MutationType < Types::BaseObject
   field :skip_transfer, mutation: Mutations::SkipTransfer
   field :submit_account_application,
         mutation: Mutations::SubmitAccountApplication
+  field :submit_additional_owner_application,
+        mutation: Mutations::SubmitAdditionalOwnerApplication
   field :submit_person_application, mutation: Mutations::SubmitPersonApplication
   field :subscribe_to_list, mutation: Mutations::SubscribeToList
   field :sync_astra_counterparties, mutation: Mutations::SyncAstraCounterparties
@@ -199,6 +206,8 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::Admin::DeleteContentUpdate
   field :admin_delete_conversation_category,
         mutation: Mutations::Admin::DeleteConversationCategory
+  field :admin_delete_invitation,
+        mutation: Mutations::Admin::AdminDeleteInvitation
 
   field :admin_delete_recurring_transfer,
         mutation: Mutations::Admin::AdminDeleteRecurringTransfer

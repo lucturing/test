@@ -51,7 +51,7 @@ module PersonApplications
 
     def person_application
       return @person_application if @person_application
-      existing = user.person_applications.usable.order(:submitted_at).last
+      existing = user.person_applications.valid.usable.order(:submitted_at).last
       if force_new_application || existing.nil?
         user.person_applications.valid.map(&:invalidate)
         @person_application =
@@ -71,6 +71,7 @@ module PersonApplications
       @previously_approved ||=
         user
           .person_applications
+          .valid
           .where(kyc_status: PersonApplication::APPROVED_STATUS)
           .order(:updated_at)
           .last

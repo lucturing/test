@@ -9,14 +9,16 @@ module Types
           Integer,
           null: true,
           description: 'The max number of members allowed in the household'
+    field :global_max_member_limit,
+          Integer,
+          null: true,
+          description:
+            'The absolute max number of members allowed in the household if subscribed'
     field :remaining_member_slots,
           Integer,
           null: true,
           description:
             'The number of remaining members that can be added to the household'
-    def remaining_member_slots
-      0
-    end
 
     field :subscriptions, [Types::BillingSubscriptionType], null: true
     field :teams,
@@ -25,9 +27,9 @@ module Types
           description: 'All teams in the household with limited data'
     def teams
       if object.managed_by?(user: current_user)
-        object.teams.active.with_open_accounts
+        object.teams.active
       elsif object.includes_member?(user: current_user)
-        object.usable_teams(user: current_user).active.with_open_accounts
+        object.usable_teams(user: current_user).active
       else
         ::Team.none
       end
@@ -38,7 +40,7 @@ module Types
           description:
             'All the teams in the household this user can interact with'
     def usable_teams
-      object.usable_teams(user: current_user).active.with_open_accounts
+      object.usable_teams(user: current_user).active
     end
     field :members,
           [Types::HouseholdMemberType],
@@ -58,6 +60,15 @@ module Types
           .distinct
       end
     end
+    field :actual_member_count,
+          Integer,
+          null: true,
+          description:
+            'The full count of the members on the team regardless of current user visibility'
+    def actual_member_count
+      object.members.count
+    end
+
     field :managers,
           [Types::HouseholdMemberType],
           null: true,
@@ -71,12 +82,6 @@ module Types
           null: true,
           description:
             'Subscription plans available to the household that will bill immediately'
-    def instant_subscription_plans
-      []
-    end
     field :pending_invitations, [Types::InvitationType], null: true
-    def pending_invitations
-      []
-    end
   end
 end

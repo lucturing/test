@@ -27,6 +27,22 @@ class Household < ApplicationRecord
            through: :household_users,
            source: :user
 
+  def pending_invitations
+    additional_owner_invitations.full_claim_eligible
+  end
+
+  def additional_owner_invitations
+    Invitation.where(account: accounts)
+  end
+
+  def global_max_member_limit
+    active_subscription_plans.first&.member_limit || 4
+  end
+
+  def globally_maxed_out?
+    household_seats_consumed >= global_max_member_limit
+  end
+
   def max_member_count
     if subscriptions.active.count.zero?
       DEFAULT_MAX_MEMBERS
@@ -35,8 +51,13 @@ class Household < ApplicationRecord
     end
   end
 
+  def household_seats_consumed
+    members.count + pending_invitations.where(is_new_to_household: true).count
+  end
+
   def remaining_member_slots
-    max_member_count - members.count
+    ct = max_member_count - household_seats_consumed
+    ct.negative? ? 0 : ct
   end
 
   def managed_by?(user:)
@@ -94,6 +115,15 @@ class Household < ApplicationRecord
         ]
       )
     end
+  end
+
+  def instant_subscription_plans
+    SubscriptionPlan.active.where(
+      code: [
+        SubscriptionPlan::TIER_TWO_MONTHLY_INSTANT_KEY,
+        SubscriptionPlan::TIER_TWO_YEARLY_INSTANT_KEY
+      ]
+    )
   end
 
   def zeta_plus_subscribed?

@@ -47,7 +47,12 @@ class AnalyticsEvent < ApplicationRecord
   def update_analytics_profile
     return unless analytics_profile.present?
 
-    event_data = data&.with_indifferent_access || {}
+    event_data =
+      begin
+        data&.with_indifferent_access || {}
+      rescue StandardError
+        {}
+      end
     update_params = {
       signup_flow: name == 'sign-up' ? event_data['path'] : nil,
       signup_modality:

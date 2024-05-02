@@ -2,6 +2,8 @@ module Types
   class PendingInvitationType < BaseObject
     description 'A pending invitation for a Zeta account'
 
+    field :id, ID, null: true
+
     field :phone_number_digits, String, null: true
     def phone_number_digits
       @object.phone_number.last(2)
@@ -18,5 +20,12 @@ module Types
     end
 
     field :email, String, null: true
+
+    field :account_members, [Types::HouseholdMemberType], null: true
+    def account_members
+      return [] unless @object.account
+
+      @object.account.users.map { |u| OpenStruct.new(first_name: u.first_name) }
+    end
   end
 end

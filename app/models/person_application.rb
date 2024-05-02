@@ -16,6 +16,7 @@
 #  kyc_status             :string
 #  kyced_at               :datetime
 #  submitted_at           :datetime
+#  user_type              :string           default("User"), not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
 #  external_id            :string
@@ -30,7 +31,7 @@
 #  index_person_applications_on_kyc_evaluation_token    (kyc_evaluation_token) UNIQUE
 #  index_person_applications_on_kyc_journey_token       (kyc_journey_token)
 #  index_person_applications_on_kyc_status              (kyc_status)
-#  index_person_applications_on_user_id                 (user_id)
+#  index_person_applications_on_user_id_and_user_type   (user_id,user_type)
 #
 class PersonApplication < ApplicationRecord
   APPROVED_STATUS = 'approved'
@@ -56,6 +57,7 @@ class PersonApplication < ApplicationRecord
   scope :approved, -> { where(kyc_status: 'approved') }
   scope :denied, -> { where(kyc_status: 'denied') }
   scope :manual_review, -> { where(kyc_status: 'manual_review') }
+  scope :valid, -> { where(invalidated_at: nil) }
 
   after_save :unset_kyc_required, if: :saved_change_to_kyc_status?
 

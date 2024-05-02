@@ -40,7 +40,7 @@ class MessageMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'message-from-admin'
     mail(
       to: digest.user.email,
-      from: 'Zeta Concierge <vip@askzeta.com>',
+      from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'New message from Zeta'
     )
   end

@@ -1,13 +1,21 @@
 module AsyncClientEvents
   class Creator
-    attr_reader :user, :obj_id, :obj_type, :name, :target
+    attr_reader :user, :obj_id, :obj_type, :name, :target, :data
 
-    def initialize(user:, obj_id: nil, obj_type: nil, name:, target: 'user')
+    def initialize(
+      user:,
+      obj_id: nil,
+      obj_type: nil,
+      name:,
+      target: 'user',
+      data: {}
+    )
       @user = user
       @obj_id = obj_id
       @obj_type = obj_type
       @name = name
       @target = target
+      @data = data
     end
 
     def process
@@ -21,10 +29,7 @@ module AsyncClientEvents
           name: name,
           target: target,
           obj: obj,
-          data: {
-            obj_type: obj_type,
-            obj_id: obj_id
-          }
+          data: data.merge({ obj_type: obj_type, obj_id: obj_id })
         )
     end
 

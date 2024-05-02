@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_03_22_154945) do
+ActiveRecord::Schema[7.0].define(version: 2024_04_24_160511) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -912,6 +912,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_03_22_154945) do
     t.string "fee_override_reason"
     t.datetime "notifications_sent_at"
     t.string "template", default: "standard", null: false
+    t.integer "companion_id"
     t.index ["account_id", "user_id"], name: "index_card_issue_records_on_account_id_and_user_id"
     t.index ["card_id"], name: "index_card_issue_records_on_card_id"
     t.index ["idempotency_key"], name: "index_card_issue_records_on_idempotency_key", unique: true
@@ -936,7 +937,9 @@ ActiveRecord::Schema[7.0].define(version: 2024_03_22_154945) do
     t.string "icon_bottom_color", default: "0D342D", null: false
     t.integer "position", default: 0, null: false
     t.text "restricted_mids", default: [], null: false, array: true
+    t.boolean "eligible_companion", default: false, null: false
     t.index ["default", "modality", "bank_client"], name: "index_card_products_on_default_and_modality_and_bank_client"
+    t.index ["eligible_companion"], name: "index_card_products_on_eligible_companion"
     t.index ["position"], name: "index_card_products_on_position"
     t.index ["status"], name: "index_card_products_on_status"
   end
@@ -970,9 +973,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_03_22_154945) do
     t.string "template", default: "standard", null: false
     t.boolean "terminate_after_first_use", default: false, null: false
     t.integer "position"
+    t.integer "companion_id"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"
+    t.index ["companion_id"], name: "index_cards_on_companion_id"
     t.index ["demo"], name: "index_cards_on_demo"
     t.index ["last_transaction_at"], name: "index_cards_on_last_transaction_at"
     t.index ["modality"], name: "index_cards_on_modality"
@@ -1094,6 +1099,40 @@ ActiveRecord::Schema[7.0].define(version: 2024_03_22_154945) do
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
     t.index ["creator_type", "creator_id"], name: "index_comments_on_creator_type_and_creator_id"
     t.index ["deleted_at"], name: "index_comments_on_deleted_at"
+  end
+
+  create_table "companions", force: :cascade do |t|
+    t.string "first_name", null: false
+    t.string "last_name", null: false
+    t.string "phone_number", null: false
+    t.string "email", null: false
+    t.integer "account_id", null: false
+    t.integer "host_user_id", null: false
+    t.string "identity_id", null: false
+    t.date "date_of_birth", null: false
+    t.string "external_id"
+    t.string "ssn_token"
+    t.string "ssn_last_4"
+    t.string "street_address_1", null: false
+    t.string "street_address_2"
+    t.string "city", null: false
+    t.string "state", null: false
+    t.string "zipcode", null: false
+    t.string "mailing_street_address_1", null: false
+    t.string "mailing_street_address_2"
+    t.string "mailing_city", null: false
+    t.string "mailing_state", null: false
+    t.string "mailing_zipcode", null: false
+    t.datetime "deleted_at"
+    t.integer "deleter_id"
+    t.string "deleter_type"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_companions_on_account_id"
+    t.index ["deleted_at"], name: "index_companions_on_deleted_at"
+    t.index ["email", "phone_number"], name: "index_companions_on_email_and_phone_number"
+    t.index ["external_id"], name: "index_companions_on_external_id"
+    t.index ["identity_id"], name: "index_companions_on_identity_id"
   end
 
   create_table "content_blocks", force: :cascade do |t|
@@ -1863,13 +1902,16 @@ ActiveRecord::Schema[7.0].define(version: 2024_03_22_154945) do
     t.datetime "expired_at"
     t.datetime "claim_started_at"
     t.datetime "declined_at"
-    t.integer "claimed_user_id"
+    t.integer "claimer_id"
     t.datetime "full_claimed_at"
     t.integer "account_application_id"
     t.boolean "is_new_to_household", default: true
+    t.string "subtype"
+    t.string "persona", default: "partner"
+    t.string "claimer_type", default: "User"
     t.index ["account_id"], name: "index_invitations_on_account_id"
     t.index ["claim_token"], name: "index_invitations_on_claim_token", unique: true
-    t.index ["claimed_user_id"], name: "index_invitations_on_claimed_user_id"
+    t.index ["claimer_id"], name: "index_invitations_on_claimer_id"
     t.index ["deleted_at"], name: "index_invitations_on_deleted_at"
     t.index ["email"], name: "index_invitations_on_email"
     t.index ["existing_user_id"], name: "index_invitations_on_existing_user_id"
@@ -2009,7 +2051,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_03_22_154945) do
   end
 
   create_table "monitoring_enrollments", force: :cascade do |t|
-    t.bigint "user_id", null: false
+    t.bigint "owner_id", null: false
     t.string "client"
     t.string "enrollment_id"
     t.datetime "enrolled_at", precision: nil
@@ -2018,9 +2060,10 @@ ActiveRecord::Schema[7.0].define(version: 2024_03_22_154945) do
     t.bigint "ref_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "owner_type", default: "User", null: false
+    t.index ["owner_id", "monitor_type", "client"], name: "index_monitoring_enrollments_on_type_user_and_client", unique: true
+    t.index ["owner_id", "owner_type"], name: "index_monitoring_enrollments_on_owner_id_and_owner_type"
     t.index ["ref_type", "ref_id"], name: "index_monitoring_enrollments_on_ref"
-    t.index ["user_id", "monitor_type", "client"], name: "index_monitoring_enrollments_on_type_user_and_client", unique: true
-    t.index ["user_id"], name: "index_monitoring_enrollments_on_user_id"
   end
 
   create_table "monthly_account_snapshots", force: :cascade do |t|
@@ -2168,13 +2211,14 @@ ActiveRecord::Schema[7.0].define(version: 2024_03_22_154945) do
     t.string "kyc_entity_token"
     t.string "kyc_journey_token"
     t.string "kyc_journey_status"
+    t.string "user_type", default: "User", null: false
     t.index ["awaiting_documentation"], name: "index_person_applications_on_awaiting_documentation"
     t.index ["external_id"], name: "index_person_applications_on_external_id"
     t.index ["kyc_entity_token"], name: "index_person_applications_on_kyc_entity_token"
     t.index ["kyc_evaluation_token"], name: "index_person_applications_on_kyc_evaluation_token", unique: true
     t.index ["kyc_journey_token"], name: "index_person_applications_on_kyc_journey_token"
     t.index ["kyc_status"], name: "index_person_applications_on_kyc_status"
-    t.index ["user_id"], name: "index_person_applications_on_user_id"
+    t.index ["user_id", "user_type"], name: "index_person_applications_on_user_id_and_user_type"
   end
 
   create_table "plaid_identity_owners", force: :cascade do |t|
@@ -3047,6 +3091,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_03_22_154945) do
     t.integer "related_automation_instance_id"
     t.integer "incoming_ach_datum_id"
     t.datetime "scheduled_settlement_at"
+    t.string "owner_type"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
@@ -3061,7 +3106,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_03_22_154945) do
     t.index ["external_trace_id"], name: "index_trans_on_external_trace_id", unique: true
     t.index ["interest"], name: "index_trans_on_interest"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
-    t.index ["owner_id"], name: "index_trans_on_owner_id"
+    t.index ["owner_id", "owner_type"], name: "index_trans_on_owner_id_and_owner_type"
     t.index ["parent_id"], name: "index_trans_on_parent_id"
     t.index ["pending"], name: "index_trans_on_pending"
     t.index ["processed_data_at"], name: "index_trans_on_processed_data_at"
@@ -3374,7 +3419,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_03_22_154945) do
   add_foreign_key "automations", "users", column: "creator_id"
   add_foreign_key "automations", "users", column: "owner_id"
   add_foreign_key "feature_accesses", "features"
-  add_foreign_key "monitoring_enrollments", "users"
+  add_foreign_key "monitoring_enrollments", "users", column: "owner_id"
   add_foreign_key "payment_digests", "users"
   add_foreign_key "tax_filings", "users"
   add_foreign_key "team_memberships", "teams"
