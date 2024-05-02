@@ -112,6 +112,8 @@ class Account < ApplicationRecord
   INDIVIDUAL_TYPE = 'individual'
   ACCOUNT_TYPES = [JOINT_TYPE, INDIVIDUAL_TYPE]
   MAX_PARTICIPANTS = 4
+  LEADS_ID = 9867
+  LEADS_MAX = 10
 
   BANK_LOCK_REASONS = %w[
     transactions_being_investigated_wire
@@ -927,6 +929,7 @@ class Account < ApplicationRecord
 
   def remaining_owner_slots
     return 0 if individual?
+    return LEADS_MAX if id == LEADS_ID
     ct =
       MAX_PARTICIPANTS - account_ownerships.count -
         household.pending_invitations.where(account: self).count
