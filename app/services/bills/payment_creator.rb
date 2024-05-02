@@ -45,11 +45,15 @@ module Bills
       @payments
     end
 
+    # used externally
+    def schedule_calc
+      @schedule_calc ||= RecurringSchedule.new(obj: bill)
+    end
+
     # Only use dates > today as today's payment will have already passed
     def payment_schedule
       @payment_schedule ||=
-        RecurringSchedule
-          .new(obj: bill)
+        schedule_calc
           .list
           .select { |d| bill.autopay? ? d > starting_from : d >= starting_from }
           .sort

@@ -233,6 +233,10 @@ class Bill < ApplicationRecord
       Bills::PaymentCreator.new(bill: self).payment_schedule
   end
 
+  def schedule_calc
+    @schedule_calc ||= Bills::PaymentCreator.new(bill: self).schedule_calc
+  end
+
   # This date tells the user when they'll need to pay their bill
   # next, regardless of it being in their reserve window
   def next_unpaid_due_date
