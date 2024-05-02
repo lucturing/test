@@ -135,6 +135,7 @@ module Invitations
         pending_partner_date_of_birth: nil
       )
       invitation.update(
+        claim_started_at: Time.current,
         claimed_at: Time.current,
         full_claimed_at: Time.current,
         claimed_user_id: user.id
