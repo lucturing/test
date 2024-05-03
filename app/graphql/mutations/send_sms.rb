@@ -12,15 +12,6 @@ module Mutations
     field :errors, [Types::ErrorType], null: true
 
     def resolve(message_type:, object_id: nil)
-      unless current_user
-        return(
-          OpenStruct.new(
-            ok: false,
-            errors: [error_response('user', 'must be signed in')]
-          )
-        )
-      end
-
       if message_type == 'ao_invitation_link'
         invitation = Invitation.find_by(id: object_id)
         unless invitation
@@ -52,6 +43,14 @@ module Mutations
           )
         end
       else
+        unless current_user
+          return(
+            OpenStruct.new(
+              ok: false,
+              errors: [error_response('user', 'must be signed in')]
+            )
+          )
+        end
         if message_type == 'applink'
           Sms::AppLink.new(user: current_user).deliver
         end
