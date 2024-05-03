@@ -13,10 +13,14 @@ module TransferrableLookup
         end
       elsif type == 'Account'
         if direction == :to
-          # you can automate or send $ TO any account you or your partners own
+          # you can automate or send $ TO any account you or your household partners own
           Account
             .joins(:account_ownerships)
-            .where(account_ownerships: { user: user.me_and_partners })
+            .where(
+              account_ownerships: {
+                user: user.households.map(&:members).flatten.uniq
+              }
+            )
         else
           # you can only pull funds FROM your own accounts or push funds TO
           # your own accounts outside of Automation+

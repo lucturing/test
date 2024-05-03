@@ -935,8 +935,7 @@ class Account < ApplicationRecord
   def remaining_owner_slots(allow_individual_accounts: false)
     return 0 if individual? && !allow_individual_accounts
     ct =
-      MAX_PARTICIPANTS - account_ownerships.count -
-        account.companions.active.count -
+      MAX_PARTICIPANTS - account_ownerships.count - companions.active.count -
         household.pending_invitations.where(account: self).count
     ct.negative? ? 0 : ct
   end

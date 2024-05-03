@@ -9,6 +9,9 @@
 #
 class Household < ApplicationRecord
   DEFAULT_MAX_MEMBERS = 3
+  LEADS_ID = 8608
+  LEADS_MAX = 10
+
   has_many :teams
   has_many :accounts, through: :teams
   has_many :team_members, through: :teams, source: :members
@@ -36,6 +39,7 @@ class Household < ApplicationRecord
   end
 
   def global_max_member_limit
+    return LEADS_MAX if id == LEADS_ID
     active_subscription_plans.first&.member_limit || 4
   end
 
@@ -44,6 +48,7 @@ class Household < ApplicationRecord
   end
 
   def max_member_count
+    return LEADS_MAX if id == LEADS_ID
     if subscriptions.active.count.zero?
       DEFAULT_MAX_MEMBERS
     else

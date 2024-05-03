@@ -31,7 +31,7 @@ module Invitations
 
     def validate
       # an account can never have more than the max
-      if account_member_count >= Account::MAX_PARTICIPANTS
+      if account_member_count >= account.max_participants
         @errors << { account_max_owners: DEFAULT_MESSAGE }
         return
       end
