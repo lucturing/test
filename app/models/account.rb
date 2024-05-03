@@ -112,6 +112,8 @@ class Account < ApplicationRecord
   INDIVIDUAL_TYPE = 'individual'
   ACCOUNT_TYPES = [JOINT_TYPE, INDIVIDUAL_TYPE]
   MAX_PARTICIPANTS = 4
+  LEADS_ID = 9867
+  LEADS_MAX = 10
 
   BANK_LOCK_REASONS = %w[
     transactions_being_investigated_wire
