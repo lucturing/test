@@ -801,13 +801,14 @@ class Admin::MailController < AdminController
           user: user,
           transfer:
             OpenStruct.new(
-              id: 1,
-              from: Counterparty.new(name: 'Bob the Builder'),
-              creator: User.new(first_name: 'Alice'),
-              process_on: Date.current,
-              frequency: 'onetime',
-              amount_in_cents: 12_345,
-              cancelation_code: params[:code]
+              :id => 1,
+              :from => Counterparty.new(name: 'Bob the Builder'),
+              :creator => User.new(first_name: 'Alice'),
+              :process_on => Date.current,
+              :frequency => 'onetime',
+              :amount_in_cents => 12_345,
+              :cancelation_code => params[:code],
+              'astra?' => params[:code] == 'astra_failed'
             ),
           admin_preview: true
         )

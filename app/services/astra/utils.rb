@@ -1,6 +1,8 @@
 module Astra
   class Utils
     ACTIVE_CARD_STATUS = 'approved'
+    FLAGGED_CARD_STATUS = 'flagged'
+    REJECTED_CARD_STATUS = 'rejected'
 
     class << self
       def tp_counterparty_id

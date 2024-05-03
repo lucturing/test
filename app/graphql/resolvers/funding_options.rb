@@ -27,7 +27,12 @@ module Resolvers
       # do not return paysomeone counterparties
       counterparties = current_user.counterparties.active.visible.transfer
       astra_counterparties =
-        current_user.counterparties.active.visible.astra.astra_approved
+        current_user.counterparties.active.visible.astra.where(
+          astra_status: [
+            Astra::Utils::ACTIVE_CARD_STATUS,
+            Astra::Utils::FLAGGED_CARD_STATUS
+          ]
+        )
 
       goals =
         account.present? ? account.goals.active : current_user.goals.active

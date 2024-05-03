@@ -71,6 +71,22 @@ module TransferrableValidations
     from.is_a?(Counterparty) && from.high_risk?
   end
 
+  def validate_astra_card
+    if from.is_a?(Counterparty) && from.astra? &&
+         from.astra_status != Astra::Utils::ACTIVE_CARD_STATUS
+      @errors << {
+        field: 'from_id',
+        error: 'This card is not yet approved for transfers.'
+      }
+    elsif to.is_a?(Counterparty) && to.astra? &&
+          to.astra_status != Astra::Utils::ACTIVE_CARD_STATUS
+      @errors << {
+        field: 'to_id',
+        error: 'This card is not yet approved for transfers.'
+      }
+    end
+  end
+
   def validate_counterparty_risk_limitations
     # Piermont's ACH processing issues between their own fintechs have caused significant loss for
     # Zeta, so we're blocking all ACH pulls from Piermont accounts for now regardless of risk score
