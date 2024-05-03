@@ -43,7 +43,7 @@ module Invitations
           return
         end
 
-        if account_owner_count >= Account::MAX_PARTICIPANTS
+        if account_owner_count >= account.max_participants
           @errors << { account_max_owners: DEFAULT_MESSAGE }
           return
         end

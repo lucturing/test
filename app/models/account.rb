@@ -927,11 +927,16 @@ class Account < ApplicationRecord
       end
   end
 
+  def max_participants
+    return LEADS_MAX if id == LEADS_ID
+    MAX_PARTICIPANTS
+  end
+
   def remaining_owner_slots
     return 0 if individual?
-    return LEADS_MAX if id == LEADS_ID
+
     ct =
-      MAX_PARTICIPANTS - account_ownerships.count -
+      max_participants - account_ownerships.count -
         household.pending_invitations.where(account: self).count
     ct.negative? ? 0 : ct
   end
