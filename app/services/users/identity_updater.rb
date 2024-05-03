@@ -75,7 +75,13 @@ module Users
         errors << { phone_number: 'That phone number is already in use.' }
       end
 
-      if Invitation.unclaimed.where(phone_number: phone_number).exists?
+      if Invitation
+           .unclaimed
+           .not_deleted
+           .not_expired
+           .not_declined
+           .where(phone_number: phone_number)
+           .exists?
         errors << {
           phone_number: 'That phone number has an unclaimed invitation.'
         }
