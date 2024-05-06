@@ -15,15 +15,10 @@ module Limits
             create(obj.limit_type, period)
           end
 
-          obj
-            .reload
-            .limit_restrictions
-            .where(period: LimitRestriction::CARD_VALID_PERIODS)
-            .update_all(
-              restricted_mccs:
-                Fraud::AccountMccRestrictionUpdater.new(account: obj.account)
-                  .restricted_mccs
-            )
+          Fraud::AccountMccRestrictionUpdater.new(
+            account: obj.account,
+            card: obj.reload
+          ).process # updates MCCs for one specific card
         end
 
         # If the card has a monthly limit set by the user thats been cleared, ensure its set to the correct numbers.
