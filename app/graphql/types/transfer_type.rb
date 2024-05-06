@@ -96,7 +96,7 @@ module Types
     field :to, Types::Union::TransferrableSource, null: true
     field :to_type, String, null: true
     field :tp_error, String, null: true
-    field :transactions, [Types::TransactionType], null: true, method: :trans
+    field :transactions, [Types::TransactionType], null: true
     def transactions
       object.status == Transfer::CANCELED_STATUS ? Tran.none : object.trans
     end
