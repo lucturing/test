@@ -58,7 +58,11 @@ class Household < ApplicationRecord
 
   def household_seats_consumed
     members.count + pending_invitations.where(is_new_to_household: true).count +
-      accounts.map { |a| a.companions.map(&:identity_id) }.flatten.uniq.count
+      accounts
+        .map { |a| a.companions.active.map(&:identity_id) }
+        .flatten
+        .uniq
+        .count
   end
 
   def remaining_member_slots

@@ -154,7 +154,7 @@ module Companions
       identity_set =
         (
           account.owners.map(&:identity_id) +
-            account.companions.map(&:identity_id)
+            account.companions.active.map(&:identity_id)
         ).uniq.compact
 
       if identity_set.include?(identity.id)

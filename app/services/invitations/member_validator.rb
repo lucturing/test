@@ -17,11 +17,15 @@ module Invitations
 
     def household_member_count
       account.household.members.count +
-        account.companions.where.not(user: account.household.members).count
+        account
+          .companions
+          .active
+          .where.not(user: account.household.members)
+          .count
     end
 
     def account_member_count
-      account.owners.count + account.companions.count
+      account.owners.count + account.companions.active.count
     end
 
     def new_member?
