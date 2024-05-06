@@ -12,7 +12,7 @@ module Fraud
 
     def process
       if card
-        update_card(c)
+        update_card(card)
       else
         account.cards.not_canceled.map { |card| update_card(card) }
       end
