@@ -81,7 +81,6 @@ module Astra
         return false
       end
 
-      Astra::UserIntents::Updater.new(user: user).process
       true
     end
   end
