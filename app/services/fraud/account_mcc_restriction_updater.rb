@@ -14,7 +14,7 @@ module Fraud
       if card
         update_card(card)
       else
-        account.cards.not_canceled.map { |card| update_card(card) }
+        account.cards.not_canceled.map { |c| update_card(c) }
       end
     end
 
