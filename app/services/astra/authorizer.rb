@@ -40,6 +40,29 @@ module Astra
           }
           return false
         end
+
+        checking_counter = 0
+
+        while user.reload.astra_user_intent_status ==
+                Astra::UserIntents::PENDING_KEY && checking_counter < 6
+          checking_counter += 1
+          sleep(1)
+        end
+
+        if user.reload.astra_user_intent_status ==
+             Astra::UserIntents::PENDING_KEY
+          @errors << {
+            code: 'user_intent_not_approved',
+            message: 'User intent has not been approved.'
+          }
+          ErrorLog.create(
+            source: user,
+            location: "#{self.class}#authorize",
+            message: 'User intent has not been approved yet.',
+            escalation: ErrorLog::SRE_ESCALATION
+          )
+          return false
+        end
       end
 
       # Tokenizer will authorize the user via api using "Trusted Authentication"
