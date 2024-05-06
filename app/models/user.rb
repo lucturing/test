@@ -879,4 +879,8 @@ class User < ApplicationRecord
   def ssn_editable?
     !accounts.present?
   end
+
+  def astra_intent_approved?
+    astra_user_intent_status != Astra::UserIntents::Updater::APPROVED_KEY
+  end
 end
