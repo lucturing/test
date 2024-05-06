@@ -40,7 +40,11 @@ module Mutations
       end
 
       identity =
-        Heimdall::User.create!(email: email, phone_number: phone_number)&.data
+        Heimdall::User.create!(
+          email: email,
+          phone_number: phone_number,
+          no_login: true
+        )&.data
 
       if identity&.id
         OpenStruct.new(identity_id: identity.id, errors: [])
