@@ -881,6 +881,11 @@ class User < ApplicationRecord
   end
 
   def astra_intent_approved?
-    astra_user_intent_status != Astra::UserIntents::Updater::APPROVED_KEY
+    astra_user_intent_status.in?(
+      [
+        Astra::UserIntents::Updater::APPROVED_KEY,
+        Astra::UserIntents::Updater::CONVERTED_KEY
+      ]
+    )
   end
 end
