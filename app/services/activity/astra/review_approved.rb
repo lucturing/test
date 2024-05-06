@@ -10,7 +10,7 @@ module Activity
           user: user,
           title: 'Your debit card is linked! 🎉',
           body:
-            "Great news! Your #{counterparty.card_company} is now linked and ready for instant transfers.",
+            "Great news! Your #{counterparty.bank_name} is now linked and ready for instant transfers.",
           meta: meta.merge(grouping: 'transfers'),
           event: EVENT,
           priority: 'high',
