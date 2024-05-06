@@ -19,7 +19,7 @@ module Fraud
     end
 
     def update_card(c)
-      card
+      c
         .limit_restrictions
         .mcc_set_by_system
         .map do |lr|
