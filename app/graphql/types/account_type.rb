@@ -38,6 +38,10 @@ module Types
           Int,
           null: true,
           description: 'How many more owners can be added to the account'
+    field :remaining_companion_slots,
+          Int,
+          null: true,
+          description: 'How many companions can be added to the account'
 
     field :on_dd_tier,
           Boolean,
