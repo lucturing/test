@@ -586,6 +586,9 @@ class Transfer < ApplicationRecord
         display_date: completion_estimate,
         expire_on: completion_estimate
       }
+      h[:name] =
+        Namers::Transfer.new(source: self)
+          .predictive_name if saved_change_to_amount_in_cents?
       h[:expired_at] = nil if completion_estimate > Date.today
       h
     end
