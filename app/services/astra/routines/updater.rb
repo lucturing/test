@@ -18,7 +18,7 @@ module Astra
         ensure_authorization
 
         if upstream_data.present?
-          if update_params['status'] != routine.status
+          if update_params[:status] != routine.status
             handle_cancelation if requires_cancelation?
           end
           routine.update(update_params)
@@ -45,7 +45,7 @@ module Astra
 
       # https://docs.astra.finance/reference/routine-statuses
       def requires_cancelation?
-        update_params['status'].in?(
+        update_params[:status].in?(
           %w[
             requires_user_verification
             pending_account_authorization
