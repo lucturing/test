@@ -52,7 +52,7 @@ module PersonApplications
               kyced_parent: existing_approval
             )
         else
-          @person_application = previously_approved
+          @person_application = existing_approval
         end
       end
 
