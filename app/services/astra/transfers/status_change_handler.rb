@@ -9,7 +9,7 @@ module Astra
       end
 
       def transfer
-        @transfer ||= astra_transfer.astra_routine
+        @transfer ||= astra_transfer.astra_routine.transfer
       end
 
       def process
