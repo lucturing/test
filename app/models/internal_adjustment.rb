@@ -153,6 +153,8 @@ class InternalAdjustment < ApplicationRecord
       Fee::CARD_REPLACEMENT_RETURN_KEY
     elsif code === Fee::CHECK_ISSUE_KEY
       Fee::CHECK_ISSUE_RETURN_KEY
+    elsif code === Fee::ASTRA_ACH_CREDIT_FEE_KEY
+      Fee::ASTRA_ACH_CREDIT_FEE_RETURN_KEY
     else
       'other'
     end

@@ -14,13 +14,32 @@ module Astra
 
       def process
         if canceled_upstream?
-          @canceler =
-            Transfers::Canceler.new(
-              transfer: transfer,
-              by_user: false,
-              reason: 'Failed to transfer with Astra'
+          Transfers::Canceler.new(
+            transfer: transfer,
+            by_user: false,
+            reason: 'Failed to transfer with Astra'
+          ).process
+
+          fee_adjustment =
+            InternalAdjustment.find_by(
+              code: Fee::ASTRA_ACH_CREDIT_FEE_KEY,
+              source: transfer
             )
-          canceler.process
+
+          refunder = InternalAdjustments::Refunder.new(ia: fee_adjustment)
+          refunder.process
+          if refunder.errors.present?
+            ErrorLog.create(
+              location: "#{self.class.name}#process",
+              message: 'Failed to refund fee for canceled Astra transfer',
+              data: {
+                transfer_id: transfer.id,
+                errors: refunder.errors
+              },
+              escalation: ErrorLog::SRE_ESCALATION
+            )
+          end
+
           if transfer.reload.status != 'canceled'
             Canary::Escalations::Sre.notify(
               'TP transfer cancelation failed - please rectify immediately.',
