@@ -14,7 +14,7 @@ module Astra
 
       def process
         if canceled_upstream?
-          Transfers::Canceler.new(
+          ::Transfers::Canceler.new(
             transfer: transfer,
             by_user: false,
             reason: 'Failed to transfer with Astra'
