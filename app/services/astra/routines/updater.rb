@@ -6,7 +6,7 @@ module Astra
 
       attr_reader :routine, :user, :errors
 
-      delegate :transfer, to: :routine
+      delegate :transfer, :astra_transfer, to: :routine
 
       def initialize(routine:)
         @routine = routine
@@ -33,34 +33,29 @@ module Astra
         @update_params ||= ObjectMapper.map_to_local_schema(data: upstream_data)
       end
 
-      def canceler
-        return false unless requires_cancelation?
-        @canceler ||=
-          ::Transfers::Canceler.new(
-            transfer: routine.transfer,
-            by_user: false,
-            reason: 'Astra routine status changed'
+      # https://docs.astra.finance/reference/routine-statuses
+      def requires_cancelation?
+        transfer.reload.status != 'canceled' &&
+          update_params[:status].in?(
+            %w[
+              requires_user_verification
+              pending_account_authorization
+              user_suspended
+              cancelled
+              failed
+            ]
           )
       end
 
-      # https://docs.astra.finance/reference/routine-statuses
-      def requires_cancelation?
-        update_params[:status].in?(
-          %w[
-            requires_user_verification
-            pending_account_authorization
-            user_suspended
-            cancelled
-            failed
-          ]
-        )
-      end
-
       def handle_cancelation
-        canceler.process
+        return false unless requires_cancelation?
+
+        # Allow transfer update to run and trigger cancelation if necessary
+        Astra::Transfers::Updater.new(astra_transfer: astra_transfer).process
+
         if transfer.reload.status != 'canceled'
           ErrorLog.create(
-            location: "#{self.class.name}#handle_tp_upstream_data",
+            location: "#{self.class.name}#handle_cancelation",
             message:
               'TP ACH could not be canceled from Astra Routine status change',
             data: upstream_data.to_h,

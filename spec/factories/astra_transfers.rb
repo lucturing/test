@@ -30,21 +30,32 @@
 #
 FactoryBot.define do
   factory :astra_transfer do
-    astra_id { "MyString" }
-    routine_type { "MyString" }
-    routine_name { "MyString" }
-    routine_id { "MyString" }
-    client_correlation_id { "MyString" }
-    astra_source_id { "MyString" }
-    astra_destination_id { "MyString" }
-    astra_destination_user_id { "MyString" }
-    amount { 1.5 }
-    payment_type { "MyString" }
-    initiated_at { "2024-01-26 11:12:24" }
-    astra_updated_at { "2024-01-26 11:12:24" }
-    estimated_clearing_date { "2024-01-26 11:12:24" }
-    astra_settlement_reason { "MyString" }
-    failure_reason { "MyString" }
-    status { "MyString" }
+    transient do
+      creator { create(:user) }
+      account { create(:account) }
+    end
+
+    amount_in_cents { 950 }
+    status { 'pending' }
+    astra_id { SecureRandom.uuid }
+    astra_destination_id { SecureRandom.uuid }
+    astra_source_id { SecureRandom.uuid }
+
+    trait :with_transfer do
+      after(:create) do |astra_transfer, evaluator|
+        create(
+          :astra_routine,
+          transfer:
+            create(
+              :transfer,
+              :astra,
+              amount_in_cents: astra_transfer.amount_in_cents,
+              creator: evaluator.creator,
+              account: evaluator.account
+            ),
+          astra_transfer: astra_transfer
+        )
+      end
+    end
   end
 end

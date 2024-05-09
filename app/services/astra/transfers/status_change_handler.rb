@@ -17,7 +17,7 @@ module Astra
           ::Transfers::Canceler.new(
             transfer: transfer,
             by_user: false,
-            reason: 'Failed to transfer with Astra'
+            reason: error_code.message
           ).process
 
           fee_adjustment =
@@ -46,7 +46,26 @@ module Astra
               { transfer_id: transfer.id }
             )
           end
+
+          if error_code.smells_fraudy?
+            Canary::Escalations::Cx.notify(
+              summary: 'Astra Transfer returned for potential fraud',
+              data: {
+                user_id: transfer.creator.id,
+                account_id: transfer.account.id,
+                transfer_id: transfer.id,
+                failure_reason: astra_transfer.failure_reason
+              }
+            )
+          end
         end
+      end
+
+      def error_code
+        @error_code ||=
+          Astra::Transfers::ErrorCode.new(
+            failure_reason: astra_transfer.failure_reason
+          )
       end
 
       def canceled_upstream?
