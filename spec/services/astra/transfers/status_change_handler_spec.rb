@@ -27,7 +27,7 @@ RSpec.describe Astra::Transfers::StatusChangeHandler do
           .from('hold')
           .to('canceled')
         expect(transfer.error_message).to eq(
-          Astra::Transfers::ErrorCode::DEFAULT_ERROR_MESSAGE
+          Astra::Transfers::ErrorCode::NSF_ERROR_MESSAGE
         )
       end
 

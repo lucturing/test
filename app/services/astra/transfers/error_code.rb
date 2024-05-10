@@ -51,7 +51,7 @@ module Astra
       end
 
       def numeric_code
-        @numeric_code ||= failure_reason.gsub(/^(\d)+/, '\1')
+        @numeric_code ||= failure_reason.gsub(/^(\d+).+/, '\1')
       end
 
       def retryable?
