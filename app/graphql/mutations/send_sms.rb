@@ -52,7 +52,16 @@ module Mutations
           )
         end
         if message_type == 'applink'
-          Sms::AppLink.new(user: current_user).deliver
+          if object_id
+            invitation = Invitation.find_by(id: object_id)
+            if invitation.existing_user
+              Sms::AppLink.new(user: invitation.existing_user).deliver
+            else
+              Sms::AppLink.new(user: current_user).deliver
+            end
+          else
+            Sms::AppLink.new(user: current_user).deliver
+          end
         end
 
         return OpenStruct.new(ok: true, errors: [])
