@@ -45,6 +45,13 @@ module Astra
         return false unless response.success?
         d = response.data
 
+        status =
+          if ENV['SERVER_ENV'] == 'preprod'
+            ENV.fetch('FORCE_ASTRA_CARD_STATUS', d.status)
+          else
+            d.status
+          end
+
         creator =
           Counterparties::ManualCreator.new(
             user: user,
@@ -54,7 +61,7 @@ module Astra
               astra_id: d.id,
               tokenized_card_number: card_data.card_number,
               tokenized_card_security_code: card_data.card_security_code,
-              name: "#{d.first_name} #{d.last_name} Card",
+              name: "#{d.card_company} #{d.last_four_digits}",
               mask: d.last_four_digits,
               account_type: d.card_type,
               bank_name: d.card_company,
@@ -67,7 +74,7 @@ module Astra
               },
               astra_push_enabled: d.push_enabled,
               astra_pull_enabled: d.pull_enabled,
-              astra_status: d.status,
+              astra_status: status,
               expiration_date:
                 Date.parse(
                   "20#{d.expiration_date.split('/')[1]}-#{d.expiration_date.split('/')[0]}-01"
@@ -79,6 +86,16 @@ module Astra
           )
 
         creator.process
+        if status == Astra::Utils::FLAGGED_CARD_STATUS
+          Canary::Escalations::Cx.notify(
+            summary: 'Astra Card marked as Flagged',
+            data: {
+              counterparty_id: creator.counterparty&.id,
+              mask: d.last_four_digits,
+              owner: "#{d.first_name} #{d.last_name}"
+            }
+          )
+        end
         @counterparty = creator.counterparty
       end
 

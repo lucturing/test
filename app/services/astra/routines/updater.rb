@@ -36,7 +36,7 @@ module Astra
       def canceler
         return false unless requires_cancelation?
         @canceler ||=
-          Transfers::Canceler.new(
+          ::Transfers::Canceler.new(
             transfer: routine.transfer,
             by_user: false,
             reason: 'Astra routine status changed'

@@ -2,6 +2,15 @@ class Types::CounterpartyType < Types::BaseObject
   implements Types::Interface::Model
   field :account_type, String, null: true
   field :account_id, String, null: true
+  field :astra_status,
+        String,
+        null: true,
+        description:
+          'The status of this counterparty in Astra if its from Astra'
+  def astra_status
+    @object.astra? ? @object.astra_status : nil
+  end
+
   field :creator, Types::UserType, null: true
   field :zeta_context, String, null: true, method: :context
   field :email, String, null: true

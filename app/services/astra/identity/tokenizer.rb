@@ -13,6 +13,14 @@ module Astra
       end
 
       def process
+        unless user.astra_intent_approved?
+          @errors << {
+            message:
+              'User intent has not been approved. Tokenization cannot yet occur.'
+          }
+          return false
+        end
+
         if token.blank?
           @errors << { message: GENERIC_ERROR_COPY }
           return false

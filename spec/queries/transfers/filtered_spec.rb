@@ -33,6 +33,32 @@ RSpec.describe Transfers::Filtered do
                process_on: 2.days.from_now,
                status: 'hold'
       end
+      let!(:unprocessed_astra_transfer) do
+        create :transfer,
+               :astra,
+               creator: user,
+               account: account,
+               status: 'pending'
+      end
+
+      let!(:processed_astra_transfer) do
+        create :transfer,
+               :astra,
+               creator: user,
+               account: account,
+               status: 'pending',
+               transaction_appeared_at: Time.current
+      end
+
+      let!(:processed_and_sent_astra_transfer) do
+        create :transfer,
+               :astra,
+               creator: user,
+               account: account,
+               status: 'sent',
+               transaction_appeared_at: Time.current
+      end
+
       let!(:scheduled_check) do
         create :transfer,
                :check,
@@ -96,6 +122,7 @@ RSpec.describe Transfers::Filtered do
       context 'upcoming' do
         it 'includes unprocessed' do
           expect(subject.transfers.map(&:id)).to contain_exactly(
+            unprocessed_astra_transfer.id,
             scheduled_check.id,
             unsent_check.id
           )
@@ -109,7 +136,9 @@ RSpec.describe Transfers::Filtered do
           expect(subject.transfers).to contain_exactly(
             sent_check,
             bad_check,
-            cleared_check
+            cleared_check,
+            processed_astra_transfer,
+            processed_and_sent_astra_transfer
           )
         end
       end

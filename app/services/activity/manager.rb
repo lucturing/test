@@ -23,6 +23,8 @@ module Activity
       additional_owner_application_invite_archived_due_to_fraud:
         Activity::AdditionalOwners::InviteArchivedDueToFraud,
       anniversary: Activity::Users::Anniversary,
+      astra_review_approved: Activity::Astra::ReviewApproved,
+      astra_review_rejected: Activity::Astra::ReviewRejected,
       automation_rule_created: Activity::AutomationPlus::AutomationRuleCreated,
       automation_delayed: Activity::AutomationPlus::AutomationDelayed,
       automation_failed: Activity::AutomationPlus::AutomationFailed,

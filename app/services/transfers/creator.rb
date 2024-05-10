@@ -118,6 +118,7 @@ module Transfers
       validate_to unless source_ownership_overrider.is_a?(Admin)
 
       validate_counterparty_risk_limitations
+      validate_astra_card if obj.astra?
 
       return if errors.present?
       validate_process_on

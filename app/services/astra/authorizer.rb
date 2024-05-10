@@ -42,6 +42,31 @@ module Astra
         end
       end
 
+      # We can't authorize a user who hasnt been approved
+      # or things break with Astra getting stuck in `pending`
+      # on the user intent.
+      checking_counter = 0
+
+      while !user.reload.astra_intent_approved? && checking_counter < 6
+        checking_counter += 1
+        sleep(1)
+        Astra::UserIntents::Updater.new(user: user).process
+      end
+
+      unless user.reload.astra_intent_approved?
+        @errors << {
+          code: 'user_intent_not_approved',
+          message: 'User intent has not been approved.'
+        }
+        ErrorLog.create(
+          source: user,
+          location: "#{self.class}#authorize",
+          message: 'User intent has not been approved yet.',
+          escalation: ErrorLog::SRE_ESCALATION
+        )
+        return false
+      end
+
       # Tokenizer will authorize the user via api using "Trusted Authentication"
       # This token is used to obtain an access token and refresh token
       tokenizer = Astra::Identity::Tokenizer.new(user: user)
@@ -56,7 +81,6 @@ module Astra
         return false
       end
 
-      Astra::UserIntents::Updater.new(user: user).process
       true
     end
   end

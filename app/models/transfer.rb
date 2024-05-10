@@ -403,6 +403,8 @@ class Transfer < ApplicationRecord
     elsif error_message.to_s.include?('fund') ||
           tp_error.to_s == 'non-sufficient funds'
       'funds'
+    elsif error_message.to_s.include?('linked card')
+      'astra_card'
     else
       'error'
     end
@@ -584,6 +586,9 @@ class Transfer < ApplicationRecord
         display_date: completion_estimate,
         expire_on: completion_estimate
       }
+      h[:name] =
+        Namers::Transfer.new(source: self)
+          .predictive_name if saved_change_to_amount_in_cents?
       h[:expired_at] = nil if completion_estimate > Date.today
       h
     end

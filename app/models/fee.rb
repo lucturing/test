@@ -3,6 +3,7 @@ class Fee
 
   # Service Fees
   ASTRA_ACH_CREDIT_FEE_KEY = 'astra_ach_credit_fee_percent'
+  ASTRA_ACH_CREDIT_FEE_RETURN_KEY = 'astra_ach_credit_fee_percent_return'
   CARD_REPLACEMENT_KEY = 'card_replacement_fee'
   CARD_REPLACEMENT_RETURN_KEY = 'card_replacement_fee_return'
   CHECK_ISSUE_KEY = 'check_issue_fee'

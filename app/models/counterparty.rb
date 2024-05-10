@@ -395,14 +395,10 @@ class Counterparty < ApplicationRecord
   end
 
   def update_funding_options
-    creator.accounts.map do |a|
-      Notifications::Event.instrument(
-        Notifications::Event::FUNDING_OPTIONS_UPDATED,
-        account_id: a.id,
-        user_id: creator.id,
-        async?: true
-      )
-    end
+    Notifications::Event.instrument(
+      Notifications::Event::FUNDING_OPTIONS_UPDATED,
+      user_id: creator.id
+    )
   end
 
   def should_update_fraud?

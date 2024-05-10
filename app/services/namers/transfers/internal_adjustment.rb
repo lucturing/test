@@ -79,6 +79,8 @@ module Namers
           "Zeta+ #{f} #{t} subscription fee"
         elsif code == Fee::ASTRA_ACH_CREDIT_FEE_KEY
           'Instant transfer fee'
+        elsif code == Fee::ASTRA_ACH_CREDIT_FEE_RETURN_KEY
+          'Instant transfer fee return'
         else
           ''
         end

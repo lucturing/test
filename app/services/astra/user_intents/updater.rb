@@ -5,6 +5,8 @@ module Astra
       include Astra::Authorizable
 
       APPROVED_KEY = 'approved'
+      PENDING_KEY = 'pending'
+      CONVERTED_KEY = 'converted_to_user'
 
       attr_reader :user, :errors
 
