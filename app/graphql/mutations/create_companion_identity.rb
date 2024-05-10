@@ -23,7 +23,7 @@ module Mutations
 
       finder =
         Companions::IdentityFinder.new(email: email, phone_number: phone_number)
-      finder.find
+      finder.process
       identity = finder.identity
 
       if finder.errors.present?

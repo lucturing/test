@@ -1,6 +1,7 @@
 /.bundle
 .DS_Store
 .env*
+.vscode/settings.json
 
 coverage
 
