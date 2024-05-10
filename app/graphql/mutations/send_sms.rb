@@ -43,14 +43,6 @@ module Mutations
           )
         end
       else
-        unless current_user
-          return(
-            OpenStruct.new(
-              ok: false,
-              errors: [error_response('user', 'must be signed in')]
-            )
-          )
-        end
         if message_type == 'applink'
           if object_id
             invitation = Invitation.find_by(id: object_id)
@@ -60,6 +52,15 @@ module Mutations
               Sms::AppLink.new(user: current_user).deliver
             end
           else
+            unless current_user
+              return(
+                OpenStruct.new(
+                  ok: false,
+                  errors: [error_response('user', 'must be signed in')]
+                )
+              )
+            end
+
             Sms::AppLink.new(user: current_user).deliver
           end
         end
