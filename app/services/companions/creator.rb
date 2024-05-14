@@ -5,7 +5,7 @@ module Companions
                 :profile,
                 :errors,
                 :account_application,
-                :identity
+                :identity_id
 
     delegate :first_name,
              :last_name,
@@ -20,10 +20,10 @@ module Companions
              :zipcode,
              to: :profile
 
-    def initialize(host:, account:, profile:, identity:)
+    def initialize(host:, account:, profile:, identity_id:)
       @host = host
       @account = account
-      @identity = identity
+      @identity_id = identity_id
       @profile = OpenStruct.new(profile)
       @errors = []
     end
@@ -37,7 +37,7 @@ module Companions
           phone_number: phone_number,
           account_id: account.id,
           host_user_id: host.id,
-          identity_id: identity.id,
+          identity_id: identity_id,
           date_of_birth: date_of_birth,
           city: city || host.profile.city,
           state: state || host.profile.state,
@@ -53,7 +53,7 @@ module Companions
     end
 
     def existing_user
-      @existing_user = User.find_by(identity_id: identity.id)
+      @existing_user = User.find_by(identity_id: identity_id)
     end
 
     def process
@@ -151,7 +151,7 @@ module Companions
             account.companions.active.map(&:identity_id)
         ).uniq.compact
 
-      if identity_set.include?(identity.id)
+      if identity_set.include?(identity_id)
         errors << {
           email: 'Sorry, this email is already associated with this account.'
         }

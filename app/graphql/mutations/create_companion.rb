@@ -65,13 +65,11 @@ module Mutations
         )
       end
 
-      identity = Identity.find_by(id: identity_id)
-
       creator =
         Companions::Creator.new(
           host: current_user,
           account: account,
-          identity: identity,
+          identity_id: identity_id,
           profile: args
         )
       creator.process
