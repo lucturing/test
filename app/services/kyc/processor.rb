@@ -54,8 +54,8 @@ module Kyc
       return unless user.is_a?(Companion) && person_application.approved?
 
       enrollment =
-        target.monitoring_enrollments.create_or_find_by(
-          owner: target,
+        user.monitoring_enrollments.create_or_find_by(
+          owner: user,
           client: 'alloy',
           monitor_type: 'ofac'
         )
