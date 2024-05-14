@@ -1,6 +1,6 @@
 module Companions
   class IdentityFinder
-    attr_reader :errors, :identity
+    attr_reader :email, :phone_number, :errors, :identity
 
     def initialize(email:, phone_number:)
       @email = email
