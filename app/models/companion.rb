@@ -75,7 +75,7 @@ class Companion < ApplicationRecord
 
   scope :active, -> { where(deleted_at: nil) }
 
-  alias legal_first_name first_name
+  alias_attribute :legal_first_name, :first_name
 
   after_save :sync_with_upstream, if: :needs_upstream_updated?
 
