@@ -9,12 +9,15 @@ module Companions
     end
 
     def heimdall_email_identity
-      @heimdall_email_identity ||= Heimdall::User.find_by_email(email)
+      return @heimdall_email_identity if @heimdall_email_identity
+      r = Heimdall::User.find_by_email(email)&.data
+      @heimdall_email_identity = r.id.present ? r : nil
     end
 
     def heimdall_phone_identity
-      @heimdall_phone_identity =
-        Heimdall::User.find_by_phone_number(phone_number)
+      return @heimdall_phone_identity if @heimdall_phone_identity
+      r = Heimdall::User.find_by_phone_number(phone_number)&.data
+      @heimdall_phone_identity = r.id.present ? r : nil
     end
 
     def process
