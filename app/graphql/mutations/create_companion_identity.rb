@@ -40,7 +40,7 @@ module Mutations
       end
 
       identity =
-        Heimdall::User.create!(
+        Heimdall::User.create(
           email: email,
           phone_number: phone_number,
           no_login: true
