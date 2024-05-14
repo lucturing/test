@@ -41,9 +41,11 @@ module Mutations
 
       identity =
         Heimdall::User.create(
-          email: email,
-          phone_number: phone_number,
-          no_login: true
+          data: {
+            email: email,
+            phone_number: phone_number,
+            no_login: true
+          }
         )&.data
 
       if identity&.id
