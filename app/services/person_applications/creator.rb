@@ -9,7 +9,7 @@ module PersonApplications
 
     def initialize(
       user:,
-      kyc_model: Alloy::Utils::ZETA_MODEL,
+      kyc_model: Alloy::Utils::COMPANION_ADULT_MODEL,
       bank_client: nil,
       submit_to_baas: true,
       force_new_application: false
@@ -48,7 +48,8 @@ module PersonApplications
         end.new(
           user: user,
           bank_client: bank_client,
-          force_new_application: force_new_application
+          force_new_application: force_new_application,
+          kyc_mode: kyc_model
         )
     end
 

@@ -22,13 +22,10 @@ module PersonApplications
             address_city: companion.city,
             address_state: companion.state,
             address_postal_code: companion.zipcode,
-            document_ssn_last4: companion.ssn_last_4,
             birth_date: companion.date_of_birth,
             phone_number: companion.phone_number,
             address_country_code: 'US'
           }
-
-          d[:document_ssn] = companion.ssn_token if companion.is_adult?
 
           d
         end
