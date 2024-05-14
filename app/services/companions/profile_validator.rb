@@ -95,7 +95,7 @@ module Companions
       end
 
       street_2_validator = ::Address::NameValidator.new(street_address_2.to_s)
-      if street_line_2.present? && !street_2_validator.valid?
+      if street_address_2.present? && !street_2_validator.valid?
         errors << {
           street_address_2:
             "Your street address #{street_2_validator.error_message}."
