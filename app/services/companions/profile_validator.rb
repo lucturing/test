@@ -86,7 +86,7 @@ module Companions
     end
 
     def validate_address_info
-      street_1_validator = ::Address::NameValidator.new(street_line_1.to_s)
+      street_1_validator = ::Address::NameValidator.new(street_address_1.to_s)
       unless street_1_validator.valid?
         errors << {
           street_address_1:
@@ -94,7 +94,7 @@ module Companions
         }
       end
 
-      street_2_validator = ::Address::NameValidator.new(street_line_2.to_s)
+      street_2_validator = ::Address::NameValidator.new(street_address_2.to_s)
       if street_line_2.present? && !street_2_validator.valid?
         errors << {
           street_address_2:
