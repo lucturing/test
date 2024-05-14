@@ -47,7 +47,7 @@ module Companions
 
     def validate_dob
       # allow 13+
-      if date_of_birth.before?(13.years.ago.to_date)
+      if date_of_birth.after?(13.years.ago.to_date)
         errors << {
           date_of_birth: 'You must be at least 13 years or older to be added.'
         }
