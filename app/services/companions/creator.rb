@@ -63,7 +63,7 @@ module Companions
         validate_household_member
         validate_existing_user
       ].each do |meth|
-        send(:meth)
+        send(meth.to_sym)
         return false if errors.present?
       end
 
