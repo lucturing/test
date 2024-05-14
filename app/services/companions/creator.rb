@@ -42,7 +42,7 @@ module Companions
           city: city || host.profile.city,
           state: state || host.profile.state,
           street_address_1: street_address_1 || host.profile.street_address_1,
-          street_address_2: street_address_2 || host.street_address_2,
+          street_address_2: street_address_2 || host.profile.street_address_2,
           zipcode: zipcode || host.profile.zipcode,
           mailing_city: host.profile.mailing_city,
           mailing_state: host.profile.mailing_state,
