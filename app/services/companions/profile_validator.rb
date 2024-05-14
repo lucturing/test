@@ -10,8 +10,6 @@ module Companions
                 :city,
                 :state,
                 :zipcode,
-                :ssn_token,
-                :ssn_last_4,
                 :errors
 
     def initialize(
@@ -24,9 +22,7 @@ module Companions
       street_address_2:,
       city:,
       state:,
-      zipcode:,
-      ssn_token:,
-      ssn_last_4:
+      zipcode:
     )
       @first_name = first_name
       @last_name = last_name
@@ -46,7 +42,6 @@ module Companions
     def process
       validate_profile_info
       validate_dob
-      validate_ssn
       validate_address_info
     end
 
@@ -56,25 +51,6 @@ module Companions
         errors << {
           date_of_birth: 'You must be at least 13 years or older to be added.'
         }
-      end
-    end
-
-    def validate_ssn
-      is_adult = date_of_birth.before?(18.years.ago.to_date)
-
-      if is_adult
-        if ssn_token.nil?
-          errors << {
-            date_of_birth: 'Adult companions require an SSN to continue.'
-          }
-        end
-      else
-        if ssn_last_4.nil?
-          errors << {
-            date_of_birth:
-              'Companions under 18 require the last 4 of their SSN.'
-          }
-        end
       end
     end
 

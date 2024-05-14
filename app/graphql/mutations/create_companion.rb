@@ -20,32 +20,23 @@ module Mutations
     argument :phone_number, String, required: true
     argument :persona, String, required: false
 
-    argument :ssn_last_4,
-             String,
-             required: true,
-             description: 'The last 4 of the Social'
-    argument :ssn_token,
-             String,
-             required: false,
-             description: 'The tokenized SSN (if 18+)'
-
     # Address & Verification
     argument :city,
              String,
-             required: true,
+             required: false,
              description: "The companion's legal address city"
     argument :state,
              String,
-             required: true,
+             required: false,
              description: "The companion's legal address state"
     argument :street_address_1,
              String,
-             required: true,
+             required: false,
              description: "The companion's legal street address"
     argument :street_address_2, String, required: false
     argument :zipcode,
              String,
-             required: true,
+             required: false,
              description: "The companion's legal address zipcode"
 
     field :companion, Types::CompanionType, null: true

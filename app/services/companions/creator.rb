@@ -12,8 +12,6 @@ module Companions
              :email,
              :phone_number,
              :date_of_birth,
-             :ssn_last_4,
-             :ssn_token,
              :persona,
              :city,
              :state,
@@ -41,13 +39,11 @@ module Companions
           host_user_id: host.id,
           identity_id: identity.id,
           date_of_birth: date_of_birth,
-          ssn_last_4: ssn_last_4,
-          ssn_token: ssn_token,
-          city: city,
-          state: state,
-          street_address_1: street_address_1,
-          street_address_2: street_address_2,
-          zipcode: zipcode,
+          city: city || host.profile.city,
+          state: state || host.profile.state,
+          street_address_1: street_address_1 || host.profile.street_address_1,
+          street_address_2: street_address_2 || host.street_address_2,
+          zipcode: zipcode || host.profile.zipcode,
           mailing_city: host.profile.mailing_city,
           mailing_state: host.profile.mailing_state,
           mailing_street_address_1: host.profile.mailing_street_address_1,
@@ -138,9 +134,7 @@ module Companions
           street_address_2: street_address_2,
           city: city,
           state: state,
-          zipcode: zipcode,
-          ssn_token: ssn_token,
-          ssn_last_4: ssn_last_4
+          zipcode: zipcode
         )
       @errors = profile_validator.errors if profile_validator.errors.present?
     end

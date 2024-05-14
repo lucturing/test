@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_05_02_144045) do
+ActiveRecord::Schema[7.0].define(version: 2024_05_14_152653) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1111,8 +1111,6 @@ ActiveRecord::Schema[7.0].define(version: 2024_05_02_144045) do
     t.string "identity_id", null: false
     t.date "date_of_birth", null: false
     t.string "external_id"
-    t.string "ssn_token"
-    t.string "ssn_last_4"
     t.string "street_address_1", null: false
     t.string "street_address_2"
     t.string "city", null: false
