@@ -134,7 +134,8 @@ module Companions
           street_address_2: street_address_2,
           city: city,
           state: state,
-          zipcode: zipcode
+          zipcode: zipcode,
+          date_of_birth: date_of_birth
         )
       @errors = profile_validator.errors if profile_validator.errors.present?
     end
