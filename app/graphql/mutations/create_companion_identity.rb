@@ -35,7 +35,7 @@ module Mutations
         )
       end
 
-      if identity?.id
+      if identity&.id
         return OpenStruct.new(identity_id: identity.id, errors: [])
       end
 
