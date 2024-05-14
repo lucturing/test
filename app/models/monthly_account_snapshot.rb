@@ -49,6 +49,10 @@ class MonthlyAccountSnapshot < ApplicationRecord
     self.interest_rate = 0
   end
 
+  def earns_vip_interest?
+    interest_rate > Account::DEFAULT_INTEREST_RATE
+  end
+
   def set_range_start
     self.range_start = Date.parse("#{year}-#{month}-01")
   end
