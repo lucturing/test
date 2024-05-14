@@ -19,7 +19,7 @@ module Companions
       email:,
       phone_number:,
       street_address_1:,
-      street_address_2:,
+      street_address_2: nil,
       city:,
       state:,
       zipcode:
