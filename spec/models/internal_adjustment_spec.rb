@@ -72,6 +72,8 @@ RSpec.describe InternalAdjustment, type: :model do
                     check_issue_fee_return
                     card_replacement_fee
                     card_replacement_fee_return
+                    astra_ach_credit_fee_percent
+                    astra_ach_credit_fee_percent_return
                   ]
     end
   end

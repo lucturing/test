@@ -32,6 +32,18 @@ module Transfers
           status: %w[hold pending processing]
         )
         .where.not(limit_type: LimitRestriction::ZETA_PAY_KEY)
+        .where.not(provider: Transfer::ASTRA_KEY)
+        .or(
+          # exclude astra transfers where the transaction has appeared,
+          # but the transfer has not been sent on TP's side yet
+          non_automation_transfers.where(
+            creator_id: user_ids,
+            account: account,
+            status: %w[pending],
+            transaction_appeared_at: nil,
+            provider: Transfer::ASTRA_KEY
+          )
+        )
     end
 
     def completed_transfers
@@ -56,6 +68,17 @@ module Transfers
             account: account,
             limit_type: LimitRestriction::ZETA_PAY_KEY
           )
+        )
+        .or(
+          # include astra transfers where the transaction has appeared,
+          # but the transfer has not been sent on TP's side yet
+          non_automation_transfers
+            .where(
+              creator_id: user_ids,
+              account: account,
+              provider: Transfer::ASTRA_KEY
+            )
+            .where.not(transaction_appeared_at: nil)
         )
     end
 
