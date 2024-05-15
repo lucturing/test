@@ -20,10 +20,6 @@
 #  index_monitoring_enrollments_on_ref                      (ref_type,ref_id)
 #  index_monitoring_enrollments_on_type_user_and_client     (owner_id,owner_type,monitor_type,client) UNIQUE
 #
-# Foreign Keys
-#
-#  fk_rails_...  (owner_id => users.id)
-#
 FactoryBot.define do
   factory :monitoring_enrollment do
     user { nil }

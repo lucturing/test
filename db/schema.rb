@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_05_15_150357) do
+ActiveRecord::Schema[7.0].define(version: 2024_05_15_151221) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -3421,7 +3421,6 @@ ActiveRecord::Schema[7.0].define(version: 2024_05_15_150357) do
   add_foreign_key "automations", "users", column: "creator_id"
   add_foreign_key "automations", "users", column: "owner_id"
   add_foreign_key "feature_accesses", "features"
-  add_foreign_key "monitoring_enrollments", "users", column: "owner_id"
   add_foreign_key "payment_digests", "users"
   add_foreign_key "tax_filings", "users"
   add_foreign_key "team_memberships", "teams"
