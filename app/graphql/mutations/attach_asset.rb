@@ -69,6 +69,9 @@ module Mutations
           true
         elsif parent.is_a?(Team) && parent.members.include?(current_user)
           true
+        elsif parent.is_a?(Companion) &&
+              parent.account.user_ids.include?(current_user.id)
+          true
         else
           false
         end
