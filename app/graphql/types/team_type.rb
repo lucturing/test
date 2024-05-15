@@ -52,9 +52,6 @@ module Types
       end
     end
     field :companions, [Types::CompanionType], null: true
-    def companions
-      Companion.active.where(account_id: @object.accounts.pluck(:id))
-    end
 
     field :name, String, null: true
     field :subscriptions, [Types::BillingSubscriptionType], null: true

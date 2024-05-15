@@ -34,6 +34,11 @@ class Household < ApplicationRecord
     additional_owner_invitations.full_claim_eligible
   end
 
+  def companions
+    @companions ||=
+      Companion.active.where(account: accounts.open).distinct(:identity_id)
+  end
+
   def additional_owner_invitations
     Invitation.where(account: accounts)
   end
@@ -58,11 +63,7 @@ class Household < ApplicationRecord
 
   def household_seats_consumed
     members.count + pending_invitations.where(is_new_to_household: true).count +
-      accounts
-        .map { |a| a.companions.active.map(&:identity_id) }
-        .flatten
-        .uniq
-        .count
+      companions.count
   end
 
   def remaining_member_slots
