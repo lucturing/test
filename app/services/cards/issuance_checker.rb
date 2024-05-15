@@ -48,7 +48,7 @@ module Cards
             'This companion has reached the maximum number of cards for this account.'
         }
         return false
-      elsif user.total_card_issuances_remaining < 1
+      elsif companion.nil? && user.total_card_issuances_remaining < 1
         @errors << {
           account:
             'You have reached the maximum number of cards for this account.'
