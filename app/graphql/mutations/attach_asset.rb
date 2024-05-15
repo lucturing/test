@@ -121,7 +121,9 @@ module Mutations
     end
 
     def should_delete_others?(parent_type)
-      { Profile.name => true, Team.name => true }[parent_type]
+      { Profile.name => true, Team.name => true, Companion.name => true }[
+        parent_type
+      ]
     end
   end
 end
