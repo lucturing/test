@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_05_14_152653) do
+ActiveRecord::Schema[7.0].define(version: 2024_05_15_150357) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -2061,7 +2061,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_05_14_152653) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "owner_type", default: "User", null: false
-    t.index ["owner_id", "monitor_type", "client"], name: "index_monitoring_enrollments_on_type_user_and_client", unique: true
+    t.index ["owner_id", "owner_type", "monitor_type", "client"], name: "index_monitoring_enrollments_on_type_user_and_client", unique: true
     t.index ["owner_id", "owner_type"], name: "index_monitoring_enrollments_on_owner_id_and_owner_type"
     t.index ["ref_type", "ref_id"], name: "index_monitoring_enrollments_on_ref"
   end
