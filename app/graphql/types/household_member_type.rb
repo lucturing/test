@@ -2,7 +2,10 @@ module Types
   # Limited info type for the User model
   class HouseholdMemberType < BaseObject
     field :id, ID, null: true, description: 'unique identifier for the user'
-
+    field :identity_id,
+          ID,
+          null: true,
+          description: 'The global identifier for the user'
     field :avatar,
           Types::AssetType,
           null: true,
