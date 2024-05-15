@@ -6,6 +6,7 @@ module Types
     def account
       @object.account.user_ids.include?(current_user.id) ? @object.account : nil
     end
+    field :account_applications, [Types::AccountApplicationType], null: true
     field :avatar, Types::AssetType, null: true
     field :city, String, null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
