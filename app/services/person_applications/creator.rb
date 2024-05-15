@@ -49,7 +49,7 @@ module PersonApplications
           user: user,
           bank_client: bank_client,
           force_new_application: force_new_application,
-          kyc_mode: kyc_model
+          kyc_model: kyc_model
         )
     end
 
