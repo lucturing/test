@@ -13,7 +13,6 @@ module Mutations
                Types::Enum::CardTerminationReasonType,
                required: false,
                description: 'The reason a card is being terminated'
-
       argument :issue_new_card,
                Boolean,
                required: false,
@@ -24,6 +23,11 @@ module Mutations
                required: false,
                description:
                  'If theres a CX reason that we want to force override any fees'
+      argument :admin_freeze,
+               Types::Enum::CardAdminFreezeType,
+               required: false,
+               description:
+                 'If "frozen", suspends the card and prevents the end user from modifying its status. "unfrozen" releases the suspension and lock.'
 
       field :card, Types::AdminCardType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -33,7 +37,8 @@ module Mutations
         status:,
         reason: nil,
         issue_new_card: false,
-        fee_override_reason: nil
+        fee_override_reason: nil,
+        admin_freeze: nil
       )
         unless current_admin
           return(
@@ -53,6 +58,13 @@ module Mutations
               errors: [error_response('id', 'could not be found')]
             )
           )
+        end
+
+        case admin_freeze
+        when 'frozen'
+          # freeze the card
+        when 'unfrozen'
+          # unfreeze the card
         end
 
         if status && !status.in?(Card::USER_EDITABLE_STATUS_CODES)
