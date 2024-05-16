@@ -19,6 +19,11 @@ module Mutations
     argument :last_name, String, required: true
     argument :phone_number, String, required: true
     argument :persona, String, required: false
+    argument :existing_user_id,
+             ID,
+             required: false,
+             description:
+               'The ID of an existing household user to add as a companion'
 
     # Address & Verification
     argument :city,
@@ -43,7 +48,7 @@ module Mutations
     field :account_application, Types::AccountApplicationType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(identity_id:, account_id:, **args)
+    def resolve(identity_id:, account_id:, existing_user_id: nil, **args)
       unless current_user
         return(
           OpenStruct.new(
@@ -53,6 +58,8 @@ module Mutations
           )
         )
       end
+
+      profile = args
 
       account = current_user.accounts.open.find_by(id: account_id)
       unless account
@@ -65,12 +72,52 @@ module Mutations
         )
       end
 
+      if existing_user_id.present?
+        existing_user =
+          current_user.household.users.find_by(id: existing_user_id)
+        unless existing_user
+          return(
+            OpenStruct.new(
+              companion: nil,
+              account_application: nil,
+              errors: [
+                error_response(
+                  'existing_user_id',
+                  'That user is not eligible to be added as a companion.'
+                )
+              ]
+            )
+          )
+        end
+
+        unless existing_user.identity_id == identity_id
+          return(
+            OpenStruct.new(
+              companion: nil,
+              account_application: nil,
+              errors: [
+                error_response(
+                  'existing_user_id',
+                  "That user doesn't match the provided identity."
+                )
+              ]
+            )
+          )
+        end
+
+        profile[:street_address_1] = existing_user.profile.street_address_1
+        profile[:street_address_2] = existing_user.profile.street_address_2
+        profile[:city] = existing_user.profile.city
+        profile[:state] = existing_user.profile.state
+        profile[:zipcode] = existing_user.profile.zipcode
+      end
+
       creator =
         Companions::Creator.new(
           host: current_user,
           account: account,
           identity_id: identity_id,
-          profile: args
+          profile: profile
         )
       creator.process
 

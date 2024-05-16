@@ -29,6 +29,8 @@ module Companions
     end
 
     def companion
+      use_host_address = !street_address_1.present?
+
       @companion ||=
         Companion.new(
           first_name: first_name,
@@ -39,11 +41,13 @@ module Companions
           host_user_id: host.id,
           identity_id: identity_id,
           date_of_birth: date_of_birth,
-          city: city || host.profile.city,
-          state: state || host.profile.state,
-          street_address_1: street_address_1 || host.profile.street_address_1,
-          street_address_2: street_address_2 || host.profile.street_address_2,
-          zipcode: zipcode || host.profile.zipcode,
+          city: use_host_address ? host.profile.city : city,
+          state: use_host_address ? host.profile.state : state,
+          street_address_1:
+            use_host_address ? host.profile.street_address_1 : street_address_1,
+          street_address_2:
+            use_host_address ? host.profile.street_address_2 : street_address_2,
+          zipcode: use_host_address ? host.profile.zipcode : zipcode,
           mailing_city: host.profile.mailing_city,
           mailing_state: host.profile.mailing_state,
           mailing_street_address_1: host.profile.mailing_street_address_1,
