@@ -74,7 +74,7 @@ module Mutations
 
       if existing_user_id.present?
         existing_user =
-          current_user.household.users.find_by(id: existing_user_id)
+          current_user.household_partners.find_by(id: existing_user_id)
         unless existing_user
           return(
             OpenStruct.new(

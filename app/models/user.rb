@@ -480,6 +480,13 @@ class User < ApplicationRecord
     @partners ||= User.where(id: partner_ids)
   end
 
+  def household_partners
+    @household_partners ||=
+      User
+        .where(id: households.map(&:member_ids).flatten.uniq)
+        .where.not(id: id)
+  end
+
   def partner_ids
     teams
       .joins(:members)
