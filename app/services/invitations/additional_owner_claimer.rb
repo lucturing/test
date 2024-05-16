@@ -148,17 +148,21 @@ module Invitations
            verification_code == User::PREPROD_2FA_CODE
         return true
       end
-      if invitation.existing_user_id && invitation.existing_user_id == user.id
-        # if a logged in user is trying to claim an invitation with
-        # their user id on it, dont worry about the verification code.
-        return true
-      else
-        unless verification_code.to_s == invitation.verification_code.to_s
-          errors << {
-            verification_code: 'Sorry, your verification is not correct.'
-          }
-          return false
-        end
+
+      # if a logged in user is trying to claim an invitation with
+      # their user id on it, dont worry about the verification code if none
+      #  is provided. If one is provided, validate it.
+      skip_verification_code =
+        invitation.existing_user_id && invitation.existing_user_id == user.id &&
+          (verification_code.nil? || verification_code.empty?)
+
+      return true if skip_verification_code
+
+      unless verification_code.to_s == invitation.verification_code.to_s
+        errors << {
+          verification_code: 'Sorry, your verification is not correct.'
+        }
+        return false
       end
     end
   end
