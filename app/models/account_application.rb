@@ -145,7 +145,7 @@ class AccountApplication < ApplicationRecord
 
   def tp_response
     @tp_response ||=
-      if additional?
+      if additional? || companion?
         vault_client.apply_additional_api.get(id: tp_id)
       else
         vault_client.apply_api.get(id: tp_id)
