@@ -138,6 +138,16 @@ module Mutations
       creator.process
 
       if creator.errors.present?
+        ErrorLog.create(
+          message: 'Create Companion failed',
+          data: {
+            profile: profile,
+            errors: creator.errors,
+            existing_user_id: existing_user_id,
+            identity_id: identity_id,
+            account_id: account_id
+          }
+        )
         OpenStruct.new(
           companion: nil,
           account_application: nil,
