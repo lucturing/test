@@ -78,11 +78,11 @@ module Companions
         return false
       end
 
-      if existing_user && existing_user.avatar.present?
+      if existing_user && existing_user.profile.avatar.present?
         Asset.create(
-          cdn_short_url: existing_user.avatar.cdn_short_url,
-          format: existing_user.avatar.format,
-          key: existing_user.avatar.key,
+          cdn_short_url: existing_user.profile.avatar.cdn_short_url,
+          format: existing_user.profile.avatar.format,
+          key: existing_user.profile.avatar.key,
           parent: companion
         )
       end
