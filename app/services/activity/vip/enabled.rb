@@ -19,7 +19,7 @@ module Activity
         return false unless team
 
         body =
-          "Your Zeta VIP status comes with #{Account.current_vip_apy}% APY to help you get to your goals quicker. Enjoy 😁 💰."
+          "Your Zeta VIP status comes with #{Account.current_vip_apy}% APY to help you get to your goals quicker. 💰"
 
         alert =
           Alert.create(
