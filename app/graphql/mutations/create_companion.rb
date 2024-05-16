@@ -112,7 +112,7 @@ module Mutations
         profile[:zipcode] = existing_user.profile.zipcode
         profile[:date_of_birth] = existing_user.profile.date_of_birth
       else
-        unless date_of_birth
+        unless profile[:date_of_birth]
           return(
             OpenStruct.new(
               companion: nil,
