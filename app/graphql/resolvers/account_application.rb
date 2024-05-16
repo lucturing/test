@@ -11,7 +11,7 @@ module Resolvers
       if app
         return app
       else
-        app = AccountApplication.find_by(id: id)
+        app = ::AccountApplication.find_by(id: id)
 
         if app
           if app.companion? &&
