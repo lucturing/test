@@ -8,7 +8,7 @@ module Mutations
              description: 'The account the companion is being added to'
     argument :date_of_birth,
              String,
-             required: true,
+             required: false,
              description: 'DoB in ISO8601 format (YYYY-MM-DD)'
     argument :email, String, required: true
     argument :first_name, String, required: true
@@ -110,6 +110,22 @@ module Mutations
         profile[:city] = existing_user.profile.city
         profile[:state] = existing_user.profile.state
         profile[:zipcode] = existing_user.profile.zipcode
+        profile[:date_of_birth] = existing_user.profile.date_of_birth
+      else
+        unless date_of_birth
+          return(
+            OpenStruct.new(
+              companion: nil,
+              account_application: nil,
+              errors: [
+                error_response(
+                  'date_of_birth',
+                  "Please provide the companion's date of birth."
+                )
+              ]
+            )
+          )
+        end
       end
 
       creator =
