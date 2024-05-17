@@ -97,7 +97,7 @@ module Mutations
 
         updater = Cards::Updater.new(card: card, user: card.user)
 
-        if status && status == 'terminated'
+        if admin_freeze.blank? && status && status == 'terminated'
           updater =
             Cards::Terminator.new(
               card: card,
@@ -107,11 +107,19 @@ module Mutations
               fee_override_reason: fee_override_reason
             )
           updater.process
-        elsif status
+        elsif admin_freeze.blank? && status
           updater.update_status(new_status: status)
         end
 
-        if updater.errors.present?
+        if admin_freeze.present?
+          OpenStruct.new(
+            card: card.reload,
+            errors:
+              freezer.errors.map do |e|
+                error_response(e.keys[0].to_s, e.values[0])
+              end
+          )
+        elsif updater.errors.present?
           return(
             OpenStruct.new(
               card: card.reload,
