@@ -6,6 +6,7 @@ module Types
     field :account, Types::AccountType, null: true
     field :account_id, ID, null: true
     field :activated_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :admin_frozen, Boolean, null: true
     field :bank_client, String, null: true
     field :card_product_id, ID, null: true
     field :color,

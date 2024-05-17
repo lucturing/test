@@ -1,11 +1,17 @@
 module Cards
   class AdminFreeze
-    attr_reader :card, :admin, :initial_status, :initial_freeze_status, :errors
+    attr_reader :card,
+                :admin,
+                :initial_status,
+                :initial_frozen_at,
+                :initial_freeze_status,
+                :errors
 
     def initialize(card:, admin:)
       @card = card
       @admin = admin
       @initial_freeze_status = card.admin_frozen
+      @initial_frozen_at = card.admin_frozen_at
       @initial_status = card.status
       @errors = []
     end
@@ -46,7 +52,10 @@ module Cards
       action = freeze ? 'freeze' : 'unfreeze'
       new_status = freeze ? ::Card::SUSPENDED : ::Card::ACTIVE
 
-      if card.update(admin_frozen: freeze)
+      if card.update(
+           admin_frozen: freeze,
+           admin_frozen_at: freeze ? Time.current : nil
+         )
         unless card.status == new_status
           updater.update_status(new_status: new_status)
           @errors += updater.errors if updater.errors.present?
@@ -63,10 +72,14 @@ module Cards
           source: card,
           message: "An error occurred attempting to #{action} a card",
           data: {
-            card_id: card.id
+            card_id: card.id,
+            errors: errors
           }
         )
-        card.update(admin_frozen: initial_freeze_status)
+        card.update(
+          admin_frozen: initial_freeze_status,
+          admin_frozen_at: initial_frozen_at
+        )
       else
         SystemLog.create(
           creator: admin,
