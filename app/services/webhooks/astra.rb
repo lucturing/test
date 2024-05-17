@@ -8,7 +8,7 @@ module Webhooks
 
     def process
       return false unless event
-      if event == 'card_created' || event == 'card_updated'
+      if event == 'card_updated'
         run_cards_upserter
       elsif event == 'user_intent_updated'
         run_user_intent_updater
