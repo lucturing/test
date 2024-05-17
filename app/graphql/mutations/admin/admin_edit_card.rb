@@ -59,12 +59,12 @@ module Mutations
             )
           )
         end
-
+        freezer = ::Cards::AdminFreeze.new(card: card, admin: current_admin)
         case admin_freeze
         when 'frozen'
-          # freeze the card
+          freezer.apply
         when 'unfrozen'
-          # unfreeze the card
+          freezer.defrost
         end
 
         if status && !status.in?(Card::USER_EDITABLE_STATUS_CODES)
