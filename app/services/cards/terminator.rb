@@ -66,6 +66,11 @@ module Cards
     end
 
     def process
+      if card.admin_frozen?
+        errors << { card: 'This card cannot be edited at this time.' }
+        return false
+      end
+
       unless reason.in?(Card::TERMINATION_REASONS)
         errors << { reason: 'Must be a valid termination reason.' }
         return false

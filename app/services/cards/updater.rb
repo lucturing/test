@@ -1,6 +1,6 @@
 module Cards
   class Updater
-    attr_reader :card, :user, :errors, :response, :override_fees
+    attr_reader :card, :user, :errors, :admin, :response, :override_fees
 
     def self.enqueue
       Card
@@ -23,10 +23,11 @@ module Cards
         .map { |id| Cards::LimitUpdaterJob.perform_later(id: id) }
     end
 
-    def initialize(card:, user: nil, override_fees: false)
+    def initialize(card:, user: nil, override_fees: false, admin: nil)
       @card = card
       @user = user || card.user
       @override_fees = override_fees
+      @admin = admin
       @errors = []
 
       unless card.editable_by_user?(@user)
@@ -65,6 +66,11 @@ module Cards
     end
 
     def update_status(new_status:, skip_notification: false)
+      if card.admin_frozen? && admin.blank?
+        errors << { card: 'This card cannot be edited at this time.' }
+        return false
+      end
+
       unless valid_status_transition?(new_status)
         errors << {
           status: "Cannot be changed from #{card.status} to #{new_status}"
@@ -141,6 +147,10 @@ module Cards
     end
 
     def set_pin(pin:)
+      if card.admin_frozen? && admin.blank?
+        errors << { card: 'This card cannot be edited at this time.' }
+        return false
+      end
       unless pin && pin.to_s.length == 4
         errors << { pin: 'Your pin must be 4 digits.' }
         return false

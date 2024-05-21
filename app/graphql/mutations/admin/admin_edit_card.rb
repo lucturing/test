@@ -95,7 +95,8 @@ module Mutations
           )
         end
 
-        updater = Cards::Updater.new(card: card, user: card.user)
+        updater =
+          Cards::Updater.new(card: card, user: card.user, admin: current_admin)
 
         if admin_freeze.blank? && status && status == 'terminated'
           updater =
