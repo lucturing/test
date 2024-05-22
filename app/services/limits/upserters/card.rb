@@ -20,17 +20,11 @@ module Limits
             else
               create(t, period)
             end
-
-            unless t == LimitRestriction::PHYSICAL_CARD_ATM_WITHDRAWAL_KEY
-              Fraud::AccountMccRestrictionUpdater.new(
-                account: obj.account,
-                card: obj.reload
-              ).process # updates MCCs for one specific card
-            end
           end
         end
 
-        # If the card has a monthly limit set by the user thats been cleared, ensure its set to the correct numbers.
+        # If the card has a monthly limit set by the user thats been cleared,
+        # ensure its set to the correct numbers.
         monthly =
           LimitRestriction.find_by(
             limited_object: obj,
@@ -41,6 +35,11 @@ module Limits
           editor = Cards::UserLimitEditor.new(card: obj)
           monthly.update(amount_in_cents: editor.default_monthly_limit)
         end
+
+        Fraud::AccountMccRestrictionUpdater.new(
+          account: obj.account,
+          card: obj.reload
+        ).process # updates MCCs for one specific card
       end
     end
   end

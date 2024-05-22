@@ -1,6 +1,5 @@
 module Fraud
   class AccountMccRestrictionUpdater
-    GAS_STATION_CODE = '5542'
     BALANCE_THRESHOLD = 125_00
 
     attr_reader :account, :card
@@ -30,11 +29,18 @@ module Fraud
     end
 
     def restricted_mccs
+      return @codes if @codes
+      @codes = []
+
       if account.last_available_balance < BALANCE_THRESHOLD && !account.is_vip?
-        [GAS_STATION_CODE]
-      else
-        []
+        @codes << MerchantCategoryCode.gas_status.pluck(:code)
       end
+
+      if card&.companion?
+        @codes += MerchantCategoryCode.companion_disabled.pluck(:code)
+      end
+
+      @codes.uniq!
     end
   end
 end

@@ -1,6 +1,7 @@
 module Limits
   module Syncers
     class Card
+      include ApplicationHelper
       attr_reader :card
 
       def initialize(card:)
@@ -65,11 +66,16 @@ module Limits
       end
 
       def atm_withdrawal_control
+        lr =
+          card.limit_restrictions.find_by(
+            limit_type: LimitRestriction::PHYSICAL_CARD_ATM_WITHDRAWAL_KEY,
+            period: LimitRestriction::PERIOD_DAY
+          )
         {
           type: 'withdrawal_limit',
           version: 1,
           interval: 'daily',
-          amount: '500.00',
+          amount: lr.present? ? cents_to_dollars(lr.amount_in_cents) : '500.00',
           timezone: Banks::Zeta::DB_TZ,
           rollover_time: Banks::Zeta.todays_start_of_business.strftime('%H:%M')
         }
@@ -77,11 +83,14 @@ module Limits
 
       def daily_spend_control
         lr =
-          card.limit_restrictions.find_by(period: LimitRestriction::PERIOD_DAY)
+          card.limit_restrictions.find_by(
+            limit_type: card.limit_type,
+            period: LimitRestriction::PERIOD_DAY
+          )
         {
           type: 'spend_limit',
           version: 1,
-          amount: '%.2f' % (lr.amount_in_cents / 100.0),
+          amount: cents_to_dollars(lr.amount_in_cents),
           interval: 'daily',
           timezone: Banks::Zeta::DB_TZ,
           rollover_time: Banks::Zeta.todays_start_of_business.strftime('%H:%M')
@@ -91,13 +100,14 @@ module Limits
       def monthly_spend_control
         lr =
           card.limit_restrictions.find_by(
+            limit_type: card.limit_type,
             period: LimitRestriction::PERIOD_MONTH
           )
         return nil unless lr
         {
           type: 'spend_limit',
           version: 1,
-          amount: '%.2f' % (lr.amount_in_cents / 100.0),
+          amount: cents_to_dollars(lr.amount_in_cents),
           interval: 'monthly',
           timezone: Banks::Zeta::DB_TZ,
           rollover_time: Banks::Zeta.todays_start_of_business.strftime('%H:%M')
@@ -105,7 +115,7 @@ module Limits
       end
 
       def mcc_controls
-        mccs = card.limit_restrictions.pluck(:restricted_mccs).flatten
+        mccs = card.limit_restrictions.pluck(:restricted_mccs).flatten.uniq
         return nil unless mccs.present?
         {
           type: 'merchant_restriction',

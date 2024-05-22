@@ -21,9 +21,7 @@ RSpec.describe Fraud::AccountMccRestrictionUpdater do
     )
   end
 
-  let(:gas_station_code) do
-    [Fraud::AccountMccRestrictionUpdater::GAS_STATION_CODE]
-  end
+  let(:gas_station_code) { [MerchantCategoryCode::DEFAULT_GAS_STATION_CODE] }
 
   describe '#process' do
     context 'accounts last available balance is below 50 dollars' do
