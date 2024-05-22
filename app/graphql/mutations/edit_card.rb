@@ -74,7 +74,8 @@ module Mutations
         )
       end
 
-      card = current_user.cards.find_by(id: id)
+      c = Card.find_by(id: id)
+      card = c && c.editable_by_user?(current_user) ? c : nil
 
       unless card
         return(
