@@ -109,9 +109,16 @@ module Types
     def cards(include_canceled: false)
       if @object.user_ids.include?(current_user.id)
         if include_canceled
-          @object.cards.where(user: current_user)
+          Card
+            .where(account: @object)
+            .where('user_id = ? OR companion_id IS NOT NULL', current_user.id)
+            .order(created_at: :desc)
         else
-          @object.cards.not_canceled.where(user: current_user)
+          Card
+            .where(account: @object)
+            .not_canceled
+            .where('user_id = ? OR companion_id IS NOT NULL', current_user.id)
+            .order(created_at: :desc)
         end
       else
         Card.none
