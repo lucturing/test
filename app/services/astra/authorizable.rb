@@ -20,19 +20,17 @@ module Astra
         end
 
         if user.astra_access_token_expires_at &&
-             user.astra_access_token_expires_at.before?(Time.current)
-          authorizer.authorize
-          @errors = []
-          user.reload
+             user.astra_access_token_expires_at.after?(Time.current)
+          return true
         end
 
-        if user.astra_access_token_expires_at &&
-             user.astra_access_token_expires_at.before?(Time.current)
-          @errors << { message: 'User access token has expired' }
+        authorizer.authorize
+
+        unless user.reload.astra_access_token_expires_at &&
+                 user.astra_access_token_expires_at.after?(Time.current)
+          @errors << { message: 'User access token could not be refreshed.' }
           return false
         end
-
-        return false if @errors.present?
       end
 
       def authorizer
