@@ -29,7 +29,7 @@ module Cards
       @override_fees = override_fees
       @errors = []
 
-      unless card.user_id == @user.id
+      unless card.editable_by_user?(@user)
         raise Exception.new(
                 "User ##{user.id} cannot interact with Card ##{card.id}"
               )
