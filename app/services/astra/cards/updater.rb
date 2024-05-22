@@ -20,6 +20,7 @@ module Astra
         d =
           unless card_data && card_data.keys.present?
             ensure_authorization
+            return false if errors.any?
             return false unless response&.success?
 
             response.data

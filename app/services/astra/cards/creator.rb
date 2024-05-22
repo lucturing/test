@@ -42,6 +42,8 @@ module Astra
       def process
         return false if errors.any?
         ensure_authorization
+        return false if errors.any?
+
         return false unless response.success?
         d = response.data
 

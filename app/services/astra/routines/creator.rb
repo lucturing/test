@@ -19,6 +19,7 @@ module Astra
 
       def process
         ensure_authorization
+        return false if errors.any?
         unless account_astra_id
           Astra::Accounts::Creator.new(user: user, account: transfer.account)
             .process

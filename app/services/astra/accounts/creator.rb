@@ -18,7 +18,7 @@ module Astra
         end
 
         ensure_authorization
-
+        return false if errors.any?
         if response.success? && response.data.id
           account
             .account_ownerships

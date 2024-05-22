@@ -16,6 +16,7 @@ module Astra
 
       def process
         ensure_authorization
+        return false if errors.any?
 
         if upstream_data.present?
           if update_params[:status] != routine.status
