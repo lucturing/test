@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_05_17_192153) do
+ActiveRecord::Schema[7.0].define(version: 2024_05_22_163102) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -2024,6 +2024,18 @@ ActiveRecord::Schema[7.0].define(version: 2024_05_17_192153) do
     t.index ["account_id"], name: "index_loss_records_on_account_id"
     t.index ["category", "account_id"], name: "index_loss_records_on_category_and_account_id", unique: true
     t.index ["category"], name: "index_loss_records_on_category"
+  end
+
+  create_table "merchant_category_codes", force: :cascade do |t|
+    t.string "code", null: false
+    t.string "name", null: false
+    t.boolean "physical_default_active", default: true, null: false
+    t.boolean "virtual_default_active", default: true, null: false
+    t.boolean "companion_default_active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_merchant_category_codes_on_code", unique: true
+    t.index ["companion_default_active"], name: "index_merchant_category_codes_on_companion_default_active"
   end
 
   create_table "merchants", force: :cascade do |t|
