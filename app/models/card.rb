@@ -152,6 +152,10 @@ class Card < ApplicationRecord
     user.legal_name
   end
 
+  def editable_by_user?(u)
+    user_id == u.id || (companion? && account.user_ids.include?(u.id))
+  end
+
   def pan
     raw_card_data&.fetch(:pan, nil)
   end
