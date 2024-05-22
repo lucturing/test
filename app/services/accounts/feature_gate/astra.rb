@@ -8,8 +8,7 @@ module Accounts
       end
 
       def qualified?
-        account.bank.has_feature?(:astra) &&
-          account.users.select { |u| u.team_member? }.present?
+        account.bank.has_feature?(:astra)
       end
     end
   end
