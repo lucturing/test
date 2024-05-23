@@ -45,7 +45,7 @@ module Kyc
           end
           if documentation_request.internal_note.blank?
             documentation_request.internal_note =
-              "Automatically triggered by manual review for PersonApplication #{pa.id}"
+              "Automatically triggered by manual review for PersonApplication #{person_application.id}"
           end
 
           Kyc::ManualReview::FileRequestGenerator.new(documentation_request)
