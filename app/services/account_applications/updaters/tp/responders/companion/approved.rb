@@ -37,7 +37,6 @@ module AccountApplications
               end
 
               Companions::AuthorizedUserSyncJob.perform_later(
-                account_id: account.id,
                 companion_id: companion.id
               )
 

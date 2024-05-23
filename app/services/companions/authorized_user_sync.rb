@@ -1,9 +1,10 @@
 module Companions
   class AuthorizedUserSync
-    attr_reader :account, :companion
+    attr_reader :companion
 
-    def initialize(account:, companion:)
-      @account = account
+    delegate :account, to: :companion
+
+    def initialize(companion:)
       @companion = companion
     end
 
@@ -37,7 +38,7 @@ module Companions
           .map(&:person_applications)
           .flatten
           .select do |pa|
-            pa.user_type == Companion.name && pa.user_id == user.id
+            pa.user_type == Companion.name && pa.user_id == companion.id
           end
           .last
           &.external_id
