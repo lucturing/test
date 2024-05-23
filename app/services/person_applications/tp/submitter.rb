@@ -123,6 +123,7 @@ module PersonApplications
 
       def companion_params
         {
+          tin: '123121234', # remove this at some point
           citizenship: 'US',
           date_of_birth: user.date_of_birth,
           email_address: user.email,
