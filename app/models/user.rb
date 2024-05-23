@@ -214,7 +214,10 @@ class User < ApplicationRecord
            primary_key: :identity_id,
            foreign_key: :identity_id,
            class_name: Companion.name
-  has_many :hosted_companions, as: :host_user, class_name: Companion.name
+  has_many :hosted_companions,
+           class_name: Companion.name,
+           foreign_key: :host_user_id,
+           inverse_of: :host_user
 
   after_create :log_creation
   after_create :initialize_identity
