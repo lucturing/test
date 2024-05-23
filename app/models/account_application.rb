@@ -81,6 +81,7 @@ class AccountApplication < ApplicationRecord
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
   scope :standard, -> { where(application_type: STANDARD_KEY) }
   scope :additional, -> { where(application_type: ADDITIONAL_KEY) }
+  scope :companion, -> { where(application_type: COMPANION_KEY) }
 
   scope :manual_review, -> { where(status: Treasury::Utils::MANUAL_REVIEW) }
 
