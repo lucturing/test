@@ -79,6 +79,10 @@ class Companion < ApplicationRecord
 
   after_save :sync_with_upstream, if: :needs_upstream_updated?
 
+  def legal_name
+    "#{first_name} #{last_name}"
+  end
+
   def active?
     deleted_at.nil?
   end

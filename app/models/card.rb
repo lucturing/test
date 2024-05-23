@@ -149,7 +149,7 @@ class Card < ApplicationRecord
   end
 
   def cardholder_name
-    user.legal_name
+    companion? ? companion.legal_name : user.legal_name
   end
 
   def editable_by_user?(u)
