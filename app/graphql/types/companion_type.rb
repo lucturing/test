@@ -4,7 +4,12 @@ module Types
     field :account_id, ID, null: true
     field :account, Types::AccountType, null: true
     def account
-      @object.account.user_ids.include?(current_user.id) ? @object.account : nil
+      if current_admin.present? ||
+           @object.account.user_ids.include?(current_user.id)
+        @object.account
+      else
+        nil
+      end
     end
     field :account_applications, [Types::AccountApplicationType], null: true
     field :avatar, Types::AssetType, null: true
@@ -17,7 +22,8 @@ module Types
     field :host_user_id, ID, null: true
     field :host_user, Types::UserType, null: true
     def host_user
-      if @object.account.user_ids.include?(current_user.id)
+      if current_admin.present? ||
+           @object.account.user_ids.include?(current_user.id)
         @object.host_user
       else
         nil
@@ -42,7 +48,8 @@ module Types
 
     field :cards, [Types::CardType], null: true
     def cards
-      if @object.account.user_ids.include?(current_user.id)
+      if current_admin.present? ||
+           @object.account.user_ids.include?(current_user.id)
         @object.cards.not_canceled
       else
         Card.none
