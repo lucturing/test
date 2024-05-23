@@ -200,6 +200,10 @@ class Card < ApplicationRecord
     modality == CardProduct::PHYSICAL_KEY
   end
 
+  def companion?
+    companion_id.present?
+  end
+
   def active?
     status == ACTIVE
   end
