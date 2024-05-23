@@ -37,7 +37,7 @@ module Mutations
       obj_type: nil,
       name:,
       target: 'user',
-      data: ''.to_json
+      data: '{}'.to_json
     )
       unless current_user
         return(
