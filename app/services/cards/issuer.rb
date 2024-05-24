@@ -152,7 +152,8 @@ module Cards
           template: template,
           terminate_after_first_use: template == Card.templates[:single_use],
           expiration: data.expiration,
-          name: "#{modality.capitalize} card #{existing_card_count + 1}"
+          name: "#{modality.capitalize} card #{existing_card_count + 1}",
+          companion_id: cir.companion_id
         )
       if card.persisted?
         card_issue_record.update(card_id: card.id)
