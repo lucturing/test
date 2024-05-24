@@ -13,6 +13,16 @@ module Types
     field :kyced_at, GraphQL::Types::ISO8601DateTime, null: true
     field :account_application_ids, [ID], null: true
     field :awaiting_documentation, Boolean, null: true
+
+    # Don't want to break current functionality, so not doing a union type here
     field :user, Types::AdminUserType, null: true
+    def user
+      object.user.is_a?(User) ? object.user : nil
+    end
+
+    field :companion, Types::AdminCompanionType, null: true
+    def companion
+      object.companion.is_a?(Companion) ? object.companion : nil
+    end
   end
 end
