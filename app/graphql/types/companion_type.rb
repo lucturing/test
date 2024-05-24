@@ -39,7 +39,6 @@ module Types
     field :mailing_street_address_1, String, null: true
     field :mailing_street_address_2, String, null: true
     field :mailing_zipcode, String, null: true
-    field :person_applications, [Types::PersonApplicationType], null: true
     field :phone_number, String, null: true
     field :state, String, null: true
     field :street_address_1, String, null: true

@@ -19,7 +19,7 @@ module Types
       @object.cards.not_canceled
     end
     field :card_issue_records, [Types::AdminCardIssueRecordType], null: true
-    field :hosted_companions, [Types::CompanionType], null: true
+    field :hosted_companions, [Types::AdminCompanionType], null: true
     field :completed_onboarding_at, String, null: true
     def completed_onboarding_at
       @object.completed_onboarding_at&.iso8601
