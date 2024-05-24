@@ -89,9 +89,9 @@ class Invitation < ApplicationRecord
       return 'unstarted'
     elsif full_claimed_at.present?
       return 'completed'
-    elsif claimed_user_id.present? && account_application_id.nil?
+    elsif claimer_id.present? && account_application_id.nil?
       return 'started'
-    elsif claimed_user_id.present? && account_application_id.present?
+    elsif claimer_id.present? && account_application_id.present?
       return 'delayed'
     else
       nil
