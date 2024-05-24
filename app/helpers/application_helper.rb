@@ -43,11 +43,13 @@ module ApplicationHelper
     "https://#{host}/#{path}".gsub(%r{(https?:\/\/[\w\.]+)\/\/(.+)}, '\1/\2')
   end
 
-  def cents_to_dollars(amt = 0)
-    ('%.2f' % (amt.to_i.to_f / 100))
-      .reverse
-      .gsub(/(\d{3})(?=\d)/, '\\1,')
-      .reverse
+  def cents_to_dollars(amt = 0, no_commas: false)
+    amt =
+      ('%.2f' % (amt.to_i.to_f / 100))
+        .reverse
+        .gsub(/(\d{3})(?=\d)/, '\\1,')
+        .reverse
+    no_commas ? amt.gsub(',', '') : amt
   end
 
   def cents_to_rounded_dollar_string(amt = nil)

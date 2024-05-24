@@ -75,7 +75,12 @@ module Limits
           type: 'withdrawal_limit',
           version: 1,
           interval: 'daily',
-          amount: lr.present? ? cents_to_dollars(lr.amount_in_cents) : '500.00',
+          amount:
+            if lr.present?
+              cents_to_dollars(lr.amount_in_cents, no_commas: true)
+            else
+              '500.00'
+            end,
           timezone: Banks::Zeta::DB_TZ,
           rollover_time: Banks::Zeta.todays_start_of_business.strftime('%H:%M')
         }
@@ -90,7 +95,7 @@ module Limits
         {
           type: 'spend_limit',
           version: 1,
-          amount: cents_to_dollars(lr.amount_in_cents),
+          amount: cents_to_dollars(lr.amount_in_cents, no_commas: true),
           interval: 'daily',
           timezone: Banks::Zeta::DB_TZ,
           rollover_time: Banks::Zeta.todays_start_of_business.strftime('%H:%M')
@@ -107,7 +112,7 @@ module Limits
         {
           type: 'spend_limit',
           version: 1,
-          amount: cents_to_dollars(lr.amount_in_cents),
+          amount: cents_to_dollars(lr.amount_in_cents, no_commas: true),
           interval: 'monthly',
           timezone: Banks::Zeta::DB_TZ,
           rollover_time: Banks::Zeta.todays_start_of_business.strftime('%H:%M')
