@@ -120,7 +120,8 @@ module Limits
       end
 
       def mcc_controls
-        mccs = card.limit_restrictions.pluck(:restricted_mccs).flatten.uniq
+        mccs =
+          card.limit_restrictions.pluck(:restricted_mccs).flatten.uniq.compact
         return nil unless mccs.present?
         {
           type: 'merchant_restriction',
