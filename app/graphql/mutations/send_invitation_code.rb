@@ -22,7 +22,11 @@ module Mutations
         )
       end
 
-      validator = Invitations::ClaimValidator.new(invitation: invitation)
+      validator =
+        Invitations::ClaimValidator.new(
+          invitation: invitation,
+          user: current_user
+        )
       if validator.errors.present?
         return(
           OpenStruct.new(
