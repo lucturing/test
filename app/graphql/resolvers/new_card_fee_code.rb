@@ -11,7 +11,7 @@ module Resolvers
 
     type String, null: true
 
-    def resolve(account_id:, companion_id: false)
+    def resolve(account_id:, companion_id: nil)
       return Cards::FeeCodeDeriver::ACTIVE_REPLACEMENT_CODE unless current_user
       account = current_user.accounts.open.find_by(id: account_id)
       return Cards::FeeCodeDeriver::ACTIVE_REPLACEMENT_CODE unless account
