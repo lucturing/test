@@ -37,7 +37,7 @@ module Cards
       @card_product =
         if card.companion.present?
           CardProduct.default_companion_physical(
-            bank_client: account.bank_client
+            bank_client: card.account.bank_client
           )
         elsif card.physical?
           CardProduct.default_physical(
