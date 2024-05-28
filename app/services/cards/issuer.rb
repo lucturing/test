@@ -130,12 +130,20 @@ module Cards
       return existing if existing
 
       modality = card_product&.modality || Card::DEFAULT_MODALITY
-      existing_card_count =
-        if modality == 'physical'
-          user.cards.physical.active
+
+      card_name =
+        if cir.companion.present?
+          cir.companion.legal_name
         else
-          user.cards.virtual.active
-        end.not_canceled.count
+          existing_card_count =
+            if modality == 'physical'
+              user.cards.physical.active
+            else
+              user.cards.virtual.active
+            end.not_canceled.count
+
+          "#{modality.capitalize} card #{existing_card_count + 1}"
+        end
 
       card =
         Card.create(
@@ -152,7 +160,7 @@ module Cards
           template: template,
           terminate_after_first_use: template == Card.templates[:single_use],
           expiration: data.expiration,
-          name: "#{modality.capitalize} card #{existing_card_count + 1}",
+          name: card_name,
           companion_id: cir.companion_id
         )
       if card.persisted?
