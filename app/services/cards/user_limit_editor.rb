@@ -21,7 +21,11 @@ module Cards
     end
 
     def reset(period:)
-      limit_restriction = card.limit_restrictions.find_by(period: period)
+      limit_restriction =
+        card.limit_restrictions.find_by(
+          period: period,
+          limit_type: card.limit_type
+        )
       return unless limit_restriction
 
       if limit_restriction.admin_overrider_id
@@ -78,7 +82,11 @@ module Cards
         end
       end
 
-      limit_restriction = card.limit_restrictions.find_by(period: period)
+      limit_restriction =
+        card.limit_restrictions.find_by(
+          period: period,
+          limit_type: card.limit_type
+        )
 
       if !limit_restriction && period == LimitRestriction::PERIOD_MONTH
         limit_restriction =
