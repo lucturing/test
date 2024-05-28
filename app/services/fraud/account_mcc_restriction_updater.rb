@@ -40,7 +40,8 @@ module Fraud
         @codes += MerchantCategoryCode.companion_disabled.pluck(:code)
       end
 
-      @codes.flatten.uniq!
+      @codes.flatten!.uniq!
+      @codes
     end
   end
 end
