@@ -76,6 +76,7 @@ class Companion < ApplicationRecord
   scope :active, -> { where(deleted_at: nil) }
 
   alias_attribute :legal_first_name, :first_name
+  attr_accessor :skip_upstream_update
 
   after_save :sync_with_upstream, if: :needs_upstream_updated?
 
@@ -93,6 +94,7 @@ class Companion < ApplicationRecord
 
   def needs_upstream_updated?
     return false unless external_id.present?
+    return false if skip_upstream_update
 
     saved_change_to_city? || saved_change_to_state? ||
       saved_change_to_street_address_1? || saved_change_to_street_address_2? ||

@@ -15,6 +15,31 @@ module Cards
         return false
       end
 
+      if companion.present?
+        updater =
+          Companions::HostUserUpdater.new(companion: companion, user: user)
+        updater.process(async: false)
+        if updater.errors.present?
+          @errors << {
+            companion:
+              'There was an issue updating the companion. Please contact your concierge.'
+          }
+          ErrorLog.create(
+            location: "#{self.class}#process",
+            source: user,
+            message: 'Companion address could not be updated',
+            data: {
+              account_id: account.id,
+              user_id: user.id,
+              companion_id: companion.id,
+              errors: updater.errors
+            },
+            escalation: ErrorLog::SRE_ESCALATION
+          )
+          return false
+        end
+      end
+
       @cir = recorder.issue_new_card
       unless cir
         @errors << {
@@ -28,7 +53,8 @@ module Cards
           data: {
             account_id: account.id,
             user_id: user.id,
-            card_product_id: card_product.id
+            card_product_id: card_product.id,
+            companion_id: companion&.id
           },
           escalation: ErrorLog::SRE_ESCALATION
         )
@@ -57,7 +83,8 @@ module Cards
           data: {
             account_id: account.id,
             user_id: user.id,
-            card_product_id: card_product.id
+            card_product_id: card_product.id,
+            companion_id: companion&.id
           }
         )
         Cards::IssueCardJob.perform_later(id: cir.id)

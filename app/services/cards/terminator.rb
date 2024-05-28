@@ -145,6 +145,29 @@ module Cards
     end
 
     def issue_replacement_card(override_active_check: false)
+      if card.companion.present?
+        updater =
+          Companions::HostUserUpdater.new(companion: companion, user: user)
+        updater.process(async: false)
+        if updater.errors.present?
+          @errors << {
+            companion:
+              'There was an issue updating the companion. Please contact your concierge.'
+          }
+          ErrorLog.create(
+            location: "#{self.class}#process",
+            source: user,
+            message: 'Companion address could not be updated',
+            data: {
+              original_card_id: card.id,
+              errors: updater.errors
+            },
+            escalation: ErrorLog::SRE_ESCALATION
+          )
+          return false
+        end
+      end
+
       recorder =
         Cards::IssuanceRecorder.new(
           user: card.user,
