@@ -29,12 +29,17 @@ module Cards
         FeeCodeDeriver.new(
           account: card.account,
           user: card.user,
-          override_fees: override_fees
+          override_fees: override_fees,
+          companion: card.companion
         )
 
       @fee_code = card.physical? ? fee_code_deriver.fee_code : nil
       @card_product =
-        if card.physical?
+        if card.companion.present?
+          CardProduct.default_companion_physical(
+            bank_client: account.bank_client
+          )
+        elsif card.physical?
           CardProduct.default_physical(
             bank_client: card.bank_client,
             account_type: card.account.account_type
@@ -149,7 +154,8 @@ module Cards
           skip_auto_enqueue: true,
           replaces_card_id: card.id,
           fee_code: card.physical? ? fee_code : nil,
-          fee_override_reason: fee_override_reason
+          fee_override_reason: fee_override_reason,
+          companion: card.companion
         )
       cir = recorder.issue_new_card
 
