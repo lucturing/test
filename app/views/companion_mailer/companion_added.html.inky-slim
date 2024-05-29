@@ -1,7 +1,7 @@
 container
   row
     columns
-      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/zeta_pay.png', title: 'You got paid!' }
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/disco.png', title: 'A new Companion has been added' }
       p #{@companion.first_name} was invited to your #{@account.team.name} account. You can view them from your account settings.
       p Have questions about this invite? Reach out to your Concierge in-app.
       = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "View member"}
