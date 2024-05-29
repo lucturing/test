@@ -38,7 +38,7 @@ RSpec.describe Activity::Companions::Added do
   describe '#process' do
     it 'sends an email' do
       expect(CompanionMailer).to receive(:companion_added)
-        .with(user: user, account_id: account.id, companion: companion)
+        .with(user: user, account: account, companion: companion)
         .and_return(double('mail', deliver_later: true))
       subject.process
     end
@@ -72,7 +72,7 @@ RSpec.describe Activity::Companions::Added do
 
       it 'does send an email' do
         expect(CompanionMailer).to receive(:companion_added)
-          .with(user: partner, account_id: account.id, companion: companion)
+          .with(user: partner, account: account, companion: companion)
           .and_return(double('mail', deliver_later: true))
         subject.process
       end

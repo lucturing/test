@@ -68,6 +68,32 @@ class Admin::MailController < AdminController
               account: OpenStruct.new(team: OpenStruct.new(name: 'Woozles'))
             )
         )
+      elsif params[:t] == 'companion_added'
+        CompanionMailer.companion_added(
+          user: user,
+          account: Account.new(team: Team.new(name: 'Woozles')),
+          companion:
+            Companion.new(
+              first_name: 'Raisin',
+              last_name: 'Bran',
+              host_user: User.new(first_name: 'Kevin')
+            )
+        )
+      elsif params[:t] == 'companion_card_issued'
+        CompanionMailer.card_issued(
+          user: user,
+          account: Account.new(team: Team.new(name: 'Woozles')),
+          companion:
+            Companion.new(
+              first_name: 'Raisin',
+              last_name: 'Bran',
+              mailing_street_address_1: '123 Fake St',
+              mailing_city: 'Faketown',
+              mailing_state: 'CA',
+              mailing_zipcode: '12345',
+              host_user: User.new(first_name: 'Kevin')
+            )
+        )
       elsif params[:t] == 'invited'
         InvitationMailer.invited(
           Invitation.new(

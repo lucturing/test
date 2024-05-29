@@ -20,7 +20,7 @@ module Activity
         end
         CompanionMailer.companion_added(
           user: user,
-          account_id: account.id,
+          account: account,
           companion: companion
         ).deliver_later
       end
