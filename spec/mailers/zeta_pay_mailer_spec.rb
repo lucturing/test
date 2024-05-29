@@ -36,5 +36,12 @@ RSpec.describe CompanionMailer, type: :mailer do
       BODY
       expect(paragraphs).to eq expected
     end
+
+    it 'contains a link to the account settings' do
+      expect(body).to contain_link(
+        path: "manage_account?id=#{account.id}",
+        title: 'View member'
+      )
+    end
   end
 end
