@@ -1,47 +1,40 @@
 require 'rails_helper'
 
-RSpec.describe CompanionMailer, type: :mailer do
-  let(:account) { create :account }
-  let(:user) { account.users.first }
-  let(:companion) { create :companion, host_user: user, account: account }
+RSpec.describe ZetaPayMailer, type: :mailer do
+  let(:payer) { create :user, :with_account }
+  let(:payee) { create :user, :with_account }
+  let(:account) { payee.accounts.first }
+  let(:transfer) do
+    create :transfer, account: account, notes: 'Be careful what you wish for'
+  end
+  let(:tx) { create :tran, transfer: transfer, amount_in_cents: 666 }
+  let(:mail) do
+    described_class.received(payee: payee, payer: payer, transaction: tx)
+  end
 
   let(:body) { Nokogiri.HTML(mail.body.encoded) }
   let(:paragraphs) do
     body.search('#body-content p').to_a.map(&:text).map(&:strip).join("\n")
   end
 
-  describe '#companion_added' do
-    let(:mail) do
-      described_class.companion_added(
-        user: user,
-        account_id: account.id,
-        companion: companion
-      )
-    end
-
+  describe '#received' do
     it 'renders the headers' do
       expect(mail).to have_attributes(
-        subject: 'New Companion added to your Zeta Account',
-        to: [user.email],
+        subject: "#{payer.name} paid you $6.66 via Zeta Pay",
+        to: [payee.email],
         from: ['concierge@askzeta.com']
       )
     end
 
     it 'renders the body' do
       expected = <<~BODY.chomp
-        #{companion.first_name} was invited to your #{account.team.name} account. You can view them from your account settings.
-        Have questions about this invite? Reach out to your Concierge in-app.
-        Cheers,Your Zeta Concierge
-        Please do not reply to this email with your personal information
+        #{payer.name} has sent you money using Zeta Pay, our convenient and secure payment service. Your funds have been deposited into your personal account instantly. Here are the details:
+        Date: #{Date.current.to_date.strftime('%b %-d, %Y')}Amount: $6.66Regarding: #{tx.transfer.notes}
+        If you have any questions about this payment, contact your Zeta Concierge or #{payer.name} directly.
+        Cheers,
+        The Zeta Team
       BODY
       expect(paragraphs).to eq expected
-    end
-
-    it 'contains a link to the account settings' do
-      expect(body).to contain_link(
-        path: "manage_account?id=#{account.id}",
-        title: 'View member'
-      )
     end
   end
 end
