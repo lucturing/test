@@ -33,14 +33,14 @@ module Fraud
       @codes = []
 
       if account.last_available_balance < BALANCE_THRESHOLD && !account.is_vip?
-        @codes << MerchantCategoryCode.gas_stations.pluck(:code)
+        @codes += MerchantCategoryCode.gas_stations.pluck(:code)
       end
 
       if card&.companion?
         @codes += MerchantCategoryCode.companion_disabled.pluck(:code)
       end
 
-      @codes.flatten!.uniq!
+      @codes.uniq!
       @codes
     end
   end
