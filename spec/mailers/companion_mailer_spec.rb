@@ -9,6 +9,7 @@ RSpec.describe CompanionMailer, type: :mailer do
   let(:paragraphs) do
     body.search('#body-content p').to_a.map(&:text).map(&:strip).join("\n")
   end
+  let!(:referral) { create(:referral_link, owner: user) }
 
   describe '#companion_added' do
     let(:mail) do
@@ -33,6 +34,7 @@ RSpec.describe CompanionMailer, type: :mailer do
         Have questions about this invite? Reach out to your Concierge in-app.
         Cheers,Your Zeta Concierge
         Please do not reply to this email with your personal information
+        P.S. Want to share the love and earn extra cash? Give $25 and get $25 when you refer someone. Your unique referral link is #{user.referral_share_link}. See terms and conditions here.
       BODY
       expect(paragraphs).to eq expected
     end
