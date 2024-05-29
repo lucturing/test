@@ -1,0 +1,16 @@
+container
+  row
+    columns
+      = render partial: 'mailer_shared/transactional_header', locals: { \
+        image_path: 'transactionalv2/cardv2.png', \
+        title: "Your #{@account.team.name} Companion card is en route" }
+      p
+        | #{@companion.first_name.possessive} Zeta Companion Card has been shipped 
+        | to the address below. Expect it to arrive within the next 7-14 business days.
+      p 
+        | #{@companion.mailing_street_address_1}#{@companion.mailing_street_address_2.present? ? ", #{@companion.mailing_street_address_2}" : ''}
+        br
+        | #{@companion.mailing_city}, #{@companion.mailing_state} #{@companion.mailing_zipcode}
+      p If this isn't the right address, change your mailing address using the Zeta app.
+      = render partial: 'mailer_shared/transactional_cta', locals: { url: @cta_url, text: "Message Concierge" }
+      = render partial: 'mailer_shared/concierge_signoff' 

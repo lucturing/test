@@ -61,6 +61,33 @@ RSpec.describe Activity::Cards::Tokenized do
       .to(Time)
   end
 
+  context 'with a companion card' do
+    let(:card) do
+      create(
+        :card,
+        account: account,
+        name: 'Virtual Card 7',
+        last_four: 1234,
+        companion: create(:companion, host_user: user, account: account)
+      )
+    end
+    it 'does not send an alert' do
+      expect { subject.process }.to_not(change { Alert.count })
+    end
+
+    it 'sends an email' do
+      expect(CompanionMailer).to receive(:card_added_to_wallet)
+        .with(
+          user: user,
+          card: card,
+          digital_wallet_token: digital_wallet_token
+        )
+        .and_call_original
+
+      subject.process
+    end
+  end
+
   describe '#process_async' do
     it 'calls process' do
       expect(subject).to receive(:process)

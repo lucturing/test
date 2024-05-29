@@ -1,0 +1,27 @@
+container
+  row
+    columns
+      = render partial: 'mailer_shared/transactional_header', locals: { \
+        image_path: 'transactionalv2/walletv2.png', \
+        title: 'Companion card added to a digital wallet' }
+      
+      p Your Companion Zeta card was successfully added to a digital wallet:
+      row
+        columns
+          p
+            b Wallet provider: 
+            | #{@digital_wallet_token.humanized_wallet_name}
+          p
+            b Last 4 digits of card: 
+            | #{@card.last_four}
+          p 
+            b Added on: 
+            | #{@digital_wallet_token.external_updated_at.in_time_zone(@user.timezone || 'America/New_York').strftime('%b %-d, %Y at %l:%M %p %Z')}
+      p   
+        | If you don't recognize this activity, please contact your Concierge as soon as possible so 
+        | we can suspend your card immediately to avoid any unauthorized usage.
+
+      p If you recognize this activity, no action is needed on your part. You can manage wallet access in the Zeta app as needed.
+
+      = render partial: 'mailer_shared/transactional_cta', locals: { url: @cta_url, text: "Manage card" }
+      = render partial: 'mailer_shared/concierge_signoff' 

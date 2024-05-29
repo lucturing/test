@@ -44,6 +44,16 @@ module AccountApplications
                 status: Treasury::Utils::APPROVED_STATUS,
                 final_decisioned_at: Time.current
               )
+              account.owners.each do |owner|
+                ActivityEvent.create(
+                  user: owner,
+                  event: Activity::Companions::Added::EVENT,
+                  meta: {
+                    account_id: account.id,
+                    companion_id: companion.id
+                  }
+                )
+              end
             end
           end
         end
