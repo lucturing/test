@@ -23,6 +23,13 @@ module Astra
 
         if token.blank?
           @errors << { message: GENERIC_ERROR_COPY }
+          AnalyticsEvent.create(
+            name: 'Astra user token retrieval failed',
+            data: {
+              response: token_response.data
+            },
+            user: user
+          )
           return false
         end
 
@@ -37,15 +44,30 @@ module Astra
               Time.current + REFRESH_EXPIRY_DAYS.days
           )
         else
+          AnalyticsEvent.create(
+            name: 'Astra user authorization failed',
+            data: {
+              response: user_authorization_response.data,
+              params: token_params
+            },
+            user: user
+          )
           ErrorLog.create(
             message: 'Failed authorize Astra token for user',
             source: user,
             location: "#{self.class}#process",
             data: {
-              response: user_authorization_response.data
+              response: user_authorization_response.data,
+              params: token_params
             }
           )
-          @errors << { message: GENERIC_ERROR_COPY }
+          message =
+            if d&.description&.include?('suspended')
+              'We were not able to authorize your information with Astra. If you believe this is in error, please contact your Concierge.'
+            else
+              GENERIC_ERROR_COPY
+            end
+          @errors << { message: message }
         end
       end
 
