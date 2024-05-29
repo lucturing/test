@@ -97,15 +97,31 @@ module Activity
         when :card_suspended
           "Your #{team_name} card ending in #{card.last_four} is suspended and cannot be used at #{clean_name}. Tap here for more information."
         when :usage_limit_reached
-          "Your purchase at #{clean_name} will put you over your #{cents_to_dollars_string card.utilization_calc.real_limit} daily debit card limit."
+          if card.companion?
+            "The purchase at #{clean_name} will be over the #{cents_to_dollars_string card.utilization_calc.real_limit} daily debit card limit. Tap to manage the Companion card."
+          else
+            "Your purchase at #{clean_name} will put you over your #{cents_to_dollars_string card.utilization_calc.real_limit} daily debit card limit."
+          end
         when :blocked_merchant
-          "Your card declined at #{clean_name} because your #{team_name} #{merchant&.mcc == MerchantCategoryCode::DEFAULT_GAS_STATION_CODE ? 'account balance is not sufficient for a self service pump authorization. Please prepay for gas inside the store instead.' : 'balance is too low. Tap here to make a deposit.'}"
+          if card.companion?
+            "The authorization at #{clean_name} was declined because the #{merchant&.mcc == MerchantCategoryCode::DEFAULT_GAS_STATION_CODE ? 'account balance is not sufficient for a self service pump authorization. Please prepay for gas inside the store instead.' : 'account balance is too low. Tap here to make a deposit.'}"
+          else
+            "Your card declined at #{clean_name} because your #{team_name} #{merchant&.mcc == MerchantCategoryCode::DEFAULT_GAS_STATION_CODE ? 'account balance is not sufficient for a self service pump authorization. Please prepay for gas inside the store instead.' : 'balance is too low. Tap here to make a deposit.'}"
+          end
         when :card_not_active
-          "Tap here to activate your #{team_name} card ending in #{card.last_four} to use it at #{clean_name}."
+          if card.companion?
+            "Tap here to activate the companion card, so they can use it at #{clean_name}."
+          else
+            "Tap here to activate your #{team_name} card ending in #{card.last_four} to use it at #{clean_name}."
+          end
         when :nsf
           "Your #{team_name} balance is too low for your #{clean_name} purchase with your debit card ending in #{card.last_four}. Tap here to make a deposit."
         else
-          "Your purchase at #{clean_name} was declined because the information was incorrect. Try again or tap here to message your Concierge."
+          if card.companion?
+            "The purchase at #{clean_name} was declined because the information was incorrect. Tap here to message your Concierge."
+          else
+            "Your purchase at #{clean_name} was declined because the information was incorrect. Try again or tap here to message your Concierge."
+          end
         end
       end
 

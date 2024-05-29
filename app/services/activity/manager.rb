@@ -57,6 +57,7 @@ module Activity
       check_payment_dishonored: Activity::PaySomeone::CheckIssue::Dishonored,
       check_payment_expired: Activity::PaySomeone::CheckIssue::Expired,
       companion_added: Activity::Companions::Added,
+      companion_card_issued: Activity::Companions::CardIssued,
       conflicting_card_rule: Activity::Transactions::ConflictingCardRule,
       counterparty_unlinked: Activity::Counterparties::Unlinked,
       create_first_goal_reminder: Activity::Goals::CreateFirstGoal,
