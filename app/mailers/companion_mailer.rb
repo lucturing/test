@@ -32,4 +32,20 @@ class CompanionMailer < ApplicationMailer
         "#{companion.first_name.possessive} Companion card is on the way!"
     )
   end
+
+  def card_added_to_wallet(user:, card:, digital_wallet_token:)
+    @user = user
+    @card = card
+    @digital_wallet_token = digital_wallet_token
+    @cta_url = cards_url
+
+    headers['X-MC-Tags'] = 'companion-card-added-to-wallet'
+
+    log_email(__callee__.to_s)
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Companion card has been added to a new digital wallet'
+    )
+  end
 end

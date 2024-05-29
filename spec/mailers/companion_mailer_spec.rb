@@ -90,4 +90,44 @@ RSpec.describe CompanionMailer, type: :mailer do
       expect(body).to contain_link(path: 'messages', title: 'Message Concierge')
     end
   end
+
+  describe '#card_added_to_wallet' do
+    let(:card) { create(:card, account: account, user: user, last_four: 1234) }
+
+    let(:digital_wallet_token) do
+      create(:digital_wallet_token, :apple_pay, card: card)
+    end
+    let(:mail) do
+      described_class.card_added_to_wallet(
+        user: user,
+        card: card,
+        digital_wallet_token: digital_wallet_token
+      )
+    end
+
+    it 'renders the headers' do
+      expect(mail).to have_attributes(
+        subject: 'Companion card has been added to a new digital wallet',
+        to: [user.email],
+        from: ['concierge@askzeta.com']
+      )
+    end
+
+    it 'renders the body' do
+      expected = <<~BODY.chomp
+      Your Companion Zeta card was successfully added to a digital wallet:
+      Wallet provider: Apple Pay
+      Last 4 digits of card: 1234
+      Added on: #{digital_wallet_token.external_updated_at.in_time_zone('America/New_York').strftime('%b %-d, %Y at %l:%M %p %Z')}
+      If you don't recognize this activity, please contact your Concierge as soon as possible so we can suspend your card immediately to avoid any unauthorized usage.
+      If you recognize this activity, no action is needed on your part. You can manage wallet access in the Zeta app as needed.
+      Cheers,Your Zeta Concierge
+      BODY
+      expect(paragraphs).to eq expected
+    end
+
+    it 'contains a link to the account settings' do
+      expect(body).to contain_link(path: 'cards', title: 'Manage card')
+    end
+  end
 end

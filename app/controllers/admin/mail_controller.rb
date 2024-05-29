@@ -94,6 +94,17 @@ class Admin::MailController < AdminController
               host_user: User.new(first_name: 'Kevin')
             )
         )
+      elsif params[:t] == 'companion_card_added_to_wallet'
+        CompanionMailer.card_added_to_wallet(
+          user: user,
+          card: Card.new(last_four: '1234'),
+          digital_wallet_token:
+            DigitalWalletToken.new(
+              token_requestor_name: 'Apple Pay',
+              status: 'active',
+              external_updated_at: Time.current
+            )
+        )
       elsif params[:t] == 'invited'
         InvitationMailer.invited(
           Invitation.new(
