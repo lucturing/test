@@ -68,6 +68,12 @@ class Api::PusherController < Api::BaseController
       )
     end
 
+    if channel_name.include?('private-user-events-')
+      return(
+        current_user.id.to_s == channel_name.gsub('private-user-events-', '')
+      )
+    end
+
     return false
   end
 
