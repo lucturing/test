@@ -21,7 +21,7 @@ module Companions
     def reenqueue
       AuthorizedUserSyncJob
         .set(wait_until: 20.seconds.from_now)
-        .perform_later(account_id: account.id, companion_id: companion.id)
+        .perform_later(companion_id: companion.id)
     end
 
     def process
