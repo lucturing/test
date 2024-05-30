@@ -38,29 +38,27 @@
 #
 FactoryBot.define do
   factory :companion do
-    first_name { "MyString" }
-    last_name { "MyString" }
-    phone_number { "MyString" }
-    email { "MyString" }
+    first_name { 'MyString' }
+    last_name { 'MyString' }
+    phone_number { 'MyString' }
+    email { 'MyString' }
     account_id { 1 }
     host_user_id { 1 }
-    identity_id { "MyString" }
-    date_of_birth { "2024-04-17" }
-    external_id { "MyString" }
-    ssn_token { "MyString" }
-    ssn_last_4 { "MyString" }
-    street_address_1 { "MyString" }
-    street_address_2 { "MyString" }
-    city { "MyString" }
-    state { "MyString" }
-    zipcode { "MyString" }
-    mailing_street_address_1 { "MyString" }
-    mailing_street_address_2 { "MyString" }
-    mailing_city { "MyString" }
-    mailing_state { "MyString" }
-    mailing_zipcode { "MyString" }
-    deleted_at { "2024-04-17 17:25:29" }
+    identity_id { 'MyString' }
+    date_of_birth { '2024-04-17' }
+    external_id { 'MyString' }
+    street_address_1 { 'MyString' }
+    street_address_2 { 'MyString' }
+    city { 'MyString' }
+    state { 'MyString' }
+    zipcode { 'MyString' }
+    mailing_street_address_1 { 'MyString' }
+    mailing_street_address_2 { 'MyString' }
+    mailing_city { 'MyString' }
+    mailing_state { 'MyString' }
+    mailing_zipcode { 'MyString' }
+    deleted_at { '2024-04-17 17:25:29' }
     deleter_id { 1 }
-    deleter_type { "MyString" }
+    deleter_type { 'MyString' }
   end
 end

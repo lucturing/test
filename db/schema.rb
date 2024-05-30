@@ -70,11 +70,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_05_24_142951) do
     t.datetime "updated_at", null: false
     t.string "tp_owner_id"
     t.string "role", default: "owner"
-    t.string "astra_id"
     t.integer "tx_risk_last_20"
     t.integer "tx_risk_last_10"
     t.integer "tx_risk_last_5"
     t.integer "tx_risk_last_1"
+    t.string "astra_id"
     t.index ["astra_id"], name: "index_account_ownerships_on_astra_id"
     t.index ["tp_owner_id"], name: "index_account_ownerships_on_tp_owner_id"
     t.index ["user_id", "account_id"], name: "index_account_ownerships_on_user_id_and_account_id", unique: true

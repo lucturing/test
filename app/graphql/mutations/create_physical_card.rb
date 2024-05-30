@@ -104,6 +104,18 @@ module Mutations
       issuer.process
 
       if issuer.card
+        if companion.present?
+          account.owners.each do |owner|
+            ActivityEvent.create(
+              user: owner,
+              event: Activity::Companions::CardIssued::EVENT,
+              meta: {
+                account_id: account.id,
+                companion_id: companion.id
+              }
+            )
+          end
+        end
         OpenStruct.new(card: issuer.card, errors: [])
       else
         OpenStruct.new(
