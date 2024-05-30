@@ -93,6 +93,7 @@
 #
 class Bank < ApplicationRecord
   ASTRA_FEATURE = 'astra'
+  ASTRA_DEPOSIT_FEATURE = 'astra_deposit'
   BILLPAY_ACH_FEATURE = 'billpay_ach'
   BILLPAY_AUTO_FEATURE = 'billpay_auto'
   CHECK_ISSUE_FEATURE = 'check_issue'
@@ -104,6 +105,7 @@ class Bank < ApplicationRecord
   FEATURES =
     [
       ASTRA_FEATURE,
+      ASTRA_DEPOSIT_FEATURE,
       BILLPAY_ACH_FEATURE,
       BILLPAY_AUTO_FEATURE,
       CHECK_ISSUE_FEATURE,
