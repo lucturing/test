@@ -32,16 +32,19 @@ module Transfers
             cancel!(msg: msg)
             raise Transfers::ProcessingError.new(msg)
           end
-          fee_amount =
-            InternalAdjustments::ChargeCreator.new(source: transfer)
-              .chargable_amount
-          if amount_in_cents + fee_amount > from_balance_in_cents
-            msg =
-              "#{from.nickname} balance is #{
-                cents_to_dollars_string(from_balance_in_cents)
-              }, and not enough for this transfer and its fee."
-            cancel!(msg: msg)
-            raise Transfers::ProcessingError.new(msg)
+
+          if transfer.astra_transfer_type == Transfer::ASTRA_ACH_CREDIT_CODE
+            fee_amount =
+              InternalAdjustments::ChargeCreator.new(source: transfer)
+                .chargable_amount
+            if amount_in_cents + fee_amount > from_balance_in_cents
+              msg =
+                "#{from.nickname} balance is #{
+                  cents_to_dollars_string(from_balance_in_cents)
+                }, and not enough for this transfer and its fee."
+              cancel!(msg: msg)
+              raise Transfers::ProcessingError.new(msg)
+            end
           end
         end
 

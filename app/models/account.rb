@@ -952,4 +952,8 @@ class Account < ApplicationRecord
   def astra_id_for(user:)
     account_ownerships.find_by(user_id: user.id).astra_id
   end
+
+  def astra_debit_card_id_for(user:)
+    # get the first active virtual debit card for the user
+  end
 end

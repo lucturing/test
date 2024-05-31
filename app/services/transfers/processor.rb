@@ -85,7 +85,12 @@ module Transfers
         elsif transfer.wire?
           Transfers::Handlers::Wire
         elsif transfer.astra?
-          Transfers::Handlers::Astra
+          if transfer.astra_transfer_type ==
+               Transfer::ASTRA_CARD_TO_CARD_DEPOSIT_CODE
+            Transfers::Handlers::AstraCardToCard
+          else
+            Transfers::Handlers::Astra
+          end
         elsif [from.class, to.class].include?(Counterparty)
           Transfers::Handlers::Ach
         else

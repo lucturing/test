@@ -108,6 +108,14 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
               }
             )
         ),
+      astra_routines_api:
+        instance_double(
+          'Vault::Interfaces::Astra::Routines',
+          create_account_to_card:
+            build(:api_response, body: astra_routine_response_body),
+          create_card_to_card:
+            build(:api_response, body: astra_routine_response_body)
+        ),
       card_api:
         instance_double(
           'Vault::Interfaces::Treasury::Card',
@@ -192,6 +200,25 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
       'street_line_1': '123 3rd St',
       'street_line_2': nil,
       'zip_code': '10010'
+    }
+  end
+
+  let(:astra_routine_response_body) do
+    {
+      'active': true,
+      'amount': 100_00,
+      'created': Time.current.iso8601,
+      'id': SecureRandom.uuid,
+      'type': 'ach_credit',
+      'blocked': false,
+      'debit_fee_percent': 0.00,
+      'destination_id': SecureRandom.uuid,
+      'destination_user_id': SecureRandom.uuid,
+      'name': 'Transfer #123',
+      'payment_route': 'zeta',
+      'source_id': SecureRandom.uuid,
+      'start_date': Time.current.iso8601,
+      'status': 'approved'
     }
   end
 

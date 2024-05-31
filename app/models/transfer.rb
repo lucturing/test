@@ -142,6 +142,10 @@ class Transfer < ApplicationRecord
   HIGH_RISK_RANGE_LIMIT_CODE = 'high_risk_too_frequent'
   ACCOUNT_CLOSED_CODE = 'account_closed'
 
+  ASTRA_ACH_DEBIT_CODE = 'ach_debit'
+  ASTRA_ACH_CREDIT_CODE = 'ach_credit'
+  ASTRA_CARD_TO_CARD_DEPOSIT_CODE = 'card_to_card_deposit'
+
   attr_accessor :skip_notifications
 
   belongs_to :recurring_transfer, optional: true
@@ -682,15 +686,23 @@ class Transfer < ApplicationRecord
   end
 
   def astra_transfer_type
-    from_type == Counterparty.name ? 'ach_debit' : 'ach_credit'
+    if from_type == Counterparty.name
+      ASTRA_CARD_TO_CARD_DEPOSIT_CODE
+    elsif to_type == Counterparty.name
+      ASTRA_ACH_CREDIT_CODE
+    end
   end
 
   def astra_addenda
     # must be unique per routine
-    if astra_transfer_type == 'ach_debit'
-      "ACH Debit #{idempotency_key || id}"
-    else
+    case astra_transfer_type
+    # not currently used:
+    # when 'ach_debit'
+    #   "ACH Debit #{idempotency_key || id}"
+    when ASTRA_ACH_CREDIT_CODE
       "ACH Credit #{idempotency_key || id}"
+    when ASTRA_CARD_TO_CARD_DEPOSIT_CODE
+      "Card to Card Deposit #{idempotency_key || id}"
     end
   end
 
