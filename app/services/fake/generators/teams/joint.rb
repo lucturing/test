@@ -16,14 +16,14 @@ module Fake
                     :not_team_member
 
         def initialize(
-          name: "#{Faker::Games::Minecraft.block} #{Faker::Games::Minecraft.mob.pluralize}",
+          name: nil,
           bank_client: Vault::Client::TP_FBO_KEY,
           include_individual_accounts: false,
           status_to_force: nil,
           not_team_member: false
         )
           @bank_client = bank_client
-          @name = name
+          @name = name || random_team_name
           @include_individual_accounts = include_individual_accounts
           @status_to_force = status_to_force
           @not_team_member = not_team_member

@@ -8,6 +8,24 @@ module Fake
           not_team_member ? 'test.com' : 'askzeta.com'
         end
 
+        def random_team_name
+          n =
+            [
+              Faker::Games::Minecraft.block,
+              Faker::Games::Minecraft.mob,
+              Faker::Games::DnD.monster
+            ].sample(1).first.pluralize
+          while n.length > 20
+            n =
+              [
+                Faker::Games::Minecraft.block,
+                Faker::Games::Minecraft.mob,
+                Faker::Games::DnD.monster
+              ].sample(1).first.pluralize
+          end
+          n
+        end
+
         def next_email
           base = "#{email_prefix}+#{Date.today.strftime('%m%d%y')}"
           seq = base
