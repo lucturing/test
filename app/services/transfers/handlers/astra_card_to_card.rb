@@ -15,10 +15,16 @@ module Transfers
 
       def process
         @obj = transfer
+        validate_zeta_card
         validate_counterparty
         validate_counterparty_blacklist
         validate_amount_and_limit
 
+        if errors.present?
+          raise Transfers::ProcessingError.new(
+                  errors.flat_map(&:values).to_sentence
+                )
+        end
         transfer.update(status: 'submitting')
         astra_response.success? ? handle_astra_success : handle_astra_error
         transfer.reload
@@ -30,6 +36,17 @@ module Transfers
 
       private
 
+      def validate_zeta_card
+        card = account.astra_debit_card_for(user: transfer.creator)
+        if card.blank?
+          msg = 'A virtual card is required to deposit instantly'
+          @errors << { card: msg }
+          cancel!(msg: msg)
+        end
+        # TODO: ENG-6898 check if registered in Astra; if not, attempt now
+        # If internal counterparty registration fails, cancel the transfer
+      end
+
       def counterparty
         @counterparty ||=
           if transfer.from.is_a?(Counterparty) && transfer.from.astra?
@@ -37,9 +54,21 @@ module Transfers
           elsif transfer.to.is_a?(Counterparty) && transfer.to.astra?
             transfer.to
           else
-            raise Transfers::ProcessingError.new(
-                    'No Astra counterparty involved in Astra transfer'
-                  )
+            ErrorLog.create(
+              location: "#{self.class.name}#counterparty",
+              message: 'No Astra counterparty found for Astra transfer',
+              data: {
+                to_type: transfer.to_type,
+                to_id: transfer.to_id,
+                from_type: transfer.from_type,
+                from_id: transfer.from_id
+              },
+              source: transfer
+            )
+            @errors << {
+              counterparty:
+                'Cannot process an instant transfer without a valid linked card.'
+            }
           end
       end
 
@@ -47,6 +76,8 @@ module Transfers
         return @astra_response if @astra_response
         astra_creator.process
         if astra_creator.errors.present?
+          @errors = errors.concat(astra_creator.errors).uniq { |e| e[:message] }
+
           return(
             OpenStruct.new(
               'success?' => false,
@@ -90,11 +121,18 @@ module Transfers
       def handle_astra_error
         return false if astra_response.success?
 
+        ErrorLog.create(
+          location: "#{self.class.name}#handle_astra_error",
+          message: 'AstraRoutine could not be created',
+          data: astra_response.data.to_h,
+          source: transfer
+        )
+
         @canceler =
           Transfers::Canceler.new(
             transfer: transfer,
             by_user: false,
-            reason: 'Failed to transfer with Astra'
+            reason: 'Failed to process instant deposit'
           )
         canceler.process
         if transfer.reload.status != 'canceled'
@@ -103,6 +141,9 @@ module Transfers
             { transfer_id: transfer.id }
           )
         end
+        raise Transfers::ProcessingError.new(
+                'Failed to process instant deposit'
+              )
       end
     end
   end

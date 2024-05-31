@@ -33,8 +33,9 @@ module Astra
           return false
         end
 
+        data = user_authorization_response.data
+
         if user_authorization_response.success?
-          data = user_authorization_response.data
           user.update(
             astra_access_token: data.access_token,
             astra_refresh_token: data.refresh_token,
@@ -62,7 +63,7 @@ module Astra
             }
           )
           message =
-            if d&.description&.include?('suspended')
+            if data&.description&.include?('suspended')
               'We were not able to authorize your information with Astra. If you believe this is in error, please contact your Concierge.'
             else
               GENERIC_ERROR_COPY

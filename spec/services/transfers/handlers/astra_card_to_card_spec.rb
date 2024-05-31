@@ -10,7 +10,12 @@ RSpec.describe Transfers::Handlers::AstraCardToCard, :include_vault_client do
       last_available_balance: 1_000_00
     )
   end
-  let_it_be(:user) { account.users.first }
+  let_it_be(:user) do
+    account
+      .users
+      .first
+      .tap { |u| u.profile.update(date_of_birth: 18.years.ago) }
+  end
   let_it_be(:partner) { account.users.second }
 
   let_it_be(:cp, reload: true) do
@@ -54,6 +59,11 @@ RSpec.describe Transfers::Handlers::AstraCardToCard, :include_vault_client do
 
   describe '#process' do
     context 'with a valid transfer and an account already set up to transfer with Astra' do
+      let!(:card) do
+        # TODO: ENG-6898 Needs an astra counterparty
+        create :card, :virtual, :activated, user: user, account: account
+      end
+
       before do
         user.update(
           astra_id: 'an_astra_user_id',
@@ -99,6 +109,102 @@ RSpec.describe Transfers::Handlers::AstraCardToCard, :include_vault_client do
         #   transfer: xfer
         # ).and_return ht
         # subject.process
+      end
+    end
+
+    context 'without an active virtual debit card for this account + transfer creator' do
+      before do
+        user.update(
+          astra_id: 'an_astra_user_id',
+          astra_access_token: 'an_astra_access_token',
+          astra_access_token_expires_at: 1.day.from_now
+        )
+        account
+          .account_ownerships
+          .find_by(user: user)
+          .update(astra_id: 'an_astra_account_id')
+      end
+
+      it 'cancels the transfer and raises an error' do
+        expect { subject.process }.to raise_error(
+          Transfers::ProcessingError,
+          'A virtual card is required to deposit instantly'
+        )
+        expect(xfer.reload).to have_attributes(
+          status: 'canceled',
+          error_message: 'A virtual card is required to deposit instantly'
+        )
+      end
+    end
+
+    context 'when the user cannot be authorized with Astra' do
+      let!(:card) do
+        # TODO: ENG-6898 Needs an astra counterparty
+        create :card, :virtual, :activated, user: user, account: account
+      end
+      before do
+        user.update(
+          astra_id: 'an_astra_user_id',
+          astra_access_token: 'an_astra_access_token',
+          astra_access_token_expires_at: 3.days.ago
+        )
+        account
+          .account_ownerships
+          .find_by(user: user)
+          .update(astra_id: 'an_astra_account_id')
+
+        allow(vault_client.astra_identity_api).to receive(:authorize)
+          .and_return(
+          build :api_response,
+                status: 500,
+                body: {
+                  error: 'Internal Server Error'
+                }
+        )
+      end
+
+      it 'cancels the transfer and raises an error' do
+        expect { subject.process }.to raise_error(
+          Transfers::ProcessingError,
+          'Failed to process instant deposit'
+        )
+        expect(xfer.reload).to have_attributes(
+          status: 'canceled',
+          error_message: 'Failed to process instant deposit'
+        )
+      end
+    end
+
+    context 'when the user is not enrolled in Astra and cant be currently' do
+      let!(:card) do
+        # TODO: ENG-6898 Needs an astra counterparty
+        create :card, :virtual, :activated, user: user, account: account
+      end
+
+      before do
+        allow(vault_client.astra_user_intent_api).to receive(:create)
+          .and_return(
+          build :api_response,
+                status: 500,
+                body: {
+                  error: 'Internal Server Error'
+                }
+        )
+      end
+
+      it 'cancels the transfer and populates errors', :aggregate_failures do
+        expect { subject.process }.to raise_error(
+          Transfers::ProcessingError,
+          'Failed to process instant deposit'
+        )
+
+        expect(subject.errors).to eq(
+          [{ message: 'User has not authorized with Astra' }]
+        )
+        expect(xfer.reload).to have_attributes(
+          status: 'canceled',
+          error_message: 'Failed to process instant deposit'
+        )
       end
     end
   end

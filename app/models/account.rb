@@ -954,6 +954,17 @@ class Account < ApplicationRecord
   end
 
   def astra_debit_card_id_for(user:)
-    # get the first active virtual debit card for the user
+    'placeholder-id'
+    # TODO: ENG-6898 (internal card-linked astra counterparty)
+    # astra_debit_card_for(user:).internal_counterparty.astra_id
+  end
+
+  def astra_debit_card_for(user:)
+    eligible_cards =
+      user.cards.where(account: self).active.virtual.order(:created_at)
+
+    # TODO: ENG-6898 (internal card-linked astra counterparty)
+    # eligible_cards.with_astra_counterparty.first || eligible_cards.first
+    eligible_cards.first
   end
 end
