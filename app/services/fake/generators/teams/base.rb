@@ -120,12 +120,15 @@ module Fake
               state: 'CA',
               zipcode: '90210'
             )
-
+          phone_number = Faker::PhoneNumber.cell_phone_in_e164.last(10)
+          while phone_number.first == '1'
+            phone_number = Faker::PhoneNumber.cell_phone_in_e164.last(10)
+          end
           OpenStruct.new(
             email: next_email,
             first_name: first_name,
             last_name: last_name,
-            phone_number: Faker::PhoneNumber.cell_phone_in_e164.last(10),
+            phone_number: phone_number,
             street_address_1: address.street_address_1,
             street_address_2: address.street_address_2,
             city: address.city,
