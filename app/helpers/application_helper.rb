@@ -77,4 +77,9 @@ module ApplicationHelper
   def dollars_to_cents_int(amt)
     (BigDecimal(amt) * 100).to_i
   end
+
+  def convert_apr_to_apy(rate)
+    return 0 unless rate
+    ((1 + (rate / 12))**12 - 1).floor(4)
+  end
 end
