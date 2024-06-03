@@ -39,7 +39,7 @@ module Transfers
               )
       end
 
-      if from.is_a?(Counterparty) && from.context != 'transfer'
+      if from.is_a?(Counterparty) && from.paysomeone?
         transfer.cancel!(error_message: 'invalid from context', by_user: false)
         notify_user_of_cancellation
         @errors << { 'from_type' => 'invalid context' }

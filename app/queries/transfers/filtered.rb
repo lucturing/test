@@ -39,7 +39,7 @@ module Transfers
           non_automation_transfers.where(
             creator_id: user_ids,
             account: account,
-            status: %w[pending],
+            status: %w[hold pending],
             transaction_appeared_at: nil,
             provider: Transfer::ASTRA_KEY
           )
@@ -79,6 +79,15 @@ module Transfers
               provider: Transfer::ASTRA_KEY
             )
             .where.not(transaction_appeared_at: nil)
+        )
+        .or(
+          # include errored-out astra transfers
+          non_automation_transfers.where(
+            creator_id: user_ids,
+            account: account,
+            provider: Transfer::ASTRA_KEY,
+            status: Transfer::FAILED_STATUSES
+          )
         )
     end
 
