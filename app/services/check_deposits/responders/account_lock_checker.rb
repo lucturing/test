@@ -21,7 +21,7 @@ module CheckDeposits
             lock_type: Accounts::Locker::HARD_KEY,
             reason: reason
           )
-          .lock(lock_causing_object: check_deposit)
+          .lock(lock_causing_object: check_deposit, system_locked: true)
 
         SystemLog.create(
           context: 'warn',

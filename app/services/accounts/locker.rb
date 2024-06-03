@@ -10,7 +10,7 @@ module Accounts
       @reason = reason
     end
 
-    def lock(lock_causing_object: nil, no_notify: false)
+    def lock(lock_causing_object: nil, no_notify: false, system_locked: false)
       return false if lock_type == account.lock_type || account.closed?
 
       account.update(
@@ -53,6 +53,17 @@ module Accounts
           lock_causing_object_type: lock_causing_object&.class&.to_s
         }
       )
+
+      if system_locked
+        Canary::Escalations::Cx.notify(
+          summary: 'Account has been locked by Zeta',
+          data: {
+            account_id: account.id,
+            lock_causing_object_id: lock_causing_object&.id,
+            lock_causing_object_type: lock_causing_object&.class&.to_s
+          }
+        )
+      end
     end
 
     def unlock(no_notify: false)
