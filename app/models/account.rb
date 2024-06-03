@@ -99,6 +99,7 @@
 #
 
 class Account < ApplicationRecord
+  include ApplicationHelper
   include Migratable
   include FraudLimitable
   include ProductTestable
@@ -447,15 +448,21 @@ class Account < ApplicationRecord
   end
 
   def current_interest_rate
-    current_month_snapshot&.interest_rate || default_interest_rate
+    convert_apr_to_apy(
+      current_month_snapshot&.interest_rate || default_interest_rate
+    )
   end
 
   def next_month_interest_rate
-    next_month_snapshot&.interest_rate || default_interest_rate
+    convert_apr_to_apy(
+      next_month_snapshot&.interest_rate || default_interest_rate
+    )
   end
 
   def last_month_interest_rate
-    last_month_snapshot&.interest_rate || default_interest_rate
+    convert_apr_to_apy(
+      last_month_snapshot&.interest_rate || default_interest_rate
+    )
   end
 
   # interest rate as a percentage, should still be a float/decimal
