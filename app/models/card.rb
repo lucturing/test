@@ -30,6 +30,7 @@
 #  account_id                :integer          not null
 #  card_product_id           :integer
 #  companion_id              :integer
+#  internal_counterparty_id  :bigint
 #  tp_id                     :string           not null
 #  user_id                   :integer          not null
 #
@@ -130,6 +131,15 @@ class Card < ApplicationRecord
   scope :physical, -> { where(modality: CardProduct::PHYSICAL_KEY) }
 
   scope :issued_in_last_week, -> { where(created_at: 1.week.ago..Time.current) }
+
+  scope :with_astra_counterparty,
+        -> {
+          joins(:internal_counterparty).where(
+            counterparties: {
+              astra_status: Astra::Utils::ACTIVE_CARD_STATUS
+            }
+          )
+        }
 
   after_commit :instrument_update
   after_create :activate, if: :virtual?

@@ -30,7 +30,7 @@
 #  account_id                :integer          not null
 #  card_product_id           :integer
 #  companion_id              :integer
-#  internal_counterparty_id  :string
+#  internal_counterparty_id  :bigint
 #  tp_id                     :string           not null
 #  user_id                   :integer          not null
 #

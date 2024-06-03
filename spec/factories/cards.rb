@@ -30,7 +30,7 @@
 #  account_id                :integer          not null
 #  card_product_id           :integer
 #  companion_id              :integer
-#  internal_counterparty_id  :string
+#  internal_counterparty_id  :bigint
 #  tp_id                     :string           not null
 #  user_id                   :integer          not null
 #
@@ -85,6 +85,10 @@ FactoryBot.define do
           c.limit_restrictions.update_all(amount_in_cents: e.daily_limit)
         end
       end
+    end
+
+    trait :with_astra_counterparty do
+      internal_counterparty { create(:counterparty, :astra) }
     end
 
     trait :activated do

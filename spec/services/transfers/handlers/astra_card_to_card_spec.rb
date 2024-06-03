@@ -72,7 +72,12 @@ RSpec.describe Transfers::Handlers::AstraCardToCard,
     context 'with a valid transfer and an account already set up to transfer with Astra' do
       let!(:card) do
         # TODO: ENG-6898 Needs an astra counterparty
-        create :card, :virtual, :activated, user: user, account: account
+        create :card,
+               :virtual,
+               :activated,
+               :with_astra_counterparty,
+               user: user,
+               account: account
       end
 
       before do
