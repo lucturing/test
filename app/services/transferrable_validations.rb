@@ -103,7 +103,7 @@ module TransferrableValidations
     return unless requires_high_risk_limitations?
 
     # stop microdeposit counterparty ach_pulls
-    if from.plaid_institution_id.nil?
+    if from.plaid_institution_id.nil? && from.astra_id.nil?
       @errors << {
         field: 'amount_in_cents',
         error:
