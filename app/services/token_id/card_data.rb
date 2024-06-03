@@ -13,23 +13,16 @@ module TokenId
 
     def tokenize
       body = OpenStruct.new(JSON.parse(response.body))
-      if body.error_code == DATA_ERROR
-        raise ApiFailure, 'Invalid data'
-      else
-        raise ValidationFailure, { status: response.status, body: body }
-      end
+      raise ApiFailure, 'Invalid data' if body.error_code == DATA_ERROR
 
-      body
-        .data
-        .tokens
-        .each do |token|
-          case token['type']
-          when 'card-number'
-            @tokenized_pan = token['id']
-          when 'card-cvv'
-            @tokenized_cvv = token['id']
-          end
+      body.tokens.each do |token|
+        case token['type']
+        when 'card-number'
+          @tokenized_pan = token['id']
+        when 'card-cvv'
+          @tokenized_cvv = token['id']
         end
+      end
     rescue JSON::ParserError,
            Faraday::ConnectionFailed,
            Faraday::TimeoutError => e
@@ -43,11 +36,14 @@ module TokenId
     def response
       @response ||=
         api.post(
-          '/tokens',
-          [
-            { type: 'card-number', data: pan },
-            { type: 'card-cvv', data: cvv }
-          ].reject { |obj| obj[:data].blank? }.to_json
+          '/tokens/batch',
+          {
+            tokens:
+              [
+                { type: 'card-number', data: pan },
+                { type: 'card-cvv', data: cvv }
+              ].reject { |obj| obj[:data].blank? }
+          }.to_json
         )
     end
   end
