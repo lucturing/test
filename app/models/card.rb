@@ -90,6 +90,7 @@ class Card < ApplicationRecord
   belongs_to :account
   belongs_to :user
   belongs_to :card_product, optional: true
+  belongs_to :internal_counterparty, class_name: 'Counterparty', optional: true
   has_many :card_events
   has_many :traces, as: :source
   has_many :limit_restrictions, as: :limited_object
@@ -332,5 +333,9 @@ class Card < ApplicationRecord
 
   def update_rules
     rules.map(&:archive) if status == TERMINATED
+  end
+
+  def registered_in_astra?
+    internal_counterparty&.astra_status == Astra::Utils::ACTIVE_CARD_STATUS
   end
 end

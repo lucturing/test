@@ -1,6 +1,8 @@
 require 'rails_helper'
 
-RSpec.describe Transfers::Handlers::AstraCardToCard, :include_vault_client do
+RSpec.describe Transfers::Handlers::AstraCardToCard,
+               :include_vault_client,
+               :mock_token_id do
   let_it_be(:account) do
     create(
       :account,
@@ -14,7 +16,16 @@ RSpec.describe Transfers::Handlers::AstraCardToCard, :include_vault_client do
     account
       .users
       .first
-      .tap { |u| u.profile.update(date_of_birth: 18.years.ago) }
+      .tap do |u|
+        u.profile.update(
+          date_of_birth: 18.years.ago,
+          street_address_1: '123 Main St',
+          street_address_2: 'Apt 1',
+          city: 'Anytown',
+          state: 'NY',
+          zipcode: '12345'
+        )
+      end
   end
   let_it_be(:partner) { account.users.second }
 
@@ -166,18 +177,17 @@ RSpec.describe Transfers::Handlers::AstraCardToCard, :include_vault_client do
       it 'cancels the transfer and raises an error' do
         expect { subject.process }.to raise_error(
           Transfers::ProcessingError,
-          'Failed to process instant deposit'
+          'Failed to register card for instant deposit'
         )
         expect(xfer.reload).to have_attributes(
           status: 'canceled',
-          error_message: 'Failed to process instant deposit'
+          error_message: 'Failed to register card for instant deposit'
         )
       end
     end
 
     context 'when the user is not enrolled in Astra and cant be currently' do
       let!(:card) do
-        # TODO: ENG-6898 Needs an astra counterparty
         create :card, :virtual, :activated, user: user, account: account
       end
 
@@ -195,7 +205,7 @@ RSpec.describe Transfers::Handlers::AstraCardToCard, :include_vault_client do
       it 'cancels the transfer and populates errors', :aggregate_failures do
         expect { subject.process }.to raise_error(
           Transfers::ProcessingError,
-          'Failed to process instant deposit'
+          'Failed to register card for instant deposit'
         )
 
         expect(subject.errors).to eq(
@@ -203,7 +213,7 @@ RSpec.describe Transfers::Handlers::AstraCardToCard, :include_vault_client do
         )
         expect(xfer.reload).to have_attributes(
           status: 'canceled',
-          error_message: 'Failed to process instant deposit'
+          error_message: 'Failed to register card for instant deposit'
         )
       end
     end

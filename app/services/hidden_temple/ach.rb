@@ -14,7 +14,8 @@ module HiddenTemple
     def params
       if transfer.astra?
         return(
-          Transfers::Handlers::Astra.new(transfer: transfer).tp_create_params
+          Transfers::Handlers::AstraAccountToCard.new(transfer: transfer)
+            .tp_create_params
         )
       end
 

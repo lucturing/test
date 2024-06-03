@@ -4,10 +4,16 @@ module Astra
       include Astra::Vaultable
       include Astra::Authorizable
 
-      attr_reader :user, :card_data, :counterparty, :errors, :response
+      attr_reader :user,
+                  :internal,
+                  :card_data,
+                  :counterparty,
+                  :errors,
+                  :response
 
-      def initialize(user:, **args)
+      def initialize(user:, internal: false, **args)
         @user = user
+        @internal = internal
         @card_data =
           OpenStruct.new(
             card_number: args[:tokenized_card_number],
@@ -58,7 +64,7 @@ module Astra
           Counterparties::ManualCreator.new(
             user: user,
             params: {
-              context: 'astra',
+              context: internal ? 'internal' : 'astra',
               payment_method: 'card',
               astra_id: d.id,
               tokenized_card_number: card_data.card_number,

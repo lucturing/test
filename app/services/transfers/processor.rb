@@ -89,7 +89,7 @@ module Transfers
                Transfer::ASTRA_CARD_TO_CARD_DEPOSIT_CODE
             Transfers::Handlers::AstraCardToCard
           else
-            Transfers::Handlers::Astra
+            Transfers::Handlers::AstraAccountToCard
           end
         elsif [from.class, to.class].include?(Counterparty)
           Transfers::Handlers::Ach

@@ -42,9 +42,19 @@ module Transfers
           msg = 'A virtual card is required to deposit instantly'
           @errors << { card: msg }
           cancel!(msg: msg)
+          return false
         end
-        # TODO: ENG-6898 check if registered in Astra; if not, attempt now
-        # If internal counterparty registration fails, cancel the transfer
+        unless card.registered_in_astra?
+          registrar = ::Cards::RegisterInAstra.new(card: card)
+          registrar.process
+          if registrar.errors.present?
+            @errors += registrar.errors
+            cancel!(msg: 'Failed to register card for instant deposit')
+            raise Transfers::ProcessingError.new(
+                    'Failed to register card for instant deposit'
+                  )
+          end
+        end
       end
 
       def counterparty

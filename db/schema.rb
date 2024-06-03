@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_05_29_214638) do
+ActiveRecord::Schema[7.0].define(version: 2024_05_31_185624) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -975,6 +975,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_05_29_214638) do
     t.boolean "terminate_after_first_use", default: false, null: false
     t.integer "position"
     t.integer "companion_id"
+    t.string "internal_counterparty_id"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"
