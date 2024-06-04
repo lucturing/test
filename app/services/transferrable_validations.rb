@@ -243,7 +243,8 @@ module TransferrableValidations
             }, and not enough for this transfer and its fee."
         }
       end
-    elsif try(:process_now)
+      # Do not balance check for astra deposits. The counterparty is a debit card
+    elsif try(:process_now) && !@obj.from.astra?
       if amount_in_cents > from_balance_in_cents
         @errors << {
           field: 'amount_in_cents',
