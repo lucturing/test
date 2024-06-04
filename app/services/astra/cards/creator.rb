@@ -24,7 +24,7 @@ module Astra
         @card_data =
           OpenStruct.new(
             card_number:
-              if is_preprod
+              if IS_PREPROD
                 # Replace the first 6 digits of the card number
                 # with the sandbox Mastercard BIN Astra provides
                 # https://docs.astra.finance/docs/testing-in-the-sandbox-environment#issuing-test-debit-cards
