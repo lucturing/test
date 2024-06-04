@@ -18,17 +18,6 @@ module Cards
         }
       end
       card.reload
-    rescue TokenId::CardData::TokenIdError => e
-      ErrorLog.create(
-        location: "#{self.class.name}#tokenized_card_data",
-        message: 'Failed to tokenize card data for Astra registration',
-        data: {
-          card_id: card.id,
-          user_id: user.id,
-          error: e.message
-        }
-      )
-      @errors << { message: 'Unable to register account for instant transfers' }
     end
 
     private
@@ -46,8 +35,8 @@ module Cards
         Astra::Cards::Creator.new(
           user: user,
           internal: true,
-          tokenized_card_number: tokenized_card_data.tokenized_pan,
-          tokenized_card_security_code: tokenized_card_data.tokenized_cvv,
+          card_number: card.pan,
+          card_security_code: card.cvv,
           expiration_date: card.expiry_date,
           first_name: user.first_name,
           last_name: user.last_name,
@@ -58,11 +47,6 @@ module Cards
           zip_code: profile.zipcode,
           added_by_user: false
         )
-    end
-
-    def tokenized_card_data
-      @tokenized_card_data ||=
-        TokenId::CardData.tokenize(pan: card.pan, cvv: card.cvv)
     end
   end
 end

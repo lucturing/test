@@ -5,16 +5,6 @@ RSpec.describe Cards::RegisterInAstra, :include_vault_client do
   let(:account) { create(:account, owners: [user]) }
   let(:subject) { described_class.new(card: card) }
 
-  before do
-    allow(TokenId::CardData).to receive(:tokenize).and_return(
-      instance_double(
-        TokenId::CardData,
-        tokenized_pan: 'tkn_pan_123',
-        tokenized_cvv: 'tokn_cvv_456'
-      )
-    )
-  end
-
   context 'with an active card' do
     let!(:card) do
       create(
@@ -43,9 +33,7 @@ RSpec.describe Cards::RegisterInAstra, :include_vault_client do
             astra_id: a_valid_uuid,
             name: 'Visa 7890',
             account_type: 'debit',
-            mask: '7890',
-            tokenized_card_number: 'tkn_pan_123',
-            tokenized_card_security_code: 'tokn_cvv_456'
+            mask: '7890'
           )
         end
       end
@@ -68,9 +56,7 @@ RSpec.describe Cards::RegisterInAstra, :include_vault_client do
           creator: user,
           context: 'internal',
           name: 'Visa 7890',
-          mask: '7890',
-          tokenized_card_number: 'tkn_pan_123',
-          tokenized_card_security_code: 'tokn_cvv_456'
+          mask: '7890'
         ).tap { |cp| card.update!(internal_counterparty: cp) }
       end
 
@@ -87,22 +73,6 @@ RSpec.describe Cards::RegisterInAstra, :include_vault_client do
             [{ internal_counterparty: 'Internal counterparty has no Astra ID' }]
           )
         end
-      end
-    end
-
-    context 'error tokenizing card data' do
-      before do
-        allow(TokenId::CardData).to receive(:tokenize).and_raise(
-          TokenId::CardData::TokenIdError,
-          'Failed to tokenize'
-        )
-      end
-
-      it 'does not create the internal counterparty' do
-        expect { subject.process }.not_to change { Counterparty.count }
-        expect(subject.errors).to eq(
-          [{ message: 'Unable to register account for instant transfers' }]
-        )
       end
     end
   end

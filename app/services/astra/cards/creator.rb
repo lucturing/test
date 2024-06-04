@@ -16,8 +16,9 @@ module Astra
         @internal = internal
         @card_data =
           OpenStruct.new(
-            card_number: args[:tokenized_card_number],
-            card_security_code: args[:tokenized_card_security_code],
+            card_number: args[:tokenized_card_number] || args[:card_number],
+            card_security_code:
+              args[:tokenized_card_security_code] || args[:card_security_code],
             expiration_date:
               Date.parse(args[:expiration_date].to_s).strftime('%m/%y'),
             first_name: args[:first_name],
