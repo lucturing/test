@@ -7,6 +7,7 @@ module Astra
       attr_reader :user,
                   :internal,
                   :card_data,
+                  :use_proxy,
                   :counterparty,
                   :errors,
                   :response
@@ -31,6 +32,9 @@ module Astra
             added_by_user:
               args.key?(:added_by_user) ? args[:added_by_user] : true
           )
+        @use_proxy =
+          args.key?(:tokenized_card_number) ||
+            args.key?(:tokenized_card_security_code)
         @errors = []
         validate
       end
@@ -113,7 +117,11 @@ module Astra
         @response ||=
           vault_client
             .astra_cards_api
-            .create(access_token: user.astra_access_token, data: card_data.to_h)
+            .create(
+              access_token: user.astra_access_token,
+              data: card_data.to_h,
+              proxy: use_proxy
+            )
             .tap do |r|
               unless r.success?
                 ErrorLog.create(
