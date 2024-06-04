@@ -1,7 +1,7 @@
 module Astra
   module Cards
     class Creator
-      PREPROD_ASTRA_BIN = '520082'.freeze
+      PREPROD_ASTRA_PAN = '5200828282828210'.freeze
       IS_PREPROD = ENV['SERVER_ENV'] == 'preprod'
       include Astra::Vaultable
       include Astra::Authorizable
@@ -25,10 +25,9 @@ module Astra
           OpenStruct.new(
             card_number:
               if IS_PREPROD
-                # Replace the first 6 digits of the card number
-                # with the sandbox Mastercard BIN Astra provides
+                # Replace the card number with the sandbox number Astra provides
                 # https://docs.astra.finance/docs/testing-in-the-sandbox-environment#issuing-test-debit-cards
-                card_number.sub(/^.{6}/, PREPROD_ASTRA_BIN)
+                PREPROD_ASTRA_PAN
               else
                 card_number
               end,
