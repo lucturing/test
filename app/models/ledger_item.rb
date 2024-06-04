@@ -59,6 +59,13 @@ class LedgerItem < ApplicationRecord
 
   def instrument_save
     subaccount.user_ids.each do |user_id|
+      PusherClient.new.trigger(
+        channel: "private-user-events-#{user_id}",
+        message: 'goal.updated',
+        data: {
+          id: subaccount_id
+        }
+      )
       Notifications::Event.instrument(
         Notifications::Event::SUBACCOUNT_LEDGER_ITEM_SAVED,
         id: id,

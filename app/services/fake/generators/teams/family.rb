@@ -13,13 +13,14 @@ module Fake
                     :not_team_member
 
         def initialize(
-          name: Faker::Games::DnD.monster.pluralize,
+          name: nil,
           bank_client: Vault::Client::TP_FBO_KEY,
           status_to_force: nil,
           not_team_member: false
         )
           @bank_client = bank_client
-          @name = name
+          @name = name || random_team_name
+
           @status_to_force = status_to_force
           @not_team_member = not_team_member
           @teams = []

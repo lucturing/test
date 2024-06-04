@@ -34,7 +34,7 @@ module Mutations
           .account
           .users
           .map do |user|
-            InvitationMailer.additional_owner_revoked(user, invitation)
+            InvitationMailer.additional_owner_revoked(user, invitation).deliver
           end
         return OpenStruct.new(ok: true, errors: [])
       else

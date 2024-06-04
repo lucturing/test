@@ -122,11 +122,12 @@ module Invitations
     end
 
     def validator
-      @validator ||= ClaimValidator.new(invitation: invitation)
+      @validator ||= ClaimValidator.new(invitation: invitation, user: user)
     end
 
     def validate_invitation
-      if invitation.claimer_id
+      if invitation.claimer_id && user.persisted? &&
+           invitation.claimer_id != user.id
         @errors << { invitation: 'This invitation has already been claimed.' }
       end
 

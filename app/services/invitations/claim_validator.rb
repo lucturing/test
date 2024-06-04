@@ -1,11 +1,12 @@
 module Invitations
   class ClaimValidator
-    attr_reader :invitation, :errors
+    attr_reader :invitation, :errors, :user
 
     delegate :account, :existing_user, to: :invitation
 
-    def initialize(invitation:)
+    def initialize(invitation:, user: nil)
       @invitation = invitation
+      @user = user
       @errors = []
       check_errors
     end
@@ -13,7 +14,8 @@ module Invitations
     def check_errors
       return if invitation.new_joint?
 
-      if invitation.claimed?
+      if invitation.claimed? && invitation.claimer_id &&
+           invitation.claimer_id != user&.id
         @errors << {
           invitation: 'Sorry, this invitation has already been claimed.'
         }

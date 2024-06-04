@@ -32,7 +32,7 @@ module Counterparties
                   lock_type: 'hard',
                   reason: 'Investigating ACH Counterparty'
                 )
-                .lock(lock_causing_object: counterparty)
+                .lock(lock_causing_object: counterparty, system_locked: true)
             end
         end
       end

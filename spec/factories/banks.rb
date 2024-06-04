@@ -5,6 +5,7 @@
 #  id                                              :bigint           not null, primary key
 #  active                                          :boolean          default(TRUE), not null
 #  astra                                           :boolean          default(FALSE), not null
+#  astra_deposit                                   :boolean          default(FALSE)
 #  bank_client                                     :string
 #  billpay_ach                                     :boolean          default(FALSE), not null
 #  billpay_auto                                    :boolean          default(FALSE)

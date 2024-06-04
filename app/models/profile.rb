@@ -130,7 +130,6 @@ class Profile < ApplicationRecord
   # change address fields invalidates any prior person applications
   def update_address_timestamp
     update(address_updated_at: Time.current)
-    user.person_applications.usable.map(&:invalidate)
     sync_with_upstream
   end
 

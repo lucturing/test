@@ -5,6 +5,7 @@
 #  id                                              :bigint           not null, primary key
 #  active                                          :boolean          default(TRUE), not null
 #  astra                                           :boolean          default(FALSE), not null
+#  astra_deposit                                   :boolean          default(FALSE)
 #  bank_client                                     :string
 #  billpay_ach                                     :boolean          default(FALSE), not null
 #  billpay_auto                                    :boolean          default(FALSE)
@@ -95,6 +96,7 @@
 #
 class Bank < ApplicationRecord
   ASTRA_FEATURE = 'astra'
+  ASTRA_DEPOSIT_FEATURE = 'astra_deposit'
   BILLPAY_ACH_FEATURE = 'billpay_ach'
   BILLPAY_AUTO_FEATURE = 'billpay_auto'
   CHECK_ISSUE_FEATURE = 'check_issue'
@@ -106,6 +108,7 @@ class Bank < ApplicationRecord
   FEATURES =
     [
       ASTRA_FEATURE,
+      ASTRA_DEPOSIT_FEATURE,
       BILLPAY_ACH_FEATURE,
       BILLPAY_AUTO_FEATURE,
       CHECK_ISSUE_FEATURE,

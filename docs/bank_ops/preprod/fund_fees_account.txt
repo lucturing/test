@@ -1,0 +1,4 @@
+xfer = Transfer.create(from_id: 338787, from_type: 'Counterparty', to_id: 1154, to_type: 'Account', creator: Admin.kevin, amount_in_cents: 500000, service: 'sameday', context: 'transfer', provider: 'ach', process_on: Date.today, bypass_account_loc
+ked: true, skip_notifications: true)
+
+Transfers::Processor.new(transfer: xfer).process(skip_pending_closure_check: true)

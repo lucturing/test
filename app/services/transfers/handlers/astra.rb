@@ -61,7 +61,7 @@ module Transfers
           counterparty_id: ::Astra::Utils.tp_counterparty_id,
           direction: transfer.direction,
           sec_code: Transfer::DEFAULT_SEC_CODE,
-          service: Transfer::DEFAULT_SERVICE, # we send standard for TP
+          service: Transfer::SAMEDAY_SERVICE,
           userdata:
             if ENV['SERVER_ENV'] == 'production'
               nil

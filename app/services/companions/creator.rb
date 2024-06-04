@@ -130,15 +130,15 @@ module Companions
     def validate_profile_info
       profile_validator =
         Companions::ProfileValidator.new(
-          first_name: first_name,
-          last_name: last_name,
-          email: email,
-          phone_number: phone_number,
-          street_address_1: street_address_1,
-          street_address_2: street_address_2,
-          city: city,
-          state: state,
-          zipcode: zipcode,
+          first_name: first_name.strip,
+          last_name: last_name.strip,
+          email: email.downcase.strip,
+          phone_number: phone_number.strip,
+          street_address_1: street_address_1.strip,
+          street_address_2: street_address_2.strip,
+          city: city.strip,
+          state: state.strip,
+          zipcode: zipcode.strip,
           date_of_birth: date_of_birth
         )
       @errors = profile_validator.errors if profile_validator.errors.present?

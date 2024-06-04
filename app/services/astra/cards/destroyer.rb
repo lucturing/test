@@ -17,6 +17,7 @@ module Astra
 
       def process
         ensure_authorization
+        return false if errors.any?
         return false unless response.success?
 
         if response.success?
