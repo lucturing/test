@@ -169,6 +169,7 @@ module Mutations
             id: xfer.id
           }
         )
+
         OpenStruct.new(transfer: xfer.reload, errors: [])
       else
         if xfer.persisted? && xfer.status != 'canceled'
@@ -199,6 +200,19 @@ module Mutations
           errors: errors.map { |e| error_response(e[:field], e[:error]) }
         )
       end
+    rescue Transfers::ProcessingError => e
+      log_event(
+        name: 'transfer-processing-error',
+        source: 'Mutations::CreateTransfer',
+        data: {
+          error: e.message
+        }
+      )
+
+      OpenStruct.new(
+        transfer: xfer&.persisted? ? xfer.reload : nil,
+        errors: [error_response('transfer', e.message)]
+      )
     end
   end
 end

@@ -49,9 +49,12 @@ module Transfers
           registrar.process
           if registrar.errors.present?
             @errors += registrar.errors
-            cancel!(msg: 'Failed to register card for instant deposit')
+            cancel!(
+              msg:
+                "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
+            )
             raise Transfers::ProcessingError.new(
-                    'Failed to register card for instant deposit'
+                    "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
                   )
           end
         end
@@ -143,7 +146,7 @@ module Transfers
             transfer: transfer,
             by_user: false,
             reason:
-              'We were unable to send funds using your Zeta debit card. Verify your virtual cards status, and try again later.'
+              "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
           )
         canceler.process
         if transfer.reload.status != 'canceled'
@@ -153,7 +156,7 @@ module Transfers
           )
         end
         raise Transfers::ProcessingError.new(
-                'We were unable to send funds using your Zeta debit card. Verify your virtual cards status, and try again later.'
+                "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
               )
       end
     end
