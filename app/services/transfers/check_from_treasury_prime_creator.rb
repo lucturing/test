@@ -1,6 +1,6 @@
 module Transfers
   class CheckFromTreasuryPrimeCreator
-    attr_reader :id, :errors, :counterparty
+    attr_reader :id, :errors, :counterparty, :transfer
 
     def initialize(id:)
       @id = id
@@ -49,7 +49,7 @@ module Transfers
           context: 'paysomeone',
           provider: 'check_issue',
           process_on: data.check_date,
-          processed_on: data.created_at,
+          processed_at: data.created_at,
           skip_notifications: true,
           tp_id: data.id,
           memo: data.memo,
