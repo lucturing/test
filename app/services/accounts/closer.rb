@@ -18,6 +18,7 @@ module Accounts
 
       account.updated_balance_data
       account.reload
+      account.current_balance_in_cents_at_close = account.last_current_balance
 
       if account.last_current_balance < 0
         charge_off_adjustment =
