@@ -27,7 +27,8 @@ module Astra
             city: args[:city],
             state: args[:state],
             zip_code: args[:zip_code],
-            added_by_user: args[:added_by_user] || true
+            added_by_user:
+              args.key?(:added_by_user) ? args[:added_by_user] : true
           )
         @errors = []
         validate
