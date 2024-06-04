@@ -1,6 +1,8 @@
 module Astra
   module Cards
     class Creator
+      PREPROD_ASTRA_BIN = '520082'.freeze
+      IS_PREPROD = ENV['SERVER_ENV'] == 'preprod'
       include Astra::Vaultable
       include Astra::Authorizable
 
@@ -15,11 +17,22 @@ module Astra
       def initialize(user:, internal: false, **args)
         @user = user
         @internal = internal
+
+        card_number = args[:tokenized_card_number] || args[:card_number]
+        card_security_code =
+          args[:tokenized_card_security_code] || args[:card_security_code]
         @card_data =
           OpenStruct.new(
-            card_number: args[:tokenized_card_number] || args[:card_number],
-            card_security_code:
-              args[:tokenized_card_security_code] || args[:card_security_code],
+            card_number:
+              if is_preprod
+                # Replace the first 6 digits of the card number
+                # with the sandbox Mastercard BIN Astra provides
+                # https://docs.astra.finance/docs/testing-in-the-sandbox-environment#issuing-test-debit-cards
+                card_number.sub(/^.{6}/, PREPROD_ASTRA_BIN)
+              else
+                card_number
+              end,
+            card_security_code: card_security_code,
             expiration_date:
               Date.parse(args[:expiration_date].to_s).strftime('%m/%y'),
             first_name: args[:first_name],
