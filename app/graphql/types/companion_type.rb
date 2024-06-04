@@ -1,6 +1,11 @@
 module Types
   class CompanionType < BaseObject
     field :id, ID, null: true, description: 'The object ID'
+    field :class_name, String, null: true, description: 'The object class name'
+    def class_name
+      Companion.name
+    end
+
     field :account_id, ID, null: true
     field :account, Types::AccountType, null: true
     def account
