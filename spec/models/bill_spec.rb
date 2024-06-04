@@ -170,17 +170,9 @@ RSpec.describe Bill, :include_vault_client, type: :model do
     end
 
     it 'only returns bill payments less than six months away' do
-      expect(bill.associatable_bill_payments).to contain_exactly(
-        two_weeks_past_due
+      expect(bill.associatable_bill_payments).to match_array(
+        [two_weeks_past_due, paid]
       )
-    end
-
-    context 'gelly bills' do
-      it 'returns bill payments less than six months away, or unpaid past-due' do
-        expect(
-          bill.associatable_bill_payments(include_paid: true).pluck(:id)
-        ).to contain_exactly(*[two_weeks_past_due, paid].map(&:id))
-      end
     end
   end
 
