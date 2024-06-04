@@ -142,7 +142,8 @@ module Transfers
           Transfers::Canceler.new(
             transfer: transfer,
             by_user: false,
-            reason: 'Failed to process instant deposit'
+            reason:
+              'We were unable to send funds using your Zeta debit card. Verify your virtual cards status, and try again later.'
           )
         canceler.process
         if transfer.reload.status != 'canceled'
@@ -152,7 +153,7 @@ module Transfers
           )
         end
         raise Transfers::ProcessingError.new(
-                'Failed to process instant deposit'
+                'We were unable to send funds using your Zeta debit card. Verify your virtual cards status, and try again later.'
               )
       end
     end
