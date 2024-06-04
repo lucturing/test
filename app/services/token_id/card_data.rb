@@ -23,12 +23,11 @@ module TokenId
           @tokenized_cvv = token['id']
         end
       end
+      self
     rescue JSON::ParserError,
            Faraday::ConnectionFailed,
            Faraday::TimeoutError => e
       raise ApiFailure, e
-    ensure
-      self
     end
 
     private
