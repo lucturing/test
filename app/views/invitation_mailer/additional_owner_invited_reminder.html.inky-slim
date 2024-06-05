@@ -1,7 +1,7 @@
 container
   row
     columns
-      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/clock.png', title: "You're invited to join a Zeta Account" }
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/clock.png', title: "Your Zeta Account invite expires soon" }
       p You've been invited to become a co-owner of a Zeta Joint Account with #{@invitation.account.users.map(&:name).to_sentence}. This invitation will expire on #{@invitation.expires_at.strftime('%b %d, %Y')}.
 
       p As a co-owner, you will have equal ownership and control rights over the account, enabling seamless financial collaboration and coordination.
