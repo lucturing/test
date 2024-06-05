@@ -6,9 +6,10 @@ module Invitations
       if id
         invitation = Invitation.find_by(id: id)
         return unless invitation
-        InvitationMailer.additional_owner_invited_reminder(invitation)
+        InvitationMailer.additional_owner_invited_reminder(invitation).deliver
       else
         Invitation
+          .additional
           .unclaimed
           .not_deleted
           .not_expired
