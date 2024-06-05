@@ -147,7 +147,7 @@ module Cards
     def issue_replacement_card(override_active_check: false)
       if card.companion.present?
         updater =
-          Companions::HostUserUpdater.new(companion: companion, user: user)
+          Companions::HostUserUpdater.new(companion: card.companion, user: user)
         updater.process(async: false)
         if updater.errors.present?
           @errors << {
