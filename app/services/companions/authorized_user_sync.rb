@@ -31,7 +31,7 @@ module Companions
         return false
       end
 
-      person_app_id =
+      person_application =
         AccountApplication
           .companion
           .where(account_id: account.id)
@@ -41,15 +41,19 @@ module Companions
             pa.user_type == Companion.name && pa.user_id == companion.id
           end
           .last
-          &.external_id
+      person_app_id = person_application&.external_id
 
       unless person_app_id
         reenqueue
-        Raven.capture_message(
-          "Companion ##{
-            companion.id
-          } could not auto-match for external_id. Please assist."
-        )
+
+        # give TP time to catch up
+        if person_application.created_at.before?(1.minutes.ago)
+          Raven.capture_message(
+            "Companion ##{
+              companion.id
+            } could not auto-match for external_id. Please assist."
+          )
+        end
       end
 
       person_app =
