@@ -69,7 +69,7 @@ class AccountApplicationMailer < ApplicationMailer
     mail(
       to: @user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: 'Your Personal Zeta Account Application'
+      subject: 'Your Zeta Personal Account Application'
     )
   end
 
@@ -81,7 +81,7 @@ class AccountApplicationMailer < ApplicationMailer
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: 'Your Zeta Join Account Application'
+      subject: 'Your Zeta Joint Account Application'
     )
   end
 

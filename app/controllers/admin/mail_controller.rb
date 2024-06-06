@@ -495,7 +495,7 @@ class Admin::MailController < AdminController
                   account_applications: [
                     OpenStruct.new(
                       additional?: true,
-                      account:
+                      result_account:
                         OpenStruct.new(
                           users: [
                             OpenStruct.new(name: 'Kevin Hopperkins'),

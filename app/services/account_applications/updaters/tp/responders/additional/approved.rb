@@ -60,15 +60,10 @@ module AccountApplications
               )
 
               unless account_application.skip_notifications?
-                Notifications::Event.instrument(
-                  Notifications::Event::ACCOUNT_APPROVED,
-                  account_id: account.id,
-                  user_id: user.id
-                )
                 AccountApplicationMailer.additional_approved(
                   user: user,
                   account: account
-                )
+                ).deliver
               end
               account_application.save
             end

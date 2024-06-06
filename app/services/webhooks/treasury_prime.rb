@@ -14,21 +14,34 @@ module Webhooks
       record.params['event']
     end
 
+    def query_path
+      record.params['url'].gsub(ENV['TP_FBO_URL'], '')
+    end
+
     def updatable_object
       @updatable_object ||=
         if event == 'account.update'
           Account.find_by(tp_id: obj_id)
         elsif event.in?(%w[ach.update book.update check.update wire.update])
           Transfer.find_by(tp_id: obj_id)
+        elsif event == 'check.create'
+          true
         elsif event == 'apply.account-application.update' ||
               event == 'apply.additional-person-application.update'
           AccountApplication.find_by(tp_id: obj_id)
         elsif event == 'apply.account.update'
           Account.find_by(tp_id: obj_id)
-        elsif event == 'billpay_payment.update'
-          # nothing atm
-        elsif event == 'billpay_rule.update'
-          # nothing atm
+        elsif event == 'incoming_ach.create'
+          account_id =
+            Vault::Client
+              .new
+              .treasury_adapter
+              .get(resource: query_path)
+              &.data
+              &.account_id
+          Account.find_by(external_id: account_id)
+        elsif event == 'check.create'
+          Transfers::CheckFromTreasuryPrimeCreator.new(id: obj_id)
         elsif event == 'card_event.create'
           if HiddenTemple::Client.online?
             account = Card.find_by(tp_id: obj_id)&.account

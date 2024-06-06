@@ -18,6 +18,7 @@ module Accounts
 
       account.updated_balance_data
       account.reload
+      account.current_balance_in_cents_at_close = account.last_current_balance
 
       if account.last_current_balance < 0
         charge_off_adjustment =
@@ -65,7 +66,7 @@ module Accounts
         .not_full_claimed
         .map do |invite|
           invite.update(deleted_at: Time.current)
-          InvitationMailer.additional_account_closed_notifier(invite)
+          InvitationMailer.additional_account_closed_notifier(invite).deliver
         end
 
       # if this account is being closed for fraud, we need to find any invitations

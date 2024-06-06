@@ -22,6 +22,7 @@ module Webhooks
       book.update
       business.update
       card_event.create
+      check.create
       check_deposit.create
       check_deposit.update
       check_deposit_person.update
