@@ -53,6 +53,7 @@ module AccountApplications
               account.reload # ensure account object is updated
               account.household.assign_roles_to_team_members # ensure user is added to household
 
+              initial_status = account_application.status
               account_application.update(
                 status: Treasury::Utils::APPROVED_STATUS,
                 final_decisioned_at: Time.current,
@@ -60,10 +61,12 @@ module AccountApplications
               )
 
               unless account_application.skip_notifications?
-                AccountApplicationMailer.additional_approved(
-                  user: user,
-                  account: account
-                ).deliver
+                if initial_status != Treasury::Utils::APPROVED_STATUS
+                  AccountApplicationMailer.additional_approved(
+                    user: user,
+                    account: account
+                  ).deliver
+                end
               end
               account_application.save
             end
