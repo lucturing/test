@@ -54,7 +54,8 @@ module Cards
             account_id: account.id,
             user_id: user.id,
             card_product_id: card_product.id,
-            companion_id: companion&.id
+            companion_id: companion&.id,
+            errors: recorder.errors
           },
           escalation: ErrorLog::SRE_ESCALATION
         )
@@ -84,7 +85,8 @@ module Cards
             account_id: account.id,
             user_id: user.id,
             card_product_id: card_product.id,
-            companion_id: companion&.id
+            companion_id: companion&.id,
+            errors: issuer.errors
           }
         )
         Cards::IssueCardJob.perform_later(id: cir.id)
