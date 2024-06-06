@@ -60,10 +60,14 @@ module AccountApplications
               )
 
               unless account_application.skip_notifications?
-                AccountApplicationMailer.additional_approved(
+                ActivityEvent.create(
                   user: user,
-                  account: account
-                ).deliver
+                  event: Activity::AdditionalOwners::Approved::EVENT,
+                  meta: {
+                    async: true,
+                    id: account_application.id
+                  }
+                )
               end
               account_application.save
             end
