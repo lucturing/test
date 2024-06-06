@@ -29,7 +29,14 @@ module AsyncClientEvents
           name: name,
           target: target,
           obj: obj,
-          data: data.merge({ obj_type: obj_type, obj_id: obj_id })
+          data:
+            (
+              begin
+                data.merge({ obj_type: obj_type, obj_id: obj_id })
+              rescue StandardError
+                { obj_type: obj_type, obj_id: obj_id }
+              end
+            )
         )
     end
 
