@@ -91,6 +91,7 @@ module Cards
       terminate_card
       return false if errors.present?
 
+      deregister_counterparty if card.internal_counterparty.present?
       issue_replacement_card if issue_new_card
       unless reason == Card::OTHER
         ActivityEvent.create(
@@ -136,6 +137,13 @@ module Cards
           status: 'Card could not be canceled. Please try again later.'
         }
         return false
+      end
+    end
+
+    def deregister_counterparty
+      if card.internal_counterparty&.astra_id.present?
+        Astra::Cards::Destroyer.new(counterparty: card.internal_counterparty)
+          .process
       end
     end
 
