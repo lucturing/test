@@ -147,7 +147,10 @@ module Cards
     def issue_replacement_card(override_active_check: false)
       if card.companion.present?
         updater =
-          Companions::HostUserUpdater.new(companion: card.companion, user: user)
+          Companions::HostUserUpdater.new(
+            companion: card.companion,
+            user: card.user
+          )
         updater.process(async: false)
         if updater.errors.present?
           @errors << {
@@ -156,7 +159,7 @@ module Cards
           }
           ErrorLog.create(
             location: "#{self.class}#process",
-            source: user,
+            source: card.user,
             message: 'Companion address could not be updated',
             data: {
               original_card_id: card.id,
