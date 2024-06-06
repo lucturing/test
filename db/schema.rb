@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_06_03_193436) do
+ActiveRecord::Schema[7.0].define(version: 2024_06_04_192431) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -175,6 +175,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_06_03_193436) do
     t.boolean "has_had_bill", default: false
     t.boolean "has_had_goal", default: false
     t.boolean "has_had_transfer", default: false
+    t.integer "current_balance_in_cents_at_close"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"

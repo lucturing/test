@@ -151,6 +151,19 @@ FactoryBot.define do
       from { account || creator.accounts.first }
     end
 
+    trait :astra_deposit do
+      context { Transfer::ASTRA_KEY }
+      to { account || creator.accounts.first }
+      from do
+        create(
+          :counterparty,
+          :astra,
+          context: Transfer::ASTRA_KEY,
+          creator: creator
+        )
+      end
+    end
+
     trait :internal_book do
       to do
         create(
