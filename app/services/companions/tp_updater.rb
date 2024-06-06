@@ -35,41 +35,37 @@ module Companions
         }
       end
     end
-  end
 
-  def params
-    @params ||=
-      {
-        email: companion.email,
-        phone_number: companion.phone_number,
-        physical_address:
-          Address::Domestic.new(
-            city: companion.city,
-            postal_code: companion.zipcode,
-            state: companion.state,
-            street_line_1: companion.street_address_1,
-            street_line_2: companion.street_address_2
-          ).to_hash,
-        mailing_address:
-          Address::Domestic.new(
-            city: companion.mailing_city,
-            postal_code: companion.mailing_zipcode,
-            state: companion.mailing_state,
-            street_line_1: companion.mailing_street_address_1,
-            street_line_2: companion.mailing_street_address_2
-          ).to_hash
-      }
-  end
+    def params
+      @params ||=
+        {
+          email: companion.email,
+          phone_number: companion.phone_number,
+          physical_address:
+            Address::Domestic.new(
+              city: companion.city,
+              postal_code: companion.zipcode,
+              state: companion.state,
+              street_line_1: companion.street_address_1,
+              street_line_2: companion.street_address_2
+            ).to_hash,
+          mailing_address:
+            Address::Domestic.new(
+              city: companion.mailing_city,
+              postal_code: companion.mailing_zipcode,
+              state: companion.mailing_state,
+              street_line_1: companion.mailing_street_address_1,
+              street_line_2: companion.mailing_street_address_2
+            ).to_hash
+        }
+    end
 
-  def response
-    @response ||=
-      Vault::Client.new.person_api.update(
-        id: companion.external_id,
-        params: params
-      )
-
-    def error_out(field)
-      raise SafeJobRetryError, "Failed to update TP address for user - #{field}"
+    def response
+      @response ||=
+        Vault::Client.new.person_api.update(
+          id: companion.external_id,
+          params: params
+        )
     end
   end
 end
