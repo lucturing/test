@@ -39,9 +39,17 @@ module Cards
     def process
       response = card.vault_client.card_api.get(id: card.tp_id)
       if response&.data&.id
+        newly_terminated =
+          !card.terminated? && response.data.status == Card::TERMINATED
         card.status = response.data.status if response.data.status
         card.expiration = response.data.expiration if response.data.expiration
 
+        if newly_terminated
+          # If the card was terminated outside of the system, we
+          # still need to deregister the counterparty in Astra
+          Cards::Terminator.new(card: card, skip_notifications: true)
+            .deregister_counterparty
+        end
         if (response.data.fulfillment || {})['status']
           initial_fulfillment_status = card.fulfillment_status
           if response.data.fulfillment['status']
