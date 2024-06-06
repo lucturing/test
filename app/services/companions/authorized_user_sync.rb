@@ -19,12 +19,11 @@ module Companions
     end
 
     def reenqueue
-      AuthorizedUserSyncJob
-        .set(wait_until: 20.seconds.from_now)
-        .perform_later(companion_id: companion.id)
+      return true if no_retry
+      AuthorizedUserSyncJob.perform_later(companion_id: companion.id)
     end
 
-    def process
+    def process(no_retry: false)
       return true if companion.external_id.present?
       unless account_person_ids.present?
         reenqueue

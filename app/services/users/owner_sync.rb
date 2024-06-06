@@ -19,7 +19,7 @@ module Users
 
     def reenqueue
       OwnerSyncJob
-        .set(wait_until: 20.seconds.from_now)
+        .set(wait_until: 4.seconds.from_now)
         .perform_later(account_id: account.id, user_id: user.id)
     end
 

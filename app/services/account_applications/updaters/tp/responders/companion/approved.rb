@@ -36,6 +36,10 @@ module AccountApplications
                 )
               end
 
+              AuthorizedUserSync
+                .new(companion: companion)
+                .process(no_retry: true)
+
               Companions::AuthorizedUserSyncJob.perform_later(
                 companion_id: companion.id
               )
