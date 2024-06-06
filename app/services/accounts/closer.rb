@@ -66,7 +66,7 @@ module Accounts
         .not_full_claimed
         .map do |invite|
           invite.update(deleted_at: Time.current)
-          InvitationMailer.additional_account_closed_notifier(invite)
+          InvitationMailer.additional_account_closed_notifier(invite).deliver
         end
 
       # if this account is being closed for fraud, we need to find any invitations
