@@ -133,7 +133,7 @@ module Cards
 
       card_name =
         if cir.companion.present?
-          posessive(cir.companion.first_name)
+          possessive(cir.companion.first_name)
         else
           existing_card_count =
             if modality == 'physical'
