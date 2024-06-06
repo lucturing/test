@@ -283,6 +283,10 @@ module Types
           ID,
           null: true,
           description: 'The ID of the owner of this transaction'
+    field :owner_type,
+          String,
+          null: true,
+          description: 'The class of the owner object'
     field :owner,
           Types::UserType,
           null: true,
