@@ -39,7 +39,7 @@ module Activity
               subtitle: "#{user.first_name} accepted their invite.",
               event: EVENT,
               team: account.team,
-              meta: meta.merge(account_id: invitation.account_id)
+              meta: meta.merge(account_id: account.id)
             )
           end
       end
