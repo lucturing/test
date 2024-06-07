@@ -86,20 +86,37 @@ module Activity
       end
 
       def body
+        intro =
+          if card.companion?
+            "#{card.companion.first_name.possessive} companion card ending in #{card.last_four}"
+          else
+            "Your debit card ending in #{card.last_four}"
+          end
+        signoff =
+          if card.companion?
+            'Double-check the card details and try again.'
+          else
+            'Double-check your card details and try again.'
+          end
+
         case decline_category
         when :invalid_cvv
-          "Your debit card ending in #{card.last_four} was declined at #{clean_name} because the CVV was incorrect. Double-check your card details and try again."
+          "#{intro} was declined at #{clean_name} because the CVV was incorrect. #{signoff}"
         when :incorrect_pin
-          "Your debit card ending in #{card.last_four} was declined at #{clean_name} because the PIN was incorrect. Double-check your card details and try again."
+          "#{intro} was declined at #{clean_name} because the PIN was incorrect. #{signoff}"
         when :card_expiration_mismatch
-          "Your debit card ending in #{card.last_four} was declined at #{clean_name} because the expiry date was incorrect. Double-check your card details and try again."
+          "#{intro} was declined at #{clean_name} because the expiry date was incorrect. #{signoff}"
         when :avs_decline
-          "Your debit card ending in #{card.last_four} was declined at #{clean_name} because the address was incorrect. Double-check your card details and try again."
+          "#{intro} was declined at #{clean_name} because the address was incorrect. #{signoff}"
         when :card_suspended
-          "Your #{team_name} card ending in #{card.last_four} is suspended and cannot be used at #{clean_name}. Tap here for more information."
+          if card.companion?
+            "#{card.companion.first_name.possessive} companion card on #{team_name} ending in #{card.last_four} is suspended and cannot be used at #{clean_name}. Tap here for more information."
+          else
+            "Your #{team_name} card ending in #{card.last_four} is suspended and cannot be used at #{clean_name}. Tap here for more information."
+          end
         when :usage_limit_reached
           if card.companion?
-            "The purchase at #{clean_name} will be over the #{cents_to_dollars_string card.utilization_calc.real_limit} daily debit card limit. Tap to manage the Companion card."
+            "The purchase at #{clean_name} will be over the #{cents_to_dollars_string card.utilization_calc.real_limit} daily debit card limit. Tap to manage the companion card."
           else
             "Your purchase at #{clean_name} will put you over your #{cents_to_dollars_string card.utilization_calc.real_limit} daily debit card limit."
           end
@@ -111,12 +128,16 @@ module Activity
           end
         when :card_not_active
           if card.companion?
-            "Tap here to activate the companion card, so they can use it at #{clean_name}."
+            "Tap here to activate #{card.companion.first_name.possessive} companion card ending in #{card.last_four} on #{team_name} to use it at #{clean_name}."
           else
             "Tap here to activate your #{team_name} card ending in #{card.last_four} to use it at #{clean_name}."
           end
         when :nsf
-          "Your #{team_name} balance is too low for your #{clean_name} purchase with your debit card ending in #{card.last_four}. Tap here to make a deposit."
+          if card.companion?
+            "Your #{team_name} balance is too low for your #{clean_name} purchase with #{card.companion.first_name.possessive} companion card ending in #{card.last_four}. Tap here to make a deposit."
+          else
+            "Your #{team_name} balance is too low for your #{clean_name} purchase with your debit card ending in #{card.last_four}. Tap here to make a deposit."
+          end
         else
           if card.companion?
             "The purchase at #{clean_name} was declined because the information was incorrect. Tap here to message your Concierge."
