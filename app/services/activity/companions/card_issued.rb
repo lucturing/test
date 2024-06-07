@@ -10,7 +10,7 @@ module Activity
           user: user,
           title: 'Be on the lookout 👀 📫',
           subtitle:
-            "#{companion.host_user.first_name} Companion card should arrive within the next 7 - 14 business days. Keep an eye out for that white envelope.",
+            "#{companion.first_name.possessive} Companion card should arrive within the next 7 - 14 business days. Keep an eye out for that white envelope.",
           event: EVENT,
           team: account.team,
           meta: meta.merge(grouping: 'cards')

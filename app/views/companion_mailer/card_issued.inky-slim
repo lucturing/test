@@ -5,7 +5,7 @@ container
         image_path: 'transactionalv2/cardv2.png', \
         title: "Your #{@account.team.name} Companion card is en route" }
       p
-        | #{@companion.first_name.possessive} Zeta Companion Card has been shipped 
+        | #{@companion.legal_name.possessive} Zeta Companion Card has been shipped 
         | to the address below. Expect it to arrive within the next 7-14 business days.
       p 
         | #{@companion.mailing_street_address_1}#{@companion.mailing_street_address_2.present? ? ", #{@companion.mailing_street_address_2}" : ''}
