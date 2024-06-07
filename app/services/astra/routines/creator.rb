@@ -32,11 +32,6 @@ module Astra
           @errors << { account: 'Has not been registered with Astra' }
           return false
         end
-
-        unless user.astra_id
-          @errors << { user: 'User does not have an Astra id' }
-          return false
-        end
       end
 
       def account_astra_id
