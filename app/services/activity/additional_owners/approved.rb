@@ -17,7 +17,12 @@ module Activity
 
       def process
         return if account_app.skip_notifications?
-        return if ActivityEvent.exists?(user: user, event: EVENT)
+        if ActivityEvent
+             .where(user: user, event: EVENT)
+             .where.not(id: id)
+             .exists?
+          return
+        end
 
         AccountApplicationMailer.additional_approved(
           user: user,
