@@ -1,5 +1,6 @@
 module Transfers
   class Updater
+    include Astra::Authorizable
     attr_reader :transfer, :previous_status
 
     def initialize(transfer:)
@@ -9,6 +10,7 @@ module Transfers
 
     def process
       return false unless transfer_data_queryable?
+      ensure_authorization if transfer.astra_deposit?
       return unless upstream_data && upstream_data.status
 
       transfer.update(
@@ -32,7 +34,7 @@ module Transfers
     def cleared_at
       return transfer.cleared_at if transfer.cleared_at?
       if transfer.astra_deposit?
-        transfers.trans.minimum(:clearance_processed_at)
+        transfer.trans.minimum(:clearance_processed_at)
       elsif upstream_data.status == 'cleared' && previous_status != 'cleared'
         Time.current
       end
@@ -63,7 +65,9 @@ module Transfers
     end
 
     def upstream_data
-      return transfer.upstream_data unless HiddenTemple::Client.online?
+      unless HiddenTemple::Client.online? && transfer.tp_id
+        return transfer.upstream_data
+      end
 
       @upstream_data ||=
         if transfer.ach? || transfer.internal_ach? || transfer.astra?
@@ -161,6 +165,10 @@ module Transfers
            !previous_status.in?(%w[expired stop_payment dishonored])
         Responders::Refunded.new(xfer: transfer).process
       end
+    end
+
+    def user
+      @user ||= transfer.creator
     end
   end
 end
