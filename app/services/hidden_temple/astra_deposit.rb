@@ -18,11 +18,7 @@ module HiddenTemple
     end
 
     def create
-      if online?
-        client.post(resource: 'card_to_card_transfers', data: params)
-      else
-        true
-      end
+      online? ? client.post(resource: 'card_transfers', data: params) : true
     end
   end
 end
