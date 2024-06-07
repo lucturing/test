@@ -45,7 +45,7 @@ module Activity
       end
 
       def process_async
-        process
+        Activity::AsyncProcessJob.perform_later(activity_event_id: id)
       end
     end
   end
