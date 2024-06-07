@@ -23,7 +23,7 @@ module Activity
       end
 
       def process
-        return unless card_event && user.push_tokens.present?
+        return unless card_event.present?
 
         return false unless eligible?
 
@@ -50,22 +50,23 @@ module Activity
             team: team
           )
 
-        PushNotifications::Creator.new(
-          user: card.user,
-          title: title,
-          body: body,
-          event: EVENT,
-          no_rollup: true,
-          deliver_now: true,
-          meta: {
-            grouping: grouping,
-            alert_id: alert.id,
-            card_id: card_event.card_id,
-            team_id: team&.id
-          },
-          priority: 'high'
-        ).create
-
+        if user.push_tokens.present?
+          PushNotifications::Creator.new(
+            user: card.user,
+            title: title,
+            body: body,
+            event: EVENT,
+            no_rollup: true,
+            deliver_now: true,
+            meta: {
+              grouping: grouping,
+              alert_id: alert.id,
+              card_id: card_event.card_id,
+              team_id: team&.id
+            },
+            priority: 'high'
+          ).create
+        end
         cache.set(true) #this supports the limiting guard
       end
 
