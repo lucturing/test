@@ -47,8 +47,11 @@ module Cards
         if newly_terminated
           # If the card was terminated outside of the system, we
           # still need to deregister the counterparty in Astra
-          Cards::Terminator.new(card: card, skip_notifications: true)
-            .deregister_counterparty
+          Cards::Terminator.new(
+            card: card,
+            reason: nil,
+            skip_notifications: true
+          ).deregister_counterparty
         end
         if (response.data.fulfillment || {})['status']
           initial_fulfillment_status = card.fulfillment_status
