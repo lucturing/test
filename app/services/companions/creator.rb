@@ -96,9 +96,11 @@ module Companions
         first_name: first_name,
         last_name: last_name,
         claim_started_at: Time.current,
+        claimed_at: Time.current,
         full_claimed_at: Time.current,
         persona: persona,
-        subtype: 'companion',
+        invitation_type: Invitation::COMPANION_TYPE,
+        subtype: Invitation::COMPANION_TYPE,
         skip_client_update: true
       )
 
