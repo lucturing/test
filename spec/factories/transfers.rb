@@ -162,6 +162,7 @@ FactoryBot.define do
           creator: creator
         )
       end
+      astra_routine { create(:astra_routine) }
     end
 
     trait :internal_book do

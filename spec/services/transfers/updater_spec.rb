@@ -26,7 +26,41 @@ RSpec.describe Transfers::Updater do
     end
   end
 
-  describe '#treasury_data' do
+  describe '#upstream_data' do
+    context 'for an astra deposit' do
+      let(:counterparty) { create(:counterparty, :astra, creator: user) }
+      let(:transfer) do
+        create(
+          :transfer,
+          :astra_deposit,
+          creator: user,
+          to: account,
+          amount_in_cents: 50_000
+        )
+      end
+      let!(:astra_transfer) do
+        create(
+          :astra_transfer,
+          astra_routine: transfer.astra_routine,
+          astra_id: 'astra_123'
+        )
+      end
+
+      it 'asks the astra api for data and returns it' do
+        expect(transfer.astra_routine.astra_transfer).to receive(:upstream_data)
+          .and_return(
+          OpenStruct.new(
+            updated: 3.days.ago.to_date.iso8601,
+            status: 'processed'
+          )
+        )
+        expect(subject.upstream_data).to eq OpenStruct.new(
+             updated: 3.days.ago.to_date.iso8601,
+             status: 'processed'
+           )
+      end
+    end
+
     context 'for an ach' do
       it 'asks the ach api for data and returns it' do
         expect(transfer.vault_client.ach_api).to receive(:get)
@@ -42,7 +76,7 @@ RSpec.describe Transfers::Updater do
                 )
             )
           )
-        expect(subject.treasury_data).to eq OpenStruct.new(
+        expect(subject.upstream_data).to eq OpenStruct.new(
              id: transfer.tp_id,
              effective_date: 3.days.from_now.to_date.iso8601,
              status: 'sent',
@@ -75,7 +109,7 @@ RSpec.describe Transfers::Updater do
                 OpenStruct.new(id: transfer.tp_id, status: 'sent', error: nil)
             )
           )
-        expect(subject.treasury_data).to eq OpenStruct.new(
+        expect(subject.upstream_data).to eq OpenStruct.new(
              id: transfer.tp_id,
              status: 'sent',
              error: nil
@@ -107,7 +141,7 @@ RSpec.describe Transfers::Updater do
                 OpenStruct.new(id: transfer.tp_id, status: 'sent', error: nil)
             )
           )
-        expect(subject.treasury_data).to eq OpenStruct.new(
+        expect(subject.upstream_data).to eq OpenStruct.new(
              id: transfer.tp_id,
              status: 'sent',
              error: nil
@@ -142,7 +176,7 @@ RSpec.describe Transfers::Updater do
                 )
             )
           )
-        expect(subject.treasury_data).to eq OpenStruct.new(
+        expect(subject.upstream_data).to eq OpenStruct.new(
              id: transfer.tp_id,
              effective_date: 3.days.from_now.to_date.iso8601,
              status: 'sent',
@@ -164,7 +198,7 @@ RSpec.describe Transfers::Updater do
 
     context 'when vault doesnt return a response' do
       before do
-        allow(subject).to receive(:treasury_data).and_return OpenStruct.new
+        allow(subject).to receive(:upstream_data).and_return OpenStruct.new
       end
 
       it 'doesnt update a transfer and doesnt error' do
@@ -175,7 +209,7 @@ RSpec.describe Transfers::Updater do
     context 'when vault returns a response' do
       context 'for an ach' do
         before do
-          allow(subject).to receive(:treasury_data).and_return success_response
+          allow(subject).to receive(:upstream_data).and_return success_response
         end
 
         it 'updates the appropriate fields' do
@@ -191,7 +225,7 @@ RSpec.describe Transfers::Updater do
 
       context 'for an external book' do
         before do
-          allow(subject).to receive(:treasury_data).and_return success_response
+          allow(subject).to receive(:upstream_data).and_return success_response
         end
         let(:account2) { create(:account) }
         let(:transfer) do
@@ -219,7 +253,7 @@ RSpec.describe Transfers::Updater do
 
     context 'for everything' do
       it 'processes any fee adjustments if they exist' do
-        allow(subject).to receive(:treasury_data).and_return success_response
+        allow(subject).to receive(:upstream_data).and_return success_response
         ia =
           create(
             :internal_adjustment,
@@ -238,7 +272,7 @@ RSpec.describe Transfers::Updater do
       end
 
       it 'triggers an account trust update' do
-        allow(subject).to receive(:treasury_data).and_return success_response
+        allow(subject).to receive(:upstream_data).and_return success_response
         expect(transfer.account).to receive(:update_trust_level)
           .and_call_original
         subject.process
@@ -246,7 +280,7 @@ RSpec.describe Transfers::Updater do
 
       it 'triggers the error responder when moving from sent to error' do
         transfer.update(status: 'sent')
-        allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
+        allow(subject).to receive(:upstream_data).and_return OpenStruct.new(
                                              status: 'error',
                                              error: 'R1'
                                            )
@@ -262,7 +296,7 @@ RSpec.describe Transfers::Updater do
 
       it 'doesnt triggers the error responder when reupdating an error' do
         transfer.update(status: 'error')
-        allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
+        allow(subject).to receive(:upstream_data).and_return OpenStruct.new(
                                              status: 'error',
                                              error: 'R1'
                                            )
@@ -274,7 +308,7 @@ RSpec.describe Transfers::Updater do
 
       it 'triggers the returned responder when moving from sent to returned' do
         transfer.update(status: 'sent')
-        allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
+        allow(subject).to receive(:upstream_data).and_return OpenStruct.new(
                                              status: 'returned',
                                              error: 'R10'
                                            )
@@ -291,7 +325,7 @@ RSpec.describe Transfers::Updater do
 
       it 'doesnt trigger the returned responder when reupdating an return' do
         transfer.update(status: 'returned')
-        allow(subject).to receive(:treasury_data).and_return OpenStruct.new(
+        allow(subject).to receive(:upstream_data).and_return OpenStruct.new(
                                              status: 'returned',
                                              error: 'R10'
                                            )
@@ -324,7 +358,7 @@ RSpec.describe Transfers::Updater do
         end
 
         before do
-          allow(subject).to receive(:treasury_data).and_return(
+          allow(subject).to receive(:upstream_data).and_return(
             OpenStruct.new(status: 'returned', error: 'R02')
           )
           responder = Transfers::Responders::Returned.new(xfer: transfer)
