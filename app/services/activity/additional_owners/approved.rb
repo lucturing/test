@@ -35,9 +35,8 @@ module Activity
           .map do |u|
             Alert.create(
               user: u,
-              title:
-                "🚀 #{invitation.first_name} was added to #{account.team.name}",
-              subtitle: "#{invitation.first_name} accepted their invite.",
+              title: "🚀 #{user.first_name} was added to #{account.team.name}",
+              subtitle: "#{user.first_name} accepted their invite.",
               event: EVENT,
               team: account.team,
               meta: meta.merge(account_id: invitation.account_id)
