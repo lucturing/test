@@ -121,6 +121,10 @@ module Transfers
           return false
         end
 
+        if HiddenTemple::Client.online?
+          HiddenTemple::AstraDeposit.new(transfer: transfer).create
+        end
+
         # At this point, Astra has created the routine which will spawn a transfer.
         # Should be nothing more to do at this stage.
         # enqueue a back up sync job for in 10 minutes incase webhooks fail.
