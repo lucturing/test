@@ -48,19 +48,19 @@ module AccountApplications
             if account_application.additional?
               Responders::Additional::Rejected
             else
-              Responders::Standard::Rejected
+              Responders::Additional::Rejected
             end
           when Treasury::Utils::MANUAL_REVIEW
             if account_application.additional?
               Responders::Additional::ManualReview
             else
-              Responders::Standard::ManualReview
+              Responders::Additional::ManualReview
             end
           else
             if account_application.additional?
               Responders::Additional::Approved
             else
-              Responders::Standard::Approved
+              Responders::Additional::Approved
             end
           end
         end
