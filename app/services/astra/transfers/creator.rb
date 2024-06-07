@@ -53,11 +53,7 @@ module Astra
               message: 'AstraTransfer could not be created',
               data:
                 data.to_h.merge(
-                  {
-                    astra_user_id: astra_user_id,
-                    astra_resource_id: astra_resource_id,
-                    errors: astra_transfer.errors.full_messages
-                  }
+                  { errors: astra_transfer.errors.full_messages }
                 ),
               source: transfer,
               escalation: ErrorLog::SRE_ESCALATION
@@ -69,11 +65,7 @@ module Astra
               message: 'AstraTransfer has no routine',
               data:
                 data.to_h.merge(
-                  {
-                    astra_user_id: astra_user_id,
-                    astra_resource_id: astra_resource_id,
-                    errors: astra_transfer.errors.full_messages
-                  }
+                  { errors: astra_transfer.errors.full_messages }
                 ),
               source: astra_transfer,
               escalation: ErrorLog::SRE_ESCALATION
