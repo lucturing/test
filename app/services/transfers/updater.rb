@@ -8,41 +8,64 @@ module Transfers
     end
 
     def process
-      return false unless transfer.tp_id.present?
-      return unless treasury_data && treasury_data.status
+      return false unless transfer_data_queryable?
+      return unless upstream_data && upstream_data.status
 
       transfer.update(
         effective_date: effective_date,
-        status: treasury_data.status,
-        check_number: treasury_data.check_number,
-        tp_error: treasury_data.error,
+        status: status,
+        check_number: upstream_data.check_number,
+        tp_error: upstream_data.error,
         cleared_at: cleared_at,
-        scheduled_settlement: treasury_data.scheduled_settlement
+        scheduled_settlement: scheduled_settlement
       )
       after_processing
 
       transfer
     end
 
+    def transfer_data_queryable?
+      transfer.tp_id.present? ||
+        (transfer.astra_deposit? && transfer.astra_routine.present?)
+    end
+
     def cleared_at
       return transfer.cleared_at if transfer.cleared_at?
-      if treasury_data.status == 'cleared' && previous_status != 'cleared'
+      if transfer.astra_deposit?
+        transfers.trans.minimum(:clearance_processed_at)
+      elsif upstream_data.status == 'cleared' && previous_status != 'cleared'
         Time.current
       end
     end
 
     def effective_date
-      if transfer.ach? || transfer.zeta_ach?
-        treasury_data.effective_date
+      if transfer.astra_deposit?
+        Date.parse(upstream_data.updated)
+      elsif transfer.ach? || transfer.zeta_ach?
+        upstream_data.effective_date
       elsif transfer.external_book? || transfer.wire?
         transfer.created_at.to_date
       end
     end
 
-    def treasury_data
+    def status
+      if transfer.astra_deposit? && upstream_data.status == 'processed'
+        Transfer::SENT_STATUS
+      else
+        upstream_data.status
+      end
+    end
+
+    def scheduled_settlement
+      return transfer.scheduled_settlement if transfer.scheduled_settlement?
+      upstream_data.scheduled_settlement ||
+        upstream_data.estimated_clearing_date
+    end
+
+    def upstream_data
       return transfer.upstream_data unless HiddenTemple::Client.online?
 
-      @treasury_data ||=
+      @upstream_data ||=
         if transfer.ach? || transfer.internal_ach? || transfer.astra?
           OpenStruct.new(HiddenTemple::Ach.new(transfer: transfer).retrieve)
         elsif transfer.external_book?

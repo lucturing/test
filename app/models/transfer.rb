@@ -436,7 +436,9 @@ class Transfer < ApplicationRecord
         :check_api
       end
 
-    if api
+    if astra_deposit?
+      @upstream_data = astra_routine&.astra_transfer&.upstream_data
+    elsif api
       @upstream_data = vault_client.send(api).get(id: tp_id)&.data
     else
       nil

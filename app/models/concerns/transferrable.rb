@@ -155,6 +155,10 @@ module Transferrable
       provider == ASTRA_KEY
     end
 
+    def astra_deposit?
+      astra? && from.is_a?(Counterparty)
+    end
+
     def wire?
       ensure_provider_and_limit unless provider
       provider == WIRE_KEY

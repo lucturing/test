@@ -79,7 +79,11 @@ module InternalAdjustments
         elsif source.is_a?(Transfer) && source.check?
           Fee::CHECK_ISSUE_KEY
         elsif source.is_a?(Transfer) && source.astra? &&
-              source.astra_transfer_type == 'ach_credit'
+              source.astra_transfer_type == Transfer::ASTRA_ACH_CREDIT_CODE
+          Fee::ASTRA_ACH_CREDIT_FEE_KEY
+        elsif source.is_a?(Transfer) && source.astra? &&
+              source.astra_transfer_type == Transfer::ASTRA_ACH_DEBIT_CODE
+          # same fee as credit for the time being
           Fee::ASTRA_ACH_CREDIT_FEE_KEY
         elsif source.is_a?(CardEvent) &&
               source.trace.chargeable_foreign_atm_transaction?

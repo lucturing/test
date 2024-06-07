@@ -21,7 +21,7 @@ module Astra
             create_new
           end
 
-          astra_transfer
+          existing_transfer.present? ? existing_transfer : astra_transfer
         rescue RedisMutex::LockError
           # Another process is already handling this resource
         end
