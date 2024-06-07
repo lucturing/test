@@ -36,7 +36,7 @@ module AccountApplications
                 )
               end
 
-              AuthorizedUserSync
+              Companions::AuthorizedUserSync
                 .new(companion: companion)
                 .process(no_retry: true)
 
