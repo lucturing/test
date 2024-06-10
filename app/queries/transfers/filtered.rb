@@ -98,6 +98,15 @@ module Transfers
           status: %w[sent],
           transaction_appeared_at: nil
         )
+        .or(
+          # Astra transfers that are submitting
+          non_automation_transfers.where(
+            creator_id: user_ids,
+            account: account,
+            provider: Transfer::ASTRA_KEY,
+            status: Transfer::SUBMITTING_STATUS
+          )
+        )
         .where.not(limit_type: LimitRestriction::ZETA_PAY_KEY)
     end
 

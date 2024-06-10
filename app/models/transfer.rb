@@ -87,6 +87,7 @@ class Transfer < ApplicationRecord
   include Transferrable
   include Migratable
 
+  SUBMITTING_STATUS = 'submitting'
   PENDING_STATUS = 'pending'
   PROCESSING_STATUS = 'processing'
   CANCELED_STATUS = 'canceled'
