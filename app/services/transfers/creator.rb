@@ -81,7 +81,7 @@ module Transfers
         @obj.notes = @obj.notes&.first(Transfer::NOTES_LIMIT)
       end
 
-      if @obj.astra? && !account.enabled_feature?(Bank::ASTRA_FEATURE)
+      if @obj.astra? && !@obj.account.enabled_feature?(Bank::ASTRA_FEATURE)
         @errors << {
           field: 'account',
           error: 'This account is not eligible for instant transfers.'
@@ -89,7 +89,7 @@ module Transfers
       end
 
       if @obj.astra_deposit? &&
-           !account.enabled_feature?(Bank::ASTRA_DEPOSIT_FEATURE)
+           !@obj.account.enabled_feature?(Bank::ASTRA_DEPOSIT_FEATURE)
         @errors << {
           field: 'account',
           error: 'This account is not eligible for instant deposit transfers.'
