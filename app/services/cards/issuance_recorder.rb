@@ -107,14 +107,6 @@ module Cards
             return false
           end
         end
-
-        if validator.should_throttle?
-          @errors << {
-            user:
-              "You've requested too many cards too quickly. Please try again later."
-          }
-          return false
-        end
       end
 
       create_card_issue_record(
