@@ -75,7 +75,7 @@ class Trace < ApplicationRecord
   def chargeable_astra_deposit_transaction?
     return false if skip_fees?
 
-    tran&.amount_in_cents?.positive? &&
+    tran&.amount_in_cents&.positive? &&
       tran&.transfer&.astra_deposit_fee_eligible?
   end
 
