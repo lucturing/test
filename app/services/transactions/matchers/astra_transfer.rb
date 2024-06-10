@@ -17,8 +17,8 @@ module Transactions
         # First Astra transfer for this account that
         # matches the amount and date and has not been
         # matched up to a transaction yet
-        account
-          .transfers_to
+        Transfer
+          .where(to: [account, *account.subaccounts])
           .astra
           .processed
           .not_errored
