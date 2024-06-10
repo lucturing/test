@@ -89,7 +89,8 @@ module Astra
             name: "Transfer ##{transfer.id}",
             amount: usable_amount,
             source_id: transfer.from.astra_id,
-            destination_id: transfer.to.astra_debit_card_id_for(user: user),
+            destination_id:
+              transfer.account.astra_debit_card_id_for(user: user),
             destination_user_id: user.astra_id,
             start_date: transfer.process_on,
             idempotency_key: transfer.idempotency_key
