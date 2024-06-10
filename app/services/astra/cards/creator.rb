@@ -85,8 +85,10 @@ module Astra
               context: internal ? 'internal' : 'astra',
               payment_method: 'card',
               astra_id: d.id,
-              tokenized_card_number: card_data.card_number,
-              tokenized_card_security_code: card_data.card_security_code,
+              # If use_proxy is true, the card number & CVV are not tokenized and so should not be stored
+              tokenized_card_number: use_proxy ? card_data.card_number : nil,
+              tokenized_card_security_code:
+                use_proxy ? card_data.card_security_code : nil,
               name: "#{d.card_company} #{d.last_four_digits}",
               mask: d.last_four_digits,
               account_type: d.card_type,
@@ -112,6 +114,10 @@ module Astra
           )
 
         creator.process
+        if creator.errors.any?
+          @errors.concat(creator.errors)
+          return false
+        end
         if status == Astra::Utils::FLAGGED_CARD_STATUS
           Canary::Escalations::Cx.notify(
             summary: 'Astra Card marked as Flagged',

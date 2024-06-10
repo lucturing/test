@@ -170,7 +170,7 @@ class Counterparty < ApplicationRecord
               scope: :account_id,
               message: '"internal" counterparty already exists for this account'
             },
-            if: :internal?
+            if: :is_internal_ach?
 
   def self.default_plaid_client
     PlaidApi::Base.new(keyset: DEFAULT_PLAID_CLIENT).client
@@ -186,6 +186,10 @@ class Counterparty < ApplicationRecord
     end
 
     scope m.to_sym, -> { where(payment_method: m) }
+  end
+
+  def is_internal_ach?
+    internal? && ach?
   end
 
   def tp_payment_data
