@@ -289,6 +289,12 @@ class Transfer < ApplicationRecord
       )
   end
 
+  def astra_deposit_fee_eligible?
+    return false unless astra_deposit?
+    return false if fee_adjustments.exists?
+    !status.in?(FAILED_STATUSES)
+  end
+
   def fee_eligible?
     # Do not assess fee if this transfer has already been disbursed,
     # fee has already been charged, or transfer is for a VIP account

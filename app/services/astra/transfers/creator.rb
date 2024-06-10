@@ -74,9 +74,13 @@ module Astra
           end
           StatusChangeHandler.new(astra_transfer: astra_transfer).process
 
-          if astra_transfer.reload.status.in?(
-               [AstraTransfer::PENDING_STATUS, AstraTransfer::PROCESSED_STATUS]
-             )
+          if astra_transfer.withdrawal? &&
+               astra_transfer.reload.status.in?(
+                 [
+                   AstraTransfer::PENDING_STATUS,
+                   AstraTransfer::PROCESSED_STATUS
+                 ]
+               )
             ia = fee_charger.process
             if fee_charger.errors.present?
               ErrorLog.create(

@@ -72,6 +72,13 @@ class Trace < ApplicationRecord
     !force_skip_fees && !skip_fees? && eligible_fee_type != Fee::NONE_KEY
   end
 
+  def chargeable_astra_deposit_transaction?
+    return false if skip_fees?
+
+    tran&.amount_in_cents?.positive? &&
+      tran&.transfer&.astra_deposit_fee_eligible?
+  end
+
   # We'll charge a fee for a foreign transaction (where a card was
   # present) once the transaction has cleared (not on auths).
   def chargeable_foreign_transaction?
@@ -93,9 +100,15 @@ class Trace < ApplicationRecord
   def eligible_fee_type
     # TODO: Other transaction-related fees should be moved here from CardEvent.
     return Fee::NONE_KEY if decline? || skip_fees?
-    return Fee::NONE_KEY unless chargeable_foreign_transaction?
+    unless chargeable_foreign_transaction? ||
+             chargeable_astra_deposit_transaction?
+      return Fee::NONE_KEY
+    end
 
-    if atm_transaction?
+    if chargeable_astra_deposit_transaction?
+      # Astra debits and credits charge the same fee.
+      Fee::ASTRA_ACH_CREDIT_FEE_KEY
+    elsif atm_transaction?
       Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY
     else
       Fee::FOREIGN_TRANSACTION_KEY
