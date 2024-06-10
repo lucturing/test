@@ -18,6 +18,7 @@ module Companions
              :street_address_1,
              :street_address_2,
              :zipcode,
+             :existing_avatar,
              to: :profile
 
     def initialize(host:, account:, profile:, identity_id:)
@@ -83,6 +84,13 @@ module Companions
           cdn_short_url: existing_user.profile.avatar.cdn_short_url,
           format: existing_user.profile.avatar.format,
           key: existing_user.profile.avatar.key,
+          parent: companion
+        )
+      elsif existing_avatar&.cdn_short_url.present?
+        Asset.create(
+          cdn_short_url: existing_avatar.cdn_short_url,
+          format: existing_avatar.format,
+          key: existing_avatar.key,
           parent: companion
         )
       end

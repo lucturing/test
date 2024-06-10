@@ -162,6 +162,7 @@ module Mutations
         profile[:state] = existing_companion.state
         profile[:zipcode] = existing_companion.zipcode
         profile[:date_of_birth] = existing_companion.date_of_birth
+        profile[:existing_avatar] = existing_companion.avatar
       end
 
       unless profile[:date_of_birth]
