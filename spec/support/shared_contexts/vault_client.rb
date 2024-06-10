@@ -136,6 +136,13 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
             )
           }
         end,
+      astra_transfers_api:
+        instance_double(
+          'Vault::Interfaces::Astra::Transfers',
+          all: build(:api_response, body: {}),
+          get: build(:api_response, body: { transfers: [] }),
+          cancel: build(:api_response, body: {})
+        ),
       bill_counterparty_api:
         instance_double(
           'Vault::Interfaces::BillCounterparty',
