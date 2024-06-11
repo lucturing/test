@@ -87,7 +87,16 @@ module Transfers
         adjusted_amt = astra_deposit? ? amt - astra_deposit_fee : amt
 
         return if tx.children.where(account: target).exists?
-        name = Namers::Transfer.new(source: transfer).name
+        name =
+          Namers::Transfer.new(
+            source:
+              Transfer.new(
+                from: from,
+                to: to,
+                amount_in_cents: adjusted_amt,
+                provider: transfer.provider
+              )
+          ).name
         child =
           Tran.create(
             child_base_attributes.merge(
