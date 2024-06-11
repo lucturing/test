@@ -28,10 +28,10 @@ module Types
     field :astra_deposit_minimum_in_cents,
           Integer,
           null: true,
-          description: 'The minimum amount for an Astra deposit transfer',
+          description: 'The minimum amount for an Astra deposit transfer'
     field :astra_withdrawal_minimum_in_cents,
           Integer,
           null: true,
-          description: 'The minimum amount for an Astra withdrawal transfer',
+          description: 'The minimum amount for an Astra withdrawal transfer'
   end
 end
