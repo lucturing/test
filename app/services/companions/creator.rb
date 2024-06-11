@@ -87,7 +87,7 @@ module Companions
           parent: companion,
           creator: companion
         )
-      elsif existing_avatar&.cdn_short_url.present?
+      elsif existing_avatar&.key.present?
         Asset.create(
           cdn_short_url: existing_avatar.cdn_short_url,
           format: existing_avatar.format,
