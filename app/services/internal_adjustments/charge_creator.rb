@@ -82,7 +82,8 @@ module InternalAdjustments
               source.astra_transfer_type == Transfer::ASTRA_ACH_CREDIT_CODE
           Fee::ASTRA_ACH_CREDIT_FEE_KEY
         elsif source.is_a?(Transfer) && source.astra? &&
-              source.astra_transfer_type == Transfer::ASTRA_ACH_DEBIT_CODE
+              source.astra_transfer_type ==
+                Transfer::ASTRA_CARD_TO_CARD_DEPOSIT_CODE
           # same fee as credit for the time being
           Fee::ASTRA_ACH_CREDIT_FEE_KEY
         elsif source.is_a?(CardEvent) &&
