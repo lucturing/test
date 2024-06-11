@@ -117,4 +117,12 @@ class Companion < ApplicationRecord
   def total_card_issuances_remaining
     1 - cards.active.count
   end
+
+  def vault_client
+    @vault_client ||= Vault::Client.new
+  end
+
+  def tp_data
+    @tp_data ||= vault_client.person_api.get(id: external_id)&.data
+  end
 end

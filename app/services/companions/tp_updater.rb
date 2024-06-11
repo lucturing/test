@@ -15,7 +15,8 @@ module Companions
         unless data.email == params[:email]
           @errors << { email: 'Failed to update' }
         end
-        unless data.phone_number&.gsub(/\D+/, '') == companion.phone_number
+        unless data.phone_number&.gsub(/\D+/, '') ==
+                 "1#{companion.phone_number}"
           @errors << { phone_number: 'Failed to update' }
         end
         params[:physical_address].map do |k, v|
