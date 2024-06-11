@@ -22,7 +22,11 @@ module Resolvers
           platform_status_message: status_message,
           platform_status_level:
             SystemFeature.get(feature: 'platform_status_level')&.value,
-          april_enabled: ENV.fetch('APRIL_ENABLED', 'false') == 'true'
+          april_enabled: ENV.fetch('APRIL_ENABLED', 'false') == 'true',
+          astra_deposit_minimum_in_cents:
+            ENV.fetch('ASTRA_DEPOSIT_MINIMUM', 35_00),
+          astra_withdrawal_minimum_in_cents:
+            ENV.fetch('ASTRA_WITHDRAWAL_MINIMUM', 35_00)
         )
       else
         OpenStruct.new(
@@ -33,7 +37,9 @@ module Resolvers
           token_id_key: '',
           platform_status_message: '',
           platform_status_level: '',
-          april_enabled: false
+          april_enabled: false,
+          astra_deposit_minimum_in_cents: 0,
+          astra_withdrawal_minimum_in_cents: 0
         )
       end
     end

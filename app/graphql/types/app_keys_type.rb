@@ -25,5 +25,13 @@ module Types
           Boolean,
           null: true,
           description: 'If April experience is enabled'
+    field :astra_deposit_minimum_in_cents,
+          Integer,
+          null: true,
+          description: 'The minimum amount for an Astra deposit transfer',
+    field :astra_withdrawal_minimum_in_cents,
+          Integer,
+          null: true,
+          description: 'The minimum amount for an Astra withdrawal transfer',
   end
 end
