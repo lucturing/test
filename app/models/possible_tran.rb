@@ -65,14 +65,10 @@ class PossibleTran < ApplicationRecord
   scope :not_expired, -> { where(expired_at: nil) }
 
   def instrument_upsert
-    account.user_ids.map do |user_id|
-      Notifications::Event.instrument(
-        Notifications::Event::POSSIBLE_TRAN_MODIFIED,
-        id: id,
-        user_id: user_id,
-        account_id: account_id
-      )
-    end
+    Sockets::Deliverer.new(
+      obj: self,
+      event: Sockets::Deliverer::EVENTS[:possible_tran_update]
+    ).process
   end
 
   def ensure_display_date

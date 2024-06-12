@@ -36,34 +36,14 @@ RSpec.describe LedgerItem, type: :model do
     end
 
     describe 'balance information changes' do
-      let(:message_handler) { double(:message_handler, do_stuff_with: nil) }
-      let!(:subscriber) do
-        Notifications::Event.subscribe(
-          Notifications::Event::SUBACCOUNT_LEDGER_ITEM_SAVED
-        ) { |payload| message_handler.do_stuff_with(payload.to_h) }
-      end
-      after { Notifications::Event.unsubscribe(subscriber) }
-
       context 'on update' do
         it 'instruments an event for each subaccount owner' do
+          notifier = Sockets::Deliverer.new(obj: goal, event: 'goal.update')
+          expect(notifier).to receive(:process)
+          expect(Sockets::Deliverer).to receive(:new)
+            .with(obj: goal, event: 'goal.update')
+            .and_return(notifier)
           ledger_item.update!(debit_amount_in_cents: 8_675_309)
-
-          expect(message_handler).to have_received(:do_stuff_with)
-            .with(
-              id: ledger_item.id,
-              account_id: account.id,
-              user_id: user.id,
-              amount_changed?: true
-            )
-            .once
-          expect(message_handler).to have_received(:do_stuff_with)
-            .with(
-              id: ledger_item.id,
-              account_id: account.id,
-              user_id: partner.id,
-              amount_changed?: true
-            )
-            .once
         end
       end
 
@@ -71,24 +51,12 @@ RSpec.describe LedgerItem, type: :model do
         let(:ledger_item) { build :ledger_item, goal: goal }
 
         it 'instruments an event for each subaccount owner' do
+          notifier = Sockets::Deliverer.new(obj: goal, event: 'goal.update')
+          expect(notifier).to receive(:process)
+          expect(Sockets::Deliverer).to receive(:new)
+            .with(obj: goal, event: 'goal.update')
+            .and_return(notifier)
           ledger_item.save!
-
-          expect(message_handler).to have_received(:do_stuff_with)
-            .with(
-              id: ledger_item.id,
-              account_id: account.id,
-              user_id: user.id,
-              amount_changed?: true
-            )
-            .once
-          expect(message_handler).to have_received(:do_stuff_with)
-            .with(
-              id: ledger_item.id,
-              account_id: account.id,
-              user_id: partner.id,
-              amount_changed?: true
-            )
-            .once
         end
       end
     end

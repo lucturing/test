@@ -17,16 +17,10 @@ module Teams
       new_level = new(team: team).derive
       team.update(feature_adoption_level: new_level)
       if team.saved_change_to_feature_adoption_level?
-        team
-          .members
-          .pluck(:id)
-          .each do |user_id|
-            Notifications::Event.instrument(
-              Notifications::Event::FEATURE_ADOPTION_LEVEL_UPDATED,
-              user_id: user_id,
-              team_id: team.id
-            )
-          end
+        Sockets::Deliverer.new(
+          obj: team,
+          event: Sockets::Deliverer::EVENTS[:team_feature_adoption_level_update]
+        ).process
       end
     end
 

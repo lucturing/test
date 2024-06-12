@@ -15,10 +15,10 @@ module Features
       record = feature_accesses.create_or_find_by(owner: owner)
       record.update(activated_at: Time.current)
       if owner.is_a?(Team)
-        PusherClient.new.trigger(
-          channel: "private-household-#{owner.household_id}",
-          message: 'card updated'
-        )
+        Sockets::Deliverer.new(
+          obj: owner.household,
+          event: Sockets::Deliverer::EVENTS[:household_update]
+        ).process
       end
       enabler&.process
     end
@@ -27,10 +27,10 @@ module Features
       record = feature_accesses.create_or_find_by(owner: owner)
       record.update(activated_at: nil)
       if owner.is_a?(Team)
-        PusherClient.new.trigger(
-          channel: "private-household-#{owner.household_id}",
-          message: 'card updated'
-        )
+        Sockets::Deliverer.new(
+          obj: owner.household,
+          event: Sockets::Deliverer::EVENTS[:household_update]
+        ).process
       end
       disabler&.process
     end

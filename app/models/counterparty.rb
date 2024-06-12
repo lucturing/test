@@ -149,8 +149,7 @@ class Counterparty < ApplicationRecord
   scope :plaid, -> { where.not(plaid_access_token: nil) }
   scope :astra, -> { where(context: 'astra') }
 
-  after_create :update_funding_options
-  after_save :update_funding_options, if: :should_notify_subscriptions?
+  after_commit :update_funding_options
   after_save :update_fraud_systems, if: :should_update_fraud?
 
   before_save :normalize_email
@@ -386,19 +385,11 @@ class Counterparty < ApplicationRecord
     end
   end
 
-  def should_notify_subscriptions?
-    saved_change_to_created_at? || saved_change_to_last_available_balance? ||
-      saved_change_to_last_current_balance? || saved_change_to_deleted_at? ||
-      saved_change_to_name? || saved_change_to_plaid_institution_name? ||
-      saved_change_to_risk_score? || saved_change_to_astra_status? ||
-      saved_change_to_linked?
-  end
-
   def update_funding_options
-    Notifications::Event.instrument(
-      Notifications::Event::FUNDING_OPTIONS_UPDATED,
-      user_id: creator.id
-    )
+    Sockets::Deliverer.new(
+      obj: self,
+      event: Sockets::Deliverer::EVENTS[:counterparty_update]
+    ).process
   end
 
   def should_update_fraud?

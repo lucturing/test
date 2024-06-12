@@ -79,42 +79,17 @@ RSpec.describe Team, type: :model do
     end
 
     it 'instruments an event for each user + account in the conversation' do
-      expect(Notifications::Event).to receive(:instrument).with(
-        Notifications::Event::FUNDING_OPTIONS_UPDATED,
-        account_id: account_1.id,
-        user_id: user.id,
-        async?: true
-      )
-      expect(Notifications::Event).to receive(:instrument).with(
-        Notifications::Event::FUNDING_OPTIONS_UPDATED,
-        account_id: account_1.id,
-        user_id: partner.id,
-        async?: true
-      )
-      expect(Notifications::Event).to receive(:instrument).with(
-        Notifications::Event::FUNDING_OPTIONS_UPDATED,
-        account_id: account_2.id,
-        user_id: user.id,
-        async?: true
-      )
-      expect(Notifications::Event).to receive(:instrument).with(
-        Notifications::Event::FUNDING_OPTIONS_UPDATED,
-        account_id: account_2.id,
-        user_id: partner.id,
-        async?: true
-      )
+      notifier = Sockets::Deliverer.new(obj: team, event: 'team.update')
+      expect(notifier).to receive(:process)
+      expect(Sockets::Deliverer).to receive(:new)
+        .with(obj: team, event: 'team.update')
+        .and_return(notifier)
       team.update!(name: 'The Nothingness')
     end
 
     it 'does not instrument an event for non-name changes' do
       team.save!
-      expect(Notifications::Event).to_not(
-        receive(:instrument).with(
-          Notifications::Event::FUNDING_OPTIONS_UPDATED,
-          account_id: account_1.id,
-          user_id: user.id
-        )
-      )
+      expect(Sockets::Deliverer).to_not receive(:new)
       team.update!(feature_limited: true)
     end
   end

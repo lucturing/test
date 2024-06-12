@@ -86,12 +86,16 @@ RSpec.describe TaxFiling, type: :model do
 
     it 'notifies pusher' do
       tax_filing_parent # triggers create
-      expect_any_instance_of(PusherClient).to receive(:trigger).with(
-        {
-          channel: ('private-tax-filings-' + user.id.to_s),
-          message: 'filing updated'
-        }
-      )
+      notifier =
+        Sockets::Deliverer.new(
+          obj: tax_filing_parent,
+          event: 'taxFiling.update'
+        )
+      expect(notifier).to receive(:process)
+      expect(Sockets::Deliverer).to receive(:new).with(
+        obj: tax_filing_parent,
+        event: 'taxFiling.update'
+      ).and_return notifier
       tax_filing_parent.notify_subscriptions
     end
   end

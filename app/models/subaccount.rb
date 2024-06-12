@@ -102,24 +102,11 @@ class Subaccount < ApplicationRecord
   end
 
   def update_funding_options
-    attr_names = %i[
-      purpose
-      emoji
-      nickname
-      balance_in_cents
-      archived_at
-      soft_archived_at
-    ]
-    if attr_names.any? { |attr| saved_change_to_attribute?(attr) }
-      account.users.map do |user|
-        Notifications::Event.instrument(
-          Notifications::Event::FUNDING_OPTIONS_UPDATED,
-          account_id: account_id,
-          user_id: user.id,
-          async?: true
-        )
-      end
-    end
+    event_key = is_a?(Goal) ? :goal_update : :bill_update
+    Sockets::Deliverer.new(
+      obj: self,
+      event: Sockets::Deliverer::EVENTS[event_key]
+    ).process
   end
 
   def update_balance

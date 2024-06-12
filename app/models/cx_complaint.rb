@@ -110,9 +110,6 @@ class CxComplaint < ApplicationRecord
 
   def update_fraud
     return unless tag.downcase.include?('dispute')
-    Notifications::Event.instrument(
-      Notifications::Event::FRAUD_DATA_UPDATE,
-      user_id: requester_id
-    )
+    Risk::UserScorer::UpserterJob.perform_later(id: requester_id)
   end
 end

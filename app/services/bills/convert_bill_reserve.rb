@@ -17,11 +17,10 @@ module Bills
           bill.update(from: bill.bill_reserve) if bill.autopay?
           enable_bill_reserve_subaccount
         end
-
-        Notifications::Event.instrument(
-          Notifications::Event::GENERAL_BILL_UPDATE,
-          id: bill.id
-        )
+        Sockets::Deliverer.new(
+          obj: bill,
+          event: Sockets::Deliverer::EVENTS[:bill_update]
+        ).process
       end
     rescue RedisMutex::LockError => err
       # Try up to 3 times; if this fails something is causing serious race conditions

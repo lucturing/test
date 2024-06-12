@@ -216,10 +216,10 @@ class Card < ApplicationRecord
   end
 
   def instrument_update
-    PusherClient.new.trigger(
-      channel: "private-accountUpdate-#{account_id}",
-      message: 'card instrumented update'
-    )
+    Sockets::Deliverer.new(
+      obj: self,
+      event: Sockets::Deliverer::EVENTS[:card_update]
+    ).process
   end
 
   def generate_limit_restriction

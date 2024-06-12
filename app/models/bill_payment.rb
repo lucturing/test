@@ -529,17 +529,10 @@ class BillPayment < ApplicationRecord
       bill.instrument_bill_reserve_update
     end
 
-    account.users.each do |user|
-      Notifications::Event.instrument(
-        Notifications::Event::BILL_PAYMENT_SAVED,
-        id: id,
-        account_id: account_id,
-        user_id: user.id,
-        affects_bill_reserve?:
-          saved_change_to_amount_in_cents? || saved_change_to_canceled_at? ||
-            saved_change_to_transaction_appeared_at? || saved_change_to_status?
-      )
-    end
+    Sockets::Deliverer.new(
+      obj: bill,
+      event: Sockets::Deliverer::EVENTS[:bill_update]
+    ).process
   end
 
   def completion_estimator

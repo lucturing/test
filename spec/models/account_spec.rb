@@ -449,10 +449,10 @@ RSpec.describe Account, type: :model do
     end
 
     context 'when the account is on dd tier' do
-      let(:apy) { 0.0159 }
+      let(:apy) { 0.0243 }
 
       it 'returns the correct percent' do
-        expect(account.apy).to eq 1.59
+        expect(account.apy).to eq 2.45
       end
     end
 

@@ -60,8 +60,7 @@ class Comment < ApplicationRecord
 
   scope :from_sam, -> { where(comment_type: %w[sam-no-feedback sam]) }
 
-  after_commit :instrument_create, on: :create
-  after_commit :instrument_update, on: :update
+  after_commit :instrument_update
   after_save :touch_conversation
   after_create :send_notifications
   before_save :store_stripped_body
@@ -110,58 +109,12 @@ class Comment < ApplicationRecord
     )
   end
 
-  def instrument_create
-    return if skip_subscription_update
-    PusherClient.new.trigger(
-      channel: "private-conversation-#{conversation_id}",
-      message: 'comment created',
-      data: {
-        conversation_id: conversation_id
-      }
-    )
-    conversation.user_ids.map do |user_id|
-      PusherClient.new.trigger(
-        channel: "private-conversations-#{user_id}",
-        message: 'comment created',
-        data: {
-          conversation_id: conversation_id
-        }
-      )
-    end
-  end
-
   def instrument_update
     return if skip_subscription_update
-    unless (
-             saved_changes.keys & %w[
-               asset_key
-               asset_type
-               body
-               deleted_at
-               format
-               link_target
-               stripped_body
-               deleted_by_id
-             ]
-           ).present?
-      return
-    end
-    PusherClient.new.trigger(
-      channel: "private-conversation-#{conversation_id}",
-      message: 'comment created',
-      data: {
-        conversation_id: conversation_id
-      }
-    )
-    conversation.user_ids.map do |user_id|
-      PusherClient.new.trigger(
-        channel: "private-conversations-#{user_id}",
-        message: 'comment updated',
-        data: {
-          conversation_id: conversation_id
-        }
-      )
-    end
+    Sockets::Deliverer.new(
+      obj: conversation,
+      event: Sockets::Deliverer::EVENTS[:conversation_update]
+    ).process
   end
 
   def send_notifications

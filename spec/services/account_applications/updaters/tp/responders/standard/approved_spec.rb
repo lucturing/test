@@ -126,11 +126,13 @@ RSpec.describe AccountApplications::Updaters::Tp::Responders::Standard::Approved
         end
 
         it 'notifies the account owners' do
-          # expect(Notifications::Event).to receive(:instrument).with(
-          #   Notifications::Event::ACCOUNT_APPROVED,
-          #   account_id: account.id,
-          #   user_id: pa.user.id
-          # )
+          onboarding =
+            Accounts::OwnerOnboarder.new(account: account, user: pa.user)
+          expect(onboarding).to receive(:process)
+          expect(Accounts::OwnerOnboarder).to receive(:new).with(
+            account: account,
+            user: pa.user
+          ).and_return onboarding
           expect(
             AccountApplications::ApprovedMailerJob
           ).to receive_message_chain(:set, :perform_later).with(id: account.id)

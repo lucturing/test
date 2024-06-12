@@ -684,12 +684,19 @@ class Account < ApplicationRecord
     return unless first_ach_deposit_processed_at.blank?
     update(first_ach_deposit_processed_at: Time.current)
     users.each do |u|
-      Notifications::Event.instrument(
-        Notifications::Event::FIRST_DEPOSIT_PROCESSED,
-        user: u,
-        account: self,
-        transfer: transfer
-      )
+      unless ActivityEvent.exists?(
+               user: user,
+               event: Activity::Transfers::FirstDepositProcessed::EVENT
+             )
+        ActivityEvent.create(
+          event: Activity::Transfers::FirstDepositProcessed::EVENT,
+          user: user,
+          meta: {
+            id: id,
+            transfer_id: transfer.id
+          }
+        )
+      end
     end
   end
 
@@ -704,31 +711,10 @@ class Account < ApplicationRecord
   end
 
   def instrument_update
-    balance_changed =
-      saved_change_to_last_available_balance? ||
-        saved_change_to_last_current_balance? ||
-        saved_change_to_bill_reserve_window_days? ||
-        saved_change_to_last_balance_updates_at?
-
-    trigger_client_update if balance_changed
-    users.each do |user|
-      if saved_change_to_last_available_balance? ||
-           saved_change_to_last_current_balance?
-        Notifications::Event.instrument(
-          Notifications::Event::FUNDING_OPTIONS_UPDATED,
-          account_id: id,
-          user_id: user.id,
-          async?: true
-        )
-      end
-    end
-  end
-
-  def trigger_client_update
-    PusherClient.new.trigger(
-      channel: "private-accountUpdate-#{id}",
-      message: 'account instrumented update'
-    )
+    Sockets::Deliverer.new(
+      obj: self,
+      event: Sockets::Deliverer::EVENTS[:account_update]
+    ).process
   end
 
   def notify_team

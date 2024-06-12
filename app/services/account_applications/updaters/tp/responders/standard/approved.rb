@@ -84,12 +84,10 @@ module AccountApplications
             def notify_users
               unless account_application.skip_notifications?
                 account.owners.map do |user|
-                  Notifications::Event.instrument(
-                    Notifications::Event::ACCOUNT_APPROVED,
-                    account_id: account.reload.id,
-                    user_id: user.id
-                  )
+                  Accounts::OwnerOnboarder.new(account: account, user: user)
+                    .process
                 end
+
                 AccountApplications::ApprovedMailerJob
                   .set(
                     wait_until:

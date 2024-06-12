@@ -45,9 +45,8 @@ RSpec.describe CxComplaint, type: :model do
   describe '#update_fraud' do
     it 'updates fraud notifs when created' do
       subject.tag = 'Dispute'
-      expect(Notifications::Event).to receive(:instrument).with(
-        'fraud.update',
-        user_id: requester.id
+      expect(Risk::UserScorer::UpserterJob).to receive(:perform_later).with(
+        id: requester.id
       )
       subject.save
     end

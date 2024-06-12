@@ -42,7 +42,7 @@ module SubscriptionInvoices
       unless no_invoice_creator
         invoice.subscription.create_subscription_invoices
       end
-      invoice.account.trigger_client_update
+      invoice.account.instrument_update
     end
 
     def charger

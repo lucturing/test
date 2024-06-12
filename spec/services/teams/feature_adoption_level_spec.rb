@@ -23,17 +23,15 @@ RSpec.describe Teams::FeatureAdoptionLevel do
     end
 
     it 'emits notification events' do
-      expect(Notifications::Event).to receive(:instrument).with(
-        Notifications::Event::FEATURE_ADOPTION_LEVEL_UPDATED,
-        team_id: team.id,
-        user_id: team.members.first.id
-      )
-
-      expect(Notifications::Event).to receive(:instrument).with(
-        Notifications::Event::FEATURE_ADOPTION_LEVEL_UPDATED,
-        team_id: team.id,
-        user_id: team.members.last.id
-      )
+      notifier =
+        Sockets::Deliverer.new(
+          obj: team,
+          event: 'team.featureAdoptionLevel.update'
+        )
+      expect(notifier).to receive(:process)
+      expect(Sockets::Deliverer).to receive(:new)
+        .with(obj: team, event: 'team.featureAdoptionLevel.update')
+        .and_return(notifier)
 
       described_class.update(team: team)
     end
@@ -52,13 +50,8 @@ RSpec.describe Teams::FeatureAdoptionLevel do
       end
 
       it 'does not emit notification events' do
-        expect(Notifications::Event).to_not(
-          receive(:instrument).with(
-            Notifications::Event::FEATURE_ADOPTION_LEVEL_UPDATED,
-            team_id: a_kind_of(Integer),
-            user_id: a_kind_of(Integer)
-          )
-        )
+        expect(Sockets::Deliverer).to_not receive(:new)
+
         described_class.update(team: team)
       end
     end

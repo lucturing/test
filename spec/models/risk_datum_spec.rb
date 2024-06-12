@@ -22,10 +22,10 @@ RSpec.describe RiskDatum, type: :model do
 
   describe '#update_fraud' do
     it 'updates fraud notifs when created' do
-      expect(Notifications::Event).to receive(:instrument).with(
-        'fraud.update',
-        user_id: user.id
+      expect(Risk::UserScorer::UpserterJob).to receive(:perform_later).with(
+        id: user.id
       )
+
       subject.save
     end
   end

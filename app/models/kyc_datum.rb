@@ -66,9 +66,6 @@ class KycDatum < ApplicationRecord
 
   def update_fraud
     return unless person_application
-    Notifications::Event.instrument(
-      Notifications::Event::FRAUD_DATA_UPDATE,
-      user_id: person_application.user_id
-    )
+    Risk::UserScorer::UpserterJob.perform_later(id: person_application.user_id)
   end
 end
