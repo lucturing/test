@@ -3,15 +3,15 @@ module Sockets
     EVENTS = {
       account_update: 'account.update',
       bill_update: 'bill.update',
-      counterparty_update: 'counterparty.update',
-      goal_update: 'goal.update',
-      possible_tran_update: 'possibleTran.update',
-      team_feature_adoption_level_update: 'team.featureAdoptionLevel.update',
-      team_update: 'team.update',
       card_update: 'card.update',
       conversation_update: 'conversation.update',
+      counterparty_update: 'counterparty.update',
+      goal_update: 'goal.update',
       household_update: 'household.update',
-      tax_filing_update: 'taxFiling.update'
+      possible_tran_update: 'possibleTran.update',
+      tax_filing_update: 'taxFiling.update',
+      team_feature_adoption_level_update: 'team.featureAdoptionLevel.update',
+      team_update: 'team.update'
     }
 
     attr_reader :obj, :event, :data
