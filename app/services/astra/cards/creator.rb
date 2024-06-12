@@ -24,7 +24,7 @@ module Astra
         @card_data =
           OpenStruct.new(
             card_number:
-              if IS_PREPROD
+              if IS_PREPROD && !args[:added_by_user]
                 # Replace the card number with the sandbox number Astra provides
                 # https://docs.astra.finance/docs/testing-in-the-sandbox-environment#issuing-test-debit-cards
                 PREPROD_ASTRA_PAN
