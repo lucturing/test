@@ -16,6 +16,14 @@ module Sockets
             )
           else
             PusherClient.new.trigger(
+              channel: "private-user-events-#{user_id}",
+              message: 'goal.updated',
+              data: {
+                id: obj.id,
+                type: obj.class.name
+              }
+            ) # deprecated for name change
+            PusherClient.new.trigger(
               channel: "private-accountUpdate-#{account.id}",
               message: 'ledger item saved'
             ) # deprecated
