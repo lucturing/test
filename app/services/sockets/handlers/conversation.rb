@@ -10,7 +10,7 @@ module Sockets
           data: {
             conversation_id: obj.id
           }
-        ) # needs done all the time
+        )
 
         users.map do |user|
           PusherClient.new.trigger(
@@ -19,7 +19,7 @@ module Sockets
             data: {
               conversation_id: obj.id
             }
-          )
+          ) # needs done all the time
         end
       end
     end
