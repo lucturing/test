@@ -7,7 +7,12 @@ module Cards
                 :override_active_check,
                 :errors
 
-    delegate :user, :account, :card_product, :template, to: :card_issue_record
+    delegate :user,
+             :account,
+             :card_product,
+             :template,
+             :companion,
+             to: :card_issue_record
     alias cir card_issue_record
 
     def initialize(card_issue_record:, override_active_check: false)
@@ -17,7 +22,12 @@ module Cards
     end
 
     def owner_id
-      @owner_id ||= cir.user.owner_id_for_account(cir.account)
+      @owner_id ||=
+        if companion.present?
+          companion.external_id
+        else
+          user.owner_id_for_account(account)
+        end
     end
 
     def process
@@ -31,7 +41,12 @@ module Cards
       unless override_active_check
         if Card
              .not_canceled
-             .where(user: user, account: account, card_product: card_product)
+             .where(
+               user: user,
+               account: account,
+               card_product: card_product,
+               companion: companion
+             )
              .exists? && card_product&.modality != 'virtual'
           return true
         end
@@ -76,7 +91,7 @@ module Cards
         else
           unless ENV['SERVER_ENV'] == 'preprod'
             raise Treasury::Errors::CardIssueError.new(
-                    "Card could not be issued for tp_person_id #{
+                    "Card could not be issued for #{companion.present? ? 'Companion' : 'Owner'} #{
                       owner_id
                     }, CIR: #{cir.id}"
                   )
@@ -161,7 +176,7 @@ module Cards
           terminate_after_first_use: template == Card.templates[:single_use],
           expiration: data.expiration,
           name: card_name,
-          companion_id: cir.companion_id
+          companion: companion
         )
       if card.persisted?
         card_issue_record.update(card_id: card.id)
