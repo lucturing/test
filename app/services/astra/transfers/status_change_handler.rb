@@ -26,18 +26,21 @@ module Astra
               source: transfer
             )
 
-          refunder = InternalAdjustments::Refunder.new(ia: fee_adjustment)
-          refunder.process
-          if refunder.errors.present?
-            ErrorLog.create(
-              location: "#{self.class.name}#process",
-              message: 'Failed to refund fee for canceled Astra transfer',
-              data: {
-                transfer_id: transfer.id,
-                errors: refunder.errors
-              },
-              escalation: ErrorLog::SRE_ESCALATION
-            )
+          unless fee_adjustment.status == 'canceled'
+            # Fee was already canceled out and didnt process.
+            refunder = InternalAdjustments::Refunder.new(ia: fee_adjustment)
+            refunder.process
+            if refunder.errors.present?
+              ErrorLog.create(
+                location: "#{self.class.name}#process",
+                message: 'Failed to refund fee for canceled Astra transfer',
+                data: {
+                  transfer_id: transfer.id,
+                  errors: refunder.errors
+                },
+                escalation: ErrorLog::SRE_ESCALATION
+              )
+            end
           end
 
           if transfer.reload.status != 'canceled'
