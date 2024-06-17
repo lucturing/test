@@ -7,7 +7,7 @@ module Sockets
         account.users.each do |user|
           if use_new_arch_for(user)
             PusherClient.new.trigger(
-              channel: "private-user-events-#{user_id}",
+              channel: "private-user-events-#{user.id}",
               message: event,
               data: {
                 id: obj.id,
@@ -16,7 +16,7 @@ module Sockets
             )
           else
             PusherClient.new.trigger(
-              channel: "private-user-events-#{user_id}",
+              channel: "private-user-events-#{user.id}",
               message: 'goal.updated',
               data: {
                 id: obj.id,
@@ -28,7 +28,7 @@ module Sockets
               message: 'ledger item saved'
             ) # deprecated
             PusherClient.new.trigger(
-              channel: "private-fundingOptions-#{user_id}",
+              channel: "private-fundingOptions-#{user.id}",
               message: 'funding options updated'
             ) # deprecated
           end
