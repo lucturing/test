@@ -21,7 +21,7 @@ module Sockets
         if u.last_app_version.present?
           Users::AppVersionGate.new(
             required_version:
-              Users::AppVersoinGate::MOBILE_USER_EVENTS_REQUIRED_VERSION,
+              Users::AppVersionGate::MOBILE_USER_EVENTS_REQUIRED_VERSION,
             user_version: u.last_app_version.to_s
           ).access_permitted?
         else
