@@ -227,6 +227,10 @@ class Counterparty < ApplicationRecord
   end
 
   def high_risk?
+    # TODO: we may want to handle high risk cards differently one
+    #   day but for now, this is an ACH only metric
+    return false if astra?
+
     risk_score == HIGH_RISK_SCORE
   end
 

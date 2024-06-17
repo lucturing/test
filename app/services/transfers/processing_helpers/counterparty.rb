@@ -98,6 +98,7 @@ module Transfers
 
         def validate_high_risk_counterparty
           return if ENV['DISABLE_CP_RISK_GATE'] == 'true'
+
           unless counterparty.high_risk? && transfer.from_type == 'Counterparty'
             return
           end

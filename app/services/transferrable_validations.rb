@@ -68,6 +68,7 @@ module TransferrableValidations
   def requires_high_risk_limitations?
     return false if ENV['DISABLE_CP_RISK_GATE'] == 'true'
     return false unless subject_to_transfer_limit?
+
     from.is_a?(Counterparty) && from.high_risk?
   end
 
@@ -134,7 +135,10 @@ module TransferrableValidations
     # disregard canceled, returned or error
     high_risk_xfers =
       Transfer
-        .where(from: from.creator.counterparties.high_risk)
+        .where(
+          from:
+            from.creator.counterparties.high_risk.where.not(context: 'astra')
+        )
         .where(process_on: 1.month.ago..Date.today)
         .where.not(
           status: [
