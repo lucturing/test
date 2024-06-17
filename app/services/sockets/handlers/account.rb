@@ -17,7 +17,7 @@ module Sockets
               message: 'account update'
             ) # deprecated
             PusherClient.new.trigger(
-              channel: "private-fundingOptions-#{user_id}",
+              channel: "private-fundingOptions-#{user.id}",
               message: 'funding options updated'
             ) # deprecated
           end
