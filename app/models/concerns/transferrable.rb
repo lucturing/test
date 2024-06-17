@@ -159,6 +159,10 @@ module Transferrable
       astra? && from.is_a?(Counterparty)
     end
 
+    def astra_withdrawal?
+      astra? && to.is_a?(Counterparty) && to.astra?
+    end
+
     def wire?
       ensure_provider_and_limit unless provider
       provider == WIRE_KEY

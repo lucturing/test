@@ -73,18 +73,33 @@ module TransferrableValidations
   end
 
   def validate_astra_card
-    if from.is_a?(Counterparty) && from.astra? &&
-         from.astra_status != Astra::Utils::ACTIVE_CARD_STATUS
-      @errors << {
-        field: 'from_id',
-        error: 'This card is not yet approved for transfers.'
-      }
-    elsif to.is_a?(Counterparty) && to.astra? &&
-          to.astra_status != Astra::Utils::ACTIVE_CARD_STATUS
-      @errors << {
-        field: 'to_id',
-        error: 'This card is not yet approved for transfers.'
-      }
+    if @obj.astra_withdrawal?
+      if amount_in_cents < Transfer::ASTRA_WITHDRAWAL_MINIMUM
+        @errors << {
+          field: 'amount_in_cents',
+          error:
+            "Minimum transfer amount is #{Transfer::ASTRA_WITHDRAWAL_MINIMUM}"
+        }
+      elsif to.astra_status != Astra::Utils::ACTIVE_CARD_STATUS
+        @errors << {
+          field: 'to_id',
+          error: 'This card is not yet approved for transfers.'
+        }
+      end
+    end
+
+    if @obj.astra_deposit?
+      if amount_in_cents < Transfer::ASTRA_DEPOSIT_MINIMUM
+        @errors << {
+          field: 'amount_in_cents',
+          error: "Minimum transfer amount is #{Transfer::ASTRA_DEPOSIT_MINIMUM}"
+        }
+      elsif from.astra_status != Astra::Utils::ACTIVE_CARD_STATUS
+        @errors << {
+          field: 'from_id',
+          error: 'This card is not yet approved for transfers.'
+        }
+      end
     end
   end
 
