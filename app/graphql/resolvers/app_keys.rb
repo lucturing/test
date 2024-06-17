@@ -23,8 +23,9 @@ module Resolvers
           platform_status_level:
             SystemFeature.get(feature: 'platform_status_level')&.value,
           april_enabled: ENV.fetch('APRIL_ENABLED', 'false') == 'true',
-          astra_deposit_minimum_in_cents: Transfer::ASTRA_DEPOSIT_MINIMUM,
-          astra_withdrawal_minimum_in_cents: Transfer::ASTRA_WITHDRAWAL_MINIMUM
+          astra_deposit_minimum_in_cents: ::Transfer::ASTRA_DEPOSIT_MINIMUM,
+          astra_withdrawal_minimum_in_cents:
+            ::Transfer::ASTRA_WITHDRAWAL_MINIMUM
         )
       else
         OpenStruct.new(
