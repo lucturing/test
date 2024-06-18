@@ -4,7 +4,7 @@ module Sockets
       def process
         if event == Deliverer::EVENTS[:team_feature_adoption_level_update]
           obj.members.map do |user|
-            if use_new_arch_for(creator)
+            if use_new_arch_for(user)
               PusherClient.new.trigger(
                 channel: "private-user-events-#{user.id}",
                 message: event,
