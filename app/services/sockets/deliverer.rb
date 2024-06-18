@@ -23,6 +23,7 @@ module Sockets
     end
 
     def process
+      return false unless obj.present?
       unless EVENTS.values.include?(event)
         ErrorLog.create(
           escalation: ErrorLog::SRE_ESCALATION,

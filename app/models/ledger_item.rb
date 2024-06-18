@@ -58,10 +58,16 @@ class LedgerItem < ApplicationRecord
   end
 
   def instrument_save
-    event_key = subaccount.is_a?(Goal) ? :goal_update : :bill_update
-    Sockets::Deliverer.new(
-      obj: subaccount,
-      event: Sockets::Deliverer::EVENTS[event_key]
-    ).process
+    if subaccount.is_a?(Goal)
+      Sockets::Deliverer.new(
+        obj: subaccount,
+        event: Sockets::Deliverer::EVENTS[:goal_update]
+      ).process
+    elsif subaccount.is_a?(BillReserve)
+      Sockets::Deliverer.new(
+        obj: subaccount.bill,
+        event: Sockets::Deliverer::EVENTS[:bill_update]
+      ).process
+    end
   end
 end

@@ -39,9 +39,9 @@ class FeatureAccess < ApplicationRecord
   def trigger_updates
     return unless owner.is_a?(Team)
     owner.accounts.map do |a|
-      Socket::Deliverer.new(
+      Sockets::Deliverer.new(
         obj: a,
-        event: Socket::Deliverer::EVENTS[:account_update]
+        event: Sockets::Deliverer::EVENTS[:account_update]
       ).process
     end
   end

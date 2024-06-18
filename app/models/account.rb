@@ -685,12 +685,12 @@ class Account < ApplicationRecord
     update(first_ach_deposit_processed_at: Time.current)
     users.each do |u|
       unless ActivityEvent.exists?(
-               user: user,
+               user: u,
                event: Activity::Transfers::FirstDepositProcessed::EVENT
              )
         ActivityEvent.create(
           event: Activity::Transfers::FirstDepositProcessed::EVENT,
-          user: user,
+          user: u,
           meta: {
             id: id,
             transfer_id: transfer.id
