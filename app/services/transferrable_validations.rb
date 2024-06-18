@@ -74,11 +74,17 @@ module TransferrableValidations
 
   def validate_astra_card
     if @obj.astra_withdrawal?
-      if amount_in_cents < Transfer::ASTRA_WITHDRAWAL_MINIMUM
+      fee =
+        if try(:fee_eligible?)
+          InternalAdjustments::ChargeCreator.new(source: @obj).chargable_amount
+        else
+          0
+        end
+      if amount_in_cents + fee < Transfer::ASTRA_WITHDRAWAL_MINIMUM
         @errors << {
           field: 'amount_in_cents',
           error:
-            "Minimum transfer amount is #{Transfer::ASTRA_WITHDRAWAL_MINIMUM}"
+            "Minimum transfer amount is #{cents_to_dollars_string(Transfer::ASTRA_WITHDRAWAL_MINIMUM)}"
         }
       elsif to.astra_status != Astra::Utils::ACTIVE_CARD_STATUS
         @errors << {
@@ -92,7 +98,8 @@ module TransferrableValidations
       if amount_in_cents < Transfer::ASTRA_DEPOSIT_MINIMUM
         @errors << {
           field: 'amount_in_cents',
-          error: "Minimum transfer amount is #{Transfer::ASTRA_DEPOSIT_MINIMUM}"
+          error:
+            "Minimum transfer amount is #{cents_to_dollars_string(Transfer::ASTRA_DEPOSIT_MINIMUM)}"
         }
       elsif from.astra_status != Astra::Utils::ACTIVE_CARD_STATUS
         @errors << {
