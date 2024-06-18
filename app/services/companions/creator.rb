@@ -147,7 +147,7 @@ module Companions
           email: email.downcase.strip,
           phone_number: phone_number.strip,
           street_address_1: street_address_1.strip,
-          street_address_2: street_address_2.strip,
+          street_address_2: street_address_2&.strip,
           city: city.strip,
           state: state.strip,
           zipcode: zipcode.strip,
