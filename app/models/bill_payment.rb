@@ -341,7 +341,10 @@ class BillPayment < ApplicationRecord
         if saved_change_to_user_skipped_at? && !user_skipped_at?
           pi.possible_trans.update(expired_at: nil)
         end
-        pi.possible_trans.not_expired.update_all(prediction_update_params)
+        pi
+          .possible_trans
+          .not_expired
+          .map { |pt| pt.update(predirection_update_params) }
       end
     end
   end
