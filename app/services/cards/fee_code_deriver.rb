@@ -50,13 +50,23 @@ module Cards
     end
 
     def has_other_active_cards?
-      user
-        .cards
-        .where(account: account, companion: companion)
-        .physical
-        .active
-        .where.not(id: most_recent_card.id)
-        .exists?
+      if companion
+        account
+          .cards
+          .physical
+          .active
+          .where(companion: companion)
+          .where.not(id: most_recent_card.id)
+          .exists?
+      else
+        user
+          .cards
+          .where(account: account)
+          .physical
+          .active
+          .where.not(id: most_recent_card.id)
+          .exists?
+      end
     end
 
     def in_expiring_free_window?
@@ -65,12 +75,21 @@ module Cards
 
     def most_recent_card
       @most_recent_card ||=
-        user
-          .cards
-          .where(account: account, companion: companion)
-          .physical
-          .order(created_at: :desc)
-          .first
+        if companion
+          account
+            .cards
+            .physical
+            .where(companion: companion)
+            .order(created_at: :desc)
+            .first
+        else
+          user
+            .cards
+            .physical
+            .where(account: account)
+            .order(created_at: :desc)
+            .first
+        end
     end
   end
 end
