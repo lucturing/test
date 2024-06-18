@@ -146,8 +146,8 @@ class Transfer < ApplicationRecord
   ASTRA_ACH_DEBIT_CODE = 'ach_debit'
   ASTRA_ACH_CREDIT_CODE = 'ach_credit'
   ASTRA_CARD_TO_CARD_DEPOSIT_CODE = 'card_to_card_deposit'
-  ASTRA_DEPOSIT_MINIMUM = ENV.fetch('ASTRA_DEPOSIT_MINIMUM', 35_00)
-  ASTRA_WITHDRAWAL_MINIMUM = ENV.fetch('ASTRA_WITHDRAWAL_MINIMUM', 35_00)
+  ASTRA_DEPOSIT_MINIMUM = ENV.fetch('ASTRA_DEPOSIT_MINIMUM', 35_00).to_i
+  ASTRA_WITHDRAWAL_MINIMUM = ENV.fetch('ASTRA_WITHDRAWAL_MINIMUM', 35_00).to_i
 
   attr_accessor :skip_notifications
 
