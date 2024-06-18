@@ -4,7 +4,7 @@ module Sockets
       delegate :account, to: :obj
 
       def process
-        account.user.map do |user|
+        account.users.map do |user|
           if use_new_arch_for(user)
             PusherClient.new.trigger(
               channel: "private-user-events-#{user.id}",
