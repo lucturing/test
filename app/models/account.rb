@@ -185,7 +185,7 @@ class Account < ApplicationRecord
   #### CALLBACKS ####
   ###################
 
-  after_update :instrument_update
+  after_update :instrument_update, if: :should_instrument_update?
   after_update :notify_team, if: :should_notify_team?
 
   after_create :setup_environment, unless: :skip_environment_setup
@@ -710,12 +710,13 @@ class Account < ApplicationRecord
     update(first_ach_deposit_available_at: Time.current)
   end
 
+  def should_instrument_update?
+    saved_change_to_last_available_balance? ||
+      saved_change_to_last_current_balance? || saved_change_to_closed_at ||
+      saved_change_to_created_at || saved_change_to_bill_reserve_window_days
+  end
+
   def instrument_update
-    unless saved_change_to_last_available_balance? ||
-             saved_change_to_last_current_balance? ||
-             saved_change_to_closed_at || saved_change_to_created_at
-      return
-    end
     Sockets::Deliverer.new(
       obj: self,
       event: Sockets::Deliverer::EVENTS[:account_update]

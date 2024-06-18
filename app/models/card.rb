@@ -111,7 +111,7 @@ class Card < ApplicationRecord
            allow_nil: true
 
   after_create :generate_limit_restriction
-  after_save :instrument_account_update
+  after_save :instrument_update, if: :should_instrument_update?
   after_save :sync_limit_restrictions, if: :saved_change_to_status?
   after_save :update_rules, if: :saved_change_to_status?
 
@@ -136,6 +136,17 @@ class Card < ApplicationRecord
 
   delegate :is_vip?, :bank, :risk_score, to: :account
   attr_accessor :skip_auto_activate
+
+  def should_instrument_update?
+    saved_change_to_status? || saved_change_to_name?
+  end
+
+  def instrument_update
+    Sockets::Deliverer.new(
+      obj: self,
+      event: Sockets::Deliverer::EVENTS[:card_update]
+    ).process
+  end
 
   def activate
     return unless tp_id.present?
@@ -213,13 +224,6 @@ class Card < ApplicationRecord
 
   def deactivated?
     status.in?(DEACTIVATED_STATUS_CODES)
-  end
-
-  def instrument_update
-    Sockets::Deliverer.new(
-      obj: self,
-      event: Sockets::Deliverer::EVENTS[:card_update]
-    ).process
   end
 
   def generate_limit_restriction
