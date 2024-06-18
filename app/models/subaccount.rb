@@ -61,7 +61,7 @@ class Subaccount < ApplicationRecord
   scope :soft_archived,
         -> { where(archived_at: nil).where.not(soft_archived_at: nil) }
 
-  after_save :update_funding_options
+  after_save :instrument_update, if: :should_instrument_update?
   after_save :touch_account, if: :should_touch_account?
   after_create :create_user_preferences
 
@@ -101,12 +101,26 @@ class Subaccount < ApplicationRecord
     obj.external_id == external_id
   end
 
-  def update_funding_options
-    event_key = is_a?(Goal) ? :goal_update : :bill_update
-    Sockets::Deliverer.new(
-      obj: self,
-      event: Sockets::Deliverer::EVENTS[event_key]
-    ).process
+  def should_instrument_update?
+    saved_change_to_archived_at? || saved_change_to_balance_in_cents? ||
+      saved_change_to_nickname? || saved_change_to_soft_archived_at? ||
+      saved_change_to_target_amount_in_cents? || saved_change_to_target_date? ||
+      saved_change_to_type? || saved_change_to_completed_at? ||
+      saved_change_to_emoji? || saved_change_to_nickname?
+  end
+
+  def instrument_update
+    if is_a?(Goal)
+      Sockets::Deliverer.new(
+        obj: self,
+        event: Sockets::Deliverer::EVENTS[:goal_update]
+      ).process
+    elsif is_a?(BillReserve)
+      Sockets::Deliverer.new(
+        obj: Bill.find(bill_id),
+        event: Sockets::Deliverer::EVENTS[:bill_update]
+      ).process
+    end
   end
 
   def update_balance
