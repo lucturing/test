@@ -711,6 +711,11 @@ class Account < ApplicationRecord
   end
 
   def instrument_update
+    unless saved_change_to_last_available_balance? ||
+             saved_change_to_last_current_balance? ||
+             saved_change_to_closed_at || saved_change_to_created_at
+      return
+    end
     Sockets::Deliverer.new(
       obj: self,
       event: Sockets::Deliverer::EVENTS[:account_update]
