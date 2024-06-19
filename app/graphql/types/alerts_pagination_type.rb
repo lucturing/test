@@ -1,5 +1,5 @@
 module Types
-  class AlertPaginationType < BaseObject
+  class AlertsPaginationType < BaseObject
     field :page, Integer, null: true
     field :per_page, Integer, null: true
     field :total, Integer, null: true
