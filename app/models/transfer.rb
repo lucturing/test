@@ -263,6 +263,10 @@ class Transfer < ApplicationRecord
     source&.is_a?(AutomationInstance)
   end
 
+  def registered_in_external_system?
+    tp_id.present? || astra_routine.present?
+  end
+
   def spawned_automation_instances
     return ::AutomationInstance.none unless recurring_transfer_id.present?
 
