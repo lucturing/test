@@ -71,7 +71,7 @@ class Rule < ApplicationRecord
   end
 
   def instrument_update
-    accounts.map(&:trigger_client_update)
+    accounts.map(&:instrument_update)
   end
 
   def effect_is_valid

@@ -60,9 +60,9 @@ class Invitation < ApplicationRecord
 
   before_create :set_default_values
   before_save :normalize_phone_number
-  after_create :trigger_client_update
+  after_create :instrument_update
 
-  after_save :trigger_client_update
+  after_save :instrument_update
 
   validates_presence_of :sender_id, :email, :phone_number
 
@@ -98,8 +98,8 @@ class Invitation < ApplicationRecord
     end
   end
 
-  def trigger_client_update
-    account&.trigger_client_update
+  def instrument_update
+    account&.instrument_update
   end
 
   def claimed?

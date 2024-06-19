@@ -344,7 +344,7 @@ class BillPayment < ApplicationRecord
         pi
           .possible_trans
           .not_expired
-          .map { |pt| pt.update(predirection_update_params) }
+          .map { |pt| pt.update(prediction_update_params) }
       end
     end
   end
