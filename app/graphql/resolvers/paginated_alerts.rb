@@ -4,7 +4,7 @@ module Resolvers
     argument :page, Integer, required: false
     argument :per_page, Integer, required: false
 
-    type [Types::AlertType, null: true], null: true
+    type Types::AlertsPaginationType, null: true
 
     def resolve(page: 1, per_page: 100, team_id: nil)
       return Alert.none unless current_user
