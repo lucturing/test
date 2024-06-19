@@ -1,9 +1,8 @@
 class AlertsPresenter
-  attr_accessor :user, :app_version, :team, :page, :per_page
+  attr_accessor :user, :team, :page, :per_page
 
-  def initialize(user:, app_version: nil, team: nil, page: nil, per_page: nil)
+  def initialize(user:, team: nil, page: nil, per_page: nil)
     @user = user
-    @app_version = app_version
     @team = team
     @page = page
     @per_page = per_page
@@ -88,12 +87,8 @@ class AlertsPresenter
     end
   end
 
-  private
-
-  def scoped_alerts
-    return @scoped_alerts if @scoped_alerts
-
-    @scoped_alerts =
+  def base_alerts
+    @base_alerts ||=
       user
         .alerts
         .preload(:source)
@@ -102,6 +97,12 @@ class AlertsPresenter
         .or(user.alerts.without_archived_team.fyi)
         .where(created_at: 90.days.ago..Time.current)
         .order(created_at: :desc)
+  end
+
+  def scoped_alerts
+    return @scoped_alerts if @scoped_alerts
+
+    @scoped_alerts = base_alerts
 
     if page && per_page
       @scoped_alerts = @scoped_alerts.paginate(page: page, per_page: per_page)

@@ -55,10 +55,12 @@ class Types::QueryType < Types::BaseObject
   field :marqeta_token, resolver: Resolvers::MarqetaToken, null: true
   field :new_card_fee_code, resolver: Resolvers::NewCardFeeCode, null: true
   field :overview_coming_up, resolver: Resolvers::OverviewComingUp, null: true
+  field :paginated_alerts, resolver: Resolvers::PaginatedAlerts, null: true
   field :paginated_bills, resolver: Resolvers::PaginatedBills
   field :paginated_goals, resolver: Resolvers::PaginatedGoals, null: true
   field :paginated_transfers, resolver: Resolvers::PaginatedTransfers
   field :partner_offers, resolver: Resolvers::PartnerOffers, null: true
+  field :unread_alerts_count, resolver: Resolvers::UnreadAlertsCount, null: true
 
   # Automation
   field :automation, resolver: Resolvers::Automation, null: true

@@ -11,13 +11,7 @@ module Resolvers
       team = current_user.teams.active.find_by(id: team_id)
 
       ::AlertsPresenter
-        .new(
-          user: current_user,
-          app_version: current_app_version,
-          team: team,
-          page: page,
-          per_page: per_page
-        )
+        .new(user: current_user, team: team, page: page, per_page: per_page)
         .present
         .map { |alert| OpenStruct.new(alert) }
     end
