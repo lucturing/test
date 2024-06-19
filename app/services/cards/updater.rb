@@ -190,7 +190,7 @@ module Cards
           .cards
           .physical
           .activated
-          .where(account: card.account)
+          .where(account: card.account, companion: card.companion)
           .where.not(id: card.id)
     end
   end
