@@ -71,6 +71,15 @@ module TransferrableValidations
     from.is_a?(Counterparty) && from.high_risk?
   end
 
+  def validate_circular_transfer
+    if from_id == to_id && from_type == to_type
+      @errors << {
+        field: 'to_id',
+        error: 'Transfers to and from the same account are not allowed.'
+      }
+    end
+  end
+
   def validate_astra_card
     if from.is_a?(Counterparty) && from.astra? &&
          from.astra_status != Astra::Utils::ACTIVE_CARD_STATUS

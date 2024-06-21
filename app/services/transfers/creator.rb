@@ -116,6 +116,7 @@ module Transfers
     def create
       validate_from unless source_ownership_overrider.is_a?(Admin)
       validate_to unless source_ownership_overrider.is_a?(Admin)
+      validate_circular_transfer
 
       validate_counterparty_risk_limitations
       validate_astra_card if obj.astra?

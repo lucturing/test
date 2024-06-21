@@ -32,6 +32,7 @@ module RecurringTransfers
     def create
       validate_from
       validate_to
+      validate_circular_transfer
       validate_frequency
       validate_schedule
       return if errors.present?
