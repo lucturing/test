@@ -156,7 +156,10 @@ class Conversation < ApplicationRecord
   end
 
   def admin_last_response_at
-    comments.where(creator_type: 'Admin').maximum(:created_at)
+    comments
+      .where(creator_type: 'Admin')
+      .where.not(comment_type: %w[sam-no-feedback sam])
+      .maximum(:created_at)
   end
 
   def user_names
