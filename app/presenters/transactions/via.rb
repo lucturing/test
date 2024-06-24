@@ -41,7 +41,7 @@ module Transactions
               "#{card.companion.first_name.possessive} #{card.virtual? ? 'virtual card' : 'card'}",
             id: card.id,
             type: tran.transaction_type,
-            user_has_access: card.user_id == user.id
+            user_has_access: true
           }
         else
           {
