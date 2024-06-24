@@ -84,7 +84,7 @@ module Transfers
       if @obj.astra? && !@obj.account.enabled_feature?(Bank::ASTRA_FEATURE)
         @errors << {
           field: 'account',
-          error: 'This account is not eligible for instant transfers.'
+          error: 'This account is not eligible for instant withdrawals.'
         }
       end
 
@@ -92,7 +92,7 @@ module Transfers
            !@obj.account.enabled_feature?(Bank::ASTRA_DEPOSIT_FEATURE)
         @errors << {
           field: 'account',
-          error: 'This account is not eligible for instant deposit transfers.'
+          error: ' This account is not eligible for instant deposit transfers.'
         }
       end
 

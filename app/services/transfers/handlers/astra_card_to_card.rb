@@ -39,7 +39,8 @@ module Transfers
       def validate_zeta_card
         card = account.astra_debit_card_for(user: transfer.creator)
         if card.blank?
-          msg = 'A virtual card is required to deposit instantly'
+          msg =
+            "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
           @errors << { card: msg }
           cancel!(msg: msg)
           return false

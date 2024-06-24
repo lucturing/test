@@ -89,7 +89,8 @@ module TransferrableValidations
       elsif to.astra_status != Astra::Utils::ACTIVE_CARD_STATUS
         @errors << {
           field: 'to_id',
-          error: 'This card is not yet approved for transfers.'
+          error:
+            'This card has not yet been approved for Instant Transfers. Please try again in a few hours.'
         }
       end
     end
@@ -104,7 +105,8 @@ module TransferrableValidations
       elsif from.astra_status != Astra::Utils::ACTIVE_CARD_STATUS
         @errors << {
           field: 'from_id',
-          error: 'This card is not yet approved for transfers.'
+          error:
+            'This card has not yet been approved for Instant Transfers. Please try again in a few hours.'
         }
       end
     end

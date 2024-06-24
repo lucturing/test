@@ -53,12 +53,6 @@ RSpec.describe Transfers::Handlers::AstraCardToCard,
     )
   end
 
-  before do
-    # allow_any_instance_of(HiddenTemple::AstraCardToCard).to receive(
-    #   :online?
-    # ).and_return false
-  end
-
   let(:subject) { described_class.new(transfer: xfer) }
 
   describe '#new' do
@@ -144,11 +138,12 @@ RSpec.describe Transfers::Handlers::AstraCardToCard,
       it 'cancels the transfer and raises an error' do
         expect { subject.process }.to raise_error(
           Transfers::ProcessingError,
-          'A virtual card is required to deposit instantly'
+          "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
         )
         expect(xfer.reload).to have_attributes(
           status: 'canceled',
-          error_message: 'A virtual card is required to deposit instantly'
+          error_message:
+            "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
         )
       end
     end
@@ -182,11 +177,12 @@ RSpec.describe Transfers::Handlers::AstraCardToCard,
       it 'cancels the transfer and raises an error' do
         expect { subject.process }.to raise_error(
           Transfers::ProcessingError,
-          'Failed to register card for instant deposit'
+          "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
         )
         expect(xfer.reload).to have_attributes(
           status: 'canceled',
-          error_message: 'Failed to register card for instant deposit'
+          error_message:
+            "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
         )
       end
     end
@@ -210,7 +206,7 @@ RSpec.describe Transfers::Handlers::AstraCardToCard,
       it 'cancels the transfer and populates errors', :aggregate_failures do
         expect { subject.process }.to raise_error(
           Transfers::ProcessingError,
-          'Failed to register card for instant deposit'
+          "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
         )
 
         expect(subject.errors).to eq(
@@ -218,7 +214,8 @@ RSpec.describe Transfers::Handlers::AstraCardToCard,
         )
         expect(xfer.reload).to have_attributes(
           status: 'canceled',
-          error_message: 'Failed to register card for instant deposit'
+          error_message:
+            "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
         )
       end
     end

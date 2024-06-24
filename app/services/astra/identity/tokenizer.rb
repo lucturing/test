@@ -4,7 +4,7 @@ module Astra
       include Astra::Vaultable
       REFRESH_EXPIRY_DAYS = 10
       GENERIC_ERROR_COPY =
-        'An error occurred related to loading debit card transfers. Please try again later.'
+        'An error occurred related to loading the Instant Transfers service. Please try again later.'
       attr_reader :user, :errors
 
       def initialize(user:)
@@ -64,7 +64,7 @@ module Astra
           )
           message =
             if data&.description&.include?('suspended')
-              'We were not able to authorize your information with Astra. If you believe this is in error, please contact your Concierge.'
+              'We were not able to authorize your information for Instant Transfers. If you believe this is an error, please contact your Concierge.'
             else
               GENERIC_ERROR_COPY
             end
