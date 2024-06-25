@@ -37,7 +37,7 @@ module AccountApplications
               end
 
               Companions::AuthorizedUserSync
-                .new(companion: companion)
+                .new(companion:)
                 .process(no_retry: true)
 
               Companions::AuthorizedUserSyncJob.perform_later(
@@ -49,13 +49,17 @@ module AccountApplications
                 final_decisioned_at: Time.current
               )
               account.owners.each do |owner|
-                existing_event = ActivityEvent.where(
-                  user: owner, event: Activity::Companions::Added::EVENT
-                ).select do |e| 
-                  e.meta['companion_id'] == companion.id
-                end.first
+                existing_event =
+                  ActivityEvent
+                  .where(
+                    user: owner,
+                    event: Activity::Companions::Added::EVENT
+                  )
+                  .select { |e| e.meta['companion_id'] == companion.id }
+                  .first
 
-                unless existing_event.present?
+                next if existing_event.present?
+
                 ActivityEvent.create(
                   user: owner,
                   event: Activity::Companions::Added::EVENT,
@@ -64,7 +68,6 @@ module AccountApplications
                     companion_id: companion.id
                   }
                 )
-                end
               end
             end
           end
