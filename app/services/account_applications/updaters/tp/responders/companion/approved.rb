@@ -49,6 +49,13 @@ module AccountApplications
                 final_decisioned_at: Time.current
               )
               account.owners.each do |owner|
+                existing_event = ActivityEvent.where(
+                  user: owner, event: Activity::Companions::Added::EVENT
+                ).select do |e| 
+                  e.meta['companion_id'] == companion.id
+                end.first
+
+                unless existing_event.present?
                 ActivityEvent.create(
                   user: owner,
                   event: Activity::Companions::Added::EVENT,
@@ -57,6 +64,7 @@ module AccountApplications
                     companion_id: companion.id
                   }
                 )
+                end
               end
             end
           end
