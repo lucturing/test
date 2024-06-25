@@ -7,22 +7,29 @@ module Resolvers
     type Types::AlertsPaginationType, null: true
 
     def resolve(page: 1, per_page: 100, team_id: nil)
-      return Alert.none unless current_user
+      unless current_user
+        return OpenStruct.new(
+          page:,
+          per_page:,
+          alerts: Alerts.none,
+          total: 0
+        )
+      end
       team = current_user.teams.active.find_by(id: team_id)
 
       presenter =
         ::AlertsPresenter.new(
           user: current_user,
-          team: team,
-          page: page,
-          per_page: per_page
+          team:,
+          page:,
+          per_page:
         )
       alerts = presenter.present.map { |alert| OpenStruct.new(alert) }
 
       OpenStruct.new(
-        page: page,
-        per_page: per_page,
-        alerts: alerts,
+        page:,
+        per_page:,
+        alerts:,
         total: presenter.base_alerts.count
       )
     end
