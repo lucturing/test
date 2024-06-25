@@ -18,7 +18,17 @@ module Mutations
           )
         end
 
-        invitation = Invitation.unclaimed.find_by(id: id)
+        is_production = ENV.fetch('SERVER_ENV', 'production') == 'production'
+        invitation =
+          if is_production
+            Invitation.unclaimed.not_deleted.not_expired.find_by(id: id)
+          else
+            # Allow admins to delete invitations that are not yet fully claimed for testing purposes
+            # NOTE: If we allow admins to delete invitations that are already claimed
+            # in production, we need to disallow the invitee from joining the account
+            # the invitation was sent for.
+            Invitation.not_full_claimed.not_deleted.not_expired.find_by(id: id)
+          end
 
         unless invitation
           return(
