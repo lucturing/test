@@ -49,7 +49,7 @@ module IncomingAches
         nacha_body: data.nacha_body || {}
       )
 
-      Identitymatcher.new(record:).process if is_new_record
+      IdentityMatcher.new(record:).process if is_new_record
       return if record.tran
 
       matching_tran&.update(incoming_ach_datum: record)
