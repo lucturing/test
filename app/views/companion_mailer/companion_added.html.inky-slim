@@ -3,6 +3,7 @@ container
     columns
       = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/disco.png', title: 'A new Companion has been added' }
       p #{@companion.legal_name} was invited to your #{@account.team.name} account. You can view them from your account settings.
+      spacer{size="16"}
       p Have questions about this invite? Reach out to your Concierge in-app.
       = render partial: 'mailer_shared/transactional_cta', locals: { url: @cta_url, text: "View member"}
       = render partial: 'mailer_shared/concierge_signoff' 
