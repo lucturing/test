@@ -54,5 +54,9 @@ module IncomingAches
 
       matching_tran&.update(incoming_ach_datum: record)
     end
+
+    def matching_tran
+      @matching_tran ||= Tran.find_by(tp_id: record.original_transaction_id)
+    end
   end
 end
