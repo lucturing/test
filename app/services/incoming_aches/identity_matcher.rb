@@ -35,7 +35,18 @@ module IncomingAches
 
       end
 
-      IncomingAchDatum::RISK_DANGER_KEY
+      if name.downcase.include?('zeta')
+        numbers = name.gsub(/\D/, '')
+        if record.account.account_number.include?(numbers)
+          IncomingAchDatum::RISK_VERIFIED_KEY
+        else
+          IncomingAchDatum::RISK_DANGER_KEY
+        end
+
+      else
+        IncomingAchDatum::RISK_DANGER_KEY
+
+      end
     end
 
     def best_matching_set
