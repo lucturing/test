@@ -81,12 +81,16 @@ class CxComplaint < ApplicationRecord
   def set_related_transactions(
     disputed_ids: [],
     undisputed_ids: [],
-    paid_out_by_zeta_ids: []
+    paid_out_by_zeta_ids: [],
+    disputed_tx_info: [],
+    undisputed_tx_info: [],
+    paid_out_by_zeta_tx_info: []
   )
     update_attribute(
       'cx_complaint_trans_attributes',
       [
         *cx_complaint_trans.map { |cct| { id: cct.id, _destroy: true } },
+        # DEPRECATED
         *disputed_ids.map do |id|
           { tran_id: id, relation_type: :submitted_for_chargeback }
         end,
@@ -95,6 +99,55 @@ class CxComplaint < ApplicationRecord
         end,
         *paid_out_by_zeta_ids.map do |id|
           { tran_id: id, relation_type: :paid_out_by_zeta }
+        end,
+        # NEW
+        *disputed_tx_info.map do |info|
+          if info.is_a?(Hash)
+            info = info.with_indifferent_access
+            {
+              tran_id: info[:tran_id],
+              dispute_id: info[:dispute_id],
+              relation_type: :submitted_for_chargeback
+            }
+          else
+            {
+              tran_id: info.try(:tran_id),
+              dispute_id: info.try(:dispute_id),
+              relation_type: :submitted_for_chargeback
+            }
+          end
+        end,
+        *undisputed_tx_info.map do |info|
+          if info.is_a?(Hash)
+            info = info.with_indifferent_access
+            {
+              tran_id: info[:tran_id],
+              dispute_id: info[:dispute_id],
+              relation_type: :unsubmitted_for_chargeback
+            }
+          else
+            {
+              tran_id: info.try(:tran_id),
+              dispute_id: info.try(:dispute_id),
+              relation_type: :unsubmitted_for_chargeback
+            }
+          end
+        end,
+        *paid_out_by_zeta_tx_info.map do |info|
+          if info.is_a?(Hash)
+            info = info.with_indifferent_access
+            {
+              tran_id: info[:tran_id],
+              dispute_id: info[:dispute_id],
+              relation_type: :paid_out_by_zeta
+            }
+          else
+            {
+              tran_id: info.try(:tran_id),
+              dispute_id: info.try(:dispute_id),
+              relation_type: :paid_out_by_zeta
+            }
+          end
         end
       ]
     )

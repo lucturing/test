@@ -145,6 +145,71 @@ describe Mutations::Admin::EditCxComplaint do
         end
       end
 
+      context 'with various related transaction data' do
+        let(:update_params) do
+          {
+            id: complaint.id,
+            disputed_transactions: [{ tran_id: txes.first.id }],
+            undisputed_transactions: [
+              { tran_id: txes.last.id, dispute_id: 'dispute123' }
+            ],
+            paid_out_by_zeta_transactions: [
+              { tran_id: txes.second.id, dispute_id: 'dispute456' }
+            ]
+          }
+        end
+
+        it 'updates the complaint w/the right txes' do
+          complaint.update!(
+            cx_complaint_trans_attributes: [
+              relation_type: 'submitted_for_chargeback',
+              tran_id: txes.first.id
+            ]
+          )
+          expect { subject.resolve(**update_params) }.to change {
+              [
+                complaint.reload.disputed_cx_complaint_trans,
+                complaint.reload.undisputed_cx_complaint_trans,
+                complaint.reload.paid_out_by_zeta_cx_complaint_trans
+              ]
+            }
+            .from(
+              [
+                a_collection_containing_exactly(
+                  an_object_having_attributes(
+                    tran_id: txes.first.id,
+                    dispute_id: nil
+                  )
+                ),
+                [],
+                []
+              ]
+            )
+            .to(
+              [
+                a_collection_containing_exactly(
+                  an_object_having_attributes(
+                    tran_id: txes.first.id,
+                    dispute_id: nil
+                  )
+                ),
+                a_collection_containing_exactly(
+                  an_object_having_attributes(
+                    tran_id: txes.last.id,
+                    dispute_id: 'dispute123'
+                  )
+                ),
+                a_collection_containing_exactly(
+                  an_object_having_attributes(
+                    tran_id: txes.second.id,
+                    dispute_id: 'dispute456'
+                  )
+                )
+              ]
+            )
+        end
+      end
+
       it 'returns an error if the complaint cannot be found' do
         expect(subject.resolve(id: 9_383_489)).to eq OpenStruct.new(
              cx_complaint: nil,
