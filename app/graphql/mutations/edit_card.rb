@@ -86,6 +86,17 @@ module Mutations
         )
       end
 
+      if card.admin_frozen?
+        return(
+          OpenStruct.new(
+            card: card,
+            errors: [
+              error_response('card', 'This card cannot be edited at this time.')
+            ]
+          )
+        )
+      end
+
       cards_plus_enabled =
         card.account.team.feature_enabled?(TeamFeature::CARDS_PLUS)
 
