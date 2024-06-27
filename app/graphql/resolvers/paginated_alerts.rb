@@ -11,7 +11,7 @@ module Resolvers
         return OpenStruct.new(
           page:,
           per_page:,
-          alerts: Alerts.none,
+          alerts: Alert.none,
           total: 0
         )
       end
