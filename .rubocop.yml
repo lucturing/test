@@ -1,0 +1,19 @@
+# .rubocop.yml
+
+# Stop yelling at me in specs about long blocks
+Metrics/BlockLength:
+  Exclude:
+    - '**/*_spec.rb'
+
+# Gotta allow this in specs for GraphQL helpers
+Style/MixinUsage:
+  Exclude:
+    - '**/*_spec.rb'
+
+# Don't get salty about big hashes or arrays in classes
+Metrics/ClassLength:
+  CountAsOne: ['array', 'heredoc', 'hash']
+
+# Same thing as above, but for methods
+Metrics/MethodLength:
+  CountAsOne: ['array', 'heredoc', 'hash']

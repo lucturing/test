@@ -35,7 +35,7 @@ class CxComplaint < ApplicationRecord
     resolved_confirmed_issues
     resolved_no_issues
   ].freeze
-  PENDING_STATUSES = %w[pending under_investigation]
+  PENDING_STATUSES = %w[pending under_investigation].freeze
 
   enum complaint_origin: { customer: 'customer', internal: 'internal' }
 
@@ -76,7 +76,7 @@ class CxComplaint < ApplicationRecord
 
   after_create :update_fraud
 
-  FILTERS = %w[all resolved unresolved]
+  FILTERS = %w[all resolved unresolved].freeze
 
   def set_related_transactions(
     disputed_ids: [],
@@ -102,52 +102,13 @@ class CxComplaint < ApplicationRecord
         end,
         # NEW
         *disputed_tx_info.map do |info|
-          if info.is_a?(Hash)
-            info = info.with_indifferent_access
-            {
-              tran_id: info[:tran_id],
-              dispute_id: info[:dispute_id],
-              relation_type: :submitted_for_chargeback
-            }
-          else
-            {
-              tran_id: info.try(:tran_id),
-              dispute_id: info.try(:dispute_id),
-              relation_type: :submitted_for_chargeback
-            }
-          end
+          convert_data_to_attrs(info, relation_type: :submitted_for_chargeback)
         end,
         *undisputed_tx_info.map do |info|
-          if info.is_a?(Hash)
-            info = info.with_indifferent_access
-            {
-              tran_id: info[:tran_id],
-              dispute_id: info[:dispute_id],
-              relation_type: :unsubmitted_for_chargeback
-            }
-          else
-            {
-              tran_id: info.try(:tran_id),
-              dispute_id: info.try(:dispute_id),
-              relation_type: :unsubmitted_for_chargeback
-            }
-          end
+          convert_data_to_attrs(info, relation_type: :unsubmitted_for_chargeback)
         end,
         *paid_out_by_zeta_tx_info.map do |info|
-          if info.is_a?(Hash)
-            info = info.with_indifferent_access
-            {
-              tran_id: info[:tran_id],
-              dispute_id: info[:dispute_id],
-              relation_type: :paid_out_by_zeta
-            }
-          else
-            {
-              tran_id: info.try(:tran_id),
-              dispute_id: info.try(:dispute_id),
-              relation_type: :paid_out_by_zeta
-            }
-          end
+          convert_data_to_attrs(info, relation_type: :paid_out_by_zeta)
         end
       ]
     )
@@ -163,9 +124,29 @@ class CxComplaint < ApplicationRecord
 
   def update_fraud
     return unless tag.downcase.include?('dispute')
+
     Notifications::Event.instrument(
       Notifications::Event::FRAUD_DATA_UPDATE,
       user_id: requester_id
     )
+  end
+
+  private
+
+  def convert_data_to_attrs(data, relation_type:)
+    if data.is_a?(Hash)
+      data = data.with_indifferent_access
+      {
+        tran_id: data[:tran_id],
+        dispute_id: data[:dispute_id],
+        relation_type:
+      }
+    else
+      {
+        tran_id: data.try(:tran_id),
+        dispute_id: data.try(:dispute_id),
+        relation_type:
+      }
+    end
   end
 end
