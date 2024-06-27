@@ -19,11 +19,14 @@ module IncomingAches
     def process
       # safety check since we're optionally accepting an account to save on lookups
       return unless data.id && account.tp_id == data.account_id
+
       amt = dollars_to_cents_int(data.amount)
       amt *= -1 if data.direction == 'debit'
 
+      is_new_record = record.new_record?
+
       record.update(
-        account: account,
+        account:,
         amount_in_cents: amt,
         account_type: data.account_type,
         bank_external_id: data.bank_id,
@@ -45,6 +48,11 @@ module IncomingAches
         transaction_code: data.transaction_code,
         nacha_body: data.nacha_body || {}
       )
+
+      IdentityMatcher.new(record:).process if is_new_record
+      return if record.tran
+
+      matching_tran&.update(incoming_ach_datum: record)
     end
   end
 end
