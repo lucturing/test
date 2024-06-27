@@ -17,7 +17,6 @@ module RecurringTransfers
       @no_notify = no_notify
       @errors = []
       build
-      self
     end
 
     def build
@@ -32,10 +31,10 @@ module RecurringTransfers
     def create
       validate_from
       validate_to
-      validate_circular_transfer
       validate_frequency
       validate_schedule
       return if errors.present?
+
       validate_amount
 
       if errors.empty?
@@ -56,23 +55,19 @@ module RecurringTransfers
           obj.reload
           obj.transfers.first.ensure_disbursements if obj.disbursements.present?
 
-          if obj.internal_book? && obj.starts_at <= Time.now.utc
-            handle_instant_book_processing
-          end
+          handle_instant_book_processing if obj.internal_book? && obj.starts_at <= Time.now.utc
 
           # issue cards
           if from_type == 'Counterparty'
             account = obj.account
             account.handle_after_funding
-            unless account.first_transfer_scheduled_at
-              account.update(first_transfer_scheduled_at: Time.current)
-            end
+            account.update(first_transfer_scheduled_at: Time.current) unless account.first_transfer_scheduled_at
           end
 
           partners = obj.account.users.reject { |u| obj.creator.id == u.id }
 
           if !no_notify && !partners.empty? &&
-               (from_type == 'Goal' || to_type == 'Goal')
+             (from_type == 'Goal' || to_type == 'Goal')
             partners.map do |partner|
               ActivityEvent.create(
                 event: Activity::Goals::RecurringTransferCreated::EVENT,
@@ -91,8 +86,10 @@ module RecurringTransfers
 
     def handle_instant_book_processing
       return unless obj.internal_book?
+
       first_xfer = obj.reload.transfers.first
       return unless first_xfer && first_xfer.can_process_now?
+
       Transfers::Processor.new(transfer: first_xfer).process
     rescue FailedTransferError => e
       @errors << { field: 'from', error: e.message }

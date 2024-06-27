@@ -28,7 +28,6 @@ module Transfers
       @source_ownership_overrider = source_ownership_overrider
       @errors = []
       build_transfer
-      self
     end
 
     def build_transfer
@@ -42,7 +41,7 @@ module Transfers
             .merge(
               process_on: format_date(data[:process_on]),
               creator: user,
-              source_ownership_overrider: source_ownership_overrider
+              source_ownership_overrider:
             )
         )
 
@@ -50,8 +49,8 @@ module Transfers
 
       meta_deriver =
         ::Transfers::MetaDeriver.new(
-          from_type: from_type,
-          from_id: from_id,
+          from_type:,
+          from_id:,
           user: obj.creator,
           requested_service: obj.service,
           account: obj.account
@@ -98,6 +97,7 @@ module Transfers
         return
       end
       return unless (@obj.ach? || @obj.check?) && @obj.process_on <= Date.today
+
       already_run_today =
         BatchTracker.exists?(
           schedule_date: process_on,
@@ -116,12 +116,12 @@ module Transfers
     def create
       validate_from unless source_ownership_overrider.is_a?(Admin)
       validate_to unless source_ownership_overrider.is_a?(Admin)
-      validate_circular_transfer
 
       validate_counterparty_risk_limitations
       validate_astra_card if obj.astra?
 
       return if errors.present?
+
       validate_process_on
       validate_amount
       validate_conflicts
@@ -145,9 +145,7 @@ module Transfers
           if from_type == 'Counterparty'
             account = obj.account
             account.handle_after_funding
-            unless account.first_transfer_scheduled_at
-              account.update(first_transfer_scheduled_at: Time.current)
-            end
+            account.update(first_transfer_scheduled_at: Time.current) unless account.first_transfer_scheduled_at
           end
         else
           obj
@@ -163,6 +161,7 @@ module Transfers
 
     def link_to_original_transfer
       return unless obj.original_transfer
+
       PossibleTran
         .where(transfer: obj.original_transfer, expired_at: nil)
         .update_all(expired_at: Time.current)
@@ -182,7 +181,7 @@ module Transfers
       Canary::Escalations::Cx.notify(
         summary: 'New Wire created',
         data: {
-          url: url
+          url:
         }
       )
     end
@@ -202,13 +201,14 @@ module Transfers
 
     def current_from_balance_in_cents
       return nil unless from_type == 'Counterparty'
+
       @current_from_balance_in_cents ||=
         Counterparty.find_by(id: from_id)&.last_current_balance
     end
 
     def validate_recipient
       if context == PaySomeone::Query::ZETA_PAY_CONTEXT &&
-           User.find_by(id: zeta_payee_id).blank?
+         User.find_by(id: zeta_payee_id).blank?
         @errors << {
           field: 'zeta_payee_id',
           error: 'Must specify a recipient when sending a Zeta Pay transfer.'
@@ -218,6 +218,7 @@ module Transfers
 
     def fee_eligible?
       return false unless obj
+
       obj.fee_eligible?
     end
   end
