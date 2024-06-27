@@ -173,39 +173,39 @@ describe Mutations::Admin::EditCxComplaint do
                 complaint.reload.undisputed_cx_complaint_trans,
                 complaint.reload.paid_out_by_zeta_cx_complaint_trans
               ]
-            end
-          ).from(
-            [
-              a_collection_containing_exactly(
-                an_object_having_attributes(
-                  tran_id: txes.first.id,
-                  dispute_id: nil
+            end.from(
+              [
+                a_collection_containing_exactly(
+                  an_object_having_attributes(
+                    tran_id: txes.first.id,
+                    dispute_id: nil
+                  )
+                ),
+                [],
+                []
+              ]
+            ).to(
+              [
+                a_collection_containing_exactly(
+                  an_object_having_attributes(
+                    tran_id: txes.first.id,
+                    dispute_id: nil
+                  )
+                ),
+                a_collection_containing_exactly(
+                  an_object_having_attributes(
+                    tran_id: txes.last.id,
+                    dispute_id: 'dispute123'
+                  )
+                ),
+                a_collection_containing_exactly(
+                  an_object_having_attributes(
+                    tran_id: txes.second.id,
+                    dispute_id: 'dispute456'
+                  )
                 )
-              ),
-              [],
-              []
-            ]
-          ).to(
-            [
-              a_collection_containing_exactly(
-                an_object_having_attributes(
-                  tran_id: txes.first.id,
-                  dispute_id: nil
-                )
-              ),
-              a_collection_containing_exactly(
-                an_object_having_attributes(
-                  tran_id: txes.last.id,
-                  dispute_id: 'dispute123'
-                )
-              ),
-              a_collection_containing_exactly(
-                an_object_having_attributes(
-                  tran_id: txes.second.id,
-                  dispute_id: 'dispute456'
-                )
-              )
-            ]
+              ]
+            )
           )
         end
       end
@@ -230,6 +230,10 @@ describe Mutations::Admin::EditCxComplaint do
               id
               description
               resolution
+              disputedCxComplaintTrans {
+                tranId
+                disputeId
+              }
             }
             errors {
               path
@@ -247,7 +251,11 @@ describe Mutations::Admin::EditCxComplaint do
             input: {
               id: complaint.id,
               description: 'a whole new world',
-              resolution: 'a new fantastic point of view'
+              resolution: 'a new fantastic point of view',
+              disputed_transactions: [{
+                tranId: txes.first.id,
+                disputeId: 'dispute123'
+              }]
             }
           },
           context: {
@@ -257,12 +265,20 @@ describe Mutations::Admin::EditCxComplaint do
       end
 
       it 'should return the expected response' do
-        updated_complaint = response.data['adminEditCxComplaint']['cxComplaint']
-        expect(response.data['adminEditCxComplaint']['errors']).to eq []
-        expect(updated_complaint['description']).to eq complaint.reload
-                                                                .description
-        expect(updated_complaint['resolution']).to eq complaint.reload
-                                                               .resolution
+        expect(response.data).to match(
+          'adminEditCxComplaint' => {
+            'cxComplaint' => {
+              'id' => complaint.id.to_s,
+              'description' => 'a whole new world',
+              'resolution' => 'a new fantastic point of view',
+              'disputedCxComplaintTrans' => [{
+                'tranId' => txes.first.id.to_s,
+                'disputeId' => 'dispute123'
+              }]
+            },
+            'errors' => []
+          }
+        )
       end
     end
   end

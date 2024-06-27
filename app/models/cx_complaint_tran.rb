@@ -20,8 +20,8 @@ class CxComplaintTran < ApplicationRecord
   belongs_to :cx_complaint
   belongs_to :tran
   enum relation_type: {
-         submitted_for_chargeback: 'submitted_for_chargeback',
-         unsubmitted_for_chargeback: 'unsubmitted_for_chargeback',
-         paid_out_by_zeta: 'paid_out_by_zeta'
-       }
+    submitted_for_chargeback: 'submitted_for_chargeback',
+    unsubmitted_for_chargeback: 'unsubmitted_for_chargeback',
+    paid_out_by_zeta: 'paid_out_by_zeta'
+  }
 end
