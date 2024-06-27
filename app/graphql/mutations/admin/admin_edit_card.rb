@@ -13,7 +13,6 @@ module Mutations
                Types::Enum::CardTerminationReasonType,
                required: false,
                description: 'The reason a card is being terminated'
-
       argument :issue_new_card,
                Boolean,
                required: false,
@@ -24,6 +23,11 @@ module Mutations
                required: false,
                description:
                  'If theres a CX reason that we want to force override any fees'
+      argument :admin_freeze,
+               Types::Enum::CardAdminFreezeType,
+               required: false,
+               description:
+                 'If "frozen", suspends the card and prevents the end user from modifying its status. "unfrozen" releases the suspension and lock.'
 
       field :card, Types::AdminCardType, null: true
       field :errors, [Types::ErrorType], null: true
@@ -33,7 +37,8 @@ module Mutations
         status:,
         reason: nil,
         issue_new_card: false,
-        fee_override_reason: nil
+        fee_override_reason: nil,
+        admin_freeze: nil
       )
         unless current_admin
           return(
@@ -53,6 +58,13 @@ module Mutations
               errors: [error_response('id', 'could not be found')]
             )
           )
+        end
+        freezer = ::Cards::AdminFreeze.new(card: card, admin: current_admin)
+        case admin_freeze
+        when 'frozen'
+          freezer.apply
+        when 'unfrozen'
+          freezer.defrost
         end
 
         if status && !status.in?(Card::USER_EDITABLE_STATUS_CODES)
@@ -83,9 +95,10 @@ module Mutations
           )
         end
 
-        updater = Cards::Updater.new(card: card, user: card.user)
+        updater =
+          Cards::Updater.new(card: card, user: card.user, admin: current_admin)
 
-        if status && status == 'terminated'
+        if admin_freeze.blank? && status && status == 'terminated'
           updater =
             Cards::Terminator.new(
               card: card,
@@ -95,11 +108,19 @@ module Mutations
               fee_override_reason: fee_override_reason
             )
           updater.process
-        elsif status
+        elsif admin_freeze.blank? && status
           updater.update_status(new_status: status)
         end
 
-        if updater.errors.present?
+        if admin_freeze.present?
+          OpenStruct.new(
+            card: card.reload,
+            errors:
+              freezer.errors.map do |e|
+                error_response(e.keys[0].to_s, e.values[0])
+              end
+          )
+        elsif updater.errors.present?
           return(
             OpenStruct.new(
               card: card.reload,

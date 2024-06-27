@@ -21,6 +21,11 @@ module Cards
     end
 
     def reset(period:)
+      if card.admin_frozen?
+        @errors << { card: 'This card cannot be edited at this time.' }
+        return false
+      end
+
       limit_restriction =
         card.limit_restrictions.find_by(
           period: period,
@@ -63,6 +68,11 @@ module Cards
       if amount_in_cents < 0
         @errors << { amount_in_cents: 'A limit cannot be negative.' }
         return
+      end
+
+      if card.admin_frozen?
+        @errors << { card: 'This card cannot be edited at this time.' }
+        return false
       end
 
       unless card.account.team.feature_enabled?(TeamFeature::CARDS_PLUS)
