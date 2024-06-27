@@ -4,9 +4,9 @@ container
       = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/timer.png', title: 'Your account is closing' }
 
       p #{@user.first_name}, thanks for trying Zeta.
-      p Since your #{@team_name} account has not been funded, it will close effective today. You will no longer be able to access this account via the Zeta app. 
+      p Since your #{@team_name} has been inactive for 60+ days and you have not funded your account since the prior notice, it will close effective today. You will no longer be able to access this account via the Zeta app., it will close effective today.
       p Please note, we are required to keep your name and email on file for regulatory reasons.        
-      p If you have any questions you can contact your Concierge by replying to this email.
+      p If you have any questions, you can contact your Concierge by replying to this email.
       
       = render partial: 'mailer_shared/concierge_signoff'
 

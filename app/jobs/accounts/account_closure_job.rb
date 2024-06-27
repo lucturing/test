@@ -8,10 +8,10 @@ module Accounts
 
       system_admin = Admin.system_account
       Accounts::Closer
-        .new(account: account, by: system_admin)
+        .new(account:, by: system_admin)
         .mark_pending_closure(
-          closure_reason: 'account is inactive and unfunded',
-          initiated_by: 'inactive account - retry'
+          closure_reason: 'account is inactive with no balance',
+          initiated_by: 'inactive account'
         )
     end
   end
