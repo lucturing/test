@@ -120,7 +120,7 @@ module Activity
           end
         when :blocked_merchant
           if card.companion?
-            "The authorization at #{clean_name} was declined because the #{merchant&.mcc == MerchantCategoryCode::DEFAULT_GAS_STATION_CODE ? 'account balance is not sufficient for a self service pump authorization. Please prepay for gas inside the store instead.' : 'account balance is too low. Tap here to make a deposit.'}"
+            "#{card.companion.first_name.possessive} companion card authorization at #{clean_name} was declined because the #{merchant&.mcc == MerchantCategoryCode::DEFAULT_GAS_STATION_CODE ? 'account balance is not sufficient for a self service pump authorization. Please prepay for gas inside the store instead.' : 'account balance is too low. Tap here to make a deposit.'}"
           else
             "Your card declined at #{clean_name} because your #{team_name} #{merchant&.mcc == MerchantCategoryCode::DEFAULT_GAS_STATION_CODE ? 'account balance is not sufficient for a self service pump authorization. Please prepay for gas inside the store instead.' : 'balance is too low. Tap here to make a deposit.'}"
           end
