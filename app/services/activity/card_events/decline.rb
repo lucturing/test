@@ -27,39 +27,37 @@ module Activity
 
         return false unless eligible?
 
-        if ENV['SERVER_ENV'] != 'preprod'
-          if meta['skip_cache'] != true
-            # only receive 1 push for each decline reason type once a day.
-            return false if cache&.value.present?
-          end
+        if ENV['SERVER_ENV'] != 'preprod' && (meta['skip_cache'] != true) && cache&.value.present?
+          # only receive 1 push for each decline reason type once a day.
+          return false
         end
 
         alert =
           Alert.create(
-            user: user,
-            title: title,
+            user:,
+            title:,
             subtitle: body,
             source: card,
             event: EVENT,
             meta:
               meta.merge(
-                grouping: grouping,
+                grouping:,
                 reason: decline_reason&.downcase || '',
                 card_id: card_event.card_id
               ),
-            team: team
+            team:
           )
 
         if user.push_tokens.present?
           PushNotifications::Creator.new(
-            user: card.user,
-            title: title,
-            body: body,
+            user:,
+            title:,
+            body:,
             event: EVENT,
             no_rollup: true,
             deliver_now: true,
             meta: {
-              grouping: grouping,
+              grouping:,
               alert_id: alert.id,
               card_id: card_event.card_id,
               team_id: team&.id
@@ -67,7 +65,7 @@ module Activity
             priority: 'high'
           ).create
         end
-        cache.set(true) #this supports the limiting guard
+        cache.set(true) # this supports the limiting guard
       end
 
       def process_async
