@@ -44,7 +44,7 @@ module InternalAdjustments
     end
 
     def fee_is_percentage?
-      type_code.in?([Fee::FOREIGN_TRANSACTION_KEY])
+      type_code.in?([Fee::FOREIGN_TRANSACTION_KEY, Fee::ASTRA_ACH_CREDIT_FEE_KEY])
     end
 
     def chargable_amount
