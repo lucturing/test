@@ -48,17 +48,19 @@ module InternalAdjustments
     end
 
     def chargable_amount
-      if type_code == Fee::ASTRA_ACH_CREDIT_FEE_KEY && !source.try(:astra_deposit?)
-        # need to reverse math the percentage to figure out the original amount
-        # the fee was based around to get the diff - thats the fee amount.
-        original_amount =
-          (source.amount_in_cents / (1.00 - Fee::FEES[type_code])).to_i
-        fee_amount = original_amount - source.amount_in_cents
-        if fee_amount >= ASTRA_MINIMUM_FEE
-          fee_amount
-        else
-          ASTRA_MINIMUM_FEE # minimum $0.50 fee
-        end
+      if type_code == Fee::ASTRA_ACH_CREDIT_FEE_KEY
+        fee = if source.try(:astra_deposit?)
+                # Astra deposit transfers have a fee based on the original amount
+                (source.amount_in_cents * Fee::FEES[type_code]).round.abs
+              else
+                # For withdrawals, need to reverse math the percentage to figure out the original
+                # amount the fee was based around to get the diff - thats the fee amount.
+                original_amount =
+                  (source.amount_in_cents / (1.00 - Fee::FEES[type_code])).to_i
+                original_amount - source.amount_in_cents
+              end
+        # minimum $0.50 fee
+        [fee, ASTRA_MINIMUM_FEE].max
       elsif fee_is_percentage?
         (source.amount_in_cents * Fee::FEES[type_code]).ceil.abs
       elsif source.is_a?(SubscriptionInvoice)
