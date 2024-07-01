@@ -29,25 +29,21 @@ module AccountApplications
               end
 
               # Enroll in OFAC monitoring
-              if companion.is_adult?
-                PersonApplications::OfacEnrollmentJob.perform_later(
-                  person_application_id:
-                    account_application.person_applications.first.id
-                )
-              end
+              PersonApplications::OfacEnrollmentJob.perform_later(
+                person_application_id:
+                  account_application.person_applications.first.id
+              )
 
+              # this will retry if the data isnt available yet.
               Companions::AuthorizedUserSync
                 .new(companion:)
-                .process(no_retry: true)
-
-              Companions::AuthorizedUserSyncJob.perform_later(
-                companion_id: companion.id
-              )
+                .process
 
               account_application.update(
                 status: Treasury::Utils::APPROVED_STATUS,
                 final_decisioned_at: Time.current
               )
+
               account.owners.each do |owner|
                 existing_event =
                   ActivityEvent

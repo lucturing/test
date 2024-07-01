@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_05_30_155023) do
+ActiveRecord::Schema[7.0].define(version: 2024_06_26_171820) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -70,11 +70,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_05_30_155023) do
     t.datetime "updated_at", null: false
     t.string "tp_owner_id"
     t.string "role", default: "owner"
+    t.string "astra_id"
     t.integer "tx_risk_last_20"
     t.integer "tx_risk_last_10"
     t.integer "tx_risk_last_5"
     t.integer "tx_risk_last_1"
-    t.string "astra_id"
     t.index ["astra_id"], name: "index_account_ownerships_on_astra_id"
     t.index ["tp_owner_id"], name: "index_account_ownerships_on_tp_owner_id"
     t.index ["user_id", "account_id"], name: "index_account_ownerships_on_user_id_and_account_id", unique: true
@@ -175,6 +175,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_05_30_155023) do
     t.boolean "has_had_bill", default: false
     t.boolean "has_had_goal", default: false
     t.boolean "has_had_transfer", default: false
+    t.integer "current_balance_in_cents_at_close"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -980,6 +981,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_05_30_155023) do
     t.integer "companion_id"
     t.boolean "admin_frozen", default: false, null: false
     t.datetime "admin_frozen_at"
+    t.bigint "internal_counterparty_id"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["admin_frozen"], name: "index_cards_on_admin_frozen"
@@ -1776,6 +1778,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_05_30_155023) do
     t.datetime "updated_at", null: false
     t.string "direction"
     t.jsonb "nacha_body", default: {}, null: false
+    t.string "risk_score"
+    t.jsonb "confidence_scores", default: {}, null: false
     t.index ["account_id", "effective_date"], name: "index_incoming_ach_data_on_account_id_and_effective_date"
     t.index ["external_id"], name: "index_incoming_ach_data_on_external_id", unique: true
     t.index ["original_transaction_id"], name: "index_incoming_ach_data_on_original_transaction_id"

@@ -72,7 +72,7 @@ module AccountApplications
         end
 
         account_application.account_person_applications.create(
-          person_application: person_application
+          person_application:
         )
 
         AccountApplications::Processor
@@ -99,9 +99,9 @@ module AccountApplications
         end
 
         # guard against double #process
-        if account_application&.persisted? && account_application.tp_id
-          errors << { account_application: 'was already submitted' }
-        end
+        return unless account_application&.persisted? && account_application&.tp_id
+
+        errors << { account_application: 'was already submitted' }
       end
     end
   end

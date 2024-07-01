@@ -14,9 +14,6 @@ module PersonApplications
       def process
         return unless person_application.present? && target.present?
 
-        # Companion enrollment is handled at the person application KYC level
-        return true if target.is_a?(Companion)
-
         enrollment =
           target.monitoring_enrollments.create_or_find_by(
             owner: target,
@@ -31,7 +28,7 @@ module PersonApplications
         # If we don't yet have KYC data synced down, try querying for it
         if entity_token.blank?
           ::Kyc::Sync.new(person_application_id: person_application.external_id)
-            .process
+                     .process
           count = 0
 
           # wait a second, then check up to 5 times to see if the data synced
@@ -43,18 +40,16 @@ module PersonApplications
         end
 
         unless entity_token
-          if ENV['SERVER_ENV'] == 'preprod'
-            return true
-          else
-            raise SafeJobRetryError, 'Entity token not yet available'
-          end
+          return true if ENV['SERVER_ENV'] == 'preprod'
+
+          raise SafeJobRetryError, 'Entity token not yet available'
         end
 
         response =
           ::Vault::Client
-            .new(context: nil)
-            .ofac_screening_api
-            .enroll(data: enrollment_data, entity_token: entity_token)
+          .new(context: nil)
+          .ofac_screening_api
+          .enroll(data: enrollment_data, entity_token:)
 
         if response.alloy_success?
           enrollment.update(

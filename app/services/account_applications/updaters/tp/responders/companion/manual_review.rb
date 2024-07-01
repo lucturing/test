@@ -27,9 +27,7 @@ module AccountApplications
                   PersonApplications::KycJob.perform_later(id: pa.id)
                 end
               end
-              ::Kyc::NotifierJob
-                .set(wait_until: 2.minutes.from_now)
-                .perform_later(account_application_id: account_application.id)
+              ::Kyc::NotifierJob.perform_later(account_application_id: account_application.id)
             end
           end
         end

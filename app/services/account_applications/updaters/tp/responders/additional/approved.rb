@@ -21,6 +21,7 @@ module AccountApplications
 
             def process
               return unless data.account_id && account && user
+
               ErrorLog.create unless data.account_id == account.tp_id
 
               unless account_application.original_status
@@ -30,9 +31,7 @@ module AccountApplications
               end
 
               account_application.invitations.map do |invite|
-                unless invite.full_claimed_at
-                  invite.update(full_claimed_at: Time.current)
-                end
+                invite.update(full_claimed_at: Time.current) unless invite.full_claimed_at
               end
 
               # Enroll in OFAC monitoring
@@ -42,7 +41,7 @@ module AccountApplications
               )
 
               # Add to account ownerships
-              Accounts::OwnerAssigner.new(account: account, user: user).process
+              Accounts::OwnerAssigner.new(account:, user:).process
 
               # Add any product features
               UserFeature.set_up_for(user)
@@ -52,6 +51,7 @@ module AccountApplications
 
               account.reload # ensure account object is updated
               account.household.assign_roles_to_team_members # ensure user is added to household
+              Cards::VirtualIssuer.new(user:, account:).process
 
               account_application.update(
                 status: Treasury::Utils::APPROVED_STATUS,
@@ -61,7 +61,7 @@ module AccountApplications
 
               unless account_application.skip_notifications?
                 ActivityEvent.create(
-                  user: user,
+                  user:,
                   event: Activity::AdditionalOwners::Approved::EVENT,
                   meta: {
                     async: true,
