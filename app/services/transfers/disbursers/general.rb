@@ -87,12 +87,24 @@ module Transfers
             )
           )
 
-        if transfer.ach_pull? && transfer.scheduled_settlement.present?
+        if transfer.ach_pull?
           # for ACH Debit (funds coming in) the transaction is applied but a hold is put on the funds
           # for 2 days. Hold should release then. In the instance we're behind and the
           # scheduled settlement already occurred, immediately disburse
-          if transfer.scheduled_settlement.before?(Time.current)
-            Transactions::HoldReleaser.new(tx: child).process
+          if transfer.scheduled_settlement.present?
+            if transfer.scheduled_settlement.before?(Time.current)
+              Transactions::HoldReleaser.new(tx: child).process
+            end
+          else
+            # sometimes theres no scheduled settlement b/c weird shit happens when a xfer is
+            # processed over a weekend or holiday. try and get it.
+            settlement = transfer.upstream_data&.scheduled_settlement
+            if settlement.present?
+              transfer.update(scheduled_settlement: settlement)
+              if transfer.scheduled_settlement.before?(Time.current)
+                Transactions::HoldReleaser.new(tx: child).process
+              end
+            end
           end
         else
           # for ACH Credit (funds going out) when the transaction shows up, the funds are accounted

@@ -61,7 +61,7 @@ class InvitationMailer < ApplicationMailer
       )
     end
     headers['X-MC-Tags'] = 'invitation-revoked'
-    subject = 'We could not add you'
+    subject = "An update on joining #{invitation.account.team.name}"
 
     mail(
       to: invitation.email,
