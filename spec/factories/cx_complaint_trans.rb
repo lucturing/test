@@ -7,6 +7,7 @@
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  cx_complaint_id :integer          not null
+#  dispute_id      :string
 #  tran_id         :integer          not null
 #
 # Indexes
