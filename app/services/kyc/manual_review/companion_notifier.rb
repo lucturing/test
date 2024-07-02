@@ -12,7 +12,7 @@ module Kyc
       end
 
       def companion
-        @companion ||= person_application.companion
+        @companion ||= person_application.user
       end
 
       def user

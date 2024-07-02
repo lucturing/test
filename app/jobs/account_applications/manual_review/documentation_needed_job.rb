@@ -13,7 +13,7 @@ module AccountApplications
 
       def perform
         pushes.map do |push_part, range|
-          send_push(push_part: push_part, range: range)
+          send_push(push_part:, range:)
         end
       end
 
@@ -23,7 +23,7 @@ module AccountApplications
             created_at: range,
             status: Treasury::Utils::MANUAL_REVIEW,
             account_id: nil
-          ).not_archived
+          ).standard.not_archived
 
         account_apps.map do |account_app|
           needs_docs =
@@ -36,7 +36,7 @@ module AccountApplications
               event:
                 Activity::AccountApplications::ManualReview::DocumentationNeeded::EVENT,
               meta: {
-                push_part: push_part,
+                push_part:,
                 async: true,
                 account_application_id: account_app.id
               }
