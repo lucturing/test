@@ -124,7 +124,7 @@ module Mutations
           return(
             OpenStruct.new(
               card_record: nil,
-              errors: [error_response('card', 'was not issued')]
+              errors: service_errors(issuer.errors)
             )
           )
         end

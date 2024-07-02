@@ -13,9 +13,10 @@ module Transfers
 
         disbursed_trans.map do |tx|
           next unless tx.subaccount && tx.subaccount.active? && !tx.archived?
+
           if tx.hold_released_at
             Transactions::SubaccountAdjuster.new(
-              tx: tx,
+              tx:,
               subaccount: tx.subaccount
             ).revert
           end
@@ -34,7 +35,7 @@ module Transfers
             .users
             .each do |user|
               ActivityEvent.create(
-                user: user,
+                user:,
                 event: Activity::PaySomeone::Returned::EVENT,
                 meta: {
                   id: xfer.id,
@@ -52,7 +53,7 @@ module Transfers
           )
         end
 
-        AccountLockChecker.new(xfer: xfer).process
+        AccountLockChecker.new(xfer:).process
       end
     end
   end

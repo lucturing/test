@@ -60,36 +60,16 @@ module AccountApplications
               )
 
               unless account_application.skip_notifications?
-                AccountApplicationMailer.additional_approved(
+                ActivityEvent.create(
                   user: user,
-                  account: account
-                ).deliver
+                  event: Activity::AdditionalOwners::Approved::EVENT,
+                  meta: {
+                    async: true,
+                    id: account_application.id
+                  }
+                )
               end
               account_application.save
-            end
-
-            def issue_cards
-              Cards::VirtualIssuer.new(account: account, user: user)
-
-              # physical cards
-              if account_application.automatically_issue_cards?
-                recorder =
-                  Cards::IssuanceRecorder.new(
-                    user: user,
-                    account: account,
-                    skip_auto_enqueue: true,
-                    card_product:
-                      CardProduct.default_physical(
-                        bank_client: account.bank_client,
-                        account_type: account.account_type
-                      )
-                  )
-                cir = recorder.issue_new_card
-                return if recorder.errors.present? || !cir.persisted?
-
-                issuer = Cards::Issuer.new(card_issue_record: cir)
-                issuer.process
-              end
             end
           end
         end
