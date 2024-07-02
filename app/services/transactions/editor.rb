@@ -15,7 +15,9 @@ module Transactions
       update_category if params.category_id
       clear_bill_payment if params.clear_bill_payment
       clear_subaccount if params.clear_subaccount
-      return unless params.bill_payment_id || params.goal_id || params.subaccount_id
+      unless params.bill_payment_id || params.goal_id || params.subaccount_id
+        return
+      end
 
       handle_spent_from
     end
@@ -48,7 +50,9 @@ module Transactions
 
       applied_rule =
         tx.applied_rules.where(rule_type: %w[category card_category]).first
-      return unless applied_rule && applied_rule.result_object&.id != new_category.id
+      unless applied_rule && applied_rule.result_object&.id != new_category.id
+        return
+      end
 
       tx.remove_rule(applied_rule)
     end
@@ -75,7 +79,9 @@ module Transactions
           end
           tx.update(bill_payment_id: nil, spend_from_editor: editor)
         end
-        revert_from_subaccount(subaccount: tx.subaccount) if tx.subaccount&.active?
+        if tx.subaccount&.active?
+          revert_from_subaccount(subaccount: tx.subaccount)
+        end
         applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_bill')
         tx.remove_rule(applied_rule) if applied_rule
       end
@@ -151,14 +157,18 @@ module Transactions
 
       if tx.subaccount.active?
         ActiveRecord::Base.transaction do
-          apply_to_subaccount(subaccount: new_subaccount) if revert_from_subaccount(subaccount: tx.subaccount)
+          if revert_from_subaccount(subaccount: tx.subaccount)
+            apply_to_subaccount(subaccount: new_subaccount)
+          end
         end
       else
         apply_to_subaccount(subaccount: new_subaccount)
       end
 
       applied_rule = tx.applied_rules.find_by(rule_type:)
-      return unless applied_rule && applied_rule.result_object&.id != new_subaccount.id
+      unless applied_rule && applied_rule.result_object&.id != new_subaccount.id
+        return
+      end
 
       tx.remove_rule(applied_rule)
     end
@@ -255,13 +265,19 @@ module Transactions
       end
       return false if @errors.present?
 
-      revert_from_subaccount(subaccount: tx.subaccount) if tx.subaccount&.active?
+      if tx.subaccount&.active?
+        revert_from_subaccount(subaccount: tx.subaccount)
+      end
 
-      tx.bill_payment.update(transaction_appeared_at: nil) if tx.bill_payment.reload.trans.where.not(id: tx.id).empty?
+      if tx.bill_payment.reload.trans.where.not(id: tx.id).empty?
+        tx.bill_payment.update(transaction_appeared_at: nil)
+      end
       handle_new_payment_assignment
 
       applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_bill')
-      return unless applied_rule && applied_rule.result_object&.id != new_payment.bill.id
+      unless applied_rule && applied_rule.result_object&.id != new_payment.bill.id
+        return
+      end
 
       tx.remove_rule(applied_rule)
     end
@@ -304,7 +320,9 @@ module Transactions
       return false if @errors.present?
 
       ActiveRecord::Base.transaction do
-        handle_new_payment_assignment if revert_from_subaccount(subaccount: tx.goal)
+        if revert_from_subaccount(subaccount: tx.goal)
+          handle_new_payment_assignment
+        end
       end
 
       applied_rule = tx.applied_rules.find_by(rule_type:)
@@ -319,7 +337,9 @@ module Transactions
         update_bp_timestamp =
           tx.bill_payment.reload.trans.where.not(id: tx.id).exists? ||
           tx.bill_payment.update(transaction_appeared_at: nil)
-        apply_to_subaccount(subaccount: new_subaccount) if update_bp_timestamp && tx.update(bill_payment_id: nil)
+        if update_bp_timestamp && tx.update(bill_payment_id: nil)
+          apply_to_subaccount(subaccount: new_subaccount)
+        end
       end
       applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_bill')
       tx.remove_rule(applied_rule) if applied_rule
