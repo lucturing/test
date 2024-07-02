@@ -30,17 +30,32 @@ module AccountApplications
             account_app.person_applications.where(awaiting_documentation: true)
           next unless needs_docs.present?
 
-          needs_docs.map do |person_app|
-            ActivityEvent.create(
-              user: person_app.user,
-              event:
-                Activity::AccountApplications::ManualReview::DocumentationNeeded::EVENT,
-              meta: {
-                push_part:,
-                async: true,
-                account_application_id: account_app.id
-              }
-            )
+          if account_app.standard?
+            needs_docs.map do |person_app|
+              ActivityEvent.create(
+                user: person_app.user,
+                event:
+                  Activity::AccountApplications::ManualReview::DocumentationNeeded::EVENT,
+                meta: {
+                  push_part:,
+                  async: true,
+                  account_application_id: account_app.id
+                }
+              )
+            end
+          elsif account_app.companion?
+            account_app.result_account.owners.each do |owner|
+              ActivityEvent.create(
+                user: owner,
+                event:
+                  Activity::AccountApplications::ManualReview::CompanionDocumentationNeeded::EVENT,
+                meta: {
+                  push_part:,
+                  async: true,
+                  account_application_id: account_app.id
+                }
+              )
+            end
           end
         end
       end
