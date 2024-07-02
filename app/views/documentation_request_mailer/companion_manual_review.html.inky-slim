@@ -1,0 +1,30 @@
+container
+  row
+    columns
+      = render partial: 'mailer_shared/transactional_header',
+        locals: { image_path: 'transactionalv2/rolodex2v2.png',
+        title: 'We need more information' }
+      - if @user.email != @companion.email
+        p #{@user.first_name}, looks like we need a little more documentation from #{@companion.first_name} before they can join #{@account.team.name}.
+      - else
+        p #{@user.first_name}, looks like we need a little more documentation from you before you can join #{@account.team.name} with #{@companion.host_user.first_name}. 
+      p Please send us the documents below for us to review so we can complete the application. To protect your information, please DO NOT email us these documents. Instead, use #{link_to 'this secure link', @doc_req.file_request_link} to upload your documents so that your information is safe.
+      spacer{size="16"}
+      p
+        b Please include all of the documents below:
+        - if @user.email != @companion.email
+          == @doc_req.rendered_docs.gsub(" you ", ' they ')
+        - else
+          == @doc_req.rendered_docs
+      spacer{size="16"}
+      p Feel free to reply to this message if you need any help.
+
+      = render partial: 'mailer_shared/transactional_cta', 
+        locals: { url: @doc_req.file_request_link, 
+        text: "Upload documentation" }
+      = render partial: 'mailer_shared/concierge_signoff'
+      spacer{size="16"}
+      p
+        em{ style='font-size: 14px;'}
+          | **Please do not reply to this email with your personal information**
+      

@@ -26,27 +26,22 @@ module Kyc
       def documentation_request
         @documentation_request ||=
           DocumentationRequest.find_or_initialize_by(
-            user: user,
+            user:,
             source: person_application,
-            companion: companion
+            companion:
           )
       end
 
       def process(force_resend: false)
         return unless account_application.manual_review?
 
-        # until i can find the source of these notifiers.
-        return if account_application.created_at.before?(30.days.ago)
         RedisMutex.with_lock(
           "#{self.class.name}.handle_manual_review.#{account_application.id}"
         ) do
           unless force_resend
-            if account_application.reload.manual_review_mailers_sent_at.present?
-              return true
-            end
+            return true if account_application.reload.manual_review_mailers_sent_at.present?
+            return true if documentation_request.sent_at.present?
           end
-
-          return if documentation_request.sent_at.present? unless force_resend
 
           if documentation_request.requested_documents.empty?
             documentation_request.requested_documents =
@@ -60,11 +55,21 @@ module Kyc
           end
 
           Kyc::ManualReview::FileRequestGenerator.new(documentation_request)
-            .process
+                                                 .process
 
           if documentation_request.reload.file_request_link.present?
+            # send the email to each account owner
+            account.owners.each do |owner|
+              DocumentationRequestMailer.companion_manual_review(
+                user: owner,
+                companion:,
+                doc_req: documentation_request
+              ).deliver
+            end
+            # also send it to the companion
             DocumentationRequestMailer.companion_manual_review(
-              user: user,
+              user: companion,
+              companion:,
               doc_req: documentation_request
             ).deliver
 
@@ -80,7 +85,7 @@ module Kyc
                 person_application_ids: person_applications.map(&:id)
               }
             )
-            raise SafeJobRetryError.new
+            raise SafeJobRetryError
           end
 
           account_application.update(

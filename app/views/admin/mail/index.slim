@@ -348,6 +348,16 @@
     p The message sent to a partner on the joint application that does not need manual review to have them remind their partner.
 .row.box
   .col
+    = link_to "Documentation Request (Companion)", "/admin/mail-preview?t=doc_request_companion", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent to an owner when a companion person application has hit manual review. #{link_to 'Reqs', 'https://docs.google.com/document/d/1pQXRn-fcL4ict3aARwbrWY4tECpYQXxtU5GXcAW8c9g/edit'}
+.row.box
+  .col
+    = link_to "Documentation Request (As the Companion)", "/admin/mail-preview?t=doc_request_companion&as_companion=true", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent to the companion when their person application has hit manual review. #{link_to 'Reqs', 'https://docs.google.com/document/d/1pQXRn-fcL4ict3aARwbrWY4tECpYQXxtU5GXcAW8c9g/edit'}
+.row.box
+  .col
     = link_to "Documentation Request Reminder (MANUAL SEND)", "/admin/mail-preview?t=doc_request_manual", class: 'btn btn-primary mb-2', target: "_blank"
   .col
     p Was a manual send meant to drive account opens by marketing previously.
