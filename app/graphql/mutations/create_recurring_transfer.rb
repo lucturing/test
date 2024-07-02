@@ -102,7 +102,7 @@ module Mutations
         end
       end
 
-      if from_id == to_id && from_type == to_type
+      if args[:from_id] == args[:to_id] && args[:from_type] == args[:to_type]
         return(
           OpenStruct.new(
             transfer: nil,
