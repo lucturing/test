@@ -44,10 +44,15 @@ module Mutations
         )
       end
 
-      Kyc::ManualReview::Notifier
-        .new(account_application:)
-        .process(force_resend: true)
-
+      if account_application.companion?
+        Kyc::ManualReview::CompanionNotifier.new(
+          account_application:
+        ).process(force_resend: true)
+      else
+        Kyc::ManualReview::Notifier
+          .new(account_application:)
+          .process(force_resend: true)
+      end
       OpenStruct.new(ok: true, errors: [])
     end
   end
