@@ -9,6 +9,7 @@ require 'csv'
 module Reports
   module Handlers
     class QuestionableActivityTxExport
+      include ApplicationHelper
       REPORT_NAME = 'questionable_activity_tx_export'.freeze
       HEADERS = %w[Date Amount Name Location].freeze
 
@@ -59,9 +60,9 @@ module Reports
             account.trans.real.order(created_at: :asc).find_each do |tx|
               csv << [
                 tx.created_at.to_fs('%Y-%m-%d'),
-                tx.amount,
-                tx.name,
-                tx.location
+                cents_to_dollars_string(tx.amount_in_cents),
+                tx.original_name || tx.name,
+                tx.merchant_location
               ]
             end
           end
