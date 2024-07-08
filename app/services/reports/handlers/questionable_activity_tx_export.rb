@@ -57,13 +57,24 @@ module Reports
         @csv ||=
           CSV.generate do |csv|
             csv << HEADERS
-            account.trans.real.order(created_at: :asc).find_each do |tx|
-              csv << [
-                tx.created_at.to_fs('%Y-%m-%d'),
-                cents_to_dollars_string(tx.amount_in_cents),
-                tx.original_name || tx.name,
-                tx.merchant_location
-              ]
+            # batch querying does not support order except
+            # by id, so this is a workaround avoiding loading
+            # all txs for a given account into memory
+            ordered_tx_ids = account
+                             .trans
+                             .real
+                             .order(created_at: :asc)
+                             .pluck(:id)
+
+            ordered_tx_ids.in_groups_of(1000, false) do |tx_ids|
+              ::Tran.order(created_at: :asc).where(id: tx_ids).each do |tx|
+                csv << [
+                  tx.created_at.to_fs('%Y-%m-%d'),
+                  cents_to_dollars_string(tx.amount_in_cents),
+                  tx.original_name || tx.name,
+                  tx.merchant_location
+                ]
+              end
             end
           end
       end
