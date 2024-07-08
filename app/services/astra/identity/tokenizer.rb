@@ -62,7 +62,7 @@ module Astra
             }
           )
           message =
-            if d&.description&.include?('suspended')
+            if user_authorization_response&.data&.description&.include?('suspended')
               'We were not able to authorize your information with Astra. If you believe this is in error, please contact your Concierge.'
             else
               GENERIC_ERROR_COPY
