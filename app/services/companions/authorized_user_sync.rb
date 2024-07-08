@@ -11,39 +11,39 @@ module Companions
     def account_person_ids
       @account_person_ids ||=
         account
-          .vault_client
-          .account_api
-          .get(account: account)
-          &.data
-          &.person_ids || []
+        .vault_client
+        .account_api
+        .get(account:)
+        &.data
+        &.person_ids || []
     end
 
     def reenqueue
-      return true if no_retry
       AuthorizedUserSyncJob.perform_later(companion_id: companion.id)
     end
 
     def process(no_retry: false)
       return true if companion.external_id.present?
+
       unless account_person_ids.present?
-        reenqueue
+        reenqueue unless no_retry
         return false
       end
 
       person_application =
         AccountApplication
-          .companion
-          .where(account_id: account.id)
-          .map(&:person_applications)
-          .flatten
-          .select do |pa|
-            pa.user_type == Companion.name && pa.user_id == companion.id
-          end
+        .companion
+        .where(account_id: account.id)
+        .map(&:person_applications)
+        .flatten
+        .select do |pa|
+          pa.user_type == Companion.name && pa.user_id == companion.id
+        end
           .last
       person_app_id = person_application&.external_id
 
       unless person_app_id
-        reenqueue
+        reenqueue unless no_retry
 
         # give TP time to catch up
         if person_application.created_at.before?(1.minutes.ago)
@@ -63,7 +63,7 @@ module Companions
         return true
       end
 
-      reenqueue
+      reenqueue unless no_retry
       Raven.capture_message(
         "Companion ##{
           companion.id
