@@ -17,7 +17,7 @@ module Mutations
         )
       end
 
-      account_application = AccountApplication.find_by(id: id)
+      account_application = AccountApplication.find_by(id:)
 
       unless account_application.manual_review?
         return(
@@ -32,10 +32,8 @@ module Mutations
         account_application.users.map(&:id).include?(current_user.id)
       is_for_companion =
         account_application
-          .person_applications
-          .where(user_type: Companion.name)
-          .map(&:user_id)
-          .include?(current_user.id)
+        .person_applications
+        .where(user_type: Companion.name).present?
 
       unless current_user_is_on_it || is_for_companion
         return(
@@ -47,7 +45,7 @@ module Mutations
       end
 
       Kyc::ManualReview::Notifier
-        .new(account_application: account_application)
+        .new(account_application:)
         .process(force_resend: true)
 
       OpenStruct.new(ok: true, errors: [])
