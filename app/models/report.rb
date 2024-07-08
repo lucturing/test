@@ -78,7 +78,8 @@ class Report < ApplicationRecord
 
   def notifier
     case name
-    when Reports::Handlers::ConversationExport::REPORT_NAME
+    when Reports::Handlers::ConversationExport::REPORT_NAME,
+      Reports::Handlers::QuestionableActivityTxExport::REPORT_NAME
       AdminReportMailer.report_ready(report: self)
     when 'user_tx_download'
       UserReportMailer.user_tx_download(report: self, account: handler.account)
