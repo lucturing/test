@@ -39,14 +39,16 @@ module Kyc
           "#{self.class.name}.handle_manual_review.#{account_application.id}"
         ) do
           unless force_resend
-            return true if account_application.reload.manual_review_mailers_sent_at.present?
+            if account_application.reload.manual_review_mailers_sent_at.present?
+              return true
+            end
             return true if documentation_request.sent_at.present?
           end
 
           if documentation_request.requested_documents.empty?
             documentation_request.requested_documents =
               Kyc::ManualReview::OutcomeMapper.new(
-                pa.kyc_datum.outcome_reasons.presence || []
+                person_application.kyc_datum.outcome_reasons.presence || []
               ).human_readable
           end
           if documentation_request.internal_note.blank?
