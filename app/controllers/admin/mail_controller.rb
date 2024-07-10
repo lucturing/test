@@ -509,7 +509,8 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'doc_request_companion'
         user = OpenStruct.new(email: 'test@askzeta.com', first_name: 'Kenneth')
-        companion = OpenStruct.new(host_user: user, first_name: 'David', email: 'companion@askzeta.com')
+        companion = OpenStruct.new(host_user: user, first_name: 'David',
+                                   email: 'companion@askzeta.com')
         DocumentationRequestMailer.companion_manual_review(
           user: params[:as_companion] == 'true' ? companion : user,
           companion:,
@@ -1203,6 +1204,12 @@ class Admin::MailController < AdminController
         AccountApplicationMailer.rejected_additional_owner(
           user:,
           account:
+        )
+      elsif params[:t] == 'companion_rejected'
+        AccountApplicationMailer.rejected_companion(
+          user: OpenStruct.new,
+          account: OpenStruct.new,
+          companion: OpenStruct.new(legal_name: 'Billy Dale')
         )
       else
         OpenStruct.new(body: '')
