@@ -34,14 +34,14 @@ module Companions
 
       @companion ||=
         Companion.new(
-          first_name: first_name,
-          last_name: last_name,
-          email: email,
-          phone_number: phone_number,
+          first_name:,
+          last_name:,
+          email:,
+          phone_number:,
           account_id: account.id,
           host_user_id: host.id,
-          identity_id: identity_id,
-          date_of_birth: date_of_birth,
+          identity_id:,
+          date_of_birth:,
           city: use_host_address ? host.profile.city : city,
           state: use_host_address ? host.profile.state : state,
           street_address_1:
@@ -58,7 +58,7 @@ module Companions
     end
 
     def existing_user
-      @existing_user = User.find_by(identity_id: identity_id)
+      @existing_user = User.find_by(identity_id:)
     end
 
     def process
@@ -101,14 +101,14 @@ module Companions
         account_id: account.id,
         sender: host,
         claimer: companion,
-        email: email,
-        phone_number: phone_number,
-        first_name: first_name,
-        last_name: last_name,
+        email:,
+        phone_number:,
+        first_name:,
+        last_name:,
         claim_started_at: Time.current,
         claimed_at: Time.current,
         full_claimed_at: Time.current,
-        persona: persona,
+        persona:,
         invitation_type: Invitation::COMPANION_TYPE,
         subtype: Invitation::COMPANION_TYPE,
         skip_client_update: true
@@ -132,11 +132,11 @@ module Companions
         }
       end
 
-      if existing_user.person_applications.denied.any?
-        errors << {
-          email: 'Sorry, this person cannot be added as a companion.'
-        }
-      end
+      return unless existing_user.person_applications.denied.any?
+
+      errors << {
+        email: 'Sorry, this person cannot be added as a companion.'
+      }
     end
 
     def validate_profile_info
@@ -151,13 +151,14 @@ module Companions
           city: city.strip,
           state: state.strip,
           zipcode: zipcode.strip,
-          date_of_birth: date_of_birth
+          date_of_birth:,
+          account:
         )
       @errors = profile_validator.errors if profile_validator.errors.present?
     end
 
     def submitter
-      @submitter ||= Companions::Submitter.new(companion: companion)
+      @submitter ||= Companions::Submitter.new(companion:)
     end
 
     def validate_identity
@@ -168,31 +169,29 @@ module Companions
             account.companions.active.map(&:identity_id)
         ).uniq.compact
 
-      if identity_set.include?(identity_id)
-        errors << {
-          email: 'Sorry, this email is already associated with this account.'
-        }
-      end
+      return unless identity_set.include?(identity_id)
+
+      errors << {
+        email: 'Sorry, this email is already associated with this account.'
+      }
     end
 
     def validate_account
-      if account.closed?
-        errors << { account_id: 'Sorry, this account is closed.' }
-      end
+      errors << { account_id: 'Sorry, this account is closed.' } if account.closed?
 
-      if account.close_requested_at.present?
-        errors << { account_id: 'Sorry, this account is closing.' }
-      end
+      return unless account.close_requested_at.present?
+
+      errors << { account_id: 'Sorry, this account is closing.' }
     end
 
     def validate_household_member
       validator =
-        Invitations::MemberValidator.new(account: account, user: existing_user)
+        Invitations::MemberValidator.new(account:, user: existing_user)
       validator.validate
 
-      if validator.errors.present?
-        validator.errors.each { |error| errors << error }
-      end
+      return unless validator.errors.present?
+
+      validator.errors.each { |error| errors << error }
     end
   end
 end

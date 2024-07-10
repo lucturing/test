@@ -79,6 +79,11 @@ class Companion < ApplicationRecord
   attr_accessor :skip_upstream_update
 
   after_save :sync_with_upstream, if: :needs_upstream_updated?
+  before_create :check_birthday
+
+  def check_birthday
+    self.onboarded_as_adult = date_of_birth.after?((18.years.ago - 1.day).to_date)
+  end
 
   def legal_name
     "#{first_name} #{last_name}"

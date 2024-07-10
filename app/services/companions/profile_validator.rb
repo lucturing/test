@@ -1,6 +1,7 @@
 module Companions
   class ProfileValidator
-    attr_reader :first_name,
+    attr_reader :account,
+                :first_name,
                 :last_name,
                 :date_of_birth,
                 :email,
@@ -13,17 +14,16 @@ module Companions
                 :errors
 
     def initialize(
+      account:,
       first_name:,
       last_name:,
       date_of_birth:,
       email:,
       phone_number:,
       street_address_1:,
-      street_address_2: nil,
-      city:,
-      state:,
-      zipcode:
+      city:, state:, zipcode:, street_address_2: nil
     )
+      @account = account
       @first_name = first_name
       @last_name = last_name
       @date_of_birth =
@@ -43,15 +43,23 @@ module Companions
       validate_profile_info
       validate_dob
       validate_address_info
+      validate_address_match
     end
 
     def validate_dob
-      # allow 13+
-      if date_of_birth.after?(13.years.ago.to_date)
-        errors << {
-          date_of_birth: 'You must be at least 13 years or older to be added.'
-        }
-      end
+      return unless date_of_birth.after?((13.years.ago - 1.day).to_date)
+
+      errors << {
+        date_of_birth: 'You must be at least 13 years or older to be added.'
+      }
+    end
+
+    def is_adult?
+      date_of_birth.after?((18.years.ago - 1.day).to_date)
+    end
+
+    def is_minor?
+      date_of_birth.after?((13.years.ago - 1.day).to_date) && !is_adult?
     end
 
     def validate_profile_info
@@ -78,11 +86,11 @@ module Companions
         }
       end
 
-      if phone_number.nil? || phone_number.length != 10
-        errors << {
-          phone_number: 'Your phone number must be ten digits in length.'
-        }
-      end
+      return unless phone_number.nil? || phone_number.length != 10
+
+      errors << {
+        phone_number: 'Your phone number must be ten digits in length.'
+      }
     end
 
     def validate_address_info
@@ -103,9 +111,7 @@ module Companions
       end
 
       city_validator = ::Address::NameValidator.new(city.to_s, type: :city)
-      unless city_validator.valid?
-        errors << { city: "Your city name #{city_validator.error_message}." }
-      end
+      errors << { city: "Your city name #{city_validator.error_message}." } unless city_validator.valid?
 
       state_validator = ::Address::NameValidator.new(state.to_s, type: :state)
       unless state_validator.valid?
@@ -115,9 +121,50 @@ module Companions
       end
 
       zip_validator = ::Address::NameValidator.new(zipcode.to_s, type: :zipcode)
-      unless zip_validator.valid?
-        errors << { zipcode: "Your zip code #{zip_validator.error_message}." }
+      return if zip_validator.valid?
+
+      errors << { zipcode: "Your zip code #{zip_validator.error_message}." }
+    end
+
+    def validate_address_match
+      return unless is_minor?
+
+      most_likely_guardian = account.owners.select do |owner|
+        owner.profile.zipcode.to_s.strip == zipcode.to_s.strip
+      end.first
+
+      guardian_error = {
+        guardian_address:
+          "Sorry, we cannot add #{first_name} to #{account.team.name}."
+      }
+
+      unless most_likely_guardian
+        errors << guardian_error
+        return
       end
+
+      unless most_likely_guardian.profile.city.to_s.strip.downcase == city.to_s.strip.downcase
+        errors << guardian_error
+        return
+      end
+      unless most_likely_guardian.profile.state.to_s.strip.downcase == state.to_s.strip.downcase
+        errors << guardian_error
+        return
+      end
+
+      host_add = "#{most_likely_guardian.profile.street_address_2.to_s.strip.downcase}#{street_address_2.to_s.strip.downcase}"
+      comp_add = "#{street_address_1.to_s.strip.downcase}#{street_address_2.to_s.strip.downcase}"
+
+      # all numbers must match exactly
+      unless host_add.gsub(/\D/, '') == comp_add.gsub(/\D/, '')
+        errors << guardian_error
+        return
+      end
+
+      distance = Comparators::String.levenshtein(host_add, comp_add)
+      return unless distance.to_f / [comp_add.length, host_add.length].max > Comparators::String::MAX_DISTANCE_PERC
+
+      errors << guardian_error
     end
   end
 end
