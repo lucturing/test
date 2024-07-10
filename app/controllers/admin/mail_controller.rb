@@ -1205,7 +1205,7 @@ class Admin::MailController < AdminController
           user:,
           account:
         )
-      elsif params[:t] == 'companion_rejected'
+      elsif params[:t] == 'rejected_companion'
         AccountApplicationMailer.rejected_companion(
           user: OpenStruct.new,
           account: OpenStruct.new,
