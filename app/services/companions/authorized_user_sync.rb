@@ -64,10 +64,12 @@ module Companions
       end
 
       reenqueue unless no_retry
+      return unless person_application.created_at.before?(1.minutes.ago)
+
       Raven.capture_message(
         "Companion ##{
-          companion.id
-        } could not auto-match for external_id. Please assist."
+            companion.id
+          } could not auto-match for external_id. Please assist."
       )
     end
   end
