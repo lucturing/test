@@ -18,24 +18,25 @@ module AccountApplications
 
             def process
               return unless data.status == Treasury::Utils::REJECTED_STATUS
+
               to_update = { status: data.status }
 
-              unless account_application.original_status
-                to_update[:original_status] = Treasury::Utils::REJECTED_STATUS
-              end
+              to_update[:original_status] = Treasury::Utils::REJECTED_STATUS unless account_application.original_status
 
-              unless account_application.final_decisioned_at
-                to_update[:final_decisioned_at] = Time.current
-              end
+              to_update[:final_decisioned_at] = Time.current unless account_application.final_decisioned_at
 
               account_application.update(to_update)
 
               unless account_application.skip_notifications?
-                # do nothing yet
+                account_application.result_account.owners.map do |owner|
+                  AccountApplicationMailer.rejected_companion(
+                    user: owner, account: account_application.result_account, companion:
+                  ).deliver
+                end
               end
 
               ::Companions::Destroyer.new(
-                companion: companion,
+                companion:,
                 deleted: Admin.system_account
               ).process
             end
