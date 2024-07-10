@@ -127,44 +127,44 @@ module Companions
     end
 
     def validate_address_match
-      return unless is_minor?
+      # return unless is_minor?
 
-      most_likely_guardian = account.owners.select do |owner|
-        owner.profile.zipcode.to_s.strip == zipcode.to_s.strip
-      end.first
+      # most_likely_guardian = account.owners.select do |owner|
+      #   owner.profile.zipcode.to_s.strip == zipcode.to_s.strip
+      # end.first
 
-      guardian_error = {
-        guardian_address:
-          "Sorry, we cannot add #{first_name} to #{account.team.name}."
-      }
+      # guardian_error = {
+      #   guardian_address:
+      #     "Sorry, we cannot add #{first_name} to #{account.team.name}."
+      # }
 
-      unless most_likely_guardian
-        errors << guardian_error
-        return
-      end
+      # unless most_likely_guardian
+      #   errors << guardian_error
+      #   return
+      # end
 
-      unless most_likely_guardian.profile.city.to_s.strip.downcase == city.to_s.strip.downcase
-        errors << guardian_error
-        return
-      end
-      unless most_likely_guardian.profile.state.to_s.strip.downcase == state.to_s.strip.downcase
-        errors << guardian_error
-        return
-      end
+      # unless most_likely_guardian.profile.city.to_s.strip.downcase == city.to_s.strip.downcase
+      #   errors << guardian_error
+      #   return
+      # end
+      # unless most_likely_guardian.profile.state.to_s.strip.downcase == state.to_s.strip.downcase
+      #   errors << guardian_error
+      #   return
+      # end
 
-      host_add = "#{most_likely_guardian.profile.street_address_2.to_s.strip.downcase}#{street_address_2.to_s.strip.downcase}"
-      comp_add = "#{street_address_1.to_s.strip.downcase}#{street_address_2.to_s.strip.downcase}"
+      # host_add = "#{most_likely_guardian.profile.street_address_2.to_s.strip.downcase}#{street_address_2.to_s.strip.downcase}"
+      # comp_add = "#{street_address_1.to_s.strip.downcase}#{street_address_2.to_s.strip.downcase}"
 
-      # all numbers must match exactly
-      unless host_add.gsub(/\D/, '') == comp_add.gsub(/\D/, '')
-        errors << guardian_error
-        return
-      end
+      # # all numbers must match exactly
+      # unless host_add.gsub(/\D/, '') == comp_add.gsub(/\D/, '')
+      #   errors << guardian_error
+      #   return
+      # end
 
-      distance = Comparators::String.levenshtein(host_add, comp_add)
-      return unless distance.to_f / [comp_add.length, host_add.length].max > Comparators::String::MAX_DISTANCE_PERC
+      # distance = Comparators::String.levenshtein(host_add, comp_add)
+      # return unless distance.to_f / [comp_add.length, host_add.length].max > Comparators::String::MAX_DISTANCE_PERC
 
-      errors << guardian_error
+      # errors << guardian_error
     end
   end
 end
