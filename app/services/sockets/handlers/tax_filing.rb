@@ -14,7 +14,7 @@ module Sockets
             )
           else
             PusherClient.new.trigger(
-              channel: "private-tax-filings-#{u.id}",
+              channel: "private-tax-filings-#{user.id}",
               message: 'filing updated'
             )
           end
