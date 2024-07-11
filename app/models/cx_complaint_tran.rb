@@ -7,6 +7,7 @@
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  cx_complaint_id :integer          not null
+#  dispute_id      :string
 #  tran_id         :integer          not null
 #
 # Indexes
@@ -19,8 +20,8 @@ class CxComplaintTran < ApplicationRecord
   belongs_to :cx_complaint
   belongs_to :tran
   enum relation_type: {
-         submitted_for_chargeback: 'submitted_for_chargeback',
-         unsubmitted_for_chargeback: 'unsubmitted_for_chargeback',
-         paid_out_by_zeta: 'paid_out_by_zeta'
-       }
+    submitted_for_chargeback: 'submitted_for_chargeback',
+    unsubmitted_for_chargeback: 'unsubmitted_for_chargeback',
+    paid_out_by_zeta: 'paid_out_by_zeta'
+  }
 end

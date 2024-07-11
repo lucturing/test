@@ -6,7 +6,7 @@ describe Mutations::Admin::EditCxComplaint do
   let(:account) { create(:account) }
   let!(:primary_user) { account.users.first }
   let(:secondary_user) { account.users.last }
-  let!(:txes) { create_list(:tran, 3, account: account) }
+  let!(:txes) { create_list(:tran, 3, account:) }
   let!(:convo) { create(:conversation) }
   let!(:user_conversation) do
     convo.user_conversations.create(user: primary_user)
@@ -14,7 +14,7 @@ describe Mutations::Admin::EditCxComplaint do
 
   let(:context) { { current_admin: admin } }
   let(:subject) do
-    described_class.new(object: nil, context: context, field: nil)
+    described_class.new(object: nil, context:, field: nil)
   end
 
   let!(:params) do
@@ -61,9 +61,9 @@ describe Mutations::Admin::EditCxComplaint do
       let(:context) { { current_admin: nil } }
       it 'returns an error' do
         expect(subject.resolve(id: complaint.id)).to eq OpenStruct.new(
-             cx_complaint: nil,
-             errors: [path: %w[attributes admin], message: 'must be signed in']
-           )
+          cx_complaint: nil,
+          errors: [path: %w[attributes admin], message: 'must be signed in']
+        )
       end
     end
 
@@ -97,7 +97,7 @@ describe Mutations::Admin::EditCxComplaint do
         r = subject.resolve(id: complaint.id, raised_to_compliance: true)
         expect(r.errors).to eq []
         expect(r.cx_complaint.raised_to_compliance).to eq complaint.reload
-             .raised_to_compliance
+                                                                   .raised_to_compliance
       end
 
       it 'updates the description, resolution and raised to compliance flag if provided' do
@@ -113,7 +113,7 @@ describe Mutations::Admin::EditCxComplaint do
         expect(updated_complaint.description).to eq complaint.reload.description
         expect(updated_complaint.resolution).to eq complaint.reload.resolution
         expect(updated_complaint.raised_to_compliance).to eq complaint.reload
-             .raised_to_compliance
+                                                                      .raised_to_compliance
       end
 
       context 'with various related transaction ids' do
@@ -134,25 +134,90 @@ describe Mutations::Admin::EditCxComplaint do
             ]
           )
           expect { subject.resolve(**update_params) }.to change {
-              [
-                complaint.reload.tran_ids,
-                complaint.reload.undisputed_tran_ids,
-                complaint.reload.paid_out_by_zeta_tran_ids
-              ]
-            }
+                                                           [
+                                                             complaint.reload.tran_ids,
+                                                             complaint.reload.undisputed_tran_ids,
+                                                             complaint.reload.paid_out_by_zeta_tran_ids
+                                                           ]
+                                                         }
             .from([[txes.first.id], [], []])
             .to([[txes.first.id], [txes.last.id], [txes.second.id]])
         end
       end
 
+      context 'with various related transaction data' do
+        let(:update_params) do
+          {
+            id: complaint.id,
+            disputed_transactions: [{ tran_id: txes.first.id }],
+            undisputed_transactions: [
+              { tran_id: txes.last.id, dispute_id: 'dispute123' }
+            ],
+            paid_out_by_zeta_transactions: [
+              { tran_id: txes.second.id, dispute_id: 'dispute456' }
+            ]
+          }
+        end
+
+        it 'updates the complaint w/the right txes' do
+          complaint.update!(
+            cx_complaint_trans_attributes: [
+              relation_type: 'submitted_for_chargeback',
+              tran_id: txes.first.id
+            ]
+          )
+          expect { subject.resolve(**update_params) }.to(
+            change do
+              [
+                complaint.reload.disputed_cx_complaint_trans,
+                complaint.reload.undisputed_cx_complaint_trans,
+                complaint.reload.paid_out_by_zeta_cx_complaint_trans
+              ]
+            end.from(
+              [
+                a_collection_containing_exactly(
+                  an_object_having_attributes(
+                    tran_id: txes.first.id,
+                    dispute_id: nil
+                  )
+                ),
+                [],
+                []
+              ]
+            ).to(
+              [
+                a_collection_containing_exactly(
+                  an_object_having_attributes(
+                    tran_id: txes.first.id,
+                    dispute_id: nil
+                  )
+                ),
+                a_collection_containing_exactly(
+                  an_object_having_attributes(
+                    tran_id: txes.last.id,
+                    dispute_id: 'dispute123'
+                  )
+                ),
+                a_collection_containing_exactly(
+                  an_object_having_attributes(
+                    tran_id: txes.second.id,
+                    dispute_id: 'dispute456'
+                  )
+                )
+              ]
+            )
+          )
+        end
+      end
+
       it 'returns an error if the complaint cannot be found' do
         expect(subject.resolve(id: 9_383_489)).to eq OpenStruct.new(
-             cx_complaint: nil,
-             errors: [
-               path: %w[attributes complaint],
-               message: 'could not be found'
-             ]
-           )
+          cx_complaint: nil,
+          errors: [
+            path: %w[attributes complaint],
+            message: 'could not be found'
+          ]
+        )
       end
     end
   end
@@ -165,6 +230,10 @@ describe Mutations::Admin::EditCxComplaint do
               id
               description
               resolution
+              disputedCxComplaintTrans {
+                tranId
+                disputeId
+              }
             }
             errors {
               path
@@ -172,7 +241,7 @@ describe Mutations::Admin::EditCxComplaint do
             }
           }
         }
-      GRAPHQL
+    GRAPHQL
 
     context 'editCxComplaint type' do
       let(:response) do
@@ -182,7 +251,11 @@ describe Mutations::Admin::EditCxComplaint do
             input: {
               id: complaint.id,
               description: 'a whole new world',
-              resolution: 'a new fantastic point of view'
+              resolution: 'a new fantastic point of view',
+              disputed_transactions: [{
+                tranId: txes.first.id,
+                disputeId: 'dispute123'
+              }]
             }
           },
           context: {
@@ -192,12 +265,20 @@ describe Mutations::Admin::EditCxComplaint do
       end
 
       it 'should return the expected response' do
-        updated_complaint = response.data['adminEditCxComplaint']['cxComplaint']
-        expect(response.data['adminEditCxComplaint']['errors']).to eq []
-        expect(updated_complaint['description']).to eq complaint.reload
-             .description
-        expect(updated_complaint['resolution']).to eq complaint.reload
-             .resolution
+        expect(response.data).to match(
+          'adminEditCxComplaint' => {
+            'cxComplaint' => {
+              'id' => complaint.id.to_s,
+              'description' => 'a whole new world',
+              'resolution' => 'a new fantastic point of view',
+              'disputedCxComplaintTrans' => [{
+                'tranId' => txes.first.id.to_s,
+                'disputeId' => 'dispute123'
+              }]
+            },
+            'errors' => []
+          }
+        )
       end
     end
   end
