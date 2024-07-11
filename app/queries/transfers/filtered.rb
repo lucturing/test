@@ -29,7 +29,8 @@ module Transfers
         .where(
           account:,
           creator_id: user_ids,
-          status: %w[hold pending processing]
+          status: %w[hold pending processing],
+          processed_at: nil
         )
         .where.not(limit_type: LimitRestriction::ZETA_PAY_KEY)
         .where.not(provider: Transfer::ASTRA_KEY)
