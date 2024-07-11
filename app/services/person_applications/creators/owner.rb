@@ -9,7 +9,7 @@ module PersonApplications
 
       def initialize(
         user:,
-        kyc_model: Alloy::Utils::ZETA_MODEL,
+        kyc_model: Alloy::Utils::ZETA_JOURNEY_V1,
         bank_client: nil,
         force_new_application: false
       )
@@ -26,9 +26,9 @@ module PersonApplications
       end
 
       def store_legal_first_name
-        unless user.legal_first_name.present?
-          user.update(legal_first_name: user.first_name)
-        end
+        return if user.legal_first_name.present?
+
+        user.update(legal_first_name: user.first_name)
       end
 
       def person_application
@@ -40,8 +40,8 @@ module PersonApplications
 
           @person_application =
             user.person_applications.create(
-              bank_client: bank_client,
-              kyc_model: kyc_model,
+              bank_client:,
+              kyc_model:,
               identity_id: user.identity_id,
               kyc_required: existing_approval.present? ? false : true,
               kyc_status: existing_approval&.kyc_status,
@@ -59,12 +59,12 @@ module PersonApplications
       def existing_approval
         @existing_approval ||=
           user
-            .person_applications
-            .valid
-            .usable
-            .where(kyc_status: PersonApplication::APPROVED_STATUS)
-            .order(:updated_at)
-            .last
+          .person_applications
+          .valid
+          .usable
+          .where(kyc_status: PersonApplication::APPROVED_STATUS)
+          .order(:updated_at)
+          .last
       end
     end
   end

@@ -25,13 +25,13 @@ module Alloy
       def deep_redact(value)
         if value.is_a?(Hash)
           value.each do |k, v|
-            if v.is_a?(Hash) || v.is_a?(Array)
-              value[k] = deep_redact(v)
-            elsif k.match?(/ssn|tin/i)
-              value[k] = 'REDACTED'
-            else
-              value[k] = v
-            end
+            value[k] = if v.is_a?(Hash) || v.is_a?(Array)
+                         deep_redact(v)
+                       elsif k.match?(/ssn|tin/i)
+                         'REDACTED'
+                       else
+                         v
+                       end
           end
         elsif value.is_a?(Array)
           value = value.map { |set| deep_redact(set) }

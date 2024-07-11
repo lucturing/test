@@ -39,13 +39,13 @@ module Mutations
       creator =
         PersonApplications::Creator.new(
           user: current_user,
-          kyc_model: ENV.fetch('IND_KYC_MODEL', Alloy::Utils::ZETA_MODEL)
+          kyc_model: ENV.fetch('IND_KYC_MODEL', Alloy::Utils::ZETA_JOURNEY_V1)
         )
       creator.process
       person_application = creator.person_application
 
       unless person_application.present? &&
-               person_application.external_id.present?
+             person_application.external_id.present?
         log_error(error_message: 'Person application could be found or created')
         return respond_with_error
       end
@@ -88,7 +88,7 @@ module Mutations
         location: "#{self.class}#resolve",
         source: current_user,
         message: error_message,
-        data: data
+        data:
       )
     end
   end

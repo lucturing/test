@@ -11,7 +11,7 @@ module PersonApplications
 
       def initialize(
         user:,
-        kyc_model: Alloy::Utils::ZETA_MODEL,
+        kyc_model:,
         bank_client: nil,
         force_new_application: false
       )
@@ -36,9 +36,7 @@ module PersonApplications
 
         # existing approval matches for the same companion (not identity)
         # as this companion. It can be flat out reused.
-        if existing_approval && existing_approval.user_id == user.id
-          @person_application = existing_approval
-        end
+        @person_application = existing_approval if existing_approval && existing_approval.user_id == user.id
 
         attrs =
           if existing_approval.nil?
@@ -54,8 +52,8 @@ module PersonApplications
               kyced_parent: existing_approval
             }
           end.merge(
-            bank_client: bank_client,
-            kyc_model: kyc_model,
+            bank_client:,
+            kyc_model:,
             identity_id: user.identity_id
           )
 
@@ -65,12 +63,12 @@ module PersonApplications
       def existing_approval
         @existing_approval ||=
           PersonApplication
-            .where(identity_id: companion.identity_id, kyc_model: kyc_model)
-            .valid
-            .usable
-            .where(kyc_status: PersonApplication::APPROVED_STATUS)
-            .order(:updated_at)
-            .last
+          .where(identity_id: companion.identity_id, kyc_model:)
+          .valid
+          .usable
+          .where(kyc_status: PersonApplication::APPROVED_STATUS)
+          .order(:updated_at)
+          .last
       end
     end
   end

@@ -32,9 +32,9 @@ module AccountApplications
           end
         @kyc_model =
           if account_type == Account::JOINT_TYPE
-            kyc_model || ENV.fetch('JOINT_KYC_MODEL', Alloy::Utils::ZETA_MODEL)
+            kyc_model || ENV.fetch('JOINT_KYC_MODEL', Alloy::Utils::ZETA_JOURNEY_V1)
           else
-            kyc_model || ENV.fetch('IND_KYC_MODEL', Alloy::Utils::ZETA_MODEL)
+            kyc_model || ENV.fetch('IND_KYC_MODEL', Alloy::Utils::ZETA_JOURNEY_V1)
           end
         @async_submit = async_submit
         @errors = []

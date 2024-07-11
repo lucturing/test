@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_06_26_171820) do
+ActiveRecord::Schema[7.0].define(version: 2024_07_10_135745) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1135,6 +1135,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_06_26_171820) do
     t.string "deleter_type"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "onboarded_as_adult", default: false, null: false
     t.index ["account_id"], name: "index_companions_on_account_id"
     t.index ["deleted_at"], name: "index_companions_on_deleted_at"
     t.index ["email", "phone_number"], name: "index_companions_on_email_and_phone_number"
@@ -1328,6 +1329,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_06_26_171820) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "relation_type", default: "submitted_for_chargeback", null: false
+    t.string "dispute_id"
     t.index ["cx_complaint_id", "tran_id", "relation_type"], name: "index_cx_complaint_trans_on_complaint_tran_and_relation_type", unique: true
     t.index ["cx_complaint_id"], name: "index_cx_complaint_trans_on_cx_complaint_id"
     t.index ["tran_id"], name: "index_cx_complaint_trans_on_tran_id"
