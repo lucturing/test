@@ -74,7 +74,8 @@ class PersonApplication < ApplicationRecord
   end
 
   def unset_kyc_required
-    update(kyc_required: false) if kyc_status == APPROVED_STATUS
+    update(kyc_required: false) if kyc_status.in?([APPROVED_STATUS,
+                                                   DENIED_STATUS, MANUAL_REVIEW_STATUS])
   end
 
   def vault_client
