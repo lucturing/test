@@ -4,6 +4,8 @@
 #
 #  id                        :bigint           not null, primary key
 #  activated_at              :datetime
+#  admin_frozen              :boolean          default(FALSE), not null
+#  admin_frozen_at           :datetime
 #  bank_client               :string           default("miser"), not null
 #  demo                      :boolean          default(FALSE), not null
 #  expiration                :string
@@ -37,6 +39,7 @@
 #
 #  index_cards_on_account_id           (account_id)
 #  index_cards_on_activated_at         (activated_at)
+#  index_cards_on_admin_frozen         (admin_frozen)
 #  index_cards_on_card_product_id      (card_product_id)
 #  index_cards_on_companion_id         (companion_id)
 #  index_cards_on_demo                 (demo)

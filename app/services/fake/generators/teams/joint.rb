@@ -70,7 +70,7 @@ module Fake
         def submit_joint_account_application
           @aa_submitter =
             AccountApplications::Creators::Standard.new(
-              person_applications: person_applications,
+              person_applications:,
               team_id: teams.first.id,
               skip_notifications: false,
               account_type: ::Account::JOINT_TYPE,
@@ -85,10 +85,10 @@ module Fake
           users.map do |user|
             creator =
               PersonApplications::Creator.new(
-                user: user,
-                bank_client: bank_client,
+                user:,
+                bank_client:,
                 kyc_model:
-                  ENV.fetch('JOINT_KYC_MODEL', Alloy::Utils::ZETA_MODEL)
+                  ENV.fetch('JOINT_KYC_MODEL', Alloy::Utils::ZETA_JOURNEY_V1)
               )
             creator.process
             @person_applications << creator.person_application

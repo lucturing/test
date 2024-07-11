@@ -175,6 +175,7 @@ class Account < ApplicationRecord
   has_many :automations
   has_many :automation_rules, through: :automations
   has_many :recurring_item_streams, as: :source
+  has_many :companions
   has_many :invitations
 
   has_one :referral_log,
@@ -935,16 +936,16 @@ class Account < ApplicationRecord
       end
   end
 
-  def max_participants
-    return LEADS_MAX if id == LEADS_ID
-    MAX_PARTICIPANTS
+  # this uses the same logic as remaining owners but doesnt have
+  # an exclusion rule for individual accounts
+  def remaining_companion_slots
+    remaining_owner_slots(allow_individual_accounts: true)
   end
 
-  def remaining_owner_slots
-    return 0 if individual?
-
+  def remaining_owner_slots(allow_individual_accounts: false)
+    return 0 if individual? && !allow_individual_accounts
     ct =
-      max_participants - account_ownerships.count -
+      MAX_PARTICIPANTS - account_ownerships.count - companions.active.count -
         household.pending_invitations.where(account: self).count
     ct.negative? ? 0 : ct
   end

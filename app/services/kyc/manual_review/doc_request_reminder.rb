@@ -6,6 +6,7 @@ module Kyc
 
       class FatalError < StandardError
       end
+
       class RetriableError < StandardError
       end
 
@@ -19,7 +20,7 @@ module Kyc
         return unless documentation_requests.present?
 
         send_reminders
-        send_partner_reminders
+        send_partner_reminders if account_application.standard?
       rescue DocumentationRequests::Folder::FetchError => e
         raise RetriableError, e
       rescue ArgumentError => e
@@ -31,20 +32,39 @@ module Kyc
       def send_reminders
         awaiting_docs.each do |pa|
           doc_req = pa.documentation_request
-          if doc_req.can_send_followup_reminder?
-            # If they've already received one reminder, trigger the MC journey
-            Mailchimp::Journeys.new(
-              user: pa.user,
-              journey_name: NEEDS_DOCS_JOURNEY
-            ).process
-          else
-            DocumentationRequestMailer.application_manual_review(
-              user: pa.user,
-              doc_req: doc_req,
-              reminder: true
+          if account_application.standard?
+            if doc_req.can_send_followup_reminder?
+              # If they've already received one reminder, trigger the MC journey
+              Mailchimp::Journeys.new(
+                user: pa.user,
+                journey_name: NEEDS_DOCS_JOURNEY
+              ).process
+            else
+              DocumentationRequestMailer.application_manual_review(
+                user: pa.user,
+                doc_req:,
+                reminder: true
+              ).deliver
+
+            end
+          elsif account_application.companion?
+            account = doc_req.source&.account_applications&.last&.result_account
+            companion = pa.user
+            account.owners.each do |owner|
+              DocumentationRequestMailer.companion_manual_review(
+                user: owner,
+                companion:,
+                doc_req: documentation_request
+              ).deliver
+            end
+            # also send it to the companion
+            DocumentationRequestMailer.companion_manual_review(
+              user: companion,
+              companion:,
+              doc_req: documentation_request
             ).deliver
-            doc_req.update(reminder_sent_at: Time.current)
           end
+          doc_req.update(reminder_sent_at: Time.current)
         end
       end
 
@@ -58,7 +78,7 @@ module Kyc
           else
             DocumentationRequestMailer.partner_manual_review(
               user: pa.user,
-              account_application: account_application
+              account_application:
             ).deliver
           end
         end

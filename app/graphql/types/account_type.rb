@@ -38,6 +38,10 @@ module Types
           Int,
           null: true,
           description: 'How many more owners can be added to the account'
+    field :remaining_companion_slots,
+          Int,
+          null: true,
+          description: 'How many companions can be added to the account'
 
     field :on_dd_tier,
           Boolean,
@@ -105,9 +109,16 @@ module Types
     def cards(include_canceled: false)
       if @object.user_ids.include?(current_user.id)
         if include_canceled
-          @object.cards.where(user: current_user)
+          Card
+            .where(account: @object)
+            .where('user_id = ? OR companion_id IS NOT NULL', current_user.id)
+            .order(created_at: :desc)
         else
-          @object.cards.not_canceled.where(user: current_user)
+          Card
+            .where(account: @object)
+            .not_canceled
+            .where('user_id = ? OR companion_id IS NOT NULL', current_user.id)
+            .order(created_at: :desc)
         end
       else
         Card.none
@@ -134,6 +145,10 @@ module Types
       @object.team&.id
     end
     field :team, Types::TeamType, null: true
+    field :companions, [Types::CompanionType], null: true
+    def companions
+      @object.companions.active
+    end
 
     field :virtual_cards,
           [Types::CardType],
@@ -155,11 +170,11 @@ module Types
           description:
             'Collection of unterminated physical cards the current user has for this account'
     def physical_cards
-      @object
-        .cards
+      Card
+        .where(account: @object)
         .not_canceled
         .physical
-        .where(user: current_user)
+        .where('user_id = ? OR companion_id IS NOT NULL', current_user.id)
         .order(created_at: :desc)
     end
 

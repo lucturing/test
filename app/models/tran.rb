@@ -151,7 +151,7 @@ class Tran < ApplicationRecord
   has_many :cx_complaints, through: :cx_complaint_trans
 
   belongs_to :card, optional: true
-  belongs_to :owner, optional: true, class_name: 'User', foreign_key: :owner_id
+  belongs_to :owner, optional: true, polymorphic: true
 
   has_many :children, class_name: 'Tran', foreign_key: :parent_id
 
@@ -396,7 +396,12 @@ class Tran < ApplicationRecord
   end
 
   def owner_avatar_url(size: 120)
-    owner ? owner.profile&.avatar&.url(width: size, height: size) : nil
+    return nil unless owner
+    if owner_type == Companion.name
+      owner.avatar&.url(width: size, height: size)
+    else
+      owner.profile&.avatar&.url(width: size, height: size)
+    end
   end
 
   def is_zeta_interest?

@@ -20,6 +20,7 @@
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
 #  external_id            :string
+#  identity_id            :string
 #  kyced_parent_id        :integer
 #  user_id                :integer          not null
 #
@@ -27,6 +28,7 @@
 #
 #  index_person_applications_on_awaiting_documentation  (awaiting_documentation)
 #  index_person_applications_on_external_id             (external_id)
+#  index_person_applications_on_identity_id             (identity_id)
 #  index_person_applications_on_kyc_entity_token        (kyc_entity_token)
 #  index_person_applications_on_kyc_evaluation_token    (kyc_evaluation_token) UNIQUE
 #  index_person_applications_on_kyc_journey_token       (kyc_journey_token)
@@ -38,7 +40,7 @@ class PersonApplication < ApplicationRecord
   DENIED_STATUS = 'denied'
   MANUAL_REVIEW_STATUS = 'manual_review'
 
-  belongs_to :user
+  belongs_to :user, polymorphic: true # Can be user or companion
   belongs_to :kyced_parent, class_name: 'PersonApplication', optional: true
   has_one :kyc_datum
   has_one :documentation_request, as: :source
@@ -60,6 +62,8 @@ class PersonApplication < ApplicationRecord
   scope :valid, -> { where(invalidated_at: nil) }
 
   after_save :unset_kyc_required, if: :saved_change_to_kyc_status?
+
+  validates :user_type, presence: true, inclusion: { in: %w[User Companion] }
 
   def alloy_entity_token
     kyc_entity_token || kyc_datum&.alloy&.fetch('entity_token', nil)
@@ -87,5 +91,26 @@ class PersonApplication < ApplicationRecord
 
   def approved?
     kyc_status == APPROVED_STATUS
+  end
+
+  def evaluations?
+    kyc_model.in?([Alloy::Utils::ZETA_MODEL, Alloy::Utils::TP_MODEL])
+  end
+
+  def companion?
+    kyc_model.in?(
+      [Alloy::Utils::COMPANION_MINOR_MODEL, Alloy::Utils::COMPANION_ADULT_MODEL]
+    )
+  end
+
+  def kyc_creator
+    @kyc_creator ||=
+      (
+        if evaluations?
+          PersonApplications::Kyc::Evaluations::Creator
+        else
+          PersonApplications::Kyc::Journeys::Creator
+        end
+      ).new(person_application: self)
   end
 end

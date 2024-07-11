@@ -45,6 +45,8 @@
 class AccountApplication < ApplicationRecord
   STANDARD_KEY = 'standard'.freeze
   ADDITIONAL_KEY = 'additional'.freeze
+  COMPANION_KEY = 'companion'.freeze
+
   COMPLETED_STATUSES = [
     Treasury::Utils::APPROVED_STATUS,
     Treasury::Utils::REJECTED_STATUS
@@ -70,7 +72,7 @@ class AccountApplication < ApplicationRecord
   has_many :account_person_applications
   has_many :person_applications, through: :account_person_applications
 
-  has_many :users, through: :person_applications
+  has_many :users, through: :person_applications, source_type: 'User'
 
   scope :not_demo, -> { where(demo: false) }
   scope :not_archived, -> { where(archived_at: nil) }
@@ -79,6 +81,7 @@ class AccountApplication < ApplicationRecord
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
   scope :standard, -> { where(application_type: STANDARD_KEY) }
   scope :additional, -> { where(application_type: ADDITIONAL_KEY) }
+  scope :companion, -> { where(application_type: COMPANION_KEY) }
 
   scope :manual_review, -> { where(status: Treasury::Utils::MANUAL_REVIEW) }
 
@@ -86,8 +89,16 @@ class AccountApplication < ApplicationRecord
 
   validates_presence_of :idempotency_key, :kyc_model
 
+  def standard?
+    application_type == STANDARD_KEY
+  end
+
   def additional?
     application_type == ADDITIONAL_KEY
+  end
+
+  def companion?
+    application_type == COMPANION_KEY
   end
 
   def update_user_trackers
@@ -135,7 +146,7 @@ class AccountApplication < ApplicationRecord
 
   def tp_response
     @tp_response ||=
-      if additional?
+      if additional? || companion?
         vault_client.apply_additional_api.get(id: tp_id)
       else
         vault_client.apply_api.get(id: tp_id)
@@ -148,18 +159,13 @@ class AccountApplication < ApplicationRecord
 
   def in_progress?
     return false if status.in?(COMPLETED_STATUSES)
-    if kyc_model.in?(
-         [
-           Alloy::Utils::ZETA_JOURNEY_V1,
-           Alloy::Utils::ZETA_MODEL,
-           Alloy::Utils::ZETA_ADDITIONAL_MODEL
-         ]
-       )
-      # zeta_alloy model has no TP id until KYC passes
-      !tp_id.present?
-    else
+
+    if kyc_model == Alloy::Utils::TP_MODEL
       # tp_alloy model has a tp id while KYC is being run
       tp_id.present?
+    else
+      # zeta models have no TP id until KYC passes
+      !tp_id.present?
     end
   end
 
@@ -179,9 +185,11 @@ class AccountApplication < ApplicationRecord
     account_type == Account::JOINT_TYPE
   end
 
+  def submitter
+    @submitter ||= AccountApplications::Processor.new(account_application: self)
+  end
+
   def submit
-    AccountApplications::Processor
-      .new(account_application: self)
-      .process(async: false)
+    submitter.process(async: false)
   end
 end

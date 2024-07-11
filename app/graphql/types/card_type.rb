@@ -50,6 +50,15 @@ module Types
     field :termination_reason, String, null: true
     field :tp_id, String, null: true
     field :user, Types::UserType, null: true
+    field :companion, Types::CompanionType, null: true
+    field :is_companion,
+          Boolean,
+          null: true,
+          description: 'If the card is a companion card'
+    def is_companion
+      @object.companion_id.present?
+    end
+
     field :replacement_requested_at, GraphQL::Types::ISO8601DateTime, null: true
     field :rules,
           [Types::RuleType],

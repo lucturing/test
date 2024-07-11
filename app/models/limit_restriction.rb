@@ -37,6 +37,7 @@ class LimitRestriction < ApplicationRecord
   CHECK_ISSUE_KEY = 'check_issue'
   MRDC_KEY = 'mrdc'
   PHYSICAL_CARD_KEY = 'physical_card'
+  PHYSICAL_CARD_ATM_WITHDRAWAL_KEY = 'physical_card_atm_withdrawal'
   VIRTUAL_CARD_KEY = 'virtual_card'
   WIRE_KEY = 'wire'
   ZETA_ACH_KEY = 'zeta_ach'

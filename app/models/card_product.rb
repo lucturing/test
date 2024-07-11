@@ -38,6 +38,8 @@ class CardProduct < ApplicationRecord
   scope :active, -> { where(status: ACTIVE_KEY) }
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :defaults, -> { where(default: true) }
+  scope :companion, -> { where(eligible_companion: true) }
+  scope :not_companion, -> { where(eligible_companion: false) }
 
   class << self
     def sync_upstream
@@ -66,13 +68,17 @@ class CardProduct < ApplicationRecord
       account_type: Account::JOINT_TYPE
     )
       if account_type == Account::JOINT_TYPE
-        where(eligible_joint: true)
-      else
-        where(eligible_individual: true)
-      end.active.defaults.find_by(
-        modality: PHYSICAL_KEY,
-        bank_client: bank_client
-      )
+          where(eligible_joint: true)
+        else
+          where(eligible_individual: true)
+        end.active
+        .not_companion
+        .defaults
+        .find_by(modality: PHYSICAL_KEY, bank_client: bank_client)
+    end
+
+    def default_companion_physical(bank_client: Vault::Client::TP_FBO_KEY)
+      companion.active.find_by(modality: PHYSICAL_KEY, bank_client: bank_client)
     end
 
     def default_virtual(
@@ -80,18 +86,19 @@ class CardProduct < ApplicationRecord
       account_type: Account::JOINT_TYPE
     )
       if account_type == Account::JOINT_TYPE
-        where(eligible_joint: true)
-      else
-        where(eligible_individual: true)
-      end.active.defaults.find_by(
-        modality: VIRTUAL_KEY,
-        bank_client: bank_client
-      )
+          where(eligible_joint: true)
+        else
+          where(eligible_individual: true)
+        end.active
+        .not_companion
+        .defaults
+        .find_by(modality: VIRTUAL_KEY, bank_client: bank_client)
     end
 
     def default_rotating_virtual_for_account(account:, user:)
       base =
-        where(modality: VIRTUAL_KEY, bank_client: account.bank_client).active
+        where(modality: VIRTUAL_KEY, bank_client: account.bank_client)
+          .not_companion.active
       return base.first if account.demo?
       products =
         if account.individual?

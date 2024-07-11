@@ -20,7 +20,7 @@ class DocumentationRequestMailer < ApplicationMailer
       reminder ? 'documentation-request-reminder' : 'documentation-request'
     if user.is_a?(User) && user.persisted?
       EmailLog.create(
-        user: user,
+        user:,
         email: user.email,
         mailer_class: self.class.name,
         mailer: __callee__
@@ -32,8 +32,38 @@ class DocumentationRequestMailer < ApplicationMailer
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      bcc: bcc,
-      subject: subject
+      bcc:,
+      subject:
+    )
+  end
+
+  def companion_manual_review(user:, companion:, doc_req:, reminder: false)
+    @user = user
+    @companion = companion
+    @doc_req = doc_req
+    @account =
+      doc_req.source&.account_applications&.last&.result_account
+    @reminder = reminder
+    bcc = ENV['SERVER_ENV'] == 'production' ? 'concierge@askzeta.com' : nil
+
+    headers['X-MC-Tags'] =
+      reminder ? 'documentation-request-reminder' : 'documentation-request'
+    if user.is_a?(User) && user.persisted?
+      EmailLog.create(
+        user:,
+        email: user.email,
+        mailer_class: self.class.name,
+        mailer: __callee__
+      )
+    end
+
+    subject = 'Your Companion card application'
+
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      bcc:,
+      subject:
     )
   end
 
@@ -41,9 +71,9 @@ class DocumentationRequestMailer < ApplicationMailer
     @user = user
     partners_needing_docs =
       account_application
-        .person_applications
-        .select { |pa| pa.user_id != user.id }
-        .map(&:user)
+      .person_applications
+      .select { |pa| pa.user_id != user.id }
+      .map(&:user)
     @partner_name =
       if partner
         partner&.first_name
@@ -63,7 +93,7 @@ class DocumentationRequestMailer < ApplicationMailer
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: subject
+      subject:
     )
   end
 
@@ -78,7 +108,7 @@ class DocumentationRequestMailer < ApplicationMailer
     mail(
       to: user.email,
       from: 'Team Zeta <concierge@askzeta.com>',
-      subject: subject
+      subject:
     )
   end
 
@@ -87,7 +117,7 @@ class DocumentationRequestMailer < ApplicationMailer
     @partner_name = user.onboarding_partner&.first_name || 'your partner'
     if user.is_a?(User) && user.persisted?
       EmailLog.create(
-        user: user,
+        user:,
         email: user.email,
         mailer_class: self.class.name,
         mailer: __callee__
@@ -99,7 +129,7 @@ class DocumentationRequestMailer < ApplicationMailer
     mail(
       to: user.email,
       from: 'Team Zeta <concierge@askzeta.com>',
-      subject: subject
+      subject:
     )
   end
 end

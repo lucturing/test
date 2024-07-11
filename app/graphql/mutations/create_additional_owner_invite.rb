@@ -9,6 +9,7 @@ module Mutations
     argument :account_id, ID, required: true
     argument :idempotency_key, String, required: true
     argument :existing_user_id, ID, required: false
+    argument :persona, String, required: false
 
     field :invitation, Types::InvitationType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -24,6 +25,7 @@ module Mutations
       phone_number:,
       account_id:,
       existing_user_id: nil,
+      persona: nil,
       idempotency_key:
     )
       return errors('user', 'Must be signed in') unless current_user
@@ -309,6 +311,7 @@ module Mutations
           account: account,
           existing_user: user,
           subtype: user&.id ? 'existing_user' : 'new_user',
+          persona: persona,
           is_new_to_household:
             user ? !account.household.includes_member?(user: user) : true
         )

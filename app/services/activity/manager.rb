@@ -57,6 +57,9 @@ module Activity
       check_payment_cashed: Activity::PaySomeone::CheckIssue::Cleared,
       check_payment_dishonored: Activity::PaySomeone::CheckIssue::Dishonored,
       check_payment_expired: Activity::PaySomeone::CheckIssue::Expired,
+      companion_added: Activity::Companions::Added,
+      companion_card_issued: Activity::Companions::CardIssued,
+      companion_manual_review_documentation_needed: Activity::AccountApplications::ManualReview::CompanionDocumentationNeeded,
       conflicting_card_rule: Activity::Transactions::ConflictingCardRule,
       counterparty_unlinked: Activity::Counterparties::Unlinked,
       create_first_goal_reminder: Activity::Goals::CreateFirstGoal,
@@ -130,12 +133,10 @@ module Activity
     end
 
     def process(skip_async: false)
-      unless PROCESSORS[event.to_sym].present?
-        raise NotImplementedError.new("Handler not implemented for #{event}")
-      end
+      raise NotImplementedError, "Handler not implemented for #{event}" unless PROCESSORS[event.to_sym].present?
 
       PROCESSORS[event.to_sym]
-        .new(activity_event: activity_event)
+        .new(activity_event:)
         .send(handle_async? && !skip_async ? :process_async : :process)
     end
   end
