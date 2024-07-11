@@ -15,9 +15,11 @@ module Transactions
       update_category if params.category_id
       clear_bill_payment if params.clear_bill_payment
       clear_subaccount if params.clear_subaccount
-      if params.bill_payment_id || params.goal_id || params.subaccount_id
-        handle_spent_from
+      unless params.bill_payment_id || params.goal_id || params.subaccount_id
+        return
       end
+
+      handle_spent_from
     end
 
     def update_name
@@ -48,17 +50,19 @@ module Transactions
 
       applied_rule =
         tx.applied_rules.where(rule_type: %w[category card_category]).first
-      if applied_rule && applied_rule.result_object&.id != new_category.id
-        tx.remove_rule(applied_rule)
+      unless applied_rule && applied_rule.result_object&.id != new_category.id
+        return
       end
+
+      tx.remove_rule(applied_rule)
     end
 
     def clear_subaccount
-      if revert_from_subaccount(subaccount: tx.subaccount)
-        tx.update(spend_from_editor: editor)
-        applied_rule = tx.applied_rules.find_by(rule_type: rule_type)
-        tx.remove_rule(applied_rule) if applied_rule
-      end
+      return unless revert_from_subaccount(subaccount: tx.subaccount)
+
+      tx.update(spend_from_editor: editor)
+      applied_rule = tx.applied_rules.find_by(rule_type:)
+      tx.remove_rule(applied_rule) if applied_rule
     end
 
     def clear_bill_payment
@@ -86,10 +90,10 @@ module Transactions
     def handle_spent_from
       subaccount_swap =
         tx.subaccount_id && params.subaccount_id &&
-          tx.subaccount_id != params.subaccount_id
+        tx.subaccount_id != params.subaccount_id
       payment_swap =
         tx.bill_payment_id && params.bill_payment_id &&
-          tx.bill_payment_id != params.bill_payment_id
+        tx.bill_payment_id != params.bill_payment_id
       subaccount_to_payment = tx.subaccount_id && params.bill_payment_id
       payment_to_subaccount = tx.bill_payment_id && params.subaccount_id
 
@@ -131,17 +135,19 @@ module Transactions
         }
       end
       return if @errors.present?
-      if !new_subaccount.active?
-        @errors << {
-          field: new_subaccount_id_field,
-          error: "That #{new_subaccount_type} has been archived"
-        }
-      end
+
+      return if new_subaccount.active?
+
+      @errors << {
+        field: new_subaccount_id_field,
+        error: "That #{new_subaccount_type} has been archived"
+      }
     end
 
     def handle_new_subaccount_assignment
       validate_new_subaccount
       return false if @errors.present?
+
       apply_to_subaccount(subaccount: new_subaccount)
     end
 
@@ -159,10 +165,12 @@ module Transactions
         apply_to_subaccount(subaccount: new_subaccount)
       end
 
-      applied_rule = tx.applied_rules.find_by(rule_type: rule_type)
-      if applied_rule && applied_rule.result_object&.id != new_subaccount.id
-        tx.remove_rule(applied_rule)
+      applied_rule = tx.applied_rules.find_by(rule_type:)
+      unless applied_rule && applied_rule.result_object&.id != new_subaccount.id
+        return
       end
+
+      tx.remove_rule(applied_rule)
     end
 
     def revert_from_subaccount(subaccount:)
@@ -177,7 +185,7 @@ module Transactions
       end
 
       reverter =
-        Transactions::SubaccountAdjuster.new(tx: tx, subaccount: tx.subaccount)
+        Transactions::SubaccountAdjuster.new(tx:, subaccount: tx.subaccount)
       reverter.revert
 
       if reverter.errors.present?
@@ -190,7 +198,7 @@ module Transactions
 
     def apply_to_subaccount(subaccount:)
       applier =
-        Transactions::SubaccountAdjuster.new(tx: tx, subaccount: subaccount)
+        Transactions::SubaccountAdjuster.new(tx:, subaccount:)
       applier.apply
       if applier.errors.present?
         handle_adjuster_error(applier)
@@ -202,11 +210,13 @@ module Transactions
 
     def new_subaccount
       return nil unless params.subaccount_id
+
       @subaccount ||= editor.subaccounts.find_by(id: params.subaccount_id)
     end
 
     def new_payment
       return nil unless params.bill_payment_id
+
       @bill_payment ||=
         BillPayment.find_by(
           account: editor.accounts,
@@ -225,7 +235,7 @@ module Transactions
         if bill&.manual_reserve? && bill&.bill_reserve&.active?
           adjuster =
             Transactions::SubaccountAdjuster.new(
-              tx: tx,
+              tx:,
               subaccount: bill.bill_reserve
             )
           applied = adjuster.apply(allow_credit: true)
@@ -238,10 +248,8 @@ module Transactions
           return
         end
 
-        if tx.update(bill_payment_id: new_payment.id)
-          unless new_payment.transaction_appeared_at?
-            new_payment.update(transaction_appeared_at: tx.occurred_at)
-          end
+        if tx.update(bill_payment_id: new_payment.id) && !new_payment.transaction_appeared_at?
+          new_payment.update(transaction_appeared_at: tx.occurred_at)
         end
       end
     end
@@ -261,15 +269,17 @@ module Transactions
         revert_from_subaccount(subaccount: tx.subaccount)
       end
 
-      unless tx.bill_payment.reload.trans.where.not(id: tx.id).empty?
+      if tx.bill_payment.reload.trans.where.not(id: tx.id).empty?
         tx.bill_payment.update(transaction_appeared_at: nil)
       end
       handle_new_payment_assignment
 
       applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_bill')
-      if applied_rule && applied_rule.result_object&.id != new_payment.bill.id
-        tx.remove_rule(applied_rule)
+      unless applied_rule && applied_rule.result_object&.id != new_payment.bill.id
+        return
       end
+
+      tx.remove_rule(applied_rule)
     end
 
     def validate_new_payment
@@ -297,12 +307,12 @@ module Transactions
 
       return if @errors.present?
 
-      unless new_payment.taggable?
-        @errors << {
-          field: 'bill_payment_id',
-          error: 'That payment is already associated with a transaction'
-        }
-      end
+      return if new_payment.taggable?
+
+      @errors << {
+        field: 'bill_payment_id',
+        error: 'That payment is already associated with a transaction'
+      }
     end
 
     def handle_subaccount_to_payment_swap
@@ -315,7 +325,7 @@ module Transactions
         end
       end
 
-      applied_rule = tx.applied_rules.find_by(rule_type: rule_type)
+      applied_rule = tx.applied_rules.find_by(rule_type:)
       tx.remove_rule(applied_rule) if applied_rule
     end
 
@@ -326,11 +336,9 @@ module Transactions
       ActiveRecord::Base.transaction do
         update_bp_timestamp =
           tx.bill_payment.reload.trans.where.not(id: tx.id).exists? ||
-            tx.bill_payment.update(transaction_appeared_at: nil)
-        if update_bp_timestamp
-          if tx.update(bill_payment_id: nil)
-            apply_to_subaccount(subaccount: new_subaccount)
-          end
+          tx.bill_payment.update(transaction_appeared_at: nil)
+        if update_bp_timestamp && tx.update(bill_payment_id: nil)
+          apply_to_subaccount(subaccount: new_subaccount)
         end
       end
       applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_bill')
@@ -339,11 +347,13 @@ module Transactions
 
     def new_subaccount_type
       return 'goal' if legacy_for_goal
+
       new_subaccount&.type&.for_user_messaging || 'subaccount'
     end
 
     def new_subaccount_id_field
       return 'goal_id' if legacy_for_goal
+
       'subaccount_id'
     end
 

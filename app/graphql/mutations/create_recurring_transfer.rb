@@ -102,6 +102,15 @@ module Mutations
         end
       end
 
+      if args[:from_id] == args[:to_id] && args[:from_type] == args[:to_type]
+        return(
+          OpenStruct.new(
+            transfer: nil,
+            errors: [error_response('to_id', 'Transfers to and from the same account are not allowed.')]
+          )
+        )
+      end
+
       creator =
         RecurringTransfers::Creator.new(
           data: args.to_h.without(:idempotency_key),
