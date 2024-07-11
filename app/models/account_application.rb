@@ -55,9 +55,9 @@ class AccountApplication < ApplicationRecord
   PRODUCT = 'personal_checking'
 
   enum account_type: {
-         individual: Account::INDIVIDUAL_TYPE,
-         joint: Account::JOINT_TYPE
-       }
+    individual: Account::INDIVIDUAL_TYPE,
+    joint: Account::JOINT_TYPE
+  }
 
   has_one :account
   belongs_to :result_account,
@@ -101,20 +101,25 @@ class AccountApplication < ApplicationRecord
     application_type == COMPANION_KEY
   end
 
+  def archived?
+    archived_at.present?
+  end
+
   def update_user_trackers
     segments = []
-    if saved_change_to_account_id? || saved_change_to_status?
-      users.map do |u|
-        Users::HiveSubscribeJob
-          .set(wait_until: 1.minute.from_now)
-          .perform_later(id: u.id, segments: ['all'])
-      end
+    return unless saved_change_to_account_id? || saved_change_to_status?
+
+    users.map do |u|
+      Users::HiveSubscribeJob
+        .set(wait_until: 1.minute.from_now)
+        .perform_later(id: u.id, segments: ['all'])
     end
   end
 
   def archive(by:)
     return false if archived_at
     return false if account.present?
+
     update(
       archived_at: Time.current,
       archiver: by,
