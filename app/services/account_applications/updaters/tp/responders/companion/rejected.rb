@@ -21,9 +21,15 @@ module AccountApplications
 
               to_update = { status: data.status }
 
-              to_update[:original_status] = Treasury::Utils::REJECTED_STATUS unless account_application.original_status
+              unless account_application.original_status
+                to_update[:original_status] =
+                  Treasury::Utils::REJECTED_STATUS
+              end
 
-              to_update[:final_decisioned_at] = Time.current unless account_application.final_decisioned_at
+              unless account_application.final_decisioned_at
+                to_update[:final_decisioned_at] =
+                  Time.current
+              end
 
               account_application.update(to_update)
 
@@ -37,7 +43,7 @@ module AccountApplications
 
               ::Companions::Destroyer.new(
                 companion:,
-                deleted: Admin.system_account
+                deleter: Admin.system_account
               ).process
             end
           end
