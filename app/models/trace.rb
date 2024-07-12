@@ -72,6 +72,13 @@ class Trace < ApplicationRecord
     !force_skip_fees && !skip_fees? && eligible_fee_type != Fee::NONE_KEY
   end
 
+  def chargeable_astra_deposit_transaction?
+    return false if skip_fees?
+
+    tran&.amount_in_cents&.positive? &&
+      tran&.transfer&.astra_deposit_fee_eligible?
+  end
+
   # We'll charge a fee for a foreign transaction (where a card was
   # present) once the transaction has cleared (not on auths).
   def chargeable_foreign_transaction?
@@ -93,9 +100,15 @@ class Trace < ApplicationRecord
   def eligible_fee_type
     # TODO: Other transaction-related fees should be moved here from CardEvent.
     return Fee::NONE_KEY if decline? || skip_fees?
-    return Fee::NONE_KEY unless chargeable_foreign_transaction?
+    unless chargeable_foreign_transaction? ||
+             chargeable_astra_deposit_transaction?
+      return Fee::NONE_KEY
+    end
 
-    if atm_transaction?
+    if chargeable_astra_deposit_transaction?
+      # Astra debits and credits charge the same fee.
+      Fee::ASTRA_ACH_CREDIT_FEE_KEY
+    elsif atm_transaction?
       Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY
     else
       Fee::FOREIGN_TRANSACTION_KEY
@@ -128,13 +141,17 @@ class Trace < ApplicationRecord
     RedisMutex.with_lock("Trace.charge_fee.#{trace_id}") do
       return unless chargeable? && !fee_processed_at?
 
-      # use the first capture event, or the first event if there are no
-      # captures with the expected message type
-      clearance_event = card_events.capture.first || card_events.approved.first
+      fee_source =
+        if chargeable_astra_deposit_transaction?
+          tran.transfer
+        else
+          card_events.capture.first || card_events.approved.first
+        end
 
-      if clearance_event.nil?
+      if fee_source.nil?
         ErrorLog.create(
-          message: 'No capture event found for trace; unable to assess fee',
+          message:
+            "No #{chargeable_astra_deposit_transaction? ? 'astra transfer' : 'capture event'} found for trace; unable to assess fee",
           source: self,
           location: "#{self.class.name}#assess_fee",
           data: {
@@ -146,8 +163,7 @@ class Trace < ApplicationRecord
         return
       end
 
-      fee =
-        InternalAdjustments::ChargeCreator.new(source: clearance_event).process
+      fee = InternalAdjustments::ChargeCreator.new(source: fee_source).process
       if fee
         fee&.process(delay_until: MINS_TILL_FEE_CAPTURE.minutes.from_now)
         update!(fee_processed_at: Time.current)

@@ -155,5 +155,17 @@ FactoryBot.define do
     min_day_zeta_pay_limit { 1_000_00 }
     min_week_zeta_pay_limit { 2_000_00 }
     min_month_zeta_pay_limit { 4_000_00 }
+    min_day_astra_ach_credit_limit { 100_00 }
+    min_day_astra_ach_debit_limit { 100_00 }
+    min_week_astra_ach_credit_limit { 500_00 }
+    min_week_astra_ach_debit_limit { 500_00 }
+    min_month_astra_ach_credit_limit { 1000_00 }
+    min_month_astra_ach_debit_limit { 1000_00 }
+    standard_day_astra_ach_credit_limit { 200_00 }
+    standard_day_astra_ach_debit_limit { 200_00 }
+    standard_week_astra_ach_credit_limit { 1000_00 }
+    standard_week_astra_ach_debit_limit { 1000_00 }
+    standard_month_astra_ach_credit_limit { 2000_00 }
+    standard_month_astra_ach_debit_limit { 2000_00 }
   end
 end

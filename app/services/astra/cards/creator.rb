@@ -1,17 +1,37 @@
 module Astra
   module Cards
     class Creator
+      PREPROD_ASTRA_PAN = '5200828282828210'.freeze
+      IS_PREPROD = ENV['SERVER_ENV'] == 'preprod'
       include Astra::Vaultable
       include Astra::Authorizable
 
-      attr_reader :user, :card_data, :counterparty, :errors, :response
+      attr_reader :user,
+                  :internal,
+                  :card_data,
+                  :use_proxy,
+                  :counterparty,
+                  :errors,
+                  :response
 
-      def initialize(user:, **args)
+      def initialize(user:, internal: false, **args)
         @user = user
+        @internal = internal
+
+        card_number = args[:tokenized_card_number] || args[:card_number]
+        card_security_code =
+          args[:tokenized_card_security_code] || args[:card_security_code]
         @card_data =
           OpenStruct.new(
-            card_number: args[:tokenized_card_number],
-            card_security_code: args[:tokenized_card_security_code],
+            card_number:
+              if IS_PREPROD && !args[:added_by_user]
+                # Replace the card number with the sandbox number Astra provides
+                # https://docs.astra.finance/docs/testing-in-the-sandbox-environment#issuing-test-debit-cards
+                PREPROD_ASTRA_PAN
+              else
+                card_number
+              end,
+            card_security_code: card_security_code,
             expiration_date:
               Date.parse(args[:expiration_date].to_s).strftime('%m/%y'),
             first_name: args[:first_name],
@@ -21,8 +41,12 @@ module Astra
             city: args[:city],
             state: args[:state],
             zip_code: args[:zip_code],
-            added_by_user: args[:added_by_user] || true
+            added_by_user:
+              args.key?(:added_by_user) ? args[:added_by_user] : true
           )
+        @use_proxy =
+          args.key?(:tokenized_card_number) ||
+            args.key?(:tokenized_card_security_code)
         @errors = []
         validate
       end
@@ -58,11 +82,13 @@ module Astra
           Counterparties::ManualCreator.new(
             user: user,
             params: {
-              context: 'astra',
+              context: internal ? 'internal' : 'astra',
               payment_method: 'card',
               astra_id: d.id,
-              tokenized_card_number: card_data.card_number,
-              tokenized_card_security_code: card_data.card_security_code,
+              # If use_proxy is true, the card number & CVV are not tokenized and so should not be stored
+              tokenized_card_number: use_proxy ? card_data.card_number : nil,
+              tokenized_card_security_code:
+                use_proxy ? card_data.card_security_code : nil,
               name: "#{d.card_company} #{d.last_four_digits}",
               mask: d.last_four_digits,
               account_type: d.card_type,
@@ -88,6 +114,10 @@ module Astra
           )
 
         creator.process
+        if creator.errors.any?
+          @errors.concat(creator.errors)
+          return false
+        end
         if status == Astra::Utils::FLAGGED_CARD_STATUS
           Canary::Escalations::Cx.notify(
             summary: 'Astra Card marked as Flagged',
@@ -105,7 +135,11 @@ module Astra
         @response ||=
           vault_client
             .astra_cards_api
-            .create(access_token: user.astra_access_token, data: card_data.to_h)
+            .create(
+              access_token: user.astra_access_token,
+              data: card_data.to_h,
+              proxy: use_proxy
+            )
             .tap do |r|
               unless r.success?
                 ErrorLog.create(

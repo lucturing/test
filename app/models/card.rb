@@ -32,6 +32,7 @@
 #  account_id                :integer          not null
 #  card_product_id           :integer
 #  companion_id              :integer
+#  internal_counterparty_id  :bigint
 #  tp_id                     :string           not null
 #  user_id                   :integer          not null
 #
@@ -94,6 +95,7 @@ class Card < ApplicationRecord
   belongs_to :user
   belongs_to :companion, optional: true
   belongs_to :card_product, optional: true
+  belongs_to :internal_counterparty, class_name: 'Counterparty', optional: true
   has_many :card_events
   has_many :traces, as: :source
   has_many :limit_restrictions, as: :limited_object
@@ -133,6 +135,15 @@ class Card < ApplicationRecord
   scope :physical, -> { where(modality: CardProduct::PHYSICAL_KEY) }
 
   scope :issued_in_last_week, -> { where(created_at: 1.week.ago..Time.current) }
+
+  scope :with_astra_counterparty,
+        -> {
+          joins(:internal_counterparty).where(
+            counterparties: {
+              astra_status: Astra::Utils::ACTIVE_CARD_STATUS
+            }
+          )
+        }
 
   after_commit :instrument_update
   after_create :activate, if: :virtual?
@@ -174,7 +185,7 @@ class Card < ApplicationRecord
   def raw_card_data
     return @raw_card_data if @raw_card_data
     @raw_card_data =
-      if demo
+      if demo || Rails.env.test?
         { pan: '4111111111111111', cvv: '123', expiration: '0529' }
       else
         Rails
@@ -344,5 +355,9 @@ class Card < ApplicationRecord
 
   def update_rules
     rules.map(&:archive) if status == TERMINATED
+  end
+
+  def registered_in_astra?
+    internal_counterparty&.astra_status == Astra::Utils::ACTIVE_CARD_STATUS
   end
 end

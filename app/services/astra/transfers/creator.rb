@@ -21,7 +21,7 @@ module Astra
             create_new
           end
 
-          astra_transfer
+          existing_transfer.present? ? existing_transfer : astra_transfer
         rescue RedisMutex::LockError
           # Another process is already handling this resource
         end
@@ -53,11 +53,7 @@ module Astra
               message: 'AstraTransfer could not be created',
               data:
                 data.to_h.merge(
-                  {
-                    astra_user_id: astra_user_id,
-                    astra_resource_id: astra_resource_id,
-                    errors: astra_transfer.errors.full_messages
-                  }
+                  { errors: astra_transfer.errors.full_messages }
                 ),
               source: transfer,
               escalation: ErrorLog::SRE_ESCALATION
@@ -69,11 +65,7 @@ module Astra
               message: 'AstraTransfer has no routine',
               data:
                 data.to_h.merge(
-                  {
-                    astra_user_id: astra_user_id,
-                    astra_resource_id: astra_resource_id,
-                    errors: astra_transfer.errors.full_messages
-                  }
+                  { errors: astra_transfer.errors.full_messages }
                 ),
               source: astra_transfer,
               escalation: ErrorLog::SRE_ESCALATION
@@ -82,9 +74,13 @@ module Astra
           end
           StatusChangeHandler.new(astra_transfer: astra_transfer).process
 
-          if astra_transfer.reload.status.in?(
-               [AstraTransfer::PENDING_STATUS, AstraTransfer::PROCESSED_STATUS]
-             )
+          if astra_transfer.withdrawal? &&
+               astra_transfer.reload.status.in?(
+                 [
+                   AstraTransfer::PENDING_STATUS,
+                   AstraTransfer::PROCESSED_STATUS
+                 ]
+               )
             ia = fee_charger.process
             if fee_charger.errors.present?
               ErrorLog.create(

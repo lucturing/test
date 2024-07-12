@@ -5,7 +5,7 @@ module Astra
     included do
       def ensure_authorization
         if user.astra_access_token.blank?
-          @errors << { message: 'User has not authorized' }
+          @errors << { message: 'User has not authorized with Astra' }
           return false
         end
 
@@ -25,6 +25,10 @@ module Astra
         end
 
         authorizer.authorize
+        if authorizer.errors.any?
+          @errors += authorizer.errors
+          return false
+        end
 
         unless user.reload.astra_access_token_expires_at &&
                  user.astra_access_token_expires_at.after?(Time.current)

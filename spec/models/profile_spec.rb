@@ -130,7 +130,7 @@ RSpec.describe Profile, type: :model do
         profile.save
         expect(TokenId::Ssn).to receive(:delete_idempotency)
           .with(token: 'tkn_lol', idempotency_key: user.identity_id)
-          .and_raise(TokenId::Ssn::ApiFailure, 'No API for you.')
+          .and_raise(TokenId::Base::ApiFailure, 'No API for you.')
 
         expect { profile.update!(ssn_token: 'tkn_new_and_shiny') }.to(
           change { ErrorLog.last }
@@ -143,7 +143,7 @@ RSpec.describe Profile, type: :model do
                 data: {
                   'old_token' => 'tkn_lol',
                   'error_message' => 'No API for you.',
-                  'error_class' => 'TokenId::Ssn::ApiFailure'
+                  'error_class' => 'TokenId::Base::ApiFailure'
                 }
               )
             )
