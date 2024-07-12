@@ -39,7 +39,7 @@ module Transfers
           non_automation_transfers.where(
             creator_id: user_ids,
             account: account,
-            status: %w[pending],
+            status: %w[hold pending],
             transaction_appeared_at: nil,
             provider: Transfer::ASTRA_KEY
           )
@@ -72,13 +72,21 @@ module Transfers
         .or(
           # include astra transfers where the transaction has appeared,
           # but the transfer has not been sent on TP's side yet
-          non_automation_transfers
-            .where(
-              creator_id: user_ids,
-              account: account,
-              provider: Transfer::ASTRA_KEY
-            )
-            .where.not(transaction_appeared_at: nil)
+          non_automation_transfers.where(
+            creator_id: user_ids,
+            account: account,
+            provider: Transfer::ASTRA_KEY,
+            status: Transfer::SENT_STATUS
+          )
+        )
+        .or(
+          # include errored-out astra transfers
+          non_automation_transfers.where(
+            creator_id: user_ids,
+            account: account,
+            provider: Transfer::ASTRA_KEY,
+            status: Transfer::FAILED_STATUSES
+          )
         )
     end
 
@@ -89,6 +97,15 @@ module Transfers
           account: account,
           status: %w[sent],
           transaction_appeared_at: nil
+        )
+        .or(
+          # Astra transfers that are submitting
+          non_automation_transfers.where(
+            creator_id: user_ids,
+            account: account,
+            provider: Transfer::ASTRA_KEY,
+            status: Transfer::SUBMITTING_STATUS
+          )
         )
         .where.not(limit_type: LimitRestriction::ZETA_PAY_KEY)
     end

@@ -47,6 +47,7 @@ module Transactions
       rules = account.rules.active.order(:updated_at)
       transactions.map do |tx|
         next if tx.chargeback_type.present?
+        next if tx.transfer_id.present?
 
         if tx.card.present?
           card_rules = rules.for_card(tx.card)

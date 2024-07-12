@@ -15,13 +15,13 @@ module Vault
           )
         end
 
-        def create(access_token:, data: {})
+        def create(access_token:, data: {}, proxy: true)
           client.post(
             resource: RESOURCE,
             user_header_token: access_token,
             data: data,
             secure: true,
-            proxy: true
+            proxy: proxy
           )
         end
 

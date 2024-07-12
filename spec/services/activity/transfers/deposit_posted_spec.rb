@@ -18,11 +18,15 @@ RSpec.describe Activity::Transfers::DepositPosted do
            amount_in_cents: 1000
   end
 
-  before { transfer.update!(completion_estimate: Date.parse('2021-05-09')) }
+  before do
+    transfer.update!(completion_estimate: Date.parse('2021-05-09'))
+    Timecop.freeze(Time.zone.local(2021, 5, 1))
+  end
+  after { Timecop.return }
 
   let(:event) do
     ActivityEvent.new(
-      user: user,
+      user:,
       event: described_class::EVENT,
       meta: {
         id: transfer.id
@@ -38,18 +42,16 @@ RSpec.describe Activity::Transfers::DepositPosted do
   end
 
   describe '#process' do
-    let(:joint_title) { "Deposit to #{transfer.to.nickname}" }
+    let(:joint_title) { "Deposit to Team #{user_team.name}" }
 
-    let(:joint_body) { <<~BODY.chomp }
-      Team #{user_team.name}
-      #{transfer.to.nickname}
-      #{cents_to_dollars_string(transfer.amount_in_cents, include_plus: true)}
+    let(:joint_body) { <<~BODY.strip.chomp }
+      Added #{cents_to_dollars_string(transfer.amount_in_cents, include_plus: true)} to #{transfer.to.nickname}
       Funds will be available on #{transfer.completion_estimate.strftime('%b %d')}
     BODY
 
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { joint_title }
-      let(:body) { subject.body }
+      let(:body) { subject.body.strip.chomp }
       let(:meta) do
         event.meta.merge(grouping: 'transfers', team_id: account.team.id)
       end
@@ -61,14 +63,13 @@ RSpec.describe Activity::Transfers::DepositPosted do
 
       it 'has the correct title' do
         expect(subject.title).to eq(
-          "#{user.first_name.possessive} personal account"
+          "Deposit to #{user.first_name.possessive} personal account"
         )
       end
 
       it 'has the correct body' do
-        expect(subject.body).to eq(<<~BODY.chomp)
-          #{transfer.to.nickname}
-          #{cents_to_dollars_string(transfer.amount_in_cents, include_plus: true)}
+        expect(subject.body).to eq(<<~BODY.strip.chomp)
+          Added #{cents_to_dollars_string(transfer.amount_in_cents, include_plus: true)} to #{transfer.to.nickname}
           Funds will be available on #{transfer.completion_estimate.strftime('%b %d')}
         BODY
       end

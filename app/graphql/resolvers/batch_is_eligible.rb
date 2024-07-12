@@ -30,6 +30,7 @@ module Resolvers
         end
 
       return true if pseudo&.to&.is_a?(::Counterparty) && pseudo.to.astra?
+      return true if pseudo&.from&.is_a?(::Counterparty) && pseudo.from.astra?
 
       lookup =
         if pseudo&.from && pseudo&.involved_account

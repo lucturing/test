@@ -14,6 +14,7 @@ module Transfers
                :to_id,
                :amount_in_cents,
                :account,
+               :astra_deposit?,
                to: :transfer
 
       def initialize(tx:)
@@ -75,14 +76,33 @@ module Transfers
             -amount_in_cents
           end
 
+        astra_deposit_fee =
+          if astra_deposit?
+            fee =
+              InternalAdjustments::ChargeCreator.new(source: transfer)
+                .chargable_amount
+          else
+            0
+          end
+        adjusted_amt = astra_deposit? ? amt - astra_deposit_fee : amt
+
         return if tx.children.where(account: target).exists?
-        name = Namers::Transfer.new(source: transfer).name
+        name =
+          Namers::Transfer.new(
+            source:
+              Transfer.new(
+                from: from,
+                to: to,
+                amount_in_cents: adjusted_amt,
+                provider: transfer.provider
+              )
+          ).name
         child =
           Tran.create(
             child_base_attributes.merge(
               name: name,
               description: name,
-              amount_in_cents: amt,
+              amount_in_cents: adjusted_amt,
               subaccount: target
             )
           )

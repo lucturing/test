@@ -14,44 +14,32 @@ module Activity
 
       def title
         if account.joint?
-          "Deposit to #{transfer.to.nickname}"
+          "Deposit to Team #{account.team.name}"
         elsif account.individual?
-          "#{account.users.first.first_name.possessive} personal account"
+          "Deposit to #{account.users.first.first_name.possessive} personal account"
         end
       end
 
       def body
-        if account.joint?
-          <<~BODY
-          Team #{account.team.name}
-          #{transfer.to.nickname}
-          #{cents_to_dollars_string(transfer.amount_in_cents, include_plus: true)}
-          Funds will be available on #{transfer.completion_estimate.strftime('%b %d')}
+        <<~BODY.strip.chomp
+          Added #{cents_to_dollars_string(transfer.amount_in_cents, include_plus: true)} to #{transfer.to.nickname}
+          #{transfer.completion_estimate&.after?(Date.current) ? "Funds will be available on #{transfer.completion_estimate.strftime('%b %d')}" : ''}
         BODY
-        elsif account.individual?
-          <<~BODY
-          #{transfer.to.nickname}
-          #{cents_to_dollars_string(transfer.amount_in_cents, include_plus: true)}
-          Funds will be available on #{transfer.completion_estimate.strftime('%b %d')}
-        BODY
-        end&.chomp
       end
 
       def process
         unless transfer.present? &&
-                 account.team.push_updates_to?(
-                   user: user,
-                   type: :push_new_charges
-                 )
+               account.team.push_updates_to?(
+                 user:,
+                 type: :push_new_charges
+               )
           return
         end
 
-        to_name = transfer.to.try(:nickname) || transfer.to.name
-
         PushNotifications::Creator.new(
-          user: user,
-          title: title,
-          body: body,
+          user:,
+          title:,
+          body:,
           no_rollup: true,
           event: EVENT,
           meta:

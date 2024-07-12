@@ -61,6 +61,8 @@ module Astra
               }
             )
           end
+        elsif astra_transfer.status == AstraTransfer::PROCESSED_STATUS
+          ::Transfers::Updater.new(transfer: transfer).process
         end
       end
 

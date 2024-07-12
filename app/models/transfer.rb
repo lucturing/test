@@ -87,6 +87,7 @@ class Transfer < ApplicationRecord
   include Transferrable
   include Migratable
 
+  SUBMITTING_STATUS = 'submitting'
   PENDING_STATUS = 'pending'
   PROCESSING_STATUS = 'processing'
   CANCELED_STATUS = 'canceled'
@@ -141,6 +142,12 @@ class Transfer < ApplicationRecord
   COUNTERPARTY_BLACKLISTED_CODE = 'counterparty_blacklisted'
   HIGH_RISK_RANGE_LIMIT_CODE = 'high_risk_too_frequent'
   ACCOUNT_CLOSED_CODE = 'account_closed'
+
+  ASTRA_ACH_DEBIT_CODE = 'ach_debit'
+  ASTRA_ACH_CREDIT_CODE = 'ach_credit'
+  ASTRA_CARD_TO_CARD_DEPOSIT_CODE = 'card_to_card_deposit'
+  ASTRA_DEPOSIT_MINIMUM = ENV.fetch('ASTRA_DEPOSIT_MINIMUM', 35_00).to_i
+  ASTRA_WITHDRAWAL_MINIMUM = ENV.fetch('ASTRA_WITHDRAWAL_MINIMUM', 35_00).to_i
 
   attr_accessor :skip_notifications
 
@@ -226,7 +233,7 @@ class Transfer < ApplicationRecord
         false
       else
         Transfer
-          .where(account: account, is_account_funding_transfer: true)
+          .where(account:, is_account_funding_transfer: true)
           .not_canceled
           .empty?
       end
@@ -254,6 +261,10 @@ class Transfer < ApplicationRecord
 
   def from_automation_instance?
     source&.is_a?(AutomationInstance)
+  end
+
+  def registered_in_external_system?
+    tp_id.present? || astra_routine.present?
   end
 
   def spawned_automation_instances
@@ -284,6 +295,20 @@ class Transfer < ApplicationRecord
       )
   end
 
+  def astra_deposit_fee_eligible?
+    return false unless astra_deposit?
+    return false if fee_adjustments.exists?
+
+    !status.in?(FAILED_STATUSES)
+  end
+
+  def astra_withdrawal_fee_eligible?
+    return false unless astra_withdrawal?
+    return false if fee_adjustments.exists?
+
+    !status.in?(FAILED_STATUSES)
+  end
+
   def fee_eligible?
     # Do not assess fee if this transfer has already been disbursed,
     # fee has already been charged, or transfer is for a VIP account
@@ -308,6 +333,7 @@ class Transfer < ApplicationRecord
 
   def can_process_now?
     return false unless process_on.present?
+
     process_on <= Date.current
   end
 
@@ -346,8 +372,6 @@ class Transfer < ApplicationRecord
         to
       when Subaccount, BillReserve, Goal
         to.account
-      else
-        nil
       end
   end
 
@@ -358,8 +382,6 @@ class Transfer < ApplicationRecord
         from
       when Subaccount, BillReserve, Goal
         from.account
-      else
-        nil
       end
   end
 
@@ -379,7 +401,7 @@ class Transfer < ApplicationRecord
     counterparties =
       [from, to].select { |involved| involved.is_a?(Counterparty) }
     if counterparties.count > 0 &&
-         !counterparties.all? { |cp| cp.creator_id == user.id }
+       !counterparties.all? { |cp| cp.creator_id == user.id }
       return false
     end
 
@@ -391,6 +413,7 @@ class Transfer < ApplicationRecord
 
   def expected_hold_days
     return 0 unless provider == 'ach'
+
     2
   end
 
@@ -432,30 +455,32 @@ class Transfer < ApplicationRecord
         :check_api
       end
 
-    if api
+    if astra_deposit?
+      @upstream_data = astra_routine&.astra_transfer&.upstream_data
+    elsif api
       @upstream_data = vault_client.send(api).get(id: tp_id)&.data
-    else
-      nil
     end
   end
 
   def update_from_tp
     return false unless tp_id
+
     Transfers::Updater.new(transfer: self).process
 
     # update the current processable account now
-    Accounts::Updater.new(account: account, force_refresh: true).process
+    Accounts::Updater.new(account:, force_refresh: true).process
 
     # for books - have 2 delayed updates to give the data time to appear upstream
-    if external_book?
-      [from, to].map do |obj|
-        next if obj.is_a?(InternalAccount)
-        Accounts::UpdaterJob
-          .set(wait_until: 30.seconds.from_now)
-          .perform_later(
-            account_id: obj.is_a?(Account) ? obj.id : obj.account.id
-          )
-      end
+    return unless external_book?
+
+    [from, to].map do |obj|
+      next if obj.is_a?(InternalAccount)
+
+      Accounts::UpdaterJob
+        .set(wait_until: 30.seconds.from_now)
+        .perform_later(
+          account_id: obj.is_a?(Account) ? obj.id : obj.account.id
+        )
     end
   end
 
@@ -465,6 +490,7 @@ class Transfer < ApplicationRecord
 
   def vault_client
     return nil if internal_book?
+
     account.vault_client
   end
 
@@ -473,26 +499,23 @@ class Transfer < ApplicationRecord
 
     Transfers::Canceler.new(
       transfer: self,
-      by_user: by_user,
+      by_user:,
       reason: error_message,
-      cancelation_code: cancelation_code
+      cancelation_code:
     ).process
 
-    if !by_user && source.is_a?(BillPayment)
-      source.mark_errored(reason: error_message)
-    end
+    source.mark_errored(reason: error_message) if !by_user && source.is_a?(BillPayment)
     handle_funding_cancellation if for_account_fund?
     if !by_user && retry_on_cancel &&
-         cancelation_code != Transfer::COUNTERPARTY_BLACKLISTED_CODE
+       cancelation_code != Transfer::COUNTERPARTY_BLACKLISTED_CODE
       Transfers::CanceledRetrier.new(transfer: self).process
     end
   end
 
   def ensure_disbursements
-    unless recurring_transfer && recurring_transfer.disbursements.present?
-      return false
-    end
+    return false unless recurring_transfer && recurring_transfer.disbursements.present?
     return false unless disbursements.none?
+
     recurring_transfer.disbursements.map do |disbursement|
       disbursements.create(
         effects: disbursement.effects,
@@ -514,9 +537,9 @@ class Transfer < ApplicationRecord
 
         ActivityEvent.create(
           event: Activity::Transfers::Scheduled::EVENT,
-          user: user,
+          user:,
           meta: {
-            id: id,
+            id:,
             async: true
           }
         )
@@ -529,11 +552,13 @@ class Transfer < ApplicationRecord
     return false unless completion_estimate
     return false if internal_book? && process_now
     return false if service == ON_DEMAND_SERVICE
+
     true
   end
 
   def run_predictions
     return false unless eligible_for_predictive?
+
     amount_type =
       if internal_book?
         'credit'
@@ -543,21 +568,22 @@ class Transfer < ApplicationRecord
 
     PredictionItem.create(
       source: self,
-      amount_in_cents: amount_in_cents,
-      amount_type: amount_type,
+      amount_in_cents:,
+      amount_type:,
       code: 'transfer',
       status: 'active',
       confidence_score: 100,
-      account: account
+      account:
     )
   end
 
   def update_prediction_data
     return false unless eligible_for_predictive?
+
     if prediction_items.empty? && completion_estimate
       run_predictions
     else
-      prediction_items.update(amount_in_cents: amount_in_cents)
+      prediction_items.update(amount_in_cents:)
       prediction_items.map do |pi|
         pi.possible_trans.update_all(prediction_update_params)
       end
@@ -570,7 +596,7 @@ class Transfer < ApplicationRecord
       { expired_at: Time.current }
     elsif status == 'canceled'
       if cancelation_code.present? && !canceled_by_user &&
-           provider == ACH_KEY && !retry_on_cancel
+         provider == ACH_KEY && !retry_on_cancel
         {
           occurred_at: process_on,
           display_date: process_on,
@@ -586,9 +612,11 @@ class Transfer < ApplicationRecord
         display_date: completion_estimate,
         expire_on: completion_estimate
       }
-      h[:name] =
-        Namers::Transfer.new(source: self)
-          .predictive_name if saved_change_to_amount_in_cents?
+      if saved_change_to_amount_in_cents?
+        h[:name] =
+          Namers::Transfer.new(source: self)
+                          .predictive_name
+      end
       h[:expired_at] = nil if completion_estimate > Date.today
       h
     end
@@ -609,6 +637,7 @@ class Transfer < ApplicationRecord
   def eligible_for_retry?
     return false unless status.in?(%w[error canceled])
     return false if account.closed?
+
     [from, to].all? do |involved|
       if involved.is_a?(Counterparty)
         involved.usable?
@@ -632,16 +661,16 @@ class Transfer < ApplicationRecord
 
     other_funding_xfer_exists =
       Transfer
-        .where(
-          account: account,
-          from_type: 'Counterparty',
-          provider: Transfer::ACH_KEY
-        )
-        .not_completed
-        .not_canceled
-        .not_errored
-        .where.not(id: id)
-        .exists?
+      .where(
+        account:,
+        from_type: 'Counterparty',
+        provider: Transfer::ACH_KEY
+      )
+      .not_completed
+      .not_canceled
+      .not_errored
+      .where.not(id:)
+      .exists?
 
     return false if other_funding_xfer_exists
 
@@ -670,6 +699,7 @@ class Transfer < ApplicationRecord
   def owner
     return nil if recurring_transfer_id
     return nil unless creator.is_a?(User)
+
     creator
   end
 
@@ -678,19 +708,27 @@ class Transfer < ApplicationRecord
   end
 
   def involves_subaccount?
-    (from.is_a?(Subaccount) || to.is_a?(Subaccount))
+    from.is_a?(Subaccount) || to.is_a?(Subaccount)
   end
 
   def astra_transfer_type
-    from_type == Counterparty.name ? 'ach_debit' : 'ach_credit'
+    if from_type == Counterparty.name
+      ASTRA_CARD_TO_CARD_DEPOSIT_CODE
+    elsif to_type == Counterparty.name
+      ASTRA_ACH_CREDIT_CODE
+    end
   end
 
   def astra_addenda
     # must be unique per routine
-    if astra_transfer_type == 'ach_debit'
-      "ACH Debit #{idempotency_key || id}"
-    else
+    case astra_transfer_type
+    # not currently used:
+    # when 'ach_debit'
+    #   "ACH Debit #{idempotency_key || id}"
+    when ASTRA_ACH_CREDIT_CODE
       "ACH Credit #{idempotency_key || id}"
+    when ASTRA_CARD_TO_CARD_DEPOSIT_CODE
+      "Card to Card Deposit #{idempotency_key || id}"
     end
   end
 
@@ -698,8 +736,8 @@ class Transfer < ApplicationRecord
 
   def update_bill_payment
     if from_bill_payment? &&
-         (notes != source.memo || amount_in_cents != source.amount_in_cents)
-      source.update(memo: notes, amount_in_cents: amount_in_cents)
+       (notes != source.memo || amount_in_cents != source.amount_in_cents)
+      source.update(memo: notes, amount_in_cents:)
     end
   end
 
@@ -709,6 +747,7 @@ class Transfer < ApplicationRecord
 
   def handle_funding_cancellation
     return if skip_notifications
+
     reload
     return false unless canceled_by_user? && status == CANCELED_STATUS
 
@@ -731,6 +770,7 @@ class Transfer < ApplicationRecord
 
     # ACH transfers don't need to have chars stripped
     return if ach?
+
     notes&.convert_to_ascii!
   end
 end

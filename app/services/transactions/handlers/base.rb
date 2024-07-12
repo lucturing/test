@@ -26,6 +26,11 @@ module Transactions
             Transfer.find_by(tp_id: data.wire_id)
           elsif data.issued_check_id
             Transfer.find_by(tp_id: data.issued_check_id)
+          elsif Transactions::Matchers::AstraTransfer.match?(data)
+            Transactions::Matchers::AstraTransfer.new(
+              data: data,
+              account: account
+            ).transfer
           else
             nil
           end

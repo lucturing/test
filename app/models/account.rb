@@ -968,4 +968,16 @@ class Account < ApplicationRecord
   def astra_id_for(user:)
     account_ownerships.find_by(user_id: user.id).astra_id
   end
+
+  def astra_debit_card_id_for(user:)
+    astra_debit_card_for(user: user)&.internal_counterparty&.astra_id
+  end
+
+  def astra_debit_card_for(user:)
+    eligible_cards =
+      user.cards.where(account: self).active.virtual.order(:created_at)
+
+    # TODO: ENG-6898 (internal card-linked astra counterparty)
+    eligible_cards.with_astra_counterparty.first || eligible_cards.first
+  end
 end

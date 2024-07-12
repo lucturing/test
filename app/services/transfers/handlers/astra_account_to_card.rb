@@ -1,6 +1,6 @@
 module Transfers
   module Handlers
-    class Astra < CounterpartyBase
+    class AstraAccountToCard < CounterpartyBase
       include Transfers::ProcessingHelpers::AstraCounterparty
 
       attr_reader :astra_creator, :canceler

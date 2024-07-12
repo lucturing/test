@@ -80,9 +80,19 @@ module Transfers
         @obj.notes = @obj.notes&.first(Transfer::NOTES_LIMIT)
       end
 
-      if @obj.astra?
-        # insert account feature checking here.
-        # insert user feature checking here.
+      if @obj.astra? && !@obj.account.enabled_feature?(Bank::ASTRA_FEATURE)
+        @errors << {
+          field: 'account',
+          error: 'This account is not eligible for instant withdrawals.'
+        }
+      end
+
+      if @obj.astra_deposit? &&
+           !@obj.account.enabled_feature?(Bank::ASTRA_DEPOSIT_FEATURE)
+        @errors << {
+          field: 'account',
+          error: ' This account is not eligible for instant deposit transfers.'
+        }
       end
 
       adjust_process_on
