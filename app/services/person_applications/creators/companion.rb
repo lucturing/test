@@ -36,7 +36,9 @@ module PersonApplications
 
         # existing approval matches for the same companion (not identity)
         # as this companion. It can be flat out reused.
-        @person_application = existing_approval if existing_approval && existing_approval.user_id == user.id
+        if existing_approval && existing_approval.user_id == user.id
+          @person_application = existing_approval
+        end
 
         attrs =
           if existing_approval.nil?
@@ -63,7 +65,7 @@ module PersonApplications
       def existing_approval
         @existing_approval ||=
           PersonApplication
-          .where(identity_id: companion.identity_id, kyc_model:)
+          .where(identity_id: companion.identity_id)
           .valid
           .usable
           .where(kyc_status: PersonApplication::APPROVED_STATUS)
