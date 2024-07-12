@@ -12,6 +12,9 @@ module Kyc
       end
 
       def process
+        if doc_req.folder_id.present? && doc_req.file_request_link.present?
+          return true
+        end
         return false if new_folder.blank? || file_request.blank?
 
         doc_req.update(

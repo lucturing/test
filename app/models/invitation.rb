@@ -50,19 +50,24 @@
 class Invitation < ApplicationRecord
   include RouteHelper
 
+  attr_accessor :skip_client_update
+
   AO_TYPE = 'additional_owner'
   NEW_TYPE = 'new_account'
+  COMPANION_TYPE = 'companion'
+
   belongs_to :sender, class_name: 'User'
   belongs_to :account, optional: true
   belongs_to :deleter, polymorphic: true, optional: true
   belongs_to :existing_user, optional: true, class_name: User.name
   belongs_to :account_application, optional: true
+  belongs_to :claimer, polymorphic: true, optional: true
 
   before_create :set_default_values
   before_save :normalize_phone_number
-  after_create :trigger_client_update
+  after_create :trigger_client_update, unless: :skip_client_update
 
-  after_save :trigger_client_update
+  after_save :trigger_client_update, unless: :skip_client_update
 
   validates_presence_of :sender_id, :email, :phone_number
 

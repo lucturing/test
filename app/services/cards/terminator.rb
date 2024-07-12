@@ -29,12 +29,17 @@ module Cards
         FeeCodeDeriver.new(
           account: card.account,
           user: card.user,
-          override_fees: override_fees
+          override_fees: override_fees,
+          companion: card.companion
         )
 
       @fee_code = card.physical? ? fee_code_deriver.fee_code : nil
       @card_product =
-        if card.physical?
+        if card.companion.present?
+          CardProduct.default_companion_physical(
+            bank_client: card.account.bank_client
+          )
+        elsif card.physical?
           CardProduct.default_physical(
             bank_client: card.bank_client,
             account_type: card.account.account_type
@@ -61,6 +66,11 @@ module Cards
     end
 
     def process
+      if card.admin_frozen?
+        errors << { card: 'This card cannot be edited at this time.' }
+        return false
+      end
+
       unless reason.in?(Card::TERMINATION_REASONS)
         errors << { reason: 'Must be a valid termination reason.' }
         return false
@@ -148,6 +158,32 @@ module Cards
     end
 
     def issue_replacement_card(override_active_check: false)
+      if card.companion.present?
+        updater =
+          Companions::HostUserUpdater.new(
+            companion: card.companion,
+            user: card.user
+          )
+        updater.process(async: false)
+        if updater.errors.present?
+          @errors << {
+            companion:
+              'There was an issue updating the companion. Please contact your concierge.'
+          }
+          ErrorLog.create(
+            location: "#{self.class}#process",
+            source: card.user,
+            message: 'Companion address could not be updated',
+            data: {
+              original_card_id: card.id,
+              errors: updater.errors
+            },
+            escalation: ErrorLog::SRE_ESCALATION
+          )
+          return false
+        end
+      end
+
       recorder =
         Cards::IssuanceRecorder.new(
           user: card.user,
@@ -157,7 +193,8 @@ module Cards
           skip_auto_enqueue: true,
           replaces_card_id: card.id,
           fee_code: card.physical? ? fee_code : nil,
-          fee_override_reason: fee_override_reason
+          fee_override_reason: fee_override_reason,
+          companion: card.companion
         )
       cir = recorder.issue_new_card
 

@@ -1,7 +1,5 @@
 module Types
   class BillType < BaseObject
-    GELLY_BILL_MINIMUM_APP_VERSION =
-      ENV.fetch('GELLY_BILL_MINIMUM_APP_VERSION', nil)
     description 'A bill object'
     implements Types::Interface::Model
 
@@ -13,32 +11,19 @@ module Types
     end
 
     def associatable_bill_payments(transaction_id: nil)
-      app_version_supports_tagging_paid_payments =
-        Users::AppVersionGate.new(
-          required_version: GELLY_BILL_MINIMUM_APP_VERSION,
-          user_version: current_app_version
-        ).access_permitted?
-
       if transaction_id.nil?
         return(
-          @object.associatable_bill_payments(
-            include_paid: app_version_supports_tagging_paid_payments,
-            timezone: current_user.timezone
-          )
+          @object.associatable_bill_payments(timezone: current_user.timezone)
         )
       end
       tx = Tran.find_by(id: transaction_id)
       payments =
-        @object.associatable_bill_payments(
-          include_paid: app_version_supports_tagging_paid_payments,
-          timezone: current_user.timezone
-        )
+        @object.associatable_bill_payments(timezone: current_user.timezone)
 
       if tx&.bill_payment && tx.bill_payment.bill_id == @object.id &&
            !payments.include?(tx&.bill_payment)
         (
           @object.associatable_bill_payments(
-            include_paid: app_version_supports_tagging_paid_payments,
             timezone: current_user.timezone
           ) + [tx.bill_payment]
         ).compact

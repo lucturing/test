@@ -72,8 +72,8 @@ module Mutations
              Boolean,
              required: false,
              description: <<~DESC.squish
-               Applies only to transfers from Available to Spend. Whether or 
-               not to include funds in the Bill Reserve in the reckoning when 
+               Applies only to transfers from Available to Spend. Whether or#{' '}
+               not to include funds in the Bill Reserve in the reckoning when#{' '}
                validating & processing this transfer.'
              DESC
     argument :idempotency_key,
@@ -117,23 +117,31 @@ module Mutations
       end
 
       data = {
-        amount_in_cents: amount_in_cents,
-        from_type: from_type,
-        from_id: from_id,
-        to_type: to_type,
-        to_id: to_id,
+        amount_in_cents:,
+        from_type:,
+        from_id:,
+        to_type:,
+        to_id:,
         process_on: process_on.presence || process_at,
-        process_now: process_now,
-        disbursements: disbursements,
-        context: context,
-        notes: notes,
-        memo: memo,
-        service: service,
-        original_transfer_id: original_transfer_id,
-        include_full_available_account_balance:
-          include_full_available_account_balance,
-        zeta_payee_id: zeta_payee_id
+        process_now:,
+        disbursements:,
+        context:,
+        notes:,
+        memo:,
+        service:,
+        original_transfer_id:,
+        include_full_available_account_balance:,
+        zeta_payee_id:
       }
+
+      if from_id == to_id && from_type == to_type
+        return(
+          OpenStruct.new(
+            transfer: nil,
+            errors: [error_response('to_id', 'Transfers to and from the same account are not allowed.')]
+          )
+        )
+      end
 
       if idempotency_key.present?
         begin
@@ -157,7 +165,7 @@ module Mutations
         end
       end
 
-      creator = Transfers::Creator.new(data: data, user: current_user)
+      creator = Transfers::Creator.new(data:, user: current_user)
       creator.create
       xfer = creator.transfer
 
@@ -183,17 +191,17 @@ module Mutations
           data: {
             id: xfer.id,
             errors: creator.errors.flatten,
-            data: data
+            data:
           }
         )
         errors =
           creator
-            .errors
-            .flatten
-            .reject do |e|
-              msg = e.with_indifferent_access['error']
-              !msg || msg&.include?('could not be found')
-            end
+          .errors
+          .flatten
+          .reject do |e|
+            msg = e.with_indifferent_access['error']
+            !msg || msg&.include?('could not be found')
+          end
 
         OpenStruct.new(
           transfer: xfer.persisted? ? xfer.reload : xfer,

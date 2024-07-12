@@ -4,6 +4,8 @@
 #
 #  id                        :bigint           not null, primary key
 #  activated_at              :datetime
+#  admin_frozen              :boolean          default(FALSE), not null
+#  admin_frozen_at           :datetime
 #  bank_client               :string           default("miser"), not null
 #  demo                      :boolean          default(FALSE), not null
 #  expiration                :string
@@ -38,6 +40,7 @@
 #
 #  index_cards_on_account_id           (account_id)
 #  index_cards_on_activated_at         (activated_at)
+#  index_cards_on_admin_frozen         (admin_frozen)
 #  index_cards_on_card_product_id      (card_product_id)
 #  index_cards_on_companion_id         (companion_id)
 #  index_cards_on_demo                 (demo)
@@ -90,6 +93,7 @@ class Card < ApplicationRecord
 
   belongs_to :account
   belongs_to :user
+  belongs_to :companion, optional: true
   belongs_to :card_product, optional: true
   belongs_to :internal_counterparty, class_name: 'Counterparty', optional: true
   has_many :card_events
@@ -159,7 +163,11 @@ class Card < ApplicationRecord
   end
 
   def cardholder_name
-    user.legal_name
+    companion? ? companion.legal_name : user.legal_name
+  end
+
+  def editable_by_user?(u)
+    user_id == u.id || (companion? && account.user_ids.include?(u.id))
   end
 
   def pan
@@ -204,6 +212,10 @@ class Card < ApplicationRecord
 
   def physical?
     modality == CardProduct::PHYSICAL_KEY
+  end
+
+  def companion?
+    companion_id.present?
   end
 
   def active?

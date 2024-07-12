@@ -20,6 +20,8 @@
 #
 class ErrorLog < ApplicationRecord
   SRE_ESCALATION = 'sre'
+  CX_ESCALATION = 'cx'
+
   belongs_to :source, polymorphic: true, optional: true
 
   after_create :notify_admin
@@ -28,6 +30,8 @@ class ErrorLog < ApplicationRecord
     return if no_notify
     if escalation == SRE_ESCALATION
       Canary::Escalations::Sre.notify(message, data)
+    elsif escalation == CX_ESCALATION
+      Canary::Escalations::Cx.notify(summary: message, data: data)
     else
       Canary::Escalations::Slack.notify(
         "#{message} : Log ##{id}",

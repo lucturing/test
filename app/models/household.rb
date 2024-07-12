@@ -34,6 +34,11 @@ class Household < ApplicationRecord
     additional_owner_invitations.full_claim_eligible
   end
 
+  def companions
+    @companions ||=
+      Companion.active.where(account: accounts.open).distinct(:identity_id)
+  end
+
   def additional_owner_invitations
     Invitation.where(account: accounts)
   end
@@ -44,7 +49,7 @@ class Household < ApplicationRecord
   end
 
   def globally_maxed_out?
-    household_seats_consumed >= global_max_member_limit
+    actual_member_count >= global_max_member_limit
   end
 
   def max_member_count
@@ -56,12 +61,15 @@ class Household < ApplicationRecord
     end
   end
 
-  def household_seats_consumed
-    members.count + pending_invitations.where(is_new_to_household: true).count
+  # the count of unique identities in the household across owners and companions
+  # and outstanding invitations
+  def actual_member_count
+    (members.pluck(:identity_id) + companions.pluck(:identity_id)).uniq.count +
+      pending_invitations.where(is_new_to_household: true).count
   end
 
   def remaining_member_slots
-    ct = max_member_count - household_seats_consumed
+    ct = max_member_count - actual_member_count
     ct.negative? ? 0 : ct
   end
 
@@ -135,7 +143,6 @@ class Household < ApplicationRecord
     subscriptions.active.present?
   end
 
-  # @anna to do - make sure this is all the teams the provided user can access in this household.
   def usable_teams(user:)
     teams
       .joins(:team_memberships)

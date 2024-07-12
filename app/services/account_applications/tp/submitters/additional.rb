@@ -50,8 +50,12 @@ module AccountApplications
             account_id: account_application.result_account.tp_id,
             person_application_id:
               account_application.person_applications.first.external_id,
-            role: 'owner'
+            role: role
           }
+        end
+
+        def role
+          account_application.companion? ? 'authorized_user' : 'owner'
         end
       end
     end

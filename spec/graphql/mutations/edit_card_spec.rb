@@ -41,6 +41,29 @@ describe Mutations::EditCard do
         expect(card.reload.name).to eq 'Test'
       end
 
+      context 'when the card is admin frozen' do
+        it 'does not update the card' do
+          card.update(admin_frozen: true)
+          expect { subject.resolve(id: card.id, name: 'Test') }.to_not(
+            change { card.reload.name }
+          )
+        end
+
+        it 'returns an error' do
+          card.update(admin_frozen: true)
+          expect(subject.resolve(id: card.id, name: 'Test')).to eq OpenStruct
+               .new(
+               card: card,
+               errors: [
+                 {
+                   path: %w[attributes card],
+                   message: 'This card cannot be edited at this time.'
+                 }
+               ]
+             )
+        end
+      end
+
       context 'setting a pin' do
         it 'calls to update the pin' do
           updater = Cards::Updater.new(card: card, user: user)

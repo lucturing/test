@@ -43,7 +43,7 @@ module Mutations
           creator =
             PersonApplications::Creator.new(
               user: target,
-              kyc_model: Alloy::Utils::ZETA_MODEL,
+              kyc_model: Alloy::Utils::ZETA_JOURNEY_V1,
               bank_client: Bank.default_bank.bank_client
             )
           creator.process

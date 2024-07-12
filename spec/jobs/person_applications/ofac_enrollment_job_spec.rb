@@ -35,7 +35,7 @@ RSpec.describe PersonApplications::OfacEnrollmentJob,
         :monitoring_enrollment,
         ref: pa,
         enrolled_at: 1.minutes.ago,
-        user: pa.user,
+        owner: pa.user,
         client: 'alloy',
         monitor_type: 'ofac'
       )
@@ -48,7 +48,7 @@ RSpec.describe PersonApplications::OfacEnrollmentJob,
       create(
         :monitoring_enrollment,
         ref: pa,
-        user: pa.user,
+        owner: pa.user,
         enrolled_at: nil,
         client: 'alloy',
         monitor_type: 'ofac'
@@ -66,7 +66,7 @@ RSpec.describe PersonApplications::OfacEnrollmentJob,
       :monitoring_enrollment,
       client: 'alloy',
       ref: pa,
-      user: pa.user,
+      owner: pa.user,
       monitor_type: 'ofac',
       enrolled_at: Time.current
     )

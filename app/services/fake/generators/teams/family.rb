@@ -50,7 +50,7 @@ module Fake
         def submit_account_application
           @submitter =
             AccountApplications::Creators::Standard.new(
-              person_applications: person_applications,
+              person_applications:,
               team_id: teams.first.id,
               account_type: ::Account::JOINT_TYPE,
               async_submit: false
@@ -64,10 +64,10 @@ module Fake
           users.map do |user|
             creator =
               PersonApplications::Creator.new(
-                user: user,
-                bank_client: bank_client,
+                user:,
+                bank_client:,
                 kyc_model:
-                  ENV.fetch('JOINT_KYC_MODEL', Alloy::Utils::ZETA_MODEL)
+                  ENV.fetch('JOINT_KYC_MODEL', Alloy::Utils::ZETA_JOURNEY_V1)
               )
             creator.process
             @person_applications << creator.person_application

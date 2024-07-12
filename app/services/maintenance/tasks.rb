@@ -224,6 +224,7 @@ module Maintenance
         cards.limit_adjustment_checker
         cards.limit_sync_checker
         account_applications.enrollment_checker
+        companions.new_adult_checker
       ].map { |task| Canary::Feeder.trigger(task, { async: true }) }
     end
   end

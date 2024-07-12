@@ -6,12 +6,16 @@ module Mutations
              ID,
              required: true,
              description: 'The ID of the account to issue the card to'
+    argument :companion_id,
+             ID,
+             required: false,
+             description: 'The ID of the companion to issue the card to'
     argument :idempotency_key, String, required: false
 
     field :card, Types::CardType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(account_id:, idempotency_key: nil)
+    def resolve(account_id:, idempotency_key: nil, companion_id: nil)
       unless current_user
         return(
           OpenStruct.new(
@@ -34,7 +38,33 @@ module Mutations
         )
       end
 
-      issuer = Cards::PhysicalIssuer.new(account: account, user: current_user)
+      companion =
+        if companion_id.present?
+          account.companions.active.find_by(id: companion_id)
+        else
+          nil
+        end
+
+      if companion_id && companion.blank?
+        return(
+          OpenStruct.new(
+            card: nil,
+            errors: [
+              error_response(
+                'companion_id',
+                'That companion could not be found'
+              )
+            ]
+          )
+        )
+      end
+
+      issuer =
+        Cards::PhysicalIssuer.new(
+          account: account,
+          user: current_user,
+          companion: companion
+        )
       unless issuer.validator.allowed?
         return(
           OpenStruct.new(
@@ -74,6 +104,18 @@ module Mutations
       issuer.process
 
       if issuer.card
+        if companion.present?
+          account.owners.each do |owner|
+            ActivityEvent.create(
+              user: owner,
+              event: Activity::Companions::CardIssued::EVENT,
+              meta: {
+                account_id: account.id,
+                companion_id: companion.id
+              }
+            )
+          end
+        end
         OpenStruct.new(card: issuer.card, errors: [])
       else
         OpenStruct.new(

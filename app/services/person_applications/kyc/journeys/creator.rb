@@ -31,7 +31,13 @@ module PersonApplications
 
         def response
           @response ||=
-            client.create(data: { entities: [person_app_data] }, proxy: true)
+            client.create(
+              data: {
+                entities: [person_app_data]
+              },
+              proxy: true,
+              model: person_application.kyc_model
+            )
         end
 
         def client
@@ -39,7 +45,11 @@ module PersonApplications
         end
 
         def person_app_data
-          Models::EntityProfile.new(person_application: person_application).to_h
+          if person_application.companion?
+            Models::CompanionEntityProfile
+          else
+            Models::EntityProfile
+          end.new(person_application: person_application).to_h
         end
       end
     end

@@ -5,7 +5,17 @@ module AccountApplications
     def perform(id:)
       account = Account.find(id)
 
-      account.users.map do |user|
+      # Specifically use the original account application users
+      # so that if an AO joins before this mailer goes, they dont
+      # also get it.
+      users =
+        if account.account_application
+          account.account_application&.users
+        else
+          account.users
+        end
+
+      users.map do |user|
         if account.account_type == 'joint'
           AccountApplicationMailer.approved(
             user,

@@ -51,6 +51,8 @@ module Types
         User.none
       end
     end
+    field :companions, [Types::CompanionType], null: true
+
     field :name, String, null: true
     field :subscriptions, [Types::BillingSubscriptionType], null: true
 

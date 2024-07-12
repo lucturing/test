@@ -35,13 +35,23 @@ module Transactions
         }
       when Tran::CARD_TYPE
         return unless card.present?
-        {
-          name:
-            "#{card.user.first_name.possessive} #{card.virtual? ? 'virtual card' : 'card'}",
-          id: card.id,
-          type: tran.transaction_type,
-          user_has_access: card.user_id == user.id
-        }
+        if card.companion?
+          {
+            name:
+              "#{card.companion.first_name.possessive} #{card.virtual? ? 'virtual card' : 'card'}",
+            id: card.id,
+            type: tran.transaction_type,
+            user_has_access: true
+          }
+        else
+          {
+            name:
+              "#{card.user.first_name.possessive} #{card.virtual? ? 'virtual card' : 'card'}",
+            id: card.id,
+            type: tran.transaction_type,
+            user_has_access: card.user_id == user.id
+          }
+        end
       when Tran::BILLPAY_TYPE
         return unless bill_payment.present? && transfer.present?
         payment_type =

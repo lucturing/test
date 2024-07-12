@@ -12,6 +12,15 @@ module PersonApplications
         citizenship
       ]
 
+      REQUIRED_COMPANION_FIELDS = %i[
+        physical_address
+        phone_number
+        last_name
+        first_name
+        email_address
+        date_of_birth
+      ]
+
       attr_reader :person_application, :errors
       delegate :user, to: :person_application
 
@@ -58,7 +67,9 @@ module PersonApplications
       end
 
       def validate
-        REQUIRED_FIELDS.map do |field|
+        required_fields =
+          user.is_a?(Companion) ? REQUIRED_COMPANION_FIELDS : REQUIRED_FIELDS
+        required_fields.map do |field|
           if submission_params[field].in?([nil, '', {}])
             @errors << "#{field} must be present"
           end
@@ -66,11 +77,15 @@ module PersonApplications
       end
 
       def submission_params
-        return @submission_params if @submission_params
+        @submission_params ||=
+          user.is_a?(Companion) ? companion_params : user_params
+      end
+
+      def user_params
         last_ip = user.last_ip || user.onboarding_partner&.last_ip
         last_ip = nil if last_ip == '127.0.0.1' # TP will not accept this
 
-        @submission_params = {
+        params = {
           citizenship: user.profile.citizenship,
           date_of_birth: user.profile.date_of_birth,
           email_address: user.email,
@@ -95,7 +110,7 @@ module PersonApplications
         }
 
         if user.profile.mailing_street_address_1.present?
-          @submission_params[:mailing_address] = {
+          params[:mailing_address] = {
             street_line_1: user.profile.mailing_street_address_1,
             street_line_2: user.profile.mailing_street_address_2,
             city: user.profile.mailing_city,
@@ -103,8 +118,33 @@ module PersonApplications
             postal_code: user.profile.mailing_zipcode
           }
         end
+        params
+      end
 
-        @submission_params
+      def companion_params
+        {
+          citizenship: 'US',
+          date_of_birth: user.date_of_birth,
+          email_address: user.email,
+          first_name: user.first_name,
+          last_name: user.last_name,
+          middle_name: nil,
+          phone_number: user.phone_number,
+          physical_address: {
+            street_line_1: user.street_address_1,
+            street_line_2: user.street_address_2,
+            city: user.city,
+            state: user.state,
+            postal_code: user.zipcode
+          },
+          mailing_address: {
+            street_line_1: user.mailing_street_address_1,
+            street_line_2: user.mailing_street_address_2,
+            city: user.mailing_city,
+            state: user.mailing_state,
+            postal_code: user.mailing_zipcode
+          }
+        }
       end
     end
   end

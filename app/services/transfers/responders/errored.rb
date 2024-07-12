@@ -5,10 +5,31 @@ module Transfers
         record_activity
         cancel_pending_fees
         selectively_cancel_recurring
-        AccountLockChecker.new(xfer: xfer).process
+        reverse_disbursements
+        AccountLockChecker.new(xfer:).process
       end
 
       private
+
+      def reverse_disbursements
+        disbursed_trans = Tran.where(parent_id: xfer.trans.pluck(:id))
+        return unless disbursed_trans.present?
+
+        disbursed_trans.map do |tx|
+          next unless tx.subaccount && tx.subaccount.active? && !tx.archived?
+
+          if tx.hold_released_at
+            Transactions::SubaccountAdjuster.new(
+              tx:,
+              subaccount: tx.subaccount
+            ).revert
+          end
+          tx.update(
+            archived_at: Time.current,
+            archived_reason: 'Transfer was returned'
+          )
+        end
+      end
 
       def cancel_pending_fees
         xfer
@@ -26,7 +47,7 @@ module Transfers
               .users
               .each do |user|
                 ActivityEvent.create(
-                  user: user,
+                  user:,
                   event: Activity::PaySomeone::Error::EVENT,
                   meta: {
                     id: xfer.id,

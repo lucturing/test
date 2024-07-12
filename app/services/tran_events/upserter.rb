@@ -79,6 +79,8 @@ module TranEvents
           is_new_tx = true
         rescue ActiveRecord::RecordNotUnique
           @tx = Tran.find_by(external_trace_id: tran_event.trace_id)
+        rescue ActiveModel::RangeError
+          return nil
         end
       end
 

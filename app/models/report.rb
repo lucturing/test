@@ -27,7 +27,7 @@ class Report < ApplicationRecord
   after_create :enqueue_report
 
   def enqueue_report
-    Reports::RunnerJob.perform_later(id: id)
+    Reports::RunnerJob.perform_later(id:)
   end
 
   def notify_eng?
@@ -43,7 +43,7 @@ class Report < ApplicationRecord
   end
 
   def secure_url(expires_in: nil)
-    uploader.get_url_for(output_url, expires_in: expires_in)
+    uploader.get_url_for(output_url, expires_in:)
   end
 
   def uploader
@@ -71,12 +71,15 @@ class Report < ApplicationRecord
         Reports::Handlers::UserTxDownload.new(report: self)
       when Reports::Handlers::ConversationExport::REPORT_NAME
         Reports::Handlers::ConversationExport.new(report: self)
+      when Reports::Handlers::QuestionableActivityTxExport::REPORT_NAME
+        Reports::Handlers::QuestionableActivityTxExport.new(report: self)
       end
   end
 
   def notifier
     case name
-    when Reports::Handlers::ConversationExport::REPORT_NAME
+    when Reports::Handlers::ConversationExport::REPORT_NAME,
+      Reports::Handlers::QuestionableActivityTxExport::REPORT_NAME
       AdminReportMailer.report_ready(report: self)
     when 'user_tx_download'
       UserReportMailer.user_tx_download(report: self, account: handler.account)

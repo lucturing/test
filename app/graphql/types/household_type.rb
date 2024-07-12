@@ -60,14 +60,14 @@ module Types
           .distinct
       end
     end
+
+    field :companions, [Types::CompanionType], null: true
+
     field :actual_member_count,
           Integer,
           null: true,
           description:
-            'The full count of the members on the team regardless of current user visibility'
-    def actual_member_count
-      object.members.count
-    end
+            'The full count of the members and companions on the team regardless of current user visibility'
 
     field :managers,
           [Types::HouseholdMemberType],

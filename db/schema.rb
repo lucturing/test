@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_06_04_192431) do
+ActiveRecord::Schema[7.0].define(version: 2024_07_10_135745) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -681,6 +681,9 @@ ActiveRecord::Schema[7.0].define(version: 2024_06_04_192431) do
     t.integer "standard_day_astra_ach_debit_limit", default: 100000, null: false
     t.integer "standard_week_astra_ach_debit_limit", default: 100000, null: false
     t.integer "standard_month_astra_ach_debit_limit", default: 100000, null: false
+    t.integer "min_day_physical_card_atm_withdrawal_limit", default: 50000, null: false
+    t.integer "standard_day_physical_card_atm_withdrawal_limit", default: 50000, null: false
+    t.integer "vip_day_physical_card_atm_withdrawal_limit", default: 50000, null: false
     t.boolean "astra_deposit", default: false
     t.index ["active"], name: "index_banks_on_active"
     t.index ["bank_client"], name: "index_banks_on_bank_client", unique: true
@@ -976,9 +979,12 @@ ActiveRecord::Schema[7.0].define(version: 2024_06_04_192431) do
     t.boolean "terminate_after_first_use", default: false, null: false
     t.integer "position"
     t.integer "companion_id"
+    t.boolean "admin_frozen", default: false, null: false
+    t.datetime "admin_frozen_at"
     t.bigint "internal_counterparty_id"
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
+    t.index ["admin_frozen"], name: "index_cards_on_admin_frozen"
     t.index ["card_product_id"], name: "index_cards_on_card_product_id"
     t.index ["companion_id"], name: "index_cards_on_companion_id"
     t.index ["demo"], name: "index_cards_on_demo"
@@ -1114,8 +1120,6 @@ ActiveRecord::Schema[7.0].define(version: 2024_06_04_192431) do
     t.string "identity_id", null: false
     t.date "date_of_birth", null: false
     t.string "external_id"
-    t.string "ssn_token"
-    t.string "ssn_last_4"
     t.string "street_address_1", null: false
     t.string "street_address_2"
     t.string "city", null: false
@@ -1131,6 +1135,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_06_04_192431) do
     t.string "deleter_type"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "onboarded_as_adult", default: false, null: false
     t.index ["account_id"], name: "index_companions_on_account_id"
     t.index ["deleted_at"], name: "index_companions_on_deleted_at"
     t.index ["email", "phone_number"], name: "index_companions_on_email_and_phone_number"
@@ -1324,6 +1329,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_06_04_192431) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "relation_type", default: "submitted_for_chargeback", null: false
+    t.string "dispute_id"
     t.index ["cx_complaint_id", "tran_id", "relation_type"], name: "index_cx_complaint_trans_on_complaint_tran_and_relation_type", unique: true
     t.index ["cx_complaint_id"], name: "index_cx_complaint_trans_on_cx_complaint_id"
     t.index ["tran_id"], name: "index_cx_complaint_trans_on_tran_id"
@@ -1517,6 +1523,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_06_04_192431) do
     t.string "folder_id"
     t.datetime "reminder_sent_at", precision: nil
     t.datetime "docs_uploaded_at", precision: nil
+    t.integer "companion_id"
+    t.index ["companion_id"], name: "index_documentation_requests_on_companion_id"
     t.index ["source_type", "source_id"], name: "index_documentation_requests_on_source_type_and_source_id", unique: true
     t.index ["user_id"], name: "index_documentation_requests_on_user_id"
   end
@@ -1772,6 +1780,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_06_04_192431) do
     t.datetime "updated_at", null: false
     t.string "direction"
     t.jsonb "nacha_body", default: {}, null: false
+    t.string "risk_score"
+    t.jsonb "confidence_scores", default: {}, null: false
     t.index ["account_id", "effective_date"], name: "index_incoming_ach_data_on_account_id_and_effective_date"
     t.index ["external_id"], name: "index_incoming_ach_data_on_external_id", unique: true
     t.index ["original_transaction_id"], name: "index_incoming_ach_data_on_original_transaction_id"
@@ -2026,6 +2036,18 @@ ActiveRecord::Schema[7.0].define(version: 2024_06_04_192431) do
     t.index ["category"], name: "index_loss_records_on_category"
   end
 
+  create_table "merchant_category_codes", force: :cascade do |t|
+    t.string "code", null: false
+    t.string "name", null: false
+    t.boolean "physical_default_active", default: true, null: false
+    t.boolean "virtual_default_active", default: true, null: false
+    t.boolean "companion_default_active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_merchant_category_codes_on_code", unique: true
+    t.index ["companion_default_active"], name: "index_merchant_category_codes_on_companion_default_active"
+  end
+
   create_table "merchants", force: :cascade do |t|
     t.string "external_id", null: false
     t.string "name", null: false
@@ -2064,7 +2086,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_06_04_192431) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "owner_type", default: "User", null: false
-    t.index ["owner_id", "monitor_type", "client"], name: "index_monitoring_enrollments_on_type_user_and_client", unique: true
+    t.index ["owner_id", "owner_type", "monitor_type", "client"], name: "index_monitoring_enrollments_on_type_user_and_client", unique: true
     t.index ["owner_id", "owner_type"], name: "index_monitoring_enrollments_on_owner_id_and_owner_type"
     t.index ["ref_type", "ref_id"], name: "index_monitoring_enrollments_on_ref"
   end
@@ -2215,8 +2237,10 @@ ActiveRecord::Schema[7.0].define(version: 2024_06_04_192431) do
     t.string "kyc_journey_token"
     t.string "kyc_journey_status"
     t.string "user_type", default: "User", null: false
+    t.string "identity_id"
     t.index ["awaiting_documentation"], name: "index_person_applications_on_awaiting_documentation"
     t.index ["external_id"], name: "index_person_applications_on_external_id"
+    t.index ["identity_id"], name: "index_person_applications_on_identity_id"
     t.index ["kyc_entity_token"], name: "index_person_applications_on_kyc_entity_token"
     t.index ["kyc_evaluation_token"], name: "index_person_applications_on_kyc_evaluation_token", unique: true
     t.index ["kyc_journey_token"], name: "index_person_applications_on_kyc_journey_token"
@@ -3422,7 +3446,6 @@ ActiveRecord::Schema[7.0].define(version: 2024_06_04_192431) do
   add_foreign_key "automations", "users", column: "creator_id"
   add_foreign_key "automations", "users", column: "owner_id"
   add_foreign_key "feature_accesses", "features"
-  add_foreign_key "monitoring_enrollments", "users", column: "owner_id"
   add_foreign_key "payment_digests", "users"
   add_foreign_key "tax_filings", "users"
   add_foreign_key "team_memberships", "teams"

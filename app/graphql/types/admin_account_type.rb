@@ -27,6 +27,10 @@ module Types
     field :bank_client, String, null: true
     field :balances, Types::AccountBalancesType, null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :companions, [Types::CompanionType], null: true
+    def companions
+      @object.companions.active
+    end
     field :initially_funded_at, GraphQL::Types::ISO8601DateTime, null: true
     field :enabled_bank_features, [String], null: true
     field :features,
@@ -83,6 +87,7 @@ module Types
     field :possible_close_date, GraphQL::Types::ISO8601Date, null: true
     field :closed_at, GraphQL::Types::ISO8601DateTime, null: true
     field :closure_reason, String, null: true
+    field :closure_initiated_by, String, null: true
     field :closer, Types::AdminType, null: true
     field :close_requester, Types::AdminType, null: true
     field :losses,

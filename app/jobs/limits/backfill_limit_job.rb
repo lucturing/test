@@ -11,6 +11,10 @@ module Limits
         Limits::Upserters::Account
           .new(obj: obj, context: 'backfill')
           .process(limit_types: [limit_type])
+      elsif obj.is_a?(Card)
+        Limits::Upserters::Card
+          .new(obj: obj, context: 'backfill')
+          .process(limit_types: [limit_type])
       end
     end
   end

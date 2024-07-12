@@ -6,7 +6,24 @@ module Resolvers
 
     def resolve(id:)
       return nil unless current_user
-      current_user.account_applications.find_by(id: id)
+      app = current_user.account_applications.find_by(id: id)
+
+      if app
+        return app
+      else
+        app = ::AccountApplication.find_by(id: id)
+
+        if app
+          if app.companion? &&
+               current_user.accounts.pluck(:id).include?(app.account_id)
+            return app
+          else
+            nil
+          end
+        else
+          nil
+        end
+      end
     end
   end
 end
