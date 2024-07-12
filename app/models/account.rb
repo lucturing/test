@@ -953,7 +953,7 @@ class Account < ApplicationRecord
   def remaining_owner_slots(allow_individual_accounts: false)
     return 0 if individual? && !allow_individual_accounts
 
-    max_members = id == LEAD_ID ? LEAD_MAX : MAX_PARTICIPANTS
+    max_members = id == LEADS_ID ? LEAD_MAX : MAX_PARTICIPANTS
     ct =
       max_members - account_ownerships.count - companions.active.count -
       household.pending_invitations.where(account: self).count
