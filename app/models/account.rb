@@ -953,11 +953,16 @@ class Account < ApplicationRecord
   def remaining_owner_slots(allow_individual_accounts: false)
     return 0 if individual? && !allow_individual_accounts
 
-    max_members = id == LEADS_ID ? LEADS_MAX : MAX_PARTICIPANTS
     ct =
-      max_members - account_ownerships.count - companions.active.count -
+      max_participants - account_ownerships.count - companions.active.count -
       household.pending_invitations.where(account: self).count
     ct.negative? ? 0 : ct
+  end
+
+  def max_participants
+    return LEADS_MAX if id == LEADS_ID
+
+    MAX_PARTICIPANTS
   end
 
   def astra_id_for(user:)
