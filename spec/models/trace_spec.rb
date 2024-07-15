@@ -207,6 +207,48 @@ RSpec.describe Trace, type: :model do
         expect(trace.chargeable?).to be false
       end
     end
+
+    context 'with a positive transaction related to an Astra deposit' do
+      let(:user) { create :user }
+      let(:account) { create :account, owners: [user] }
+      let(:ao) do
+        account.account_ownerships.first.tap { |ao| ao.update(astra_id: '123') }
+      end
+      let(:cp) { create :counterparty, :astra, creator: user }
+      let(:tx) do
+        create(
+          :tran,
+          transfer:
+            create(
+              :transfer,
+              account: account,
+              to: account,
+              from: cp,
+              amount_in_cents: 1000
+            )
+        )
+      end
+      let(:trace) { create(:trace, tran: tx) }
+
+      it 'should be true' do
+        expect(trace.chargeable?).to be true
+      end
+
+      context 'fee has already been charged' do
+        let(:system_account) { create :internal_account }
+        let!(:fee) do
+          create :internal_adjustment,
+                 to: system_account,
+                 from: account,
+                 code: Fee::ASTRA_ACH_CREDIT_FEE_KEY,
+                 source: tx.transfer
+        end
+
+        it 'should be false' do
+          expect(trace.chargeable?).to be false
+        end
+      end
+    end
   end
 
   describe '#chargeable_foreign_transaction?' do

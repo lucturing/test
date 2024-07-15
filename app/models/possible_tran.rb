@@ -75,6 +75,10 @@ class PossibleTran < ApplicationRecord
     end
   end
 
+  def owner_type
+    User.name
+  end
+
   def ensure_display_date
     self.display_date = occurred_at
   end

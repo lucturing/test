@@ -79,6 +79,11 @@
     = link_to "Rejected (Additional Owner)", "/admin/mail-preview?t=additional_owner_rejected", class: 'btn btn-primary mb-2', target: "_blank"
   .col
     p Sent to the user that was invited to be an additional owner when the account application is rejected.
+.row.box
+  .col
+    = link_to "Rejected (Companion)", "/admin/mail-preview?t=rejected_companion", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent to the user on an individual account when the account application is rejected.
     
 .row.mt-5
   .col
@@ -348,6 +353,16 @@
     p The message sent to a partner on the joint application that does not need manual review to have them remind their partner.
 .row.box
   .col
+    = link_to "Documentation Request (Companion)", "/admin/mail-preview?t=doc_request_companion", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent to an owner when a companion person application has hit manual review. #{link_to 'Reqs', 'https://docs.google.com/document/d/1pQXRn-fcL4ict3aARwbrWY4tECpYQXxtU5GXcAW8c9g/edit'}
+.row.box
+  .col
+    = link_to "Documentation Request (As the Companion)", "/admin/mail-preview?t=doc_request_companion&as_companion=true", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent to the companion when their person application has hit manual review. #{link_to 'Reqs', 'https://docs.google.com/document/d/1pQXRn-fcL4ict3aARwbrWY4tECpYQXxtU5GXcAW8c9g/edit'}
+.row.box
+  .col
     = link_to "Documentation Request Reminder (MANUAL SEND)", "/admin/mail-preview?t=doc_request_manual", class: 'btn btn-primary mb-2', target: "_blank"
   .col
     p Was a manual send meant to drive account opens by marketing previously.
@@ -425,6 +440,25 @@
     = link_to "Additional Owner Revoked (Account Closure w/ Fraud)", "/admin/mail-preview?t=additional_account_closed_notifier&fraud=true", class: 'btn btn-primary mb-2', target: "_blank"
   .col
     p Is sent to the invitee when the host account is closed for fraud reasons.
+
+.row.mt-5
+  .col
+    h2 Companions Mailer
+.row.box
+  .col
+    = link_to "Companion added", "/admin/mail-preview?t=companion_added", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent to all account owners when a companion is added to the account.
+.row.box
+  .col
+    = link_to "Companion card issued", "/admin/mail-preview?t=companion_card_issued", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent to all account owners when a companion card is issued.
+.row.box
+  .col
+    = link_to "Companion card added to wallet", "/admin/mail-preview?t=companion_card_added_to_wallet", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent to host user when a companion card is added to a digital wallet.
 
 .row.mt-5
   .col

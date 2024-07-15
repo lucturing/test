@@ -40,6 +40,13 @@ module Limits
           when Card
             if obj.virtual?
               Limits::Overrides::VirtualCard.new(account: obj.account)
+            elsif obj.companion?
+              Limits::Overrides::CompanionCard.new(
+                card: obj,
+                limit_type: limit_type
+              )
+            else
+              nil
             end
           else
             nil

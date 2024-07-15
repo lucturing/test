@@ -3,16 +3,15 @@ require 'rails_helper'
 RSpec.describe DocumentationRequestMailer, type: :mailer do
   describe '#application_manual_review' do
     let(:user) { create :user }
-    let(:pa) { create :person_application, user: user }
+    let(:pa) { create :person_application, user: }
     let!(:account_app) do
       create(:account_application, :joint).tap do |obj|
         obj.update(person_applications: [pa])
-        obj
       end
     end
     let(:doc_req) do
       create :documentation_request,
-             user: user,
+             user:,
              requested_documents: ['**A picture of your dog**'],
              file_request_link: 'www.cats.com',
              source: pa
@@ -20,9 +19,9 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
     let(:reminder) { false }
     let(:mail) do
       described_class.application_manual_review(
-        user: user,
-        doc_req: doc_req,
-        reminder: reminder
+        user:,
+        doc_req:,
+        reminder:
       )
     end
 
@@ -44,21 +43,21 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
         { text: 'this secure link', href: 'www.cats.com' },
         { text: 'Upload documentation', href: 'www.cats.com' }
       )
-      expect(paragraphs).to eq <<~BODY.chomp
-        #{doc_req.user.first_name}, looks like we need a little more documentation from you before we can open your Zeta Joint Account. Please send us the documents below for us to review so we can complete your application. To protect your information, please DO NOT email us these documents. Instead, use this secure link to upload your documents so that your information is safe.
+      expected = <<~BODY.chomp
+        #{doc_req.user.first_name}, looks like we need a little more documentation from you before we can open your Zeta Joint Account. \nPlease send us the documents below for us to review so we can complete your application. To protect your information, please DO NOT email us these documents. Instead, use this secure link to upload your documents so that your information is safe.
         Please include all of the documents below:
         A picture of your dog
         Feel free to reply to this message if you need any help.
         Cheers,Your Zeta Concierge
-        Please do not reply to this email with your personal information
+        **Please do not reply to this email with your personal information**
       BODY
+      expect(paragraphs).to eq expected
     end
 
     context 'personal account' do
       let!(:account_app) do
         create(:account_application, account_type: 'individual').tap do |obj|
           obj.update(person_applications: [pa])
-          obj
         end
       end
 
@@ -81,12 +80,12 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
           { text: 'Upload documentation', href: 'www.cats.com' }
         )
         expect(paragraphs).to eq <<~BODY.chomp
-          #{doc_req.user.first_name}, looks like we need a little more documentation from you before we can open your Zeta Personal Account. Please send us the documents below for us to review so we can complete your application. To protect your information, please DO NOT email us these documents. Instead, use this secure link to upload your documents so that your information is safe.
+          #{doc_req.user.first_name}, looks like we need a little more documentation from you before we can open your Zeta Personal Account. \nPlease send us the documents below for us to review so we can complete your application. To protect your information, please DO NOT email us these documents. Instead, use this secure link to upload your documents so that your information is safe.
           Please include all of the documents below:
           A picture of your dog
           Feel free to reply to this message if you need any help.
           Cheers,Your Zeta Concierge
-          Please do not reply to this email with your personal information
+          **Please do not reply to this email with your personal information**
         BODY
       end
     end

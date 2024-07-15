@@ -18,13 +18,20 @@ module CardEvents
 
     def process(retry_async: true)
       if denied? && notifiable? && owner_notified_at.nil?
-        ActivityEvent.create(
-          user: card_event.card.user,
-          event: Activity::CardEvents::Decline::EVENT,
-          meta: {
-            id: card_event.id
-          }
-        )
+        if card_event.card.companion?
+          card_event.card.account.users
+        else
+          [card_event.card.user]
+        end.map do |user|
+          ActivityEvent.create(
+            user: user,
+            event: Activity::CardEvents::Decline::EVENT,
+            meta: {
+              id: card_event.id
+            }
+          )
+        end
+
         card_event.update(owner_notified_at: Time.current)
         return false
       end

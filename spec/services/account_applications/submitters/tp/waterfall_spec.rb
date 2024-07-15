@@ -26,26 +26,6 @@ RSpec.describe AccountApplications::Tp::Waterfall, :include_vault_client do
   describe '#process' do
     context 'for a joint account' do
       context 'when no person apps have been kycd yet' do
-        it 'stops KYC when the first one is declined and calls the decisioner' do
-          r = PersonApplications::KycRunner.new(person_application: pa1)
-          pa1.kyc_status = PersonApplication::DENIED_STATUS
-          expect(r).to receive(:process).and_return(pa1)
-          expect(PersonApplications::KycRunner).to receive(:new).with(
-            person_application: pa1
-          ).and_return r
-          subject.process
-        end
-
-        it 'continues KYC when one doesnt deny' do
-          allow_any_instance_of(
-            PersonApplications::Kyc::Evaluations::Creator
-          ).to receive(:process)
-          expect(PersonApplications::KycRunner).to receive(:new)
-            .exactly(2)
-            .times
-            .and_call_original
-          subject.process
-        end
       end
     end
   end

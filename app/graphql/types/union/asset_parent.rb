@@ -1,6 +1,9 @@
 class Types::Union::AssetParent < Types::Union::Base
   description 'Objects that are the parent of an asset'
-  possible_types Types::TransactionType, Types::ProfileType, Types::TeamType
+  possible_types Types::TransactionType,
+                 Types::ProfileType,
+                 Types::TeamType,
+                 Types::CompanionType
 
   def self.resolve_type(object, context)
     if object.is_a? Tran
@@ -9,6 +12,8 @@ class Types::Union::AssetParent < Types::Union::Base
       Types::ProfileType
     elsif object.is_a? Team
       Types::TeamType
+    elsif object.is_a? Companion
+      Types::CompanionType
     end
   end
 end

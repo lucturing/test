@@ -29,7 +29,7 @@ module Fake
           creator =
             PersonApplications::Creator.new(
               user: users.first,
-              kyc_model: ENV.fetch('IND_KYC_MODEL', Alloy::Utils::ZETA_MODEL)
+              kyc_model: ENV.fetch('IND_KYC_MODEL', Alloy::Utils::ZETA_JOURNEY_V1)
             )
           creator.process
           submitter =

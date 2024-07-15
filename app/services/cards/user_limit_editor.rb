@@ -21,7 +21,16 @@ module Cards
     end
 
     def reset(period:)
-      limit_restriction = card.limit_restrictions.find_by(period: period)
+      if card.admin_frozen?
+        @errors << { card: 'This card cannot be edited at this time.' }
+        return false
+      end
+
+      limit_restriction =
+        card.limit_restrictions.find_by(
+          period: period,
+          limit_type: card.limit_type
+        )
       return unless limit_restriction
 
       if limit_restriction.admin_overrider_id
@@ -61,6 +70,11 @@ module Cards
         return
       end
 
+      if card.admin_frozen?
+        @errors << { card: 'This card cannot be edited at this time.' }
+        return false
+      end
+
       unless card.account.team.feature_enabled?(TeamFeature::CARDS_PLUS)
         @errors << {
           card: 'Only Zeta+ subscribers are allowed to edit their card limits.'
@@ -78,7 +92,11 @@ module Cards
         end
       end
 
-      limit_restriction = card.limit_restrictions.find_by(period: period)
+      limit_restriction =
+        card.limit_restrictions.find_by(
+          period: period,
+          limit_type: card.limit_type
+        )
 
       if !limit_restriction && period == LimitRestriction::PERIOD_MONTH
         limit_restriction =

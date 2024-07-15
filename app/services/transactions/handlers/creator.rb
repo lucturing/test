@@ -20,7 +20,7 @@ module Transactions
               goal_id: goal&.id,
               check_deposit_id: matched_check&.id,
               card_id: matched_card&.id,
-              owner_id: owner_id,
+              owner: owner,
               incoming_ach_datum_id: matched_incoming_ach_datum&.id
             )
       end

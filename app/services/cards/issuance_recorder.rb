@@ -1,6 +1,7 @@
 module Cards
   class IssuanceRecorder
     attr_reader :user,
+                :companion,
                 :account,
                 :errors,
                 :skip_notifications,
@@ -16,6 +17,7 @@ module Cards
     def initialize(
       user:,
       account:,
+      companion: nil,
       card_product:,
       skip_notifications: false,
       skip_auto_enqueue: false,
@@ -27,6 +29,7 @@ module Cards
     )
       @user = user
       @account = account
+      @companion = companion
       @card_product = card_product
       @skip_notifications = skip_notifications
       @skip_auto_enqueue = skip_auto_enqueue
@@ -43,6 +46,7 @@ module Cards
         Cards::IssuanceChecker.new(
           account: account,
           user: user,
+          companion: companion,
           card_product: card_product
         )
     end
@@ -60,17 +64,22 @@ module Cards
     def issue_first_card
       return true if user.fake_partner?
       if !card_product || card_product.modality != 'virtual'
-        if user.cards.exists?(account: account, card_product: card_product) ||
+        if user.cards.exists?(
+             account: account,
+             card_product: card_product,
+             companion: companion
+           ) ||
              CardIssueRecord.exists?(
                account: account,
                user: user,
+               companion: companion,
                card_product: card_product
              )
           return false
         end
       end
 
-      if owner_id.nil?
+      if owner_id.nil? && !companion.present?
         Users::OwnerSync.new(account: account, user: user).process
         @user = user.reload
         @owner_id = user.owner_id_for_account(account)
@@ -98,14 +107,6 @@ module Cards
             return false
           end
         end
-
-        if validator.should_throttle?
-          @errors << {
-            user:
-              "You've requested too many cards too quickly. Please try again later."
-          }
-          return false
-        end
       end
 
       create_card_issue_record(
@@ -113,6 +114,7 @@ module Cards
           CardIssueRecord.where(
             account: account,
             user: user,
+            companion: companion,
             card_product: card_product
           ).count + 1
       )
@@ -121,7 +123,12 @@ module Cards
     private
 
     def owner_id
-      @owner_id ||= user.owner_id_for_account(account)
+      @owner_id ||=
+        if companion.present?
+          companion.external_id
+        else
+          user.owner_id_for_account(account)
+        end
     end
 
     def create_card_issue_record(count: 0)
@@ -129,6 +136,7 @@ module Cards
         CardIssueRecord.create(
           account: account,
           user: user,
+          companion: companion,
           skip_notifications: skip_notifications,
           idempotency_key: issuance_idempotency_key(count: count),
           card_product: card_product,
@@ -149,7 +157,8 @@ module Cards
         data: {
           account_id: account.id,
           user_id: user.id,
-          card_product_id: card_product.id
+          card_product_id: card_product.id,
+          companion_id: companion&.id
         },
         escalation: ErrorLog::SRE_ESCALATION
       )

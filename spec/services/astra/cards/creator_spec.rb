@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Astra::Cards::Creator, :include_vault_client do
-  let!(:user) { create :user, :with_profile }
+  let!(:user) { create :user, :with_profile, :registered_with_astra }
 
   subject { described_class.new(user: user, **args) }
 
@@ -21,8 +21,9 @@ RSpec.describe Astra::Cards::Creator, :include_vault_client do
       }
     end
 
-    it 'creates a counterparty' do
+    it 'creates a counterparty', :aggregate_failures do
       result = subject.process
+      expect(subject.errors).to be_empty
       expect(result).to be_kind_of(Counterparty)
       expect(result).to be_persisted
     end

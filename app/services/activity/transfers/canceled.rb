@@ -59,7 +59,7 @@ module Activity
               "Your #{cp.name || 'linked'} account balance was less than your #{cents_to_dollars_string(transfer.amount_in_cents)} transfer."
             end
           else
-            'Your transfer was canceled.'
+            "Your#{transfer.astra? ? ' instant ' : ' '}transfer was canceled."
           end
 
         alert =

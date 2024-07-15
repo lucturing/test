@@ -1,6 +1,6 @@
 module Cards
   class Updater
-    attr_reader :card, :user, :errors, :response, :override_fees
+    attr_reader :card, :user, :errors, :admin, :response, :override_fees
 
     def self.enqueue
       Card
@@ -23,13 +23,14 @@ module Cards
         .map { |id| Cards::LimitUpdaterJob.perform_later(id: id) }
     end
 
-    def initialize(card:, user: nil, override_fees: false)
+    def initialize(card:, user: nil, override_fees: false, admin: nil)
       @card = card
       @user = user || card.user
       @override_fees = override_fees
+      @admin = admin
       @errors = []
 
-      unless card.user_id == @user.id
+      unless card.editable_by_user?(@user)
         raise Exception.new(
                 "User ##{user.id} cannot interact with Card ##{card.id}"
               )
@@ -39,9 +40,20 @@ module Cards
     def process
       response = card.vault_client.card_api.get(id: card.tp_id)
       if response&.data&.id
+        newly_terminated =
+          !card.terminated? && response.data.status == Card::TERMINATED
         card.status = response.data.status if response.data.status
         card.expiration = response.data.expiration if response.data.expiration
 
+        if newly_terminated
+          # If the card was terminated outside of the system, we
+          # still need to deregister the counterparty in Astra
+          Cards::Terminator.new(
+            card: card,
+            reason: nil,
+            skip_notifications: true
+          ).deregister_counterparty
+        end
         if (response.data.fulfillment || {})['status']
           initial_fulfillment_status = card.fulfillment_status
           if response.data.fulfillment['status']
@@ -65,6 +77,11 @@ module Cards
     end
 
     def update_status(new_status:, skip_notification: false)
+      if card.admin_frozen? && admin.blank?
+        errors << { card: 'This card cannot be edited at this time.' }
+        return false
+      end
+
       unless valid_status_transition?(new_status)
         errors << {
           status: "Cannot be changed from #{card.status} to #{new_status}"
@@ -141,6 +158,10 @@ module Cards
     end
 
     def set_pin(pin:)
+      if card.admin_frozen? && admin.blank?
+        errors << { card: 'This card cannot be edited at this time.' }
+        return false
+      end
       unless pin && pin.to_s.length == 4
         errors << { pin: 'Your pin must be 4 digits.' }
         return false
@@ -190,7 +211,7 @@ module Cards
           .cards
           .physical
           .activated
-          .where(account: card.account)
+          .where(account: card.account, companion: card.companion)
           .where.not(id: card.id)
     end
   end

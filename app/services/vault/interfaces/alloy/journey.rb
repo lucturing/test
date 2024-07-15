@@ -6,6 +6,12 @@ module Vault
         MODELS = {
           ::Alloy::Utils::ZETA_JOURNEY_V1 => {
             token: ENV['ZETA_JOURNEY_V1_TOKEN']
+          },
+          ::Alloy::Utils::COMPANION_MINOR_MODEL => {
+            token: ENV['ZETA_COMPANION_MINOR_V1_TOKEN']
+          },
+          ::Alloy::Utils::COMPANION_ADULT_MODEL => {
+            token: ENV['ZETA_COMPANION_ADULT_V1_TOKEN']
           }
         }
 

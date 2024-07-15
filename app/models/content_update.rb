@@ -21,9 +21,9 @@
 class ContentUpdate < ApplicationRecord
   belongs_to :creator, class_name: 'Admin'
   enum segment: {
-         unrestricted: 'unrestricted', # viewable by any user with sufficient version number
-         vip: 'vip', # viewable by users with any currently VIP accounts
-         not_subscribed: 'not_subscribed', # viewable by users not on a subscribed household
-         subscribed: 'subscribed' # viewable by users who have a subscribed household
-       }
+    unrestricted: 'unrestricted', # viewable by any user with sufficient version number
+    vip: 'vip', # viewable by users with any currently VIP accounts
+    not_currently_subscribed: 'not_subscribed', # viewable by users not on a subscribed household
+    subscribed: 'subscribed' # viewable by users who have a subscribed household
+  }
 end

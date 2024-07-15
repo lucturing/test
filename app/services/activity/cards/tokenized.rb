@@ -5,35 +5,35 @@ module Activity
       EVENT = 'card_tokenized'.freeze
 
       def process
-        # TODO: Remove this feature flag once we're ready to go live
-
-        enabled =
-          ENV.fetch('DIGITAL_WALLET_NOTIFICATIONS_ENABLED', 'false') == 'true'
-
-        return unless enabled
-
         return unless card.present? && digital_wallet_token&.should_notify?
 
-        body = <<~MSG.squish
-        Your #{card.modality} #{card.account.joint? ? 'Joint' : 'Personal'} Zeta 
-        card ending in #{card.last_four} was successfully added to
-        #{digital_wallet_token.humanized_wallet_name}.
-        MSG
+        if card.companion?
+          CompanionMailer.card_added_to_wallet(
+            user: user,
+            card: card,
+            digital_wallet_token: digital_wallet_token
+          ).deliver_later
+        else
+          body = <<~MSG.squish
+            Your #{card.modality} #{card.account.joint? ? 'Joint' : 'Personal'} Zeta 
+            card ending in #{card.last_four} was successfully added to
+            #{digital_wallet_token.humanized_wallet_name}.
+          MSG
 
-        Alert.create(
-          user: user,
-          title: '💳 Your card has been added to a digital wallet',
-          subtitle: body,
-          event: EVENT,
-          meta: meta.merge(card_id: card.id, grouping: 'cards'),
-          team: team
-        )
+          Alert.create(
+            user: user,
+            title: '💳 Your card has been added to a digital wallet',
+            subtitle: body,
+            event: EVENT,
+            meta: meta.merge(card_id: card.id, grouping: 'cards'),
+            team: team
+          )
 
-        CardMailer.added_to_wallet(
-          user: user,
-          digital_wallet_token: digital_wallet_token
-        ).deliver_later
-
+          CardMailer.added_to_wallet(
+            user: user,
+            digital_wallet_token: digital_wallet_token
+          ).deliver_later
+        end
         digital_wallet_token.update!(card_owner_notified_at: Time.current)
       end
 

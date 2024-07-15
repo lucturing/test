@@ -33,7 +33,7 @@ class Types::MutationType < Types::BaseObject
   field :create_link_log, mutation: Mutations::CreateLinkLog
   field :create_note, mutation: Mutations::CreateNote
 
-  # Automation
+  # START Automation
   field :create_paycheck, mutation: Mutations::CreatePaycheck # DEPRECATED
   field :create_automation, mutation: Mutations::CreateAutomation
 
@@ -59,7 +59,14 @@ class Types::MutationType < Types::BaseObject
   field :process_automation_instance,
         mutation: Mutations::ProcessAutomationInstance
 
-  # End Automation
+  # END Automation
+
+  # START Companions
+  field :create_companion_identity, mutation: Mutations::CreateCompanionIdentity
+  field :create_companion, mutation: Mutations::CreateCompanion
+  field :delete_companion, mutation: Mutations::DeleteCompanion
+
+  # END Companions
 
   field :create_physical_card, mutation: Mutations::CreatePhysicalCard
   field :create_prediction_feedback,
@@ -146,6 +153,8 @@ class Types::MutationType < Types::BaseObject
   field :send_invitation_reminder, mutation: Mutations::SendInvitationReminder
   field :send_direct_deposit, mutation: Mutations::SendDirectDeposit
   field :send_love_note, mutation: Mutations::SendLoveNote
+  field :send_manual_review_notifiers,
+        mutation: Mutations::SendManualReviewNotifiers
   field :send_password_reset, mutation: Mutations::SendPasswordReset
   field :send_partner_bill_info_event,
         mutation: Mutations::SendPartnerBillInfoEvent

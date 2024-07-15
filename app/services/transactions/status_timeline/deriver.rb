@@ -244,7 +244,7 @@ module Transactions
       def creator_name
         case tran.transaction_type
         when Tran::CARD_TYPE
-          card&.user&.first_name
+          card&.companion? ? card.companion.first_name : card&.user&.first_name
         when Tran::CHECK_DEPOSIT_TYPE
           check_deposit&.creator&.first_name
         when Tran::TRANSFER_TYPE

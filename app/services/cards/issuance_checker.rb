@@ -4,6 +4,7 @@ module Cards
 
     attr_reader :user,
                 :account,
+                :companion,
                 :card_product,
                 :template,
                 :skip_subscriber_check,
@@ -12,12 +13,14 @@ module Cards
     def initialize(
       user:,
       account:,
+      companion: nil,
       card_product:,
       template: Card.templates[:standard],
       skip_subscriber_check: false
     )
       @user = user
       @account = account
+      @companion = companion
       @card_product = card_product
       @template = template
       @skip_subscriber_check = skip_subscriber_check
@@ -32,12 +35,25 @@ module Cards
         return false
       end
 
-      if user.total_card_issuances_remaining < 1
+      if card_product.virtual? && companion.present?
+        @errors << {
+          account: "Companion's are not able to have virtual cards."
+        }
+        return false
+      end
+
+      if companion.present? && companion.total_card_issuances_remaining < 1
+        @errors << {
+          account:
+            'This companion has reached the maximum number of cards for this account.'
+        }
+        return false
+      elsif companion.nil? && user.total_card_issuances_remaining < 1
         @errors << {
           account:
             'You have reached the maximum number of cards for this account.'
         }
-        return
+        return false
       end
 
       # If the user is not a Zeta Plus subscriber, they can only issue standard
@@ -53,12 +69,14 @@ module Cards
       end
 
       if card_product.physical?
-        if cards.not_canceled.physical.empty?
+        if companion && companion_cards.not_canceled.physical.empty?
+          return true
+        elsif cards.not_canceled.physical.empty?
           return true
         else
           @errors << {
             account:
-              'You already have an active physical card for this account.'
+              "#{companion.present? ? 'This companion already has' : 'You already have'} an active physical card for this account."
           }
           return false
         end
@@ -71,6 +89,7 @@ module Cards
       CardIssueRecord.where(
         account_id: account.id,
         user: user,
+        companion: companion,
         created_at: REPLACEMENT_THROTTLE_MINUTES.minutes.ago..Time.current,
         card_product: card_product
       ).exists?
@@ -79,7 +98,11 @@ module Cards
     private
 
     def cards
-      @cards ||= Card.where(account: account, user: user)
+      @cards ||= Card.where(account: account, user: user, companion: nil)
+    end
+
+    def companion_cards
+      @companion_cards ||= Card.where(account: account, companion: companion)
     end
   end
 end

@@ -27,6 +27,10 @@ module Types
     field :bank_client, String, null: true
     field :balances, Types::AccountBalancesType, null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
+    field :companions, [Types::CompanionType], null: true
+    def companions
+      @object.companions.active
+    end
     field :initially_funded_at, GraphQL::Types::ISO8601DateTime, null: true
     field :enabled_bank_features, [String], null: true
     field :features,

@@ -1,6 +1,6 @@
 module Users
   class OwnerSync
-    attr_reader :account, :user, :ownership_obj
+    attr_reader :account, :user
 
     def initialize(account:, user:)
       @account = account
@@ -19,7 +19,7 @@ module Users
 
     def reenqueue
       OwnerSyncJob
-        .set(wait_until: 20.seconds.from_now)
+        .set(wait_until: 4.seconds.from_now)
         .perform_later(account_id: account.id, user_id: user.id)
     end
 
@@ -46,7 +46,7 @@ module Users
             .where(account_id: account.id)
             .map(&:person_applications)
             .flatten
-            .select { |pa| pa.user_id == user.id }
+            .select { |pa| pa.user_type == User.name && pa.user_id == user.id }
             .last
             &.external_id
       end

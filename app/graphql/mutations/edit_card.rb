@@ -74,13 +74,25 @@ module Mutations
         )
       end
 
-      card = current_user.cards.find_by(id: id)
+      c = Card.find_by(id: id)
+      card = c && c.editable_by_user?(current_user) ? c : nil
 
       unless card
         return(
           OpenStruct.new(
             card: nil,
             errors: [error_response('id', 'could not be found')]
+          )
+        )
+      end
+
+      if card.admin_frozen?
+        return(
+          OpenStruct.new(
+            card: card,
+            errors: [
+              error_response('card', 'This card cannot be edited at this time.')
+            ]
           )
         )
       end

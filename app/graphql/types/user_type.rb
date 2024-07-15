@@ -195,10 +195,15 @@ module Types
           description: 'User is eligible to be prompted for an app-store review'
 
     field :zeta_anniversary, GraphQL::Types::ISO8601Date, null: true
-    field :universal_id, String, null: true
-    def universal_id
-      @object.identity_id
-    end
+    field :universal_id,
+          String,
+          null: true,
+          method: :identity_id,
+          description: '[DEPRECATED] The global identifier for the user'
+    field :identity_id,
+          ID,
+          null: true,
+          description: 'The global identifier for the user'
 
     field :active_product_tests, [Types::ProductTestAssignmentType], null: true
     field :tax_filings, [Types::TaxFilingType], null: true
