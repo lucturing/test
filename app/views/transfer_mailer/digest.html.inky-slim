@@ -1,14 +1,17 @@
 container
   row
     columns
-      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/bluecrane.png', title: 'Here are your upcoming transfers' }
+      = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/bluecranev2.png', title: 'Here are your upcoming transfers' }
       p
         ' We got your #{@digest.transfers.length > 1 ? 'requests' : 'request'} to transfer money:
       spacer{size="16"}
       
-      - @digest.transfers.map do |xfer|
+      - @digest.transfers.each_with_index do |xfer, idx|
         = render partial: 'transfer_mailer/transfer_details', locals: { transfer: xfer }
         spacer{size="16"}
+        - if idx < @digest.transfers.length - 1
+          div{style="border-bottom: 1px solid #E5E5E5; width:100%"}
+          spacer{size="16"}
 
       p
         ' Have questions? Reach out to your Concierge in-app.

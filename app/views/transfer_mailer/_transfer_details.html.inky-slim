@@ -8,29 +8,29 @@ p
   span
     |  #{cents_to_dollars_string transfer.amount_in_cents}
   br
-  span From:
-  span{style="font-weight:500;"}
+  span{style="font-weight:500;"} From:
+  span
     |  #{from_name}
   br
-  span To:#{' '}
+  span{style="font-weight:500;"} To:#{' '}
   - if transfer.disbursements.present?
     - effects = transfer.disbursements.first&.effects
     - if !effects || effects.compact.empty?
-      span{style="font-weight:500;"} #{to_name}
+      span #{to_name}
     - elsif effects.one?
       - obj = effects.first['to_type'].constantize.find_by(id: effects.first['to_id'])
-      span{style="font-weight:500;"} #{obj.nickname}
+      span #{obj.nickname}
     - else
       ul{style="margin-top:0;"}
         - effects.map do |effect|
           - obj = effect['to_type'].constantize.find_by(id: effect['to_id'])
           - if obj && obj.nickname
-            li{style="font-weight:500;"} #{obj.nickname}
+            li #{obj.nickname}
 
   - else
-    span{style="font-weight:500;"} #{to_name}
+    span #{to_name}
   br
 
   span{style="font-weight:500;"} Transfer Date:
-  span #{transfer.processed_at&.strftime('%m/%d/%Y')}
+  span #{transfer.processed_at&.strftime(' %m/%d/%Y')}
   
