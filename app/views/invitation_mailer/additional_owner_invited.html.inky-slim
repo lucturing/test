@@ -17,7 +17,7 @@ container
           li Submit your application
 
       p Your invitation to #{@invitation.account.team.name} will expire on #{@invitation.expires_at.strftime('%b %d, %Y')}. 
-      
+      spacer{size="16"}
       p If you have any questions, contact your Zeta Concierge by replying to this email.
       
       = render partial: 'mailer_shared/transactional_cta', locals: { url: @claim_url, text: "View invite"}

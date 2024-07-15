@@ -13,7 +13,7 @@ container
       p
         b Please include all of the documents below:
         == @doc_req.rendered_docs
-      
+      spacer{size="16"}
       p Feel free to reply to this message if you need any help.
 
       = render partial: 'mailer_shared/transactional_cta', 

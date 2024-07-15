@@ -6,7 +6,7 @@ container
         | #{@user.first_name}, here's your pre-filled Direct Deposit form. Fill 
         | out the remaining details and share this form with your employer or 
         | payroll provider and we'll take it from there!
-
+      spacer{size="16"}
       p Have questions? Reach out to your Concierge in-app.
 
       = render partial: 'mailer_shared/transactional_cta', locals: { url: messages_url, text: "Message Concierge"}

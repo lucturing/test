@@ -3,7 +3,7 @@ container
     columns
       = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/keyv2.png', title: "A member invite was revoked" }
       p #{@invitation.first_name} #{possessive(@invitation.last_name)} invitation to your #{@invitation.account.team.name} account was revoked. They will no longer be able to join this account.
-
+      spacer{size="16"}
       p Have questions? Reach out to your Concierge in-app.
       
       = render partial: 'mailer_shared/concierge_signoff'
