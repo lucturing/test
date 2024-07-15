@@ -26,6 +26,11 @@ module Transactions
             Transfer.find_by(tp_id: data.wire_id)
           elsif data.issued_check_id
             Transfer.find_by(tp_id: data.issued_check_id)
+          elsif Transactions::Matchers::AstraTransfer.match?(data)
+            Transactions::Matchers::AstraTransfer.new(
+              data: data,
+              account: account
+            ).transfer
           else
             nil
           end
@@ -48,19 +53,20 @@ module Transactions
           matched_transfer.source.code&.in?(Fee::USER_ATTRIBUTABLE_FEES)
       end
 
-      def owner_id
+      def owner
         if is_user_attributable_zeta_fee_charge?
-          if matched_transfer.source&.source&.respond_to?(:creator_id)
-            matched_transfer.source&.source&.creator_id
-          elsif matched_transfer.source&.source&.respond_to?(:user_id)
-            matched_transfer.source&.source&.user_id
+          if matched_transfer.source&.source&.respond_to?(:creator)
+            matched_transfer.source&.source&.creator
+          elsif matched_transfer.source&.source&.respond_to?(:user)
+            matched_transfer.source&.source&.user
           end
         elsif matched_transfer.present? && matched_transfer.creator.is_a?(User)
-          matched_transfer.creator_id
+          matched_transfer.creator
         elsif matched_card.present?
-          matched_card.user&.id
+          # if its a companion card, return the companion id. if not, the owner id
+          matched_card.companion || matched_card.user
         elsif matched_check.present?
-          matched_check.creator_id
+          matched_check.creator
         end
       end
 

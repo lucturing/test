@@ -132,5 +132,11 @@ FactoryBot.define do
           )
       end
     end
+
+    trait :registered_with_astra do
+      astra_access_token { SecureRandom.hex }
+      astra_access_token_expires_at { 1.day.from_now }
+      astra_id { SecureRandom.hex }
+    end
   end
 end

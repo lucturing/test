@@ -175,6 +175,7 @@ class Account < ApplicationRecord
   has_many :automations
   has_many :automation_rules, through: :automations
   has_many :recurring_item_streams, as: :source
+  has_many :companions
   has_many :invitations
 
   has_one :referral_log,
@@ -222,7 +223,7 @@ class Account < ApplicationRecord
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
 
   scope :needs_funding,
-        -> {
+        lambda {
           open.where(initially_funded_at: nil, first_transfer_scheduled_at: nil)
         }
   scope :interest_ineligible, -> { where(interest_eligible: false) }
@@ -233,7 +234,7 @@ class Account < ApplicationRecord
   scope :individual, -> { where(account_type: INDIVIDUAL_TYPE) }
 
   scope :vip,
-        -> {
+        lambda {
           open
             .joins(:monthly_account_snapshots)
             .where(
@@ -272,7 +273,7 @@ class Account < ApplicationRecord
   #############
 
   def self.current_vip_apy
-    '%.2f' % (DD_TIER_INTEREST_RATE * 100)
+    format('%.2f', (DD_TIER_INTEREST_RATE * 100))
   end
 
   def self.eligible_for_1099_this_year
@@ -349,8 +350,8 @@ class Account < ApplicationRecord
   def owner_first_names
     @owner_first_names ||=
       users
-        .map(&:first_name)
-        &.to_sentence(two_words_connector: ' & ', last_word_connector: ' & ')
+      .map(&:first_name)
+      &.to_sentence(two_words_connector: ' & ', last_word_connector: ' & ')
   end
 
   def tp_data(force_refresh: false)
@@ -387,11 +388,13 @@ class Account < ApplicationRecord
 
   def set_routing_number(n)
     return unless n && n.present?
+
     Rails.cache.write(routing_cache_key, n, expires_in: 2.hours)
   end
 
   def set_account_number(n)
     return unless n && n.present?
+
     Rails.cache.write(account_number_cache_key, n, expires_in: 2.hours)
   end
 
@@ -402,11 +405,9 @@ class Account < ApplicationRecord
       Caching::SimpleValue
         .new(routing_cache_key, expire_in: 3.months)
         .fetch_no_nil do
-          begin
-            tp_data&.routing_number
-          rescue StandardError
-            nil
-          end
+          tp_data&.routing_number
+      rescue StandardError
+        nil
         end
     end
   end
@@ -418,11 +419,9 @@ class Account < ApplicationRecord
       Caching::SimpleValue
         .new(account_number_cache_key, expire_in: 8.hours)
         .fetch_no_nil do
-          begin
-            tp_data&.account_number
-          rescue StandardError
-            nil
-          end
+          tp_data&.account_number
+      rescue StandardError
+        nil
         end
     end
   end
@@ -493,6 +492,7 @@ class Account < ApplicationRecord
 
   def max_earnable_apy
     return 0 unless interest_eligible
+
     DD_TIER_INTEREST_RATE * 100
   end
 
@@ -601,7 +601,8 @@ class Account < ApplicationRecord
   end
 
   def eligible_for_user_refresh?
-    return true if !last_balance_updates_at
+    return true unless last_balance_updates_at
+
     last_balance_updates_at < 2.minutes.ago
   end
 
@@ -612,19 +613,17 @@ class Account < ApplicationRecord
   def inactive_close_date
     last_active_balance_date =
       balance_snapshots
-        .where.not(current_balance: 0)
-        .order(:recorded_at)
-        .last
-        &.recorded_at
-    if !last_active_balance_date
-      last_active_balance_date =
-        balance_snapshots
-          .where(current_balance: 0)
-          .order(:recorded_at)
-          .first
-          &.recorded_at
-    end
+      .where.not(current_balance: 0)
+      .order(:recorded_at)
+      .last
+      &.recorded_at
+    last_active_balance_date ||= balance_snapshots
+                                 .where(current_balance: 0)
+                                 .order(:recorded_at)
+                                 .first
+                                 &.recorded_at
     return nil unless last_active_balance_date
+
     snaps =
       balance_snapshots.where(
         'recorded_at >= ?',
@@ -668,6 +667,7 @@ class Account < ApplicationRecord
 
   def handle_after_funding
     return if cards_issued?
+
     initial_user = users.order(:created_at).first
     Analytics::Tracker.track_funding_initiated(
       user: initial_user,
@@ -677,36 +677,39 @@ class Account < ApplicationRecord
 
   def issue_physical_cards
     Accounts::IssueCards.new(account: self, modality: CardProduct::PHYSICAL_KEY)
-      .process
+                        .process
   end
 
   def mark_first_ach_deposit_processed(transfer:)
     return unless first_ach_deposit_processed_at.blank?
+
     update(first_ach_deposit_processed_at: Time.current)
     users.each do |u|
-      unless ActivityEvent.exists?(
-               user: u,
-               event: Activity::Transfers::FirstDepositProcessed::EVENT
-             )
-        ActivityEvent.create(
-          event: Activity::Transfers::FirstDepositProcessed::EVENT,
-          user: u,
-          meta: {
-            id: id,
-            transfer_id: transfer.id
-          }
-        )
-      end
+      next if ActivityEvent.exists?(
+        user: u,
+        event: Activity::Transfers::FirstDepositProcessed::EVENT
+      )
+
+      ActivityEvent.create(
+        event: Activity::Transfers::FirstDepositProcessed::EVENT,
+        user: u,
+        meta: {
+          id:,
+          transfer_id: transfer.id
+        }
+      )
     end
   end
 
   def mark_first_ach_deposit_posted
     return unless first_ach_deposit_posted_at.blank?
+
     update(first_ach_deposit_posted_at: Time.current)
   end
 
   def mark_first_ach_deposit_funds_available
     return unless first_ach_deposit_available_at.blank?
+
     update(first_ach_deposit_available_at: Time.current)
   end
 
@@ -725,6 +728,7 @@ class Account < ApplicationRecord
 
   def notify_team
     return unless users.present?
+
     msg =
       if saved_change_to_status? && beyond_account_open_notification_window?
         "Account ##{id} changed status to #{
@@ -737,11 +741,12 @@ class Account < ApplicationRecord
       end
 
     return unless msg.present?
+
     Canary::Escalations::Slack.notify(msg, channel: :cx)
   end
 
   def update_feature_adoption_level
-    Teams::FeatureAdoptionLevel.update(team: team) if team
+    Teams::FeatureAdoptionLevel.update(team:) if team
   end
 
   def update_feature_adoption_level?
@@ -763,6 +768,7 @@ class Account < ApplicationRecord
   def trigger_initially_funded
     initial_user = users.order(:created_at).first
     return unless initial_user
+
     Analytics::Tracker.track_first_time_funded(
       user: initial_user,
       account: self
@@ -775,6 +781,7 @@ class Account < ApplicationRecord
 
   def update_consecutive_overdraft_days
     return update(consecutive_overdraft_days: 0) if last_current_balance >= 0
+
     i = 0
     snapshots = balance_snapshots.order(recorded_at: :desc)
     bs = snapshots[i]
@@ -788,6 +795,7 @@ class Account < ApplicationRecord
 
   def update_consecutive_zero_balance_days
     return update(consecutive_zero_balance_days: 0) if last_current_balance > 0
+
     i = 0
     snapshots = balance_snapshots.order(recorded_at: :desc)
     bs = snapshots[i]
@@ -816,28 +824,29 @@ class Account < ApplicationRecord
   def update_user_trackers
     segments = []
     if saved_change_to_created_at? ||
-         saved_change_to_funding_transfer_completed?
+       saved_change_to_funding_transfer_completed?
       segments << 'application'
     end
     segments << 'balance' if saved_change_to_last_current_balance?
     if saved_change_to_initially_funded_at? ||
-         saved_change_to_first_transfer_scheduled_at? ||
-         saved_change_to_funding_transfer_completed?
+       saved_change_to_first_transfer_scheduled_at? ||
+       saved_change_to_funding_transfer_completed?
       segments << 'funding'
     end
     segments << 'all' if saved_change_to_closed_at?
 
-    if segments.present?
-      users.map do |u|
-        Users::HiveSubscribeJob
-          .set(wait_until: 1.minute.from_now)
-          .perform_later(id: u.id, segments: segments)
-      end
+    return unless segments.present?
+
+    users.map do |u|
+      Users::HiveSubscribeJob
+        .set(wait_until: 1.minute.from_now)
+        .perform_later(id: u.id, segments:)
     end
   end
 
   def notify_branch_of_dir_dep
     return unless primary_user&.global_id
+
     Analytics::Tracker.track_direct_deposit(user: primary_user, account: self)
   end
 
@@ -855,7 +864,7 @@ class Account < ApplicationRecord
       ENV.fetch('ENABLE_VIRTUAL_CARD_PRODUCT_ROTATION', 'false') == 'true'
 
     rotate_card_product =
-      (rotation_enabled && team&.subscriptions&.active&.exists?)
+      rotation_enabled && team&.subscriptions&.active&.exists?
 
     if rotate_card_product
       CardProduct.default_rotating_virtual_for_account(
@@ -864,16 +873,16 @@ class Account < ApplicationRecord
       )
     else
       CardProduct.default_virtual(
-        bank_client: bank_client,
-        account_type: account_type
+        bank_client:,
+        account_type:
       )
     end
   end
 
   def default_physical_card_product
     CardProduct.default_physical(
-      bank_client: bank_client,
-      account_type: account_type
+      bank_client:,
+      account_type:
     )
   end
 
@@ -906,7 +915,7 @@ class Account < ApplicationRecord
   end
 
   def sync_recurring_item_streams(flow:)
-    Accounts::RecurringIdentifier.new(account: self, flow: flow).process
+    Accounts::RecurringIdentifier.new(account: self, flow:).process
   end
 
   def reopen!
@@ -923,25 +932,44 @@ class Account < ApplicationRecord
   def involved_in_fraud?
     closed_for_fraud ||
       ['fraud', 'charge off', 'chargeoff'].any? do |item|
-        closure_initiated_by.to_s&.downcase.include?(item)
+        closure_initiated_by.to_s&.downcase&.include?(item)
       end
+  end
+
+  # this uses the same logic as remaining owners but doesnt have
+  # an exclusion rule for individual accounts
+  def remaining_companion_slots
+    remaining_owner_slots(allow_individual_accounts: true)
+  end
+
+  def remaining_owner_slots(allow_individual_accounts: false)
+    return 0 if individual? && !allow_individual_accounts
+
+    ct =
+      max_participants - account_ownerships.count - companions.active.count -
+      household.pending_invitations.where(account: self).count
+    ct.negative? ? 0 : ct
   end
 
   def max_participants
     return LEADS_MAX if id == LEADS_ID
+
     MAX_PARTICIPANTS
-  end
-
-  def remaining_owner_slots
-    return 0 if individual?
-
-    ct =
-      max_participants - account_ownerships.count -
-        household.pending_invitations.where(account: self).count
-    ct.negative? ? 0 : ct
   end
 
   def astra_id_for(user:)
     account_ownerships.find_by(user_id: user.id).astra_id
+  end
+
+  def astra_debit_card_id_for(user:)
+    astra_debit_card_for(user:)&.internal_counterparty&.astra_id
+  end
+
+  def astra_debit_card_for(user:)
+    eligible_cards =
+      user.cards.where(account: self).active.virtual.order(:created_at)
+
+    # TODO: ENG-6898 (internal card-linked astra counterparty)
+    eligible_cards.with_astra_counterparty.first || eligible_cards.first
   end
 end

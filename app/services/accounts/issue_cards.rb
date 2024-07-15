@@ -46,6 +46,7 @@ module Accounts
         if user.present? &&
              user
                .card_issue_records
+               .where(companion_id: nil)
                .joins(:card_product)
                .reload
                .where(
@@ -67,7 +68,14 @@ module Accounts
 
         account.owners.map do |owner|
           # Don't issue cards for users with cards already issued
-          next if owner.cards.physical.where(account: account).reload.exists?
+          if owner
+               .cards
+               .physical
+               .where(account: account, companion: nil)
+               .reload
+               .exists?
+            next
+          end
 
           # Don't issue cards for users with incomplete info change requests
           if owner.incomplete_info_change_request.present? &&

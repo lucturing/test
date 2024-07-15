@@ -39,7 +39,7 @@ module Transfers
               )
       end
 
-      if from.is_a?(Counterparty) && from.context != 'transfer'
+      if from.is_a?(Counterparty) && from.paysomeone?
         transfer.cancel!(error_message: 'invalid from context', by_user: false)
         notify_user_of_cancellation
         @errors << { 'from_type' => 'invalid context' }
@@ -85,7 +85,12 @@ module Transfers
         elsif transfer.wire?
           Transfers::Handlers::Wire
         elsif transfer.astra?
-          Transfers::Handlers::Astra
+          if transfer.astra_transfer_type ==
+               Transfer::ASTRA_CARD_TO_CARD_DEPOSIT_CODE
+            Transfers::Handlers::AstraCardToCard
+          else
+            Transfers::Handlers::AstraAccountToCard
+          end
         elsif [from.class, to.class].include?(Counterparty)
           Transfers::Handlers::Ach
         else

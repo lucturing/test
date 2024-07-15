@@ -53,6 +53,26 @@ RSpec.describe Cards::Terminator, :include_vault_client do
         expect(subject.errors).to eq []
       end
 
+      context 'with an internal astra counterparty' do
+        let!(:counterparty) do
+          create(
+            :counterparty,
+            context: 'internal',
+            astra_id: 'abc123',
+            creator: user
+          )
+        end
+
+        before { card.update(internal_counterparty: counterparty) }
+        it 'deregisters the counterparty' do
+          expect(Astra::Cards::Destroyer).to receive(:new)
+            .with(counterparty: counterparty)
+            .and_call_original
+          expect_any_instance_of(Astra::Cards::Destroyer).to receive(:process)
+          subject.process
+        end
+      end
+
       context 'with a TP error on cancellation' do
         let(:error_response) do
           Vault::Responses::Generic.new(

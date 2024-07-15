@@ -18,9 +18,7 @@ module InternalAdjustments
           error: 'Zeta operational account is not configured'
         }
       end
-      unless ia.amount_in_cents > 0
-        @errors << { field: 'amount_in_cents', error: 'Amount is invalid' }
-      end
+      @errors << { field: 'amount_in_cents', error: 'Amount is invalid' } unless ia.amount_in_cents > 0
 
       return nil unless errors.empty?
 
@@ -34,35 +32,35 @@ module InternalAdjustments
           }
           false
         end
-      if saved
-        return ia
-      else
-        ia
-          .errors
-          .messages
-          .map do |attr, value|
-            @errors << { field: attr.to_s, error: value.join(', ') }
-          end
-        nil
-      end
+      return ia if saved
+
+      ia
+        .errors
+        .messages
+        .map do |attr, value|
+          @errors << { field: attr.to_s, error: value.join(', ') }
+        end
+      nil
     end
 
     def fee_is_percentage?
-      type_code.in?([Fee::FOREIGN_TRANSACTION_KEY])
+      type_code.in?([Fee::FOREIGN_TRANSACTION_KEY, Fee::ASTRA_ACH_CREDIT_FEE_KEY])
     end
 
     def chargable_amount
       if type_code == Fee::ASTRA_ACH_CREDIT_FEE_KEY
-        # need to reverse math the percentage to figure out the original amount
-        # the fee was based around to get the diff - thats the fee amount.
-        original_amount =
-          (source.amount_in_cents / (1.00 - Fee::FEES[type_code])).to_i
-        fee_amount = original_amount - source.amount_in_cents
-        if fee_amount >= ASTRA_MINIMUM_FEE
-          fee_amount
-        else
-          ASTRA_MINIMUM_FEE # minimum $0.50 fee
-        end
+        fee = if source.try(:astra_deposit?)
+                # Astra deposit transfers have a fee based on the original amount
+                (source.amount_in_cents * Fee::FEES[type_code]).round.abs
+              else
+                # For withdrawals, need to reverse math the percentage to figure out the original
+                # amount the fee was based around to get the diff - thats the fee amount.
+                original_amount =
+                  (source.amount_in_cents / (1.00 - Fee::FEES[type_code])).to_i
+                original_amount - source.amount_in_cents
+              end
+        # minimum $0.50 fee
+        [fee, ASTRA_MINIMUM_FEE].max
       elsif fee_is_percentage?
         (source.amount_in_cents * Fee::FEES[type_code]).ceil.abs
       elsif source.is_a?(SubscriptionInvoice)
@@ -79,7 +77,12 @@ module InternalAdjustments
         elsif source.is_a?(Transfer) && source.check?
           Fee::CHECK_ISSUE_KEY
         elsif source.is_a?(Transfer) && source.astra? &&
-              source.astra_transfer_type == 'ach_credit'
+              source.astra_transfer_type == Transfer::ASTRA_ACH_CREDIT_CODE
+          Fee::ASTRA_ACH_CREDIT_FEE_KEY
+        elsif source.is_a?(Transfer) && source.astra? &&
+              source.astra_transfer_type ==
+              Transfer::ASTRA_CARD_TO_CARD_DEPOSIT_CODE
+          # same fee as credit for the time being
           Fee::ASTRA_ACH_CREDIT_FEE_KEY
         elsif source.is_a?(CardEvent) &&
               source.trace.chargeable_foreign_atm_transaction?
@@ -93,31 +96,30 @@ module InternalAdjustments
           Fee::FOREIGN_TRANSACTION_KEY
         elsif source.is_a?(TaxFiling) && source.successful?
           Fee::PREMIUM_TAXES_FEE
-        elsif source.is_a?((SubscriptionInvoice))
+        elsif source.is_a?(SubscriptionInvoice)
           Fee::SUBSCRIPTION_INVOICE_FEE_KEY
         elsif source.is_a?(CardIssueRecord)
           Fee::CARD_REPLACEMENT_KEY
-        else
-          nil
         end
     end
 
     def reason
-      return nil unless source.is_a?((SubscriptionInvoice))
+      return nil unless source.is_a?(SubscriptionInvoice)
+
       source.subscription.code
     end
 
     def ia
       @ia ||=
         InternalAdjustment.new(
-          source: source,
+          source:,
           from: billing_account,
           to: InternalAccount.fees_account,
           amount_in_cents: chargable_amount,
           realized_amount_in_cents: chargable_amount,
-          creator: creator,
+          creator:,
           code: type_code,
-          reason: reason,
+          reason:,
           idempotency_key: ikey
         )
     end

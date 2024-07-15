@@ -4,6 +4,8 @@
 #
 #  id                        :bigint           not null, primary key
 #  activated_at              :datetime
+#  admin_frozen              :boolean          default(FALSE), not null
+#  admin_frozen_at           :datetime
 #  bank_client               :string           default("miser"), not null
 #  demo                      :boolean          default(FALSE), not null
 #  expiration                :string
@@ -30,6 +32,7 @@
 #  account_id                :integer          not null
 #  card_product_id           :integer
 #  companion_id              :integer
+#  internal_counterparty_id  :bigint
 #  tp_id                     :string           not null
 #  user_id                   :integer          not null
 #
@@ -37,6 +40,7 @@
 #
 #  index_cards_on_account_id           (account_id)
 #  index_cards_on_activated_at         (activated_at)
+#  index_cards_on_admin_frozen         (admin_frozen)
 #  index_cards_on_card_product_id      (card_product_id)
 #  index_cards_on_companion_id         (companion_id)
 #  index_cards_on_demo                 (demo)
@@ -89,7 +93,9 @@ class Card < ApplicationRecord
 
   belongs_to :account
   belongs_to :user
+  belongs_to :companion, optional: true
   belongs_to :card_product, optional: true
+  belongs_to :internal_counterparty, class_name: 'Counterparty', optional: true
   has_many :card_events
   has_many :traces, as: :source
   has_many :limit_restrictions, as: :limited_object
@@ -130,6 +136,15 @@ class Card < ApplicationRecord
 
   scope :issued_in_last_week, -> { where(created_at: 1.week.ago..Time.current) }
 
+  scope :with_astra_counterparty,
+        -> {
+          joins(:internal_counterparty).where(
+            counterparties: {
+              astra_status: Astra::Utils::ACTIVE_CARD_STATUS
+            }
+          )
+        }
+
   after_commit :instrument_update
   after_create :activate, if: :virtual?
   after_save :update_name_on_rules, if: :saved_change_to_name?
@@ -159,7 +174,11 @@ class Card < ApplicationRecord
   end
 
   def cardholder_name
-    user.legal_name
+    companion? ? companion.legal_name : user.legal_name
+  end
+
+  def editable_by_user?(u)
+    user_id == u.id || (companion? && account.user_ids.include?(u.id))
   end
 
   def pan
@@ -177,7 +196,7 @@ class Card < ApplicationRecord
   def raw_card_data
     return @raw_card_data if @raw_card_data
     @raw_card_data =
-      if demo
+      if demo || Rails.env.test?
         { pan: '4111111111111111', cvv: '123', expiration: '0529' }
       else
         Rails
@@ -204,6 +223,10 @@ class Card < ApplicationRecord
 
   def physical?
     modality == CardProduct::PHYSICAL_KEY
+  end
+
+  def companion?
+    companion_id.present?
   end
 
   def active?
@@ -336,5 +359,9 @@ class Card < ApplicationRecord
 
   def update_rules
     rules.map(&:archive) if status == TERMINATED
+  end
+
+  def registered_in_astra?
+    internal_counterparty&.astra_status == Astra::Utils::ACTIVE_CARD_STATUS
   end
 end

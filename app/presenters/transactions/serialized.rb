@@ -68,6 +68,7 @@ module Transactions
         source_id: tx.source_id,
         owner: tx.owner,
         owner_id: tx.owner_id,
+        owner_type: tx.owner_type,
         recurring_item_stream_id: tx.recurring_item_stream_id,
         recurring_item_stream: tx.recurring_item_stream,
         recurring_transfer_frequency: tx.recurring_transfer_frequency,

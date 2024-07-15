@@ -19,6 +19,8 @@ module Accounts
         cancel(reason: 'Account is locked at the bank')
       elsif account.closed?
         cancel(reason: 'Account is closed')
+      elsif account.submitted_for_closure?
+        cancel(reason: 'Account is pending closure')
       elsif !account.interest_eligible
         cancel(reason: 'Account is not eligible for interest')
       elsif interest_amount_in_cents == 0

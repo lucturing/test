@@ -25,6 +25,7 @@ RSpec.describe Transfers::Processor do
     create(:counterparty, creator: user, name: 'My Counterparty')
   end
   let_it_be(:wire_cp) { create(:counterparty, :wire, creator: user) }
+  let_it_be(:astra_cp) { create(:counterparty, :astra, creator: user) }
   let_it_be(:xfer, reload: true) do
     create(
       :transfer,
@@ -178,7 +179,7 @@ RSpec.describe Transfers::Processor do
       ).to eq Transfers::Handlers::Ach
     end
 
-    it 'returns the correct handler for a counterparty to an account transfer' do
+    it 'returns the correct handler for an ACH counterparty to an account transfer' do
       expect(
         described_class.new(
           transfer:
@@ -193,7 +194,7 @@ RSpec.describe Transfers::Processor do
       ).to eq Transfers::Handlers::Ach
     end
 
-    it 'returns the correct handler for a counterparty to a goal transfer' do
+    it 'returns the correct handler for an ACH counterparty to a goal transfer' do
       expect(
         described_class.new(
           transfer:
@@ -208,7 +209,7 @@ RSpec.describe Transfers::Processor do
       ).to eq Transfers::Handlers::Ach
     end
 
-    it 'returns the correct handler for a goal to a counteparty transfer' do
+    it 'returns the correct handler for a goal to an ACH counterparty transfer' do
       expect(
         described_class.new(
           transfer:
@@ -236,6 +237,22 @@ RSpec.describe Transfers::Processor do
             )
         ).handler
       ).to eq Transfers::Handlers::Wire
+    end
+
+    it 'returns the correct handler for an Astra deposit transfer' do
+      expect(
+        described_class.new(
+          transfer:
+            create(
+              :transfer,
+              account: account,
+              to: account,
+              from: astra_cp,
+              creator: user,
+              amount_in_cents: 10_000
+            )
+        ).handler
+      ).to eq Transfers::Handlers::AstraCardToCard
     end
   end
 

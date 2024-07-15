@@ -9,7 +9,9 @@ module Transactions
 
     def send_notifications
       transactions.each do |t|
-        next unless t.transfer.present? && t.transfer.tp_id.present?
+        unless t.transfer.present? && t.transfer.registered_in_external_system?
+          next
+        end
 
         if t.transfer.zeta_pay? && t.transfer.zeta_payee.id == user.id
           # This should be created regardless of push notification settings

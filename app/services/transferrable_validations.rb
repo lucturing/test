@@ -25,37 +25,37 @@ module TransferrableValidations
   def validate_from
     if valid_type(type: from_type)
       unless obj_for_type(
-               type: from_type,
-               id: from_id,
-               direction: :from,
-               is_automation: false
-             ).present?
+        type: from_type,
+        id: from_id,
+        direction: :from,
+        is_automation: false
+      ).present?
         @errors << OBJ_TYPE_ERRORS[:from_id]
       end
     else
       @errors << OBJ_TYPE_ERRORS[:from_type]
     end
-    if from_type == 'Counterparty' && from&.context == 'paysomeone'
-      @errors << {
-        field: 'from_type',
-        error: "Sorry, you can't pull funds from that account"
-      }
-    end
+    return unless from_type == 'Counterparty' && from&.context == 'paysomeone'
+
+    @errors << {
+      field: 'from_type',
+      error: "Sorry, you can't pull funds from that account"
+    }
   end
 
   def validate_to
     if valid_type(type: to_type)
       unless obj_for_type(
-               type: to_type,
-               id: to_id,
-               direction: :to,
-               is_automation:
-                 begin
-                   transfer ? transfer.source.is_a?(AutomationInstance) : false
-                 rescue NameError
-                   false
-                 end
-             ).present?
+        type: to_type,
+        id: to_id,
+        direction: :to,
+        is_automation:
+          begin
+            transfer ? transfer.source.is_a?(AutomationInstance) : false
+          rescue NameError
+            false
+          end
+      ).present?
         @errors << OBJ_TYPE_ERRORS[:to_id]
       end
     else
@@ -68,21 +68,46 @@ module TransferrableValidations
   def requires_high_risk_limitations?
     return false if ENV['DISABLE_CP_RISK_GATE'] == 'true'
     return false unless subject_to_transfer_limit?
+
     from.is_a?(Counterparty) && from.high_risk?
   end
 
   def validate_astra_card
-    if from.is_a?(Counterparty) && from.astra? &&
-         from.astra_status != Astra::Utils::ACTIVE_CARD_STATUS
+    if @obj.astra_withdrawal?
+      fee =
+        if try(:astra_withdrawal_fee_eligible?)
+          InternalAdjustments::ChargeCreator.new(source: @obj).chargable_amount
+        else
+          0
+        end
+      if amount_in_cents + fee < Transfer::ASTRA_WITHDRAWAL_MINIMUM
+        @errors << {
+          field: 'amount_in_cents',
+          error:
+            "Minimum transfer amount is #{cents_to_dollars_string(Transfer::ASTRA_WITHDRAWAL_MINIMUM)}"
+        }
+      elsif to.astra_status != Astra::Utils::ACTIVE_CARD_STATUS
+        @errors << {
+          field: 'to_id',
+          error:
+            'This card has not yet been approved for Instant Transfers. Please try again in a few hours.'
+        }
+      end
+    end
+
+    return unless @obj.astra_deposit?
+
+    if amount_in_cents < Transfer::ASTRA_DEPOSIT_MINIMUM
+      @errors << {
+        field: 'amount_in_cents',
+        error:
+          "Minimum transfer amount is #{cents_to_dollars_string(Transfer::ASTRA_DEPOSIT_MINIMUM)}"
+      }
+    elsif from.astra_status != Astra::Utils::ACTIVE_CARD_STATUS
       @errors << {
         field: 'from_id',
-        error: 'This card is not yet approved for transfers.'
-      }
-    elsif to.is_a?(Counterparty) && to.astra? &&
-          to.astra_status != Astra::Utils::ACTIVE_CARD_STATUS
-      @errors << {
-        field: 'to_id',
-        error: 'This card is not yet approved for transfers.'
+        error:
+          'This card has not yet been approved for Instant Transfers. Please try again in a few hours.'
       }
     end
   end
@@ -91,7 +116,7 @@ module TransferrableValidations
     # Piermont's ACH processing issues between their own fintechs have caused significant loss for
     # Zeta, so we're blocking all ACH pulls from Piermont accounts for now regardless of risk score
     if from.is_a?(Counterparty) &&
-         from.cached_routing_number == PIERMONT_ROUTING_NUMBER
+       from.cached_routing_number == PIERMONT_ROUTING_NUMBER
       @errors << {
         field: 'amount_in_cents',
         error:
@@ -103,7 +128,7 @@ module TransferrableValidations
     return unless requires_high_risk_limitations?
 
     # stop microdeposit counterparty ach_pulls
-    if from.plaid_institution_id.nil?
+    if from.plaid_institution_id.nil? && from.astra_id.nil?
       @errors << {
         field: 'amount_in_cents',
         error:
@@ -134,22 +159,25 @@ module TransferrableValidations
     # disregard canceled, returned or error
     high_risk_xfers =
       Transfer
-        .where(from: from.creator.counterparties.high_risk)
-        .where(process_on: 1.month.ago..Date.today)
-        .where.not(
-          status: [
-            Transfer::CANCELED_STATUS,
-            Transfer::ERRORED_STATUS,
-            Transfer::RETURNED_STATUS
-          ]
-        )
-        .select do |xfer|
-          [
-            xfer.transaction_appeared_at&.to_date,
-            xfer.completion_estimate&.to_date,
-            xfer.processed_at&.to_date
-          ].compact.max >= back_date
-        end
+      .where(
+        from:
+          from.creator.counterparties.high_risk.where.not(context: 'astra')
+      )
+      .where(process_on: 1.month.ago..Date.today)
+      .where.not(
+        status: [
+          Transfer::CANCELED_STATUS,
+          Transfer::ERRORED_STATUS,
+          Transfer::RETURNED_STATUS
+        ]
+      )
+      .select do |xfer|
+        [
+          xfer.transaction_appeared_at&.to_date,
+          xfer.completion_estimate&.to_date,
+          xfer.processed_at&.to_date
+        ].compact.max >= back_date
+      end
 
     # If there isnt a sibling to this transfer, no need to validate date velocity
     return unless high_risk_xfers.present?
@@ -161,8 +189,8 @@ module TransferrableValidations
     # if completion estimate isnt set for some reason, fall back to process on date
     date_to_factor =
       last_sibling_transfer.transaction_appeared_at ||
-        last_sibling_transfer.completion_estimate ||
-        last_sibling_transfer.process_on
+      last_sibling_transfer.completion_estimate ||
+      last_sibling_transfer.process_on
 
     # needs to go + days into the future
     next_eligible_date =
@@ -177,7 +205,7 @@ module TransferrableValidations
     # if this transfers process on date (adjusted to business day) is before the
     # next eligibility date, raise an error.
     if (high_risk_sum + amount_in_cents) >
-         Transfer::HIGH_RISK_ACH_LIMIT_IN_CENTS
+       Transfer::HIGH_RISK_ACH_LIMIT_IN_CENTS
       @errors << {
         field: 'amount_in_cents',
         error:
@@ -243,7 +271,8 @@ module TransferrableValidations
             }, and not enough for this transfer and its fee."
         }
       end
-    elsif try(:process_now)
+      # Do not balance check for astra deposits. The counterparty is a debit card
+    elsif try(:process_now) && !@obj.from.try(:astra?)
       if amount_in_cents > from_balance_in_cents
         @errors << {
           field: 'amount_in_cents',
@@ -262,10 +291,13 @@ module TransferrableValidations
 
   def validate_conflicts
     return unless subject_to_transfer_limit?
+
     obj.ensure_provider_and_limit unless obj.provider
     return unless obj.limit_type
-    checker = Accounts::TransferConflictChecker.new(obj: obj)
+
+    checker = Accounts::TransferConflictChecker.new(obj:)
     return true if checker.valid?
+
     first_conflict = checker.conflicts[0]
     @errors << { field: 'amount_in_cents', error: first_conflict.values.first }
   end
@@ -274,10 +306,12 @@ module TransferrableValidations
     if obj.internal_book? || (obj.bypass_ach_limit? && obj.internal_ach?)
       return false
     end
-    if obj.external_book?
-      return false if user.id.in?(from.user_ids) && user.id.in?(to.user_ids)
+
+    if obj.external_book? && (user.id.in?(from.user_ids) && user.id.in?(to.user_ids))
+      return false
     end
-    return true
+
+    true
   end
 
   def from_balance_in_cents

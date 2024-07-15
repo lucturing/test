@@ -25,36 +25,45 @@ module Mutations
       argument :status, String, required: true
       argument :sub_tag, String, required: false
       argument :tag, String, required: true
+      # DEPRECATED
       argument :transaction_ids, [String], required: false
       argument :undisputed_transaction_ids, [String], required: false
       argument :paid_out_by_zeta_transaction_ids, [String], required: false
+      # NEW
+      argument :disputed_transactions,
+               [Types::Input::CxComplaintTranInputType],
+               required: false
+      argument :undisputed_transactions,
+               [Types::Input::CxComplaintTranInputType],
+               required: false
+      argument :paid_out_by_zeta_transactions,
+               [Types::Input::CxComplaintTranInputType],
+               required: false
+
       argument :user_ids, [ID], required: true
 
       field :cx_complaint, Types::AdminCxComplaintType, null: true
       field :errors, [Types::ErrorType], null: true
 
       def resolve(
-        conversation_id: nil,
+        date_of_complaint:, description:, requester_id:, status:, tag:, user_ids:, conversation_id: nil,
         complaint_origin: 'customer',
         cx_lead: nil,
-        date_of_complaint:,
         date_of_resolution: nil,
-        description:,
         escalate_to_piermont: false,
         escalated_to_piermont_at: nil,
         raised_to_compliance: false,
         received_by: nil,
         reported_by: nil,
         reported_to_regulatory_authority: false,
-        requester_id:,
         resolution: nil,
-        status:,
         sub_tag: nil,
-        tag:,
         transaction_ids: nil,
         undisputed_transaction_ids: nil,
         paid_out_by_zeta_transaction_ids: nil,
-        user_ids:
+        disputed_transactions: nil,
+        undisputed_transactions: nil,
+        paid_out_by_zeta_transactions: nil
       )
         unless current_admin
           return(
@@ -90,32 +99,44 @@ module Mutations
 
         complaint =
           CxComplaint.new(
-            conversation_id: conversation_id,
-            complaint_origin: complaint_origin,
+            conversation_id:,
+            complaint_origin:,
             creator: current_admin,
-            cx_lead: cx_lead,
-            date_of_complaint: date_of_complaint,
-            date_of_resolution: date_of_resolution,
-            description: description,
-            escalate_to_piermont: escalate_to_piermont,
-            escalated_to_piermont_at: escalated_to_piermont_at,
-            raised_to_compliance: raised_to_compliance,
-            received_by: received_by,
-            reported_by: reported_by,
-            reported_to_regulatory_authority: reported_to_regulatory_authority,
-            requester_id: requester_id,
-            resolution: resolution,
-            status: status,
-            sub_tag: sub_tag,
-            tag: tag
+            cx_lead:,
+            date_of_complaint:,
+            date_of_resolution:,
+            description:,
+            escalate_to_piermont:,
+            escalated_to_piermont_at:,
+            raised_to_compliance:,
+            received_by:,
+            reported_by:,
+            reported_to_regulatory_authority:,
+            requester_id:,
+            resolution:,
+            status:,
+            sub_tag:,
+            tag:
           )
 
         # Transaction relations:
-        complaint.set_related_transactions(
-          disputed_ids: transaction_ids || [],
-          undisputed_ids: undisputed_transaction_ids || [],
-          paid_out_by_zeta_ids: paid_out_by_zeta_transaction_ids || []
-        )
+        if transaction_ids.present? || undisputed_transaction_ids.present? ||
+           paid_out_by_zeta_transaction_ids.present?
+          complaint.set_related_transactions(
+            disputed_ids: transaction_ids || [],
+            undisputed_ids: undisputed_transaction_ids || [],
+            paid_out_by_zeta_ids: paid_out_by_zeta_transaction_ids || []
+          )
+        end
+        # New transaction relations:
+        if disputed_transactions.present? || undisputed_transactions.present? ||
+           paid_out_by_zeta_transactions.present?
+          complaint.set_related_transactions(
+            disputed_tx_info: disputed_transactions || [],
+            undisputed_tx_info: undisputed_transactions || [],
+            paid_out_by_zeta_tx_info: paid_out_by_zeta_transactions || []
+          )
+        end
         unless complaint
           return(
             OpenStruct.new(
@@ -145,10 +166,10 @@ module Mutations
         SystemLog.create(
           context: 'admin_action',
           event: 'admin_create_cx_complaint',
-          message: message,
+          message:,
           source: complaint,
           data: {
-            user_ids: user_ids
+            user_ids:
           }
         )
 

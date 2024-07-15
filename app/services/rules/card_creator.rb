@@ -61,8 +61,10 @@ module Rules
     end
 
     def validate
-      unless card.user_id == user.id
-        @errors << { card_id: 'Only the card owner can set the rules.' }
+      unless card.companion?
+        unless card.user_id == user.id
+          @errors << { card_id: 'Only the card owner can set the rules.' }
+        end
       end
 
       unless category.accounts.map(&:id).include?(card.account_id)

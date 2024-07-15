@@ -114,7 +114,8 @@ module Accounts
             .new(card: card, user: card.user)
             .update_status(new_status: Card::SUSPENDED, skip_notification: true)
           card.update(locked_by_account_at: Time.current)
-
+          ::Cards::AdminFreeze.new(card: card, admin: Admin.system_account)
+            .apply
           SystemLog.create(
             context: 'warn',
             event: 'card_suspended',
@@ -134,6 +135,8 @@ module Accounts
         updater = Cards::Updater.new(card: card, user: card.user)
         updater.update_status(new_status: 'active', skip_notification: true)
         card.update(locked_by_account_at: nil)
+        ::Cards::AdminFreeze.new(card: card, admin: Admin.system_account)
+          .defrost
 
         SystemLog.create(
           context: 'info',

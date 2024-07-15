@@ -46,6 +46,26 @@ module Kyc
         handle_manual_review
       end
       kyc_datum.update(processed_at: Time.current)
+
+      handle_companion_ofac_enrollment
+    end
+
+    def handle_companion_ofac_enrollment
+      return unless user.is_a?(Companion) && person_application.approved?
+
+      enrollment =
+        user.monitoring_enrollments.create_or_find_by(
+          owner: user,
+          client: 'alloy',
+          monitor_type: 'ofac'
+        )
+
+      return if enrollment.enrolled_at?
+      enrollment.update(
+        enrolled_at: Time.current,
+        enrollment_id: kyc_datum.alloy_full&.dig('evaluation_token'),
+        ref: person_application
+      )
     end
 
     private

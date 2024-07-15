@@ -69,6 +69,9 @@ module Mutations
           true
         elsif parent.is_a?(Team) && parent.members.include?(current_user)
           true
+        elsif parent.is_a?(Companion) &&
+              parent.account.user_ids.include?(current_user.id)
+          true
         else
           false
         end
@@ -118,7 +121,9 @@ module Mutations
     end
 
     def should_delete_others?(parent_type)
-      { Profile.name => true, Team.name => true }[parent_type]
+      { Profile.name => true, Team.name => true, Companion.name => true }[
+        parent_type
+      ]
     end
   end
 end

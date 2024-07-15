@@ -14,6 +14,7 @@ module Transfers
                :to_id,
                :amount_in_cents,
                :account,
+               :astra_deposit?,
                to: :transfer
 
       def initialize(tx:)
@@ -75,24 +76,55 @@ module Transfers
             -amount_in_cents
           end
 
+        astra_deposit_fee =
+          if astra_deposit?
+            fee =
+              InternalAdjustments::ChargeCreator.new(source: transfer)
+                .chargable_amount
+          else
+            0
+          end
+        adjusted_amt = astra_deposit? ? amt - astra_deposit_fee : amt
+
         return if tx.children.where(account: target).exists?
-        name = Namers::Transfer.new(source: transfer).name
+        name =
+          Namers::Transfer.new(
+            source:
+              Transfer.new(
+                from: from,
+                to: to,
+                amount_in_cents: adjusted_amt,
+                provider: transfer.provider
+              )
+          ).name
         child =
           Tran.create(
             child_base_attributes.merge(
               name: name,
               description: name,
-              amount_in_cents: amt,
+              amount_in_cents: adjusted_amt,
               subaccount: target
             )
           )
 
-        if transfer.ach_pull? && transfer.scheduled_settlement.present?
+        if transfer.ach_pull?
           # for ACH Debit (funds coming in) the transaction is applied but a hold is put on the funds
           # for 2 days. Hold should release then. In the instance we're behind and the
           # scheduled settlement already occurred, immediately disburse
-          if transfer.scheduled_settlement.before?(Time.current)
-            Transactions::HoldReleaser.new(tx: child).process
+          if transfer.scheduled_settlement.present?
+            if transfer.scheduled_settlement.before?(Time.current)
+              Transactions::HoldReleaser.new(tx: child).process
+            end
+          else
+            # sometimes theres no scheduled settlement b/c weird shit happens when a xfer is
+            # processed over a weekend or holiday. try and get it.
+            settlement = transfer.upstream_data&.scheduled_settlement
+            if settlement.present?
+              transfer.update(scheduled_settlement: settlement)
+              if transfer.scheduled_settlement.before?(Time.current)
+                Transactions::HoldReleaser.new(tx: child).process
+              end
+            end
           end
         else
           # for ACH Credit (funds going out) when the transaction shows up, the funds are accounted

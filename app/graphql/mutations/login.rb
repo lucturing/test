@@ -49,12 +49,12 @@ module Mutations
       return unless email.present? && password.present?
       user = User.find_by_email(email)
 
+      pending_invitation =
+        Invitation.new_account.unclaimed.find_by(email: email.downcase) ||
+          Invitation.additional.full_claim_eligible.find_by(
+            email: email.downcase
+          )
       unless user
-        pending_invitation =
-          Invitation.new_account.unclaimed.find_by(email: email.downcase) ||
-            Invitation.additional.full_claim_eligible.find_by(
-              email: email.downcase
-            )
         if pending_invitation
           ErrorLog.create(
             message: 'login_pending_invitation_found',
@@ -233,8 +233,8 @@ module Mutations
           user: user,
           token: user.auth_token,
           new_user: false,
-          pending_invitation_token: nil,
-          pending_invitation_type: nil,
+          pending_invitation_token: pending_invitation&.claim_token,
+          pending_invitation_type: pending_invitation&.invitation_type,
           login_unlocks_at: user.login_unlocks_at,
           requires_2fa: false,
           errors: [],

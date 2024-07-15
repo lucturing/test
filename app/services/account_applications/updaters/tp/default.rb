@@ -43,25 +43,22 @@ module AccountApplications
         end
 
         def responder_class
+          root =
+            if account_application.additional?
+              Responders::Additional
+            elsif account_application.companion?
+              Responders::Companion
+            else
+              Responders::Standard
+            end
+
           case data.status
           when Treasury::Utils::REJECTED_STATUS
-            if account_application.additional?
-              Responders::Additional::Rejected
-            else
-              Responders::Standard::Rejected
-            end
+            root::Rejected
           when Treasury::Utils::MANUAL_REVIEW
-            if account_application.additional?
-              Responders::Additional::ManualReview
-            else
-              Responders::Standard::ManualReview
-            end
+            root::ManualReview
           else
-            if account_application.additional?
-              Responders::Additional::Approved
-            else
-              Responders::Standard::Approved
-            end
+            root::Approved
           end
         end
 

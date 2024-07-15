@@ -53,10 +53,10 @@ module Mutations
       # If theres already an application inflight, just return it
       if account_app =
            current_user
-             .account_applications
-             .where(account_type: account_type)
-             .not_archived
-             .last
+         .account_applications
+         .where(account_type:)
+         .not_archived
+         .last
         log_event(
           name: 'account-app-submission-processing',
           source: 'Mutations::SubmitAccountApplication',
@@ -86,13 +86,13 @@ module Mutations
 
       kyc_model =
         if account_type == Account::JOINT_TYPE
-          ENV.fetch('JOINT_KYC_MODEL', Alloy::Utils::ZETA_MODEL)
+          ENV.fetch('JOINT_KYC_MODEL', Alloy::Utils::ZETA_JOURNEY_V1)
         else
-          ENV.fetch('SOLO_KYC_MODEL', Alloy::Utils::ZETA_MODEL)
+          ENV.fetch('SOLO_KYC_MODEL', Alloy::Utils::ZETA_JOURNEY_V1)
         end
       users.map do |user|
         creator =
-          PersonApplications::Creator.new(user: user, kyc_model: kyc_model)
+          PersonApplications::Creator.new(user:, kyc_model:)
         creator.process
         person_applications << creator.person_application
       end
@@ -125,10 +125,10 @@ module Mutations
 
       submitter =
         AccountApplications::Creators::Standard.new(
-          person_applications: person_applications,
-          team_id: team_id,
-          account_type: account_type,
-          kyc_model: kyc_model
+          person_applications:,
+          team_id:,
+          account_type:,
+          kyc_model:
         )
       begin
         submitter.process
@@ -159,7 +159,7 @@ module Mutations
         partner = current_user
       end
 
-      if account_app&.persisted? && account_app.in_progress?
+      if account_app&.persisted? && account_app&.in_progress?
         # we're good
         log_event(
           name: 'account-app-submitted',
@@ -206,12 +206,11 @@ module Mutations
           errors: [error_response('response', submitter.response)]
         }
       )
-      return(
-        OpenStruct.new(
-          account_application: nil,
-          onboarding_status: 'error',
-          errors: [error_response('response', submitter.response)]
-        )
+
+      OpenStruct.new(
+        account_application: nil,
+        onboarding_status: 'error',
+        errors: [error_response('response', submitter.response)]
       )
     end
   end

@@ -31,7 +31,7 @@ module Astra
         unless response.success? && response.data.transfers
           ErrorLog.create(
             location: "#{self.class.name}#process",
-            message: 'Fetcing Astra Transfers was unsuccessful',
+            message: 'Fetching Astra Transfers was unsuccessful',
             data: response.data.to_h.merge(user_id: user.id),
             source: account
           )
@@ -49,8 +49,7 @@ module Astra
 
       def response
         vault_client.astra_transfers_api.all(
-          access_token: user.astra_access_token,
-          account_id: account.astra_id_for(user: user)
+          access_token: user.astra_access_token
         )
       end
     end

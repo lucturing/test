@@ -13,12 +13,14 @@
 #  source_type         :string
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
+#  companion_id        :integer
 #  folder_id           :string
 #  source_id           :bigint
 #  user_id             :bigint           not null
 #
 # Indexes
 #
+#  index_documentation_requests_on_companion_id               (companion_id)
 #  index_documentation_requests_on_source_type_and_source_id  (source_type,source_id) UNIQUE
 #  index_documentation_requests_on_user_id                    (user_id)
 #

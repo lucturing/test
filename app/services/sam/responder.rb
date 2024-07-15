@@ -1,5 +1,7 @@
 module Sam
   class Responder
+    ADMIN_RESPONSE_BUFFER = 24.hours.freeze
+
     attr_reader :record, :comment, :data
 
     delegate :conversation, to: :comment
@@ -21,6 +23,9 @@ module Sam
     def process
       return unless comment&.flagged_for_sam?
       return if conversation.sam_disabled_at.present?
+      if conversation.admin_last_response_at&.after?(ADMIN_RESPONSE_BUFFER.ago)
+        return
+      end
 
       if data.llm_response.to_s.empty?
         respond_with_default

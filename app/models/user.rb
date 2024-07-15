@@ -189,7 +189,7 @@ class User < ApplicationRecord
   has_many :payment_digests
   has_many :risk_datum, as: :source
   has_many :link_logs
-  has_many :monitoring_enrollments
+  has_many :monitoring_enrollments, as: :owner
   has_many :feature_accesses, as: :owner
   has_many :features, through: :feature_accesses
   has_many :enabled_feature_accesses,
@@ -210,6 +210,14 @@ class User < ApplicationRecord
       find_by(deleted_at: nil)
     end
   end
+  has_many :companion_profiles,
+           primary_key: :identity_id,
+           foreign_key: :identity_id,
+           class_name: Companion.name
+  has_many :hosted_companions,
+           class_name: Companion.name,
+           foreign_key: :host_user_id,
+           inverse_of: :host_user
 
   after_create :log_creation
   after_create :initialize_identity
@@ -476,6 +484,13 @@ class User < ApplicationRecord
     @partners ||= User.where(id: partner_ids)
   end
 
+  def household_partners
+    @household_partners ||=
+      User
+        .where(id: households.map(&:member_ids).flatten.uniq)
+        .where.not(id: id)
+  end
+
   def partner_ids
     teams
       .joins(:members)
@@ -608,7 +623,7 @@ class User < ApplicationRecord
     end
   end
 
-  # How many virtual cards a user could potentially issue before hitting their max active card limit
+  # How many active cards a user could potentially issue before hitting their max active card limit
   # (can't be negative; account for limit override to < user's current active cards)
   def total_card_issuances_remaining
     [total_active_card_limit - cards.active.count, 0].max

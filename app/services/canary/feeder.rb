@@ -28,6 +28,8 @@ module Canary
             Domains::Cards
           when 'automation_rules'
             Domains::AutomationRules
+          when 'companions'
+            Domains::Companions
           end
 
         if servicer

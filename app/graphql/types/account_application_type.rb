@@ -7,7 +7,10 @@ module Types
     field :account_type, String, null: true
     field :bank_client, String, null: true
     field :created_at, GraphQL::Types::ISO8601Date, null: true
-    field :kyc_status, String, null: true
+    field :kyc_status,
+          String,
+          null: true,
+          description: '[DEPRECATED] - use status field instead'
     def kyc_status
       @object&.kyc_status&.to_json
     end
@@ -34,7 +37,10 @@ module Types
       end
     end
 
+    field :manual_review_mailers_sent_at,
+          GraphQL::Types::ISO8601DateTime,
+          null: true
     field :tp_id, String, null: true
-    field :users, [Types::UserType], null: true
+    field :person_applications, [Types::PersonApplicationType], null: true
   end
 end

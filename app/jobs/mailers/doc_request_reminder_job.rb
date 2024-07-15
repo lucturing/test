@@ -19,17 +19,17 @@ module Mailers
     attr_reader :retry_count, :id
 
     def send_reminder
-      app = AccountApplication.find_by(id: id)
+      app = AccountApplication.find_by(id:)
       begin
         Kyc::ManualReview::DocRequestReminder.new(account_application: app)
-          .process
+                                             .process
       rescue Kyc::ManualReview::DocRequestReminder::RetriableError => e
         if retry_count > MANUAL_RETRY_LIMIT
           ErrorLog.create(
             location: "#{self.class}#process",
             message: e.message,
             data: {
-              retry_count: retry_count
+              retry_count:
             },
             source: app
           )
@@ -45,7 +45,7 @@ module Mailers
           message: e.message,
           source: app
         )
-        return false
+        false
       end
     end
 

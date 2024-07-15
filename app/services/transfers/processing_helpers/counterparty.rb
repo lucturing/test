@@ -5,7 +5,7 @@ module Transfers
 
       included do
         DEFAULT_CANCEL_MESSAGE =
-          'The linked accounts is not yet enrolled for transfers. Please try again after verification.'
+          'The linked account is not yet enrolled for transfers. Please try again after verification.'
 
         delegate :plaid?, :plaid_verification_status, to: :counterparty
 
@@ -98,6 +98,7 @@ module Transfers
 
         def validate_high_risk_counterparty
           return if ENV['DISABLE_CP_RISK_GATE'] == 'true'
+
           unless counterparty.high_risk? && transfer.from_type == 'Counterparty'
             return
           end

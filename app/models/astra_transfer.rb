@@ -39,6 +39,22 @@ class AstraTransfer < ApplicationRecord
   CANCELLATION_STATUSES = [CANCELED_STATUS, FAILED_STATUS].freeze
 
   belongs_to :astra_routine, optional: true
+  has_one :transfer, through: :astra_routine
+
+  def withdrawal?
+    return false if astra_source_id.blank? || transfer.blank?
+
+    transfer.account.account_ownerships.exists?(astra_id: astra_source_id)
+  end
+
+  def deposit?
+    return false if astra_destination_id.blank? || transfer.blank?
+
+    ::Counterparty.internal.exists?(
+      creator: transfer.creator,
+      astra_id: astra_destination_id
+    )
+  end
 
   def upstream_data
     response =

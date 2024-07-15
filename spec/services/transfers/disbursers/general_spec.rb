@@ -308,6 +308,45 @@ RSpec.describe Transfers::Disbursers::General do
       end
     end
 
+    context 'for an astra deposit' do
+      let(:transfer) do
+        create(
+          :transfer,
+          :astra_deposit,
+          creator: user,
+          account: account,
+          to: goal,
+          amount_in_cents: 10_00
+        )
+      end
+      let!(:tx) do
+        create(
+          :tran,
+          amount_in_cents: 10_00,
+          transfer: transfer,
+          account: account
+        )
+      end
+
+      it 'creates a transaction apply the funds - fee to the goal on release' do
+        expect { subject.handle_direct }.to change(Tran, :count).by(1)
+        child_tx = Tran.find_by(parent: tx)
+        expect(child_tx).to have_attributes(
+          name: "Sent $9.50 to #{goal.nickname}",
+          description: "Sent $9.50 to #{goal.nickname}",
+          amount_in_cents: 9_50,
+          goal: goal,
+          occurred_at: tx.occurred_at,
+          code: 'subaccount_disbursement',
+          account: account,
+          original_category: 'transfer',
+          category: Category.for_user(user).find_by(name: 'transfer'),
+          pending: false,
+          scheduled_settlement_at: transfer.completion_estimate.to_date
+        )
+      end
+    end
+
     describe '#handle_disbursement' do
       let(:transfer) do
         create(

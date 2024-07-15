@@ -67,6 +67,11 @@ class Team < ApplicationRecord
               less_than_or_equal_to: 3
             }
 
+  def companions
+    @companions ||=
+      Companion.active.where(account: accounts.open).distinct(:identity_id)
+  end
+
   def active?
     archived_at.nil?
   end

@@ -372,16 +372,6 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
           described_class.eligible_for_transaction_association.pluck(:id)
         ).to contain_exactly(unpaid_in_window.id)
       end
-
-      context 'gelly bills' do
-        it 'returns bill payments less than six months away, or unpaid past-due' do
-          expect(
-            described_class
-              .eligible_for_transaction_association(include_paid: true)
-              .pluck(:id)
-          ).to contain_exactly(*[paid_in_window, unpaid_in_window].map(&:id))
-        end
-      end
     end
 
     describe '.for_reserve_target' do

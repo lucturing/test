@@ -4,8 +4,12 @@ module Vault
       class Transfers < Base
         RESOURCE = '/v1/transfers'
 
-        def all(access_token:, account_id:, status: nil, cursor_id: nil)
-          data = { source_id: account_id }
+        def all(access_token:, account_id: nil, status: nil, cursor_id: nil)
+          data = {}
+
+          # Account ID restricts to only transfers made FROM this account
+          # if provided. If not provided, all transfers are returned.
+          data[:source_id] = account_id if account_id.present?
           data[:status] = status if status.present?
           data[:cursor_id] = cursor_id if cursor_id.present?
           data[:paginate] = true if cursor_id.present?

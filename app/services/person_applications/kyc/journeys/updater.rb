@@ -40,7 +40,8 @@ module PersonApplications
         def response
           @response =
             person_application.vault_client.alloy_journey_api.get(
-              id: person_application.kyc_journey_token
+              id: person_application.kyc_journey_token,
+              model: person_application.kyc_model
             )
         end
       end

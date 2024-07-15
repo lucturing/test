@@ -1,18 +1,5 @@
 module TokenId
-  class Ssn
-    IDEMPOTENCY_ERROR = 'TokenAlreadyExists'
-    DATA_ERROR = 'InvalidData'
-    SYSTEM_IDEMPOTENCY_KEY = 'system-idempotency-key'
-
-    class TokenIdError < StandardError
-    end
-    class ApiFailure < TokenIdError
-    end
-    class IdempotencyFailure < TokenIdError
-    end
-    class ValidationFailure < TokenIdError
-    end
-
+  class Ssn < TokenId::Base
     def self.delete_idempotency(token:, idempotency_key:)
       new(ssn: nil).delete_idempotency(token: token, key: idempotency_key)
     end
@@ -83,22 +70,6 @@ module TokenId
 
     def headers(key)
       key.present? ? { 'Idempotency-Key' => key } : nil
-    end
-
-    def api
-      @api ||=
-        Faraday.new(
-          url: ENV.fetch('TOKEN_ID_URL'),
-          headers: {
-            'x-api-key' => ENV.fetch('TOKEN_ID_KEY'),
-            'content-type' => 'application/json'
-          }
-        ) do |connection|
-          connection.request(
-            :retry,
-            { methods: %i[post], exceptions: [Faraday::TimeoutError] }
-          )
-        end
     end
   end
 end
