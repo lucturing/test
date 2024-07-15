@@ -54,14 +54,14 @@ module Kyc
               DocumentationRequestMailer.companion_manual_review(
                 user: owner,
                 companion:,
-                doc_req: documentation_request
+                doc_req:
               ).deliver
             end
             # also send it to the companion
             DocumentationRequestMailer.companion_manual_review(
               user: companion,
               companion:,
-              doc_req: documentation_request
+              doc_req:
             ).deliver
           end
           doc_req.update(reminder_sent_at: Time.current)
