@@ -180,6 +180,8 @@ class Types::MutationType < Types::BaseObject
   field :verify_password_reset, mutation: Mutations::VerifyPasswordReset
   field :verify_secure_reentry, mutation: Mutations::VerifySecureReentry
   field :verify_two_factor_code, mutation: Mutations::VerifyTwoFactorCode
+  field :update_digital_wallet_token,
+        mutation: Mutations::UpdateDigitalWalletToken
 
   # Admin
   field :admin_assign_concierge, mutation: Mutations::Admin::AssignConcierge

@@ -48,11 +48,15 @@ describe Mutations::UpdateDigitalWalletToken, :include_vault_client do
 
   describe 'integration' do
     let(:mutation_string) { <<-GRAPHQL }
-      mutation editCard($input: EditCardInput!) {
-        editCard(input: $input) {
+      mutation updateDigitalWalletToken($input: UpdateDigitalWalletTokenInput!) {
+        updateDigitalWalletToken(input: $input) {
           card {
             id
             status
+            digitalWalletTokens {
+              id
+              status
+            }
           }
 
           errors {
@@ -68,7 +72,7 @@ describe Mutations::UpdateDigitalWalletToken, :include_vault_client do
         mutation_string,
         variables: {
           input: {
-            id: card.id,
+            id: token.id,
             status: 'active'
           }
         },
@@ -76,22 +80,18 @@ describe Mutations::UpdateDigitalWalletToken, :include_vault_client do
       )
     end
 
-    before do
-      allow_any_instance_of(Vault::Interfaces::Treasury::Card).to receive(
-        :update
-      )
-        .with(id: card.tp_id, params: { status: 'active' })
-        .and_return(
-          Vault::Responses::Generic.new(
-            OpenStruct.new(body: { id: card.tp_id, status: 'active' }.to_json)
-          )
-        )
-    end
-
     it 'should return the expected response' do
-      c = response.data.dig('editCard', 'card')
-      expect(c['id']).to eq card.id.to_s
-      expect(c['status']).to eq 'active'
+      resp = response
+      puts resp.inspect if resp.errors.present?
+
+      c = resp.data.dig('updateDigitalWalletToken', 'card')
+      expect(c).to match(
+        'id' => card.id.to_s,
+        'status' => 'active',
+        'digitalWalletTokens' => [
+          { 'id' => token.id.to_s, 'status' => 'active' }
+        ]
+      )
     end
   end
 end
