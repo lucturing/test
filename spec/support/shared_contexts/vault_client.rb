@@ -128,11 +128,27 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
               status: 200,
               body:
                 {
-                  id: id,
+                  id:,
                   status: 'active',
                   last4: '1234',
                   pin_is_set: false
                 }.merge(params)
+            )
+          }
+        end,
+      digital_wallet_api:
+        instance_double(
+          'Vault::Interfaces::Treasury::DigitalWallet',
+          get_tokens: build(:api_response, body: { tokens: [] }),
+          get_token: build(:api_response, body: digital_wallet_token_body),
+          provision_apple: build(:api_response, body: {}),
+          provision_google: build(:api_response, body: {})
+        ).tap do |dbl|
+          allow(dbl).to receive(:update_token) { |id:, status:|
+            build(
+              :api_response,
+              status: 200,
+              body: digital_wallet_token_body.merge({ id:, status: })
             )
           }
         end,
@@ -292,7 +308,7 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
                   'description' => 'Business name',
                   'regex' => '',
                   'message' =>
-                    "\"value\" must contain at least one of [business_name, name_first]"
+                    '"value" must contain at least one of [business_name, name_first]'
                 }
               ]
             },
@@ -472,6 +488,33 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
             last4: '1234',
             pin_is_set: false
           }
+  end
+
+  let(:digital_wallet_token_body) do
+    {
+      'id' => 'dwt_11k9dfayz1qk71',
+      'device' => {
+        'name' => nil,
+        'type' => nil,
+        'location' => nil,
+        'device_id' => nil,
+        'ip_address' => nil,
+        'phone_number' => nil
+      },
+      'status' => 'active',
+      'card_id' => 'card_11k93cdeyyc1pt',
+      'created_at' => Time.current.iso8601,
+      'updated_at' => Time.current.iso8601,
+      'fulfillment' => { 'status' => 'provisioned' },
+      'token_service_provider' => {
+        'network' => 'mastercard',
+        'token_pan_last4' => nil,
+        'pan_reference_id' => nil,
+        'token_reference_id' => 'a9513f4c-9fa6-4107-bf09-a9a304bb75c2',
+        'token_requestor_id' => '50110030273',
+        'token_requestor_name' => 'apple_pay'
+      }
+    }
   end
 
   let(:bill_counterparty_get_response) do

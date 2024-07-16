@@ -49,6 +49,9 @@ class DigitalWalletToken < ApplicationRecord
   SUSPENDED = 'suspended'.freeze
   REQUEST_DECLINED = 'request_declined'.freeze
   REQUESTED = 'requested'.freeze
+  TERMINATED = 'terminated'.freeze
+  VALID_STATUSES = [ACTIVE, SUSPENDED, REQUEST_DECLINED, REQUESTED,
+                    TERMINATED].freeze
 
   NOTIFIABLE_STATUSES = [ACTIVE, REQUEST_DECLINED].freeze
 
@@ -71,10 +74,7 @@ class DigitalWalletToken < ApplicationRecord
   end
 
   def tp_data
-    Vault::Client
-      .new(context: card.bank_client)
-      .digital_wallet_api
-      .get_token(id: external_id)
+    vault_client.get_token(id: external_id)
   end
 
   def should_notify?
@@ -97,5 +97,9 @@ class DigitalWalletToken < ApplicationRecord
     else
       'Unknown'
     end
+  end
+
+  def vault_client
+    @vault_client ||= Vault::Client.new(context: card.bank_client).digital_wallet_api
   end
 end
