@@ -130,9 +130,15 @@ module Cards
       if response&.data&.id
         card.update(status: response.data.status)
         card.update(activated_at: Time.now.utc) unless card.activated_at?
-        Cards::SyncDigitalWalletTokens.new(card:).process if card.suspended?
+        if card.suspended?
+          # TP automatically suspends DWTs when a card is suspended, so we
+          # need to run a sync job to get the updated status
+          Cards::SyncDigitalWalletTokensJob.perform_later(card_id: card.id)
+        end
 
         if card.active?
+          # TP does NOT automatically re-activate DWTs when a card is
+          # unsuspended, so we need to manually re-activate them
           card.digital_wallet_tokens.reload.suspended.each do |dwt|
             DigitalWallet::StatusUpdater.new(
               digital_wallet_token: dwt,
