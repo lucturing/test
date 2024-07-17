@@ -61,7 +61,8 @@ class DigitalWalletToken < ApplicationRecord
            foreign_key: :token_reference_id,
            primary_key: :token_reference_id
 
-  scope :active, -> { where(status: 'active') }
+  scope :active, -> { where(status: ACTIVE) }
+  scope :suspended, -> { where(status: SUSPENDED) }
   scope :ui_visible,
         -> { where(token_requestor_name: %w[android_pay apple_pay]) }
 
