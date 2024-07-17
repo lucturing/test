@@ -1,6 +1,6 @@
 module Mutations
   class UpdateDigitalWalletToken < BaseMutation
-    description 'Remove a digital wallet token for a given card'
+    description 'Change the status of a digital wallet token'
 
     argument :id, ID, required: true
     argument :status, Types::Enum::DigitalWalletTokenStatusType, required: true
