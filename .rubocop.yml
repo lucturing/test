@@ -14,6 +14,7 @@ Metrics/ClassLength:
 
 # Same thing as above, but for methods
 Metrics/MethodLength:
+  Max: 15
   CountAsOne: ['array', 'heredoc', 'hash']
 
 # We don't document our classes like that

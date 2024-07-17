@@ -10,6 +10,13 @@ module Vault
           client.get(resource: "/digital_wallet_token/#{id}")
         end
 
+        def update_token(id:, status:)
+          client.patch(
+            resource: "/digital_wallet_token/#{id}",
+            data: { 'status' => status }
+          )
+        end
+
         def provision_apple(
           id:,
           device_type:,

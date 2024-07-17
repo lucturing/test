@@ -11,7 +11,7 @@ module DigitalWallet
     def process
       token_record.update(params)
 
-      send_notification if !skip_notifications
+      send_notification unless skip_notifications
     rescue ActiveRecord::RecordNotUnique
       token_record = DigitalWalletToken.find_by(external_id: tp_data['id'])
       token_record.update(params)
@@ -20,14 +20,14 @@ module DigitalWallet
     def token_record
       @token_record ||=
         DigitalWalletToken
-          .find_or_initialize_by(external_id: tp_data['id'])
-          .tap { |token| @new_token = token.new_record? }
+        .find_or_initialize_by(external_id: tp_data['id'])
+        .tap { |token| @new_token = token.new_record? }
     end
 
     def params
       {
         api_response: tp_data,
-        card: card,
+        card:,
         device_id: tp_data.dig('device', 'device_id'),
         device_location: tp_data.dig('device', 'location'),
         device_name: tp_data.dig('device', 'name'),
