@@ -33,7 +33,7 @@ module Resolvers
         page:,
         per_page:,
         total: query.full_results.count,
-        payments: query.results.paginate(page:, per_page:)
+        payments: query.results
       )
     end
   end
