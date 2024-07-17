@@ -130,6 +130,8 @@ module Cards
       if response&.data&.id
         card.update(status: response.data.status)
         card.update(activated_at: Time.now.utc) unless card.activated_at?
+        Cards::SyncDigitalWalletTokens.new(card:).process if card.suspended?
+
         if card.active?
           card.digital_wallet_tokens.reload.suspended.each do |dwt|
             DigitalWallet::StatusUpdater.new(
