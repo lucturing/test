@@ -27,7 +27,7 @@ module PaySomeone
         if filter == 'history'
           transfers.paginate(page:, per_page:)
         else
-          set
+          transfers
         end.to_a + bill_payments.to_a
     end
 
