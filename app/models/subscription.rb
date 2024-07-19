@@ -73,10 +73,10 @@ class Subscription < ApplicationRecord
   end
 
   def notify_household
-    PusherClient.new.trigger(
-      channel: "private-household-#{billing_account.household.id}",
-      message: 'card updated'
-    )
+    Sockets::Deliverer.new(
+      obj: billing_account.household,
+      event: Sockets::Deliverer::EVENTS[:household_update]
+    ).process
   end
 
   def invoice_creator

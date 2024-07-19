@@ -21,9 +21,6 @@ class RiskDatum < ApplicationRecord
 
   def update_fraud
     return unless source_type == 'User'
-    Notifications::Event.instrument(
-      Notifications::Event::FRAUD_DATA_UPDATE,
-      user_id: source_id
-    )
+    Risk::UserScorer::UpserterJob.perform_later(id: source_id)
   end
 end

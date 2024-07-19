@@ -57,31 +57,16 @@ RSpec.describe Comment, type: :model do
     allow_any_instance_of(Pusher::Client).to receive(:trigger).and_return true
   end
 
-  describe '#instrument_create' do
-    it 'is called on create' do
-      expect(comment).to receive(:instrument_create)
-      comment.save!
-    end
-
-    it 'is not called on non-creation saving' do
-      expect(comment).to receive(:instrument_create)
-      comment.save!
-      expect(comment).to_not receive(:instrument_create)
-      comment.save!
-    end
-  end
-
   describe '#instrument_update' do
+    it 'is called on create' do
+      expect(comment).to receive(:instrument_update)
+      comment.save!
+    end
+
     it 'is called on update' do
       comment.save!
       expect(comment).to receive(:instrument_update)
       comment.update!(deleted_at: Time.current + 1.second)
-    end
-
-    it 'is not called on non-update saving' do
-      expect(comment).to receive(:instrument_update).once
-      comment.save!
-      comment.update!(asset_type: 'deleted')
     end
   end
 

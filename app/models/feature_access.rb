@@ -39,10 +39,10 @@ class FeatureAccess < ApplicationRecord
   def trigger_updates
     return unless owner.is_a?(Team)
     owner.accounts.map do |a|
-      PusherClient.new.trigger(
-        channel: "private-accountUpdate-#{a.id}",
-        message: 'account instrumented update'
-      )
+      Sockets::Deliverer.new(
+        obj: a,
+        event: Sockets::Deliverer::EVENTS[:account_update]
+      ).process
     end
   end
 end

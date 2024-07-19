@@ -107,16 +107,10 @@ class Team < ApplicationRecord
 
   def instrument_update
     if saved_change_to_name?
-      members.each do |user|
-        account_ids.map do |account_id|
-          Notifications::Event.instrument(
-            Notifications::Event::FUNDING_OPTIONS_UPDATED,
-            account_id: account_id,
-            user_id: user.id,
-            async?: true
-          )
-        end
-      end
+      Sockets::Deliverer.new(
+        obj: self,
+        event: Sockets::Deliverer::EVENTS[:team_update]
+      ).process
     end
   end
 

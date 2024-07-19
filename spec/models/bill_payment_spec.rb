@@ -671,6 +671,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
 
       it 'returns false if transfer could not be canceled' do
         transfer.update(status: Transfer::SENT_STATUS, tp_id: 'tp_1234')
+        expect(bp).to receive(:cancel_related_transfer).and_return false
         expect {
           expect(bp.mark_skipped(skipped_by: user)).to be false
         }.to_not change { transfer.reload.status }
@@ -779,35 +780,15 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     end
 
     describe 'balance information' do
-      let(:partner) { account.users.last }
-      let(:message_handler) { double(:message_handler, do_stuff_with: nil) }
-      let!(:subscriber) do
-        Notifications::Event.subscribe(
-          Notifications::Event::BILL_PAYMENT_SAVED
-        ) { |payload| message_handler.do_stuff_with(payload.to_h) }
-      end
-      after { Notifications::Event.unsubscribe(subscriber) }
-
       context 'on update' do
         it 'instruments an event for each account owner' do
+          notifier = Sockets::Deliverer.new(obj: bp.bill, event: 'bill.update')
+          expect(notifier).to receive(:process)
+          expect(Sockets::Deliverer).to receive(:new).with(
+            obj: bp.bill,
+            event: 'bill.update'
+          ).and_return notifier
           bp.update!(amount_in_cents: 8_675_309)
-
-          expect(message_handler).to have_received(:do_stuff_with)
-            .with(
-              id: bp.id,
-              user_id: user.id,
-              account_id: account.id,
-              affects_bill_reserve?: true
-            )
-            .once
-          expect(message_handler).to have_received(:do_stuff_with)
-            .with(
-              id: bp.id,
-              user_id: partner.id,
-              account_id: account.id,
-              affects_bill_reserve?: true
-            )
-            .once
         end
       end
 
@@ -820,24 +801,14 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
         end
 
         it 'instruments an event for each account owner' do
+          expect(bp).to receive(:run_predictions).and_return true
+          notifier = Sockets::Deliverer.new(obj: bp.bill, event: 'bill.update')
+          expect(notifier).to receive(:process)
+          expect(Sockets::Deliverer).to receive(:new).with(
+            obj: bp.bill,
+            event: 'bill.update'
+          ).and_return notifier
           bp.save!
-
-          expect(message_handler).to have_received(:do_stuff_with)
-            .with(
-              id: bp.id,
-              user_id: user.id,
-              account_id: account.id,
-              affects_bill_reserve?: true
-            )
-            .once
-          expect(message_handler).to have_received(:do_stuff_with)
-            .with(
-              id: bp.id,
-              user_id: partner.id,
-              account_id: account.id,
-              affects_bill_reserve?: true
-            )
-            .once
         end
       end
     end

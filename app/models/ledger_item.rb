@@ -58,24 +58,16 @@ class LedgerItem < ApplicationRecord
   end
 
   def instrument_save
-    subaccount.user_ids.each do |user_id|
-      PusherClient.new.trigger(
-        channel: "private-user-events-#{user_id}",
-        message: 'goal.updated',
-        data: {
-          id: subaccount_id
-        }
-      )
-      Notifications::Event.instrument(
-        Notifications::Event::SUBACCOUNT_LEDGER_ITEM_SAVED,
-        id: id,
-        account_id: subaccount.account_id,
-        user_id: user_id,
-        amount_changed?:
-          saved_change_to_credit_amount_in_cents? ||
-            saved_change_to_debit_amount_in_cents? ||
-            saved_change_to_ending_balance_in_cents?
-      )
+    if subaccount.is_a?(Goal)
+      Sockets::Deliverer.new(
+        obj: subaccount,
+        event: Sockets::Deliverer::EVENTS[:goal_update]
+      ).process
+    elsif subaccount.is_a?(BillReserve)
+      Sockets::Deliverer.new(
+        obj: subaccount.bill,
+        event: Sockets::Deliverer::EVENTS[:bill_update]
+      ).process
     end
   end
 end

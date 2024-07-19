@@ -186,7 +186,7 @@ class Account < ApplicationRecord
   #### CALLBACKS ####
   ###################
 
-  after_update :instrument_update
+  after_update :instrument_update, if: :should_instrument_update?
   after_update :notify_team, if: :should_notify_team?
 
   after_create :setup_environment, unless: :skip_environment_setup
@@ -685,11 +685,18 @@ class Account < ApplicationRecord
 
     update(first_ach_deposit_processed_at: Time.current)
     users.each do |u|
-      Notifications::Event.instrument(
-        Notifications::Event::FIRST_DEPOSIT_PROCESSED,
+      next if ActivityEvent.exists?(
         user: u,
-        account: self,
-        transfer:
+        event: Activity::Transfers::FirstDepositProcessed::EVENT
+      )
+
+      ActivityEvent.create(
+        event: Activity::Transfers::FirstDepositProcessed::EVENT,
+        user: u,
+        meta: {
+          id:,
+          transfer_id: transfer.id
+        }
       )
     end
   end
@@ -706,32 +713,17 @@ class Account < ApplicationRecord
     update(first_ach_deposit_available_at: Time.current)
   end
 
-  def instrument_update
-    balance_changed =
-      saved_change_to_last_available_balance? ||
-      saved_change_to_last_current_balance? ||
-      saved_change_to_bill_reserve_window_days? ||
-      saved_change_to_last_balance_updates_at?
-
-    trigger_client_update if balance_changed
-    users.each do |user|
-      next unless saved_change_to_last_available_balance? ||
-                  saved_change_to_last_current_balance?
-
-      Notifications::Event.instrument(
-        Notifications::Event::FUNDING_OPTIONS_UPDATED,
-        account_id: id,
-        user_id: user.id,
-        async?: true
-      )
-    end
+  def should_instrument_update?
+    saved_change_to_last_available_balance? ||
+      saved_change_to_last_current_balance? || saved_change_to_closed_at ||
+      saved_change_to_created_at || saved_change_to_bill_reserve_window_days
   end
 
-  def trigger_client_update
-    PusherClient.new.trigger(
-      channel: "private-accountUpdate-#{id}",
-      message: 'account instrumented update'
-    )
+  def instrument_update
+    Sockets::Deliverer.new(
+      obj: self,
+      event: Sockets::Deliverer::EVENTS[:account_update]
+    ).process
   end
 
   def notify_team
@@ -970,7 +962,7 @@ class Account < ApplicationRecord
   end
 
   def astra_debit_card_id_for(user:)
-    astra_debit_card_for(user: user)&.internal_counterparty&.astra_id
+    astra_debit_card_for(user:)&.internal_counterparty&.astra_id
   end
 
   def astra_debit_card_for(user:)

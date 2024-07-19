@@ -42,7 +42,6 @@ require 'rails_helper'
 
 RSpec.describe PossibleTran, type: :model do
   subject { build(:possible_tran) }
-  let(:account) { subject.account }
 
   describe '#instrument_upsert' do
     it 'is called on create' do
@@ -57,27 +56,16 @@ RSpec.describe PossibleTran, type: :model do
       subject.update!(expired_at: Time.now.utc)
     end
 
-    it 'instruments an event for each user in the conversation' do
-      expect(subject.account).to receive(:user_ids)
-        .at_least(1)
-        .times
-        .and_return([subject.account.user_ids.first])
-      message_recipient = double(:message_recipient, do_stuff_with: nil)
-      subscriber =
-        Notifications::Event.subscribe(
-          Notifications::Event::POSSIBLE_TRAN_MODIFIED
-        ) { |payload| message_recipient.do_stuff_with(payload) }
+    it 'instruments an event' do
+      notifier =
+        Sockets::Deliverer.new(obj: subject, event: 'possibleTran.update')
+      expect(notifier).to receive(:process)
+      expect(Sockets::Deliverer).to receive(:new).with(
+        obj: subject,
+        event: 'possibleTran.update'
+      ).and_return notifier
+
       subject.save!
-      expect(message_recipient).to have_received(:do_stuff_with)
-        .with(
-          OpenStruct.new(
-            id: subject.id,
-            user_id: subject.account.user_ids.first,
-            account_id: subject.account_id
-          )
-        )
-        .once
-      Notifications::Event.unsubscribe(subscriber)
     end
   end
 end

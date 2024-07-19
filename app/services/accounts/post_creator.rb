@@ -10,10 +10,7 @@ module Accounts
 
     def process
       account.users.map do |user|
-        Notifications::Event.instrument(
-          Notifications::Event::FRAUD_DATA_UPDATE,
-          user_id: user.id
-        )
+        Risk::UserScorer::UpserterJob.perform_later(id: user.id)
       end
       enroll_in_monitoring
       track_product_test_events

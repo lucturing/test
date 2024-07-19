@@ -414,12 +414,10 @@ class Bill < ApplicationRecord
   end
 
   def instrument_bill_reserve_update
-    account.users.each do |user|
-      Notifications::Event.instrument(
-        Notifications::Event::FUNDING_OPTIONS_UPDATED,
-        user_id: user.id
-      )
-    end
+    Sockets::Deliverer.new(
+      obj: self,
+      event: Sockets::Deliverer::EVENTS[:bill_update]
+    ).process
   end
 
   def update_prediction_data

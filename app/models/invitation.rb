@@ -65,9 +65,9 @@ class Invitation < ApplicationRecord
 
   before_create :set_default_values
   before_save :normalize_phone_number
-  after_create :trigger_client_update, unless: :skip_client_update
 
-  after_save :trigger_client_update, unless: :skip_client_update
+  after_create :instrument_update, unless: :skip_client_update
+  after_save :instrument_update, unless: :skip_client_update
 
   validates_presence_of :sender_id, :email, :phone_number
 
@@ -79,7 +79,7 @@ class Invitation < ApplicationRecord
   scope :not_declined, -> { where(declined_at: nil) }
   scope :not_full_claimed, -> { where(full_claimed_at: nil) }
   scope :expirable,
-        -> {
+        lambda {
           unclaimed.not_expired.where('expires_at < ?', Time.current.end_of_day)
         }
   scope :claim_eligible, -> { unclaimed.not_deleted.not_expired }
@@ -87,24 +87,22 @@ class Invitation < ApplicationRecord
 
   def status
     if deleted_at.present?
-      return 'revoked'
+      'revoked'
     elsif expired_at.present?
-      return 'expired'
+      'expired'
     elsif claim_started_at.nil?
-      return 'unstarted'
+      'unstarted'
     elsif full_claimed_at.present?
-      return 'completed'
+      'completed'
     elsif claimer_id.present? && account_application_id.nil?
-      return 'started'
+      'started'
     elsif claimer_id.present? && account_application_id.present?
-      return 'delayed'
-    else
-      nil
+      'delayed'
     end
   end
 
-  def trigger_client_update
-    account&.trigger_client_update
+  def instrument_update
+    account&.instrument_update
   end
 
   def claimed?
@@ -167,11 +165,11 @@ class Invitation < ApplicationRecord
   end
 
   def enqueue_delivery
-    Mailers::InvitationMailerJob.perform_later(id: id)
+    Mailers::InvitationMailerJob.perform_later(id:)
   end
 
   def generate_verification_code
-    self.verification_code = (0..9).to_a.shuffle[0, 6].join
+    self.verification_code = (0..9).to_a.sample(6).join
   end
 
   def roll_verification_code
@@ -184,17 +182,19 @@ class Invitation < ApplicationRecord
       "Hey friend! Your top-secret Zeta verification code is #{
         verification_code
       }. Treasure awaits you."
-    TwilioClient.send(to: phone_number, message: message)
+    TwilioClient.send(to: phone_number, message:)
     true
   end
 
   def claim!
     return false if claimed?
+
     update(claimed_at: Time.now.utc)
   end
 
   def unclaim!
-    return false if !claimed?
+    return false unless claimed?
+
     update(claimed_at: nil)
   end
 end

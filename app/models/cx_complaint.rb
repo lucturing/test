@@ -105,7 +105,8 @@ class CxComplaint < ApplicationRecord
           convert_data_to_attrs(info, relation_type: :submitted_for_chargeback)
         end,
         *undisputed_tx_info.map do |info|
-          convert_data_to_attrs(info, relation_type: :unsubmitted_for_chargeback)
+          convert_data_to_attrs(info,
+                                relation_type: :unsubmitted_for_chargeback)
         end,
         *paid_out_by_zeta_tx_info.map do |info|
           convert_data_to_attrs(info, relation_type: :paid_out_by_zeta)
@@ -125,10 +126,7 @@ class CxComplaint < ApplicationRecord
   def update_fraud
     return unless tag.downcase.include?('dispute')
 
-    Notifications::Event.instrument(
-      Notifications::Event::FRAUD_DATA_UPDATE,
-      user_id: requester_id
-    )
+    Risk::UserScorer::UpserterJob.perform_later(id: requester_id)
   end
 
   private

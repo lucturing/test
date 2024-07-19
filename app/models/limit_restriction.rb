@@ -159,7 +159,7 @@ class LimitRestriction < ApplicationRecord
 
   def update_clients
     return unless limited_object_type == Card.name
-    limited_object.account.trigger_client_update
+    limited_object.account.instrument_update
   end
 
   private

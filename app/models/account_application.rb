@@ -86,6 +86,7 @@ class AccountApplication < ApplicationRecord
   scope :manual_review, -> { where(status: Treasury::Utils::MANUAL_REVIEW) }
 
   after_commit :update_user_trackers
+  after_save :instrument_update, if: :saved_change_to_status?
 
   validates_presence_of :idempotency_key, :kyc_model
 
@@ -103,6 +104,10 @@ class AccountApplication < ApplicationRecord
 
   def archived?
     archived_at.present?
+  end
+
+  def instrument_update
+    result_account&.instrument_update
   end
 
   def update_user_trackers

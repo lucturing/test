@@ -58,9 +58,9 @@ RSpec.describe KycDatum, type: :model do
 
   describe '#update_fraud' do
     it 'updates fraud notifs when created' do
-      expect(Notifications::Event).to receive(:instrument)
-        .with('fraud.update', user_id: person_application.user_id)
-        .and_call_original
+      expect(Risk::UserScorer::UpserterJob).to receive(:perform_later).with(
+        id: person_application.user_id
+      )
       kyc_datum
     end
   end

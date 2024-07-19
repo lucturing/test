@@ -65,7 +65,7 @@ class TaxFiling < ApplicationRecord
 
   after_save :handle_associated_filings, if: :saved_change_to_filing_type
   after_save :handle_billing, if: :should_now_bill?
-  after_save :notify_subscriptions
+  after_save :instrument_update
   after_create :update_from_create
 
   class << self
@@ -140,13 +140,11 @@ class TaxFiling < ApplicationRecord
     end
   end
 
-  def notify_subscriptions
-    filing_users.map do |u|
-      PusherClient.new.trigger(
-        channel: "private-tax-filings-#{u.id}",
-        message: 'filing updated'
-      )
-    end
+  def instrument_update
+    Sockets::Deliverer.new(
+      obj: self,
+      event: Sockets::Deliverer::EVENTS[:tax_filing_update]
+    ).process
   end
 
   def usable_status

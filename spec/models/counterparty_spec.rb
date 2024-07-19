@@ -144,18 +144,12 @@ RSpec.describe Counterparty, type: :model do
   end
 
   describe '#after_save' do
-    let(:message_handler) { double :message_handler, handle: true }
-    let!(:subscriber) do
-      Notifications::Event.subscribe(
-        Notifications::Event::FUNDING_OPTIONS_UPDATED
-      ) { |payload| message_handler.handle(payload) }
-    end
-    after { Notifications::Event.unsubscribe(subscriber) }
-
-    it 'instruments a FUNDING_OPTIONS_UPDATED event' do
-      expect(message_handler).to receive(:handle).with(
-        OpenStruct.new(account_id: account.id, user_id: user.id, async?: true)
-      )
+    it 'instruments a websocket event' do
+      notifier = Sockets::Deliverer.new(obj: cp, event: 'counterparty.update')
+      expect(notifier).to receive(:process)
+      expect(Sockets::Deliverer).to receive(:new)
+        .with(obj: cp, event: 'counterparty.update')
+        .and_return(notifier)
       cp.update!(name: 'New name')
     end
   end
@@ -567,7 +561,7 @@ RSpec.describe Counterparty, type: :model do
     end
   end
 
-  describe '#update_funding_options' do
+  describe '#update_funding_options', :focus do
     it 'triggers on create' do
       cp = build(:counterparty, creator: user)
       expect(cp).to receive(:update_funding_options)

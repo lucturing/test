@@ -46,26 +46,13 @@ RSpec.describe Goal, type: :model do
   let(:goal) { create(:goal, account: account, creator: user) }
 
   describe 'after_save' do
-    let(:message_handler) { double :message_handler, handle: true }
-    let!(:subscriber) do
-      Notifications::Event.subscribe(
-        Notifications::Event::FUNDING_OPTIONS_UPDATED
-      ) { |payload| message_handler.handle(payload) }
-    end
-    after { Notifications::Event.unsubscribe(subscriber) }
-
-    it 'instruments a FUNDING_OPTIONS_UPDATED event' do
-      expect(message_handler).to receive(:handle).with(
-        OpenStruct.new(account_id: account.id, user_id: user.id, async?: true)
-      )
-      expect(message_handler).to receive(:handle).with(
-        OpenStruct.new(
-          account_id: account.id,
-          user_id: partner.id,
-          async?: true
-        )
-      )
-
+    it 'instruments a socket event' do
+      notifier = Sockets::Deliverer.new(obj: goal, event: 'goal.update')
+      expect(notifier).to receive(:process)
+      expect(Sockets::Deliverer).to receive(:new).with(
+        obj: goal,
+        event: 'goal.update'
+      ).and_return notifier
       goal.update!(nickname: 'New name')
     end
 

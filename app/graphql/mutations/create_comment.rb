@@ -133,7 +133,7 @@ module Mutations
 
       # ONLY trigger subscription update for 1 of the multiple comments potentially created
       creator.comments.first.skip_subscription_update = false
-      creator.comments.first.instrument_create
+      creator.comments.first.instrument_update
 
       OpenStruct.new(comments: creator.comments.sort_by(&:id), errors: [])
     end
