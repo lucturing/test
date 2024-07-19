@@ -65,8 +65,8 @@ module AccountApplications
                 account_id: account.id,
                 user_id: user.id
               )
-              Users::EnsureVirtualCardIssuedJob.wait_until(
-                30.seconds.from_now
+              Users::EnsureVirtualCardIssuedJob.set(
+                wait_until: 30.seconds.from_now
               ).perform_later(
                 account_id: account.id,
                 user_id: user.id
