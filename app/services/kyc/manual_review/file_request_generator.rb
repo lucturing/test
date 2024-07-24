@@ -21,7 +21,7 @@ module Kyc
           folder_id: new_folder.id,
           file_request_link:
             "#{FILE_REQUEST_HOST}/#{file_request.url}".gsub(
-              %r{(https?:\/\/[\w\.]+)\/\/(.+)},
+              %r{(https?://[\w.]+)//(.+)},
               '\1/\2'
             )
         )
@@ -35,7 +35,7 @@ module Kyc
             resp =
               client.box_folder_api.create(
                 params: {
-                  folder_name: folder_name,
+                  folder_name:,
                   parent_folder_id: PARENT_FOLDER_ID
                 }
               )
@@ -92,7 +92,12 @@ module Kyc
       def folder_name
         timestamp =
           Time.current.in_time_zone('EST').strftime('%Y %b %-d %H:%M %Z')
-        "#{doc_req.user.name.gsub('/', ' ').gsub('\\', '')} - #{timestamp}"
+        if doc_req.companion.present?
+          "#{doc_req.companion.legal_name.gsub('/', ' ').gsub('\\',
+                                                              '')} - #{timestamp}"
+        else
+          "#{doc_req.user.name.gsub('/', ' ').gsub('\\', '')} - #{timestamp}"
+        end
       end
     end
   end
