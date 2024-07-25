@@ -70,7 +70,7 @@ class Trace < ApplicationRecord
   def should_assess_fee?
     return false if force_skip_fees
 
-    tran.exists? && fee_applies? && !fee_processed_at? && !fee_exempt?
+    tran.present? && fee_applies? && !fee_processed_at? && !fee_exempt?
   end
 
   def chargeable?
@@ -112,7 +112,7 @@ class Trace < ApplicationRecord
   def fee_exempt?
     return true if force_skip_fees
 
-    return false unless atm_transaction? && tran.exists? && account&.is_vip?
+    return false unless atm_transaction? && tran.present? && account&.is_vip?
 
     # Check to see if any other ATM txes exist this month
     # (not including this one) that have not been charged a fee.
