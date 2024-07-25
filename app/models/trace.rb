@@ -124,7 +124,7 @@ class Trace < ApplicationRecord
     ).where(
       tran: { account_id: account.id },
       atm_transaction: true,
-      fee_applies: false,
+      force_skip_fees: true,
       fee_processed_at: nil,
       created_at: date.beginning_of_month..date
     )
@@ -201,7 +201,8 @@ class Trace < ApplicationRecord
       fraud_risk_score:
         fraud_risk_score ||
           raw_card_events.map(&:fraud_risk_score).compact.max.presence,
-      eligible_fee_type: calculate_eligible_fee_type
+      eligible_fee_type: calculate_eligible_fee_type,
+      force_skip_fees: force_skip_fees || skip_fees? || fee_exempt?
     )
     # #chargeable? method relies on the above attributes being set already
     assign_attributes(fee_applies: chargeable?)
