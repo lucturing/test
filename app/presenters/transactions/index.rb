@@ -16,6 +16,7 @@ module Transactions
 
     def rollup_transactions
       return Tran.none unless rollup_for_account
+
       base_query
         .joins(:transfer)
         .where(
@@ -34,34 +35,34 @@ module Transactions
         .map do |automation_instance|
           txes =
             Tran
-              .not_archived
-              .where(
-                account: rollup_for_account,
-                transfer: {
-                  source: automation_instance
-                }
-              )
-              .includes(
-                :account,
-                :transfer,
-                :check_deposit,
-                :goal,
-                :card,
-                :card_events,
-                :comments,
-                :notes,
-                :bill,
-                :bill_payment,
-                :originated_bills,
-                :memories,
-                :recurring_item_stream,
-                :related_automation_instance
-              )
+            .not_archived
+            .where(
+              account: rollup_for_account,
+              transfer: {
+                source: automation_instance
+              }
+            )
+            .includes(
+              :account,
+              :transfer,
+              :check_deposit,
+              :goal,
+              :card,
+              :card_events,
+              :comments,
+              :notes,
+              :bill,
+              :bill_payment,
+              :originated_bills,
+              :memories,
+              :recurring_item_stream,
+              :related_automation_instance
+            )
           tx = Tran.new(txes.first.attributes)
           tx.rollup = true
           tx.name = "#{automation_instance.automation.name} automation"
           tx.amount_in_cents = txes.sum(&:amount_in_cents)
-          Serialized.new(tx: tx)
+          Serialized.new(tx:)
         end
     end
 
@@ -79,7 +80,6 @@ module Transactions
           :bill,
           :bill_payment,
           :originated_bills,
-          :owner,
           :memories,
           :recurring_item_stream,
           :related_automation_instance
@@ -104,7 +104,6 @@ module Transactions
             :bill,
             :bill_payment,
             :originated_bills,
-            :owner,
             :memories,
             :recurring_item_stream,
             :related_automation_instance
