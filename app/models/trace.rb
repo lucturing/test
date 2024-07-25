@@ -125,7 +125,6 @@ class Trace < ApplicationRecord
       tran: { account_id: account.id },
       atm_transaction: true,
       force_skip_fees: true,
-      fee_processed_at: nil,
       created_at: date.beginning_of_month..date
     )
   end
