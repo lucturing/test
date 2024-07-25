@@ -80,7 +80,7 @@ class Trace < ApplicationRecord
   end
 
   def fee_exempt?
-    return false unless atm_transaction? && account.is_vip?
+    return false unless atm_transaction? && account&.is_vip?
 
     # Check to see if any other ATM txes exist this month
     # (not including this one) that have not been charged a fee.
