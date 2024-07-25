@@ -16,7 +16,7 @@ RSpec.describe InternalAdjustments::ChargeCreator do
     )
   end
 
-  let(:subject) { described_class.new(source: source) }
+  let(:subject) { described_class.new(source:) }
 
   describe '::FEES' do
     it 'has the proper amount for wires' do
@@ -38,7 +38,7 @@ RSpec.describe InternalAdjustments::ChargeCreator do
       expect { subject }.to_not raise_error
       expect(subject.creator).to eq Admin.system_account
       creator_override =
-        described_class.new(source: source, creator: account.users.first)
+        described_class.new(source:, creator: account.users.first)
       expect(creator_override.creator).to eq account.users.first
     end
   end
@@ -48,22 +48,22 @@ RSpec.describe InternalAdjustments::ChargeCreator do
       InternalAccount.destroy_all
       expect { subject.process }.to_not change(InternalAdjustment, :count)
       expect(subject.errors).to eq [
-           { field: 'to', error: 'Zeta operational account is not configured' }
-         ]
+        { field: 'to', error: 'Zeta operational account is not configured' }
+      ]
     end
 
     it 'doesnt create an adjustment and records an error if the type isnt chargable' do
       wire_cp.update(payment_method: 'ach')
       expect { subject.process }.to_not change(InternalAdjustment, :count)
       expect(subject.errors).to eq [
-           { field: 'amount_in_cents', error: 'Amount is invalid' }
-         ]
+        { field: 'amount_in_cents', error: 'Amount is invalid' }
+      ]
     end
 
     it 'saves an adjustment with the expected attributes' do
       expect { subject.process }.to change(InternalAdjustment, :count).by(1)
       expect(subject.ia).to have_attributes(
-        source: source,
+        source:,
         from: account,
         to: internal_account,
         amount_in_cents: 2000,
@@ -112,8 +112,8 @@ RSpec.describe InternalAdjustments::ChargeCreator do
 
     it 'returns the invoice amount if its for a subscription' do
       allow(subject).to receive(:source).and_return SubscriptionInvoice.new(
-                                    amount_in_cents: 321
-                                  )
+        amount_in_cents: 321
+      )
       expect(subject.chargable_amount).to eq 321
     end
 
@@ -153,8 +153,7 @@ RSpec.describe InternalAdjustments::ChargeCreator do
     end
 
     it 'returns foreign oon ATM when appropriate' do
-      clearance_event =
-        create(:card_event, :auth_capture, :foreign_tx, trace_id: '123abc')
+      create(:card_event, :auth_capture, :foreign_tx, trace_id: '123abc')
       charger =
         described_class.new(
           source:
@@ -169,14 +168,12 @@ RSpec.describe InternalAdjustments::ChargeCreator do
     end
 
     it 'returns foreign transaction percent when appropriate' do
-      tx =
-        create(
-          :tran,
-          clearance_processed_at: Time.current,
-          external_trace_id: '123abc'
-        )
-      clearance_event =
-        create(:card_event, :auth_capture, :foreign_tx, trace_id: '123abc')
+      create(
+        :tran,
+        clearance_processed_at: Time.current,
+        external_trace_id: '123abc'
+      )
+      create(:card_event, :auth_capture, :foreign_tx, trace_id: '123abc')
       charger =
         described_class.new(
           source:

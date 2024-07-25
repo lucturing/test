@@ -18,7 +18,11 @@
 #
 #  index_monitoring_enrollments_on_owner_id_and_owner_type  (owner_id,owner_type)
 #  index_monitoring_enrollments_on_ref                      (ref_type,ref_id)
-#  index_monitoring_enrollments_on_type_user_and_client     (owner_id,owner_type,monitor_type,client) UNIQUE
+#  index_monitoring_enrollments_on_type_user_and_client     (owner_id,monitor_type,client) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (owner_id => users.id)
 #
 class MonitoringEnrollment < ApplicationRecord
   belongs_to :owner, polymorphic: true

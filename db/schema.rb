@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_07_10_135745) do
+ActiveRecord::Schema[7.0].define(version: 2024_07_25_143535) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -3006,6 +3006,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_07_10_135745) do
     t.boolean "force_skip_fees", default: false, null: false
     t.integer "fraud_risk_score"
     t.string "network"
+    t.string "eligible_fee_type"
     t.index ["atm_transaction"], name: "index_traces_on_atm_transaction"
     t.index ["card_present"], name: "index_traces_on_card_present"
     t.index ["decline"], name: "index_traces_on_decline"

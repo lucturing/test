@@ -79,65 +79,28 @@ RSpec.describe CardEvent, type: :model do
     end
   end
 
-  describe '#is_out_of_network_atm?' do
+  describe '#out_of_network_atm?' do
     it 'returns true if the atm network fee is more than $0' do
       subject.update(atm_network_fee_in_cents: 500)
-      expect(subject.is_out_of_network_atm?).to eq true
+      expect(subject.out_of_network_atm?).to eq true
     end
 
     it 'returns false if the atm network fee is nil' do
       expect(subject.atm_network_fee_in_cents).to eq nil
-      expect(subject.is_out_of_network_atm?).to eq false
+      expect(subject.out_of_network_atm?).to eq false
     end
 
     it 'returns false if the atm network fee is $0' do
       subject.update(atm_network_fee_in_cents: 0)
-      expect(subject.is_out_of_network_atm?).to eq false
-    end
-  end
-
-  describe '#set_fee_type' do
-    subject { build :card_event }
-
-    it 'is called on create' do
-      expect(subject).to receive(:set_fee_type)
-      subject.save
-    end
-
-    # Now handled by Trace
-    # it 'sets foreign out-of-network atm fee code when necessary' do
-    #   subject.atm_network_fee_in_cents = 200
-    #   subject.foreign_transaction = true
-    #   subject.save
-    #   expect(
-    #     subject.eligible_fee_type
-    #   ).to eq Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY
-    # end
-
-    it 'sets out-of-network atm fee code when necessary' do
-      subject.atm_network_fee_in_cents = 200
-      subject.save
-      expect(subject.eligible_fee_type).to eq Fee::OUT_OF_NETWORK_ATM_KEY
-    end
-
-    # Now handled by Trace
-    # it 'sets foreign transaction fee code when necessary' do
-    #   subject.foreign_transaction = true
-    #   subject.save
-    #   expect(subject.eligible_fee_type).to eq Fee::FOREIGN_TRANSACTION_KEY
-    # end
-
-    it 'sets none fee code by default' do
-      subject.save
-      expect(subject.eligible_fee_type).to eq Fee::NONE_KEY
+      expect(subject.out_of_network_atm?).to eq false
     end
   end
 
   describe 'after_save callback' do
     let(:user) { create :user, :with_partner, :with_account }
     let(:account) { user.accounts.first }
-    let(:card) { create :card, user: user, account: account }
-    subject { build :card_event, decline_reason: decline_reason, card: card }
+    let(:card) { create :card, user:, account: }
+    subject { build :card_event, decline_reason:, card: }
 
     describe '#recalculate_user_engagement_profile' do
       include ActiveJob::TestHelper

@@ -15,8 +15,9 @@
 #  mailing_street_address_1 :string           not null
 #  mailing_street_address_2 :string
 #  mailing_zipcode          :string           not null
-#  onboarded_as_adult       :boolean          default(FALSE), not null
 #  phone_number             :string           not null
+#  ssn_last_4               :string
+#  ssn_token                :string
 #  state                    :string           not null
 #  street_address_1         :string           not null
 #  street_address_2         :string

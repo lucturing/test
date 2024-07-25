@@ -142,11 +142,42 @@ RSpec.describe Trace, type: :model do
           clearance_processed_at: nil,
           decline: false,
           ecommerce: false,
-          fee_applies: false,
+          fee_applies: true,
           foreign_transaction: false,
           out_of_network_atm: true,
-          fraud_risk_score: nil
+          fraud_risk_score: nil,
+          eligible_fee_type: Fee::OUT_OF_NETWORK_ATM_KEY
         )
+      end
+
+      context 'when account is VIP & first ATM tx of the month' do
+        let!(:account) { create(:account, :vip) }
+        let(:trace) do
+          create(:trace, :with_domestic_tx, atm_transaction: true, account:)
+        end
+
+        it 'should not apply fees' do
+          trace.update_from_sources
+          expect(trace.fee_applies).to be false
+        end
+      end
+
+      context 'when account is VIP & not the first ATM tx of the month' do
+        let!(:account) { create(:account, :vip) }
+        let!(:trace) do
+          create(:trace, :with_domestic_tx, atm_transaction: true, account:)
+        end
+        let!(:trace2) do
+          create(:trace, :with_domestic_tx, atm_transaction: true, account:)
+        end
+        it 'should apply fees' do
+          trace.update_from_sources
+          trace2.update_from_sources
+          expect([
+                   trace.fee_applies,
+                   trace2.fee_applies
+                 ]).to eq([false, true])
+        end
       end
     end
 
@@ -171,7 +202,7 @@ RSpec.describe Trace, type: :model do
 
   describe '#chargeable?' do
     let(:trace) do
-      create(:trace, :with_foreign_tx, cleared: cleared, presented_card: true)
+      create(:trace, :with_foreign_tx, cleared:, presented_card: true)
     end
 
     before { trace.reload }
@@ -221,7 +252,7 @@ RSpec.describe Trace, type: :model do
           transfer:
             create(
               :transfer,
-              account: account,
+              account:,
               to: account,
               from: cp,
               amount_in_cents: 1000
@@ -253,7 +284,7 @@ RSpec.describe Trace, type: :model do
 
   describe '#chargeable_foreign_transaction?' do
     let(:trace) do
-      create(:trace, :with_foreign_tx, cleared: cleared, presented_card: true)
+      create(:trace, :with_foreign_tx, cleared:, presented_card: true)
     end
 
     before { trace.reload }

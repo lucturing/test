@@ -43,12 +43,13 @@ FactoryBot.define do
       declined { false }
       atm_transaction { false }
       fraud_risk_score { nil }
+      account { nil }
     end
     trace_id { SecureRandom.hex }
 
     trait :with_foreign_tx do
       after(:create) do |trace, evaluator|
-        card = create(:card, account: create(:account))
+        card = create(:card, account: evaluator.account || create(:account))
         create(
           :tran,
           account: card.account,
@@ -59,7 +60,7 @@ FactoryBot.define do
         create(
           :card_event,
           :auth_request,
-          card: card,
+          card:,
           trace_id: trace.trace_id,
           atm_network_fee_in_cents: evaluator.atm_transaction ? 100 : nil,
           decline_reason: evaluator.declined ? 'Bad things' : nil,
@@ -83,7 +84,7 @@ FactoryBot.define do
           create(
             :card_event,
             :auth_capture,
-            card: card,
+            card:,
             pin_present: evaluator.pin_present,
             status:
               if evaluator.declined
@@ -134,6 +135,7 @@ FactoryBot.define do
       after(:create) do |trace, evaluator|
         create(
           :tran,
+          account: evaluator.account || create(:account),
           external_trace_id: trace.trace_id,
           clearance_processed_at: evaluator.cleared ? Time.current : nil
         )

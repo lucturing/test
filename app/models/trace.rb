@@ -65,18 +65,40 @@ class Trace < ApplicationRecord
 
   def should_assess_fee?
     return false if force_skip_fees
+
     fee_applies? && !fee_processed_at?
   end
 
   def chargeable?
-    !force_skip_fees && !skip_fees? && eligible_fee_type != Fee::NONE_KEY
+    !force_skip_fees &&
+      !skip_fees? &&
+      calculate_eligible_fee_type.present? &&
+      calculate_eligible_fee_type != Fee::NONE_KEY &&
+      !fee_already_charged? &&
+      !fee_exempt?
+  end
+
+  def fee_exempt?
+    return false unless atm_transaction? && account.is_vip?
+
+    # Check to see if any other ATM txes exist this month
+    # (not including this one) that have not been charged a fee.
+    # If so, don't exempt this fee.
+
+    !::Trace.joins(:tran).exists?(
+      tran: { account_id: account.id },
+      atm_transaction: true,
+      fee_applies: false,
+      fee_processed_at: nil,
+      created_at: Time.current.beginning_of_month..Time.current
+    )
   end
 
   def chargeable_astra_deposit_transaction?
-    return false if skip_fees?
+    return false if skip_fees? || tran&.transfer_id.blank?
 
-    tran&.amount_in_cents&.positive? &&
-      tran&.transfer&.astra_deposit_fee_eligible?
+    tran.amount_in_cents.positive? &&
+      tran.transfer.astra_deposit_fee_eligible?
   end
 
   # We'll charge a fee for a foreign transaction (where a card was
@@ -87,38 +109,46 @@ class Trace < ApplicationRecord
     foreign_transaction? && card_present? && clearance_exists?
   end
 
+  def chargeable_atm_transaction?
+    return false if skip_fees?
+
+    !decline && atm_transaction?
+  end
+
   def chargeable_foreign_atm_transaction?
     return false if skip_fees?
 
-    !decline && foreign_transaction? && out_of_network_atm?
+    !decline && foreign_transaction? && atm_transaction?
   end
 
   def skip_fees?
     @skip_fees ||= card_events.where(skip_fees: true).exists?
   end
 
-  def eligible_fee_type
-    # TODO: Other transaction-related fees should be moved here from CardEvent.
-    return Fee::NONE_KEY if decline? || skip_fees?
-    unless chargeable_foreign_transaction? ||
-             chargeable_astra_deposit_transaction?
-      return Fee::NONE_KEY
-    end
+  def fee_already_charged?
+    fee_processed_at? || ::InternalAdjustment.exists?(source: fee_source)
+  end
 
-    if chargeable_astra_deposit_transaction?
-      # Astra debits and credits charge the same fee.
-      Fee::ASTRA_ACH_CREDIT_FEE_KEY
-    elsif atm_transaction?
+  def calculate_eligible_fee_type
+    return Fee::NONE_KEY if decline? || skip_fees?
+
+    if chargeable_foreign_atm_transaction?
       Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY
-    else
+    elsif chargeable_atm_transaction?
+      Fee::OUT_OF_NETWORK_ATM_KEY
+    elsif chargeable_foreign_transaction?
       Fee::FOREIGN_TRANSACTION_KEY
+    elsif chargeable_astra_deposit_transaction?
+      Fee::ASTRA_ACH_CREDIT_FEE_KEY
+    else
+      Fee::NONE_KEY
     end
   end
 
   # Each source (CardEvent, TranEvent, or Tran) touches the trace
   # after_save, so this code will run when any Traceable record is saved.
   def update_from_sources
-    update!(
+    assign_attributes(
       atm_transaction: atm_transaction? || card_events.atm.exists?,
       card_present: card_present? || raw_card_events.any?(&:card_present?),
       decline: decline? || card_events.declined.exists?,
@@ -129,24 +159,28 @@ class Trace < ApplicationRecord
         clearance_processed_at || tran&.clearance_processed_at,
       out_of_network_atm: card_events.out_of_network_atm.exists?,
       pin_present: pin_present? || card_events.pin_present.exists?,
-      fee_applies: chargeable?,
       network: card_events.map(&:network).compact.first,
       fraud_risk_score:
         fraud_risk_score ||
-          raw_card_events.map(&:fraud_risk_score).compact.max.presence
+          raw_card_events.map(&:fraud_risk_score).compact.max.presence,
+      eligible_fee_type: calculate_eligible_fee_type
     )
+    assign_attributes(fee_applies: chargeable?)
+    save!
+  end
+
+  def fee_source
+    @fee_source ||=
+      if chargeable_astra_deposit_transaction?
+        tran.transfer
+      else
+        card_events.capture.first || card_events.approved.first
+      end
   end
 
   def assess_fee
     RedisMutex.with_lock("Trace.charge_fee.#{trace_id}") do
       return unless chargeable? && !fee_processed_at?
-
-      fee_source =
-        if chargeable_astra_deposit_transaction?
-          tran.transfer
-        else
-          card_events.capture.first || card_events.approved.first
-        end
 
       if fee_source.nil?
         ErrorLog.create(
@@ -155,9 +189,9 @@ class Trace < ApplicationRecord
           source: self,
           location: "#{self.class.name}#assess_fee",
           data: {
-            trace_id: trace_id,
-            clearance_processed_at: clearance_processed_at,
-            eligible_fee_type: eligible_fee_type
+            trace_id:,
+            clearance_processed_at:,
+            eligible_fee_type:
           }
         )
         return
@@ -175,13 +209,12 @@ class Trace < ApplicationRecord
 
   def clearance_exists?
     return true if clearance_processed_at?
-    (
-      tran&.clearance_processed_at? ||
-        tran_events
-          .where.not(
-            external_type: [TranEvent::HOLD_KEY, TranEvent::RELEASE_KEY]
-          )
-          .exists?
-    )
+
+    tran&.clearance_processed_at? ||
+      tran_events
+        .where.not(
+          external_type: [TranEvent::HOLD_KEY, TranEvent::RELEASE_KEY]
+        )
+        .exists?
   end
 end

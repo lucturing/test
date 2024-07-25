@@ -124,8 +124,6 @@ class CardEvent < ApplicationRecord
         -> { approved.where(message_type: [AUTH_CAPTURE, AUTH_CLEAR]) }
   scope :pin_present, -> { where(pin_present: true) }
 
-  before_create :set_fee_type
-  after_create :assess_fee
   after_create :recalculate_user_engagement_profile, if: :decline?
 
   delegate :account, to: :card
@@ -140,17 +138,6 @@ class CardEvent < ApplicationRecord
     decline_reason.present?
   end
 
-  def set_fee_type
-    self.eligible_fee_type =
-      if is_foreign_out_of_network_atm?
-        Fee::NONE_KEY # handled by the Trace
-      elsif is_out_of_network_atm?
-        Fee::OUT_OF_NETWORK_ATM_KEY
-      else
-        Fee::NONE_KEY
-      end
-  end
-
   def merchant_location
     return unless merchant.present?
 
@@ -159,6 +146,7 @@ class CardEvent < ApplicationRecord
 
   def notifiable?
     return false unless decline_reason.present?
+
     NOTIFIABLE_DECLINE_REASONS
       .keys
       .select { |k| decline_reason.downcase.include?(k) }
@@ -167,34 +155,24 @@ class CardEvent < ApplicationRecord
 
   def decline_category
     return nil if decline_reason.blank?
+
     key =
       NOTIFIABLE_DECLINE_REASONS
-        .keys
-        .select { |k| decline_reason.downcase.include?(k) }
-        .first
+      .keys
+      .select { |k| decline_reason.downcase.include?(k) }
+      .first
     key ? NOTIFIABLE_DECLINE_REASONS[key] : :other
   end
 
-  def is_foreign_out_of_network_atm?
-    is_out_of_network_atm? && foreign_transaction?
-  end
-
-  def is_out_of_network_atm?
+  def out_of_network_atm?
     atm_network_fee_in_cents.present? && atm_network_fee_in_cents > 0
-  end
-
-  # Dont put this in CardEvents::Processor - it runs multiple times
-  def assess_fee
-    return if eligible_fee_type == Fee::NONE_KEY || skip_fees || decline?
-    fee = InternalAdjustments::ChargeCreator.new(source: self).process
-    fee&.process(delay_until: MINS_TILL_FEE_CAPTURE.minutes.from_now)
   end
 
   private
 
   def recalculate_user_engagement_profile
-    if card&.user.present?
-      Engagement::UserProfileUpdaterJob.perform_later(user_id: card.user_id)
-    end
+    return unless card&.user.present?
+
+    Engagement::UserProfileUpdaterJob.perform_later(user_id: card.user_id)
   end
 end

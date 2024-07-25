@@ -20,7 +20,6 @@
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
 #  external_id            :string
-#  identity_id            :string
 #  kyced_parent_id        :integer
 #  user_id                :integer          not null
 #
@@ -28,7 +27,6 @@
 #
 #  index_person_applications_on_awaiting_documentation  (awaiting_documentation)
 #  index_person_applications_on_external_id             (external_id)
-#  index_person_applications_on_identity_id             (identity_id)
 #  index_person_applications_on_kyc_entity_token        (kyc_entity_token)
 #  index_person_applications_on_kyc_evaluation_token    (kyc_evaluation_token) UNIQUE
 #  index_person_applications_on_kyc_journey_token       (kyc_journey_token)

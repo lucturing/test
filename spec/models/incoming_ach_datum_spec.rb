@@ -7,7 +7,6 @@
 #  amount_in_cents         :integer          not null
 #  company_desc            :string
 #  company_name            :string
-#  confidence_scores       :jsonb            not null
 #  description             :string
 #  direction               :string
 #  effective_date          :date
@@ -16,7 +15,6 @@
 #  nacha_body              :jsonb            not null
 #  name                    :string
 #  related_transaction_ids :text             not null, is an Array
-#  risk_score              :string
 #  sec_code                :string
 #  status                  :string
 #  trace_number            :string
