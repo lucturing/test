@@ -38,6 +38,7 @@
 class InternalAdjustment < ApplicationRecord
   CHARGE_OFF_CODE = 'account_close_charge_off'
   INTEREST_DISBURSEMENT_CODE = 'interest_disbursement'
+  ATM_FEE_CREDIT_CODE = 'atm_fee_credit'
   LIST =
     (
       %w[
@@ -48,6 +49,7 @@ class InternalAdjustment < ApplicationRecord
         marketing_promo
       ] + [
         INTEREST_DISBURSEMENT_CODE,
+        ATM_FEE_CREDIT_CODE,
         Fee::ASTRA_ACH_CREDIT_FEE_KEY,
         Fee::ASTRA_ACH_CREDIT_FEE_RETURN_KEY,
         Fee::WIRE_KEY,
@@ -101,10 +103,11 @@ class InternalAdjustment < ApplicationRecord
 
   def process(delay_until: nil)
     return false if in_processing? || completed_processing?
+
     if delay_until
       InternalAdjustments::ProcessorJob
         .set(wait_until: delay_until)
-        .perform_later(id: id)
+        .perform_later(id:)
     else
       processor.process
     end
@@ -117,6 +120,7 @@ class InternalAdjustment < ApplicationRecord
   def cancel(reason:)
     return false if in_processing? || completed_processing?
     return true if canceled?
+
     update(canceled_at: Time.current, status: 'canceled', error_message: reason)
   end
 

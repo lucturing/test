@@ -2,26 +2,28 @@
 #
 # Table name: traces
 #
-#  id                     :bigint           not null, primary key
-#  atm_transaction        :boolean          default(FALSE), not null
-#  card_present           :boolean          default(FALSE), not null
-#  clearance_processed_at :datetime
-#  decline                :boolean          default(FALSE), not null
-#  ecommerce              :boolean          default(FALSE)
-#  eligible_fee_type      :string
-#  fee_applies            :boolean          default(FALSE), not null
-#  fee_processed_at       :datetime
-#  force_skip_fees        :boolean          default(FALSE), not null
-#  foreign_transaction    :boolean          default(FALSE), not null
-#  fraud_risk_score       :integer
-#  network                :string
-#  out_of_network_atm     :boolean          default(FALSE), not null
-#  pin_present            :boolean          default(FALSE)
-#  source_type            :string
-#  created_at             :datetime         not null
-#  updated_at             :datetime         not null
-#  source_id              :bigint
-#  trace_id               :string           not null
+#  id                       :bigint           not null, primary key
+#  atm_network_fee_in_cents :integer
+#  atm_transaction          :boolean          default(FALSE), not null
+#  card_present             :boolean          default(FALSE), not null
+#  clearance_processed_at   :datetime
+#  credit_processed_at      :datetime
+#  decline                  :boolean          default(FALSE), not null
+#  ecommerce                :boolean          default(FALSE)
+#  eligible_fee_type        :string
+#  fee_applies              :boolean          default(FALSE), not null
+#  fee_processed_at         :datetime
+#  force_skip_fees          :boolean          default(FALSE), not null
+#  foreign_transaction      :boolean          default(FALSE), not null
+#  fraud_risk_score         :integer
+#  network                  :string
+#  out_of_network_atm       :boolean          default(FALSE), not null
+#  pin_present              :boolean          default(FALSE)
+#  source_type              :string
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  source_id                :bigint
+#  trace_id                 :string           not null
 #
 # Indexes
 #
@@ -51,6 +53,7 @@ class Trace < ApplicationRecord
 
   after_save :update_from_sources, if: :should_update_from_sources?
   after_save :assess_fee, if: :should_assess_fee?
+  after_save :refund_atm_fee, if: :should_refund_atm_fee?
 
   delegate :amount_in_cents, to: :tran, allow_nil: true
 
@@ -79,19 +82,51 @@ class Trace < ApplicationRecord
       !fee_exempt?
   end
 
+  def refund_atm_fee
+    RedisMutex.with_lock("Trace.refund_atm_fee.#{trace_id}") do
+      return unless should_refund_atm_fee?
+
+      creator = ::InternalAdjustments::CreditCreator.new(
+        source: self,
+        amount_in_cents: [
+          2_50,
+          atm_network_fee_in_cents
+        ].min,
+        to_account: account
+      )
+      credit = creator.process
+      credit&.process(delay_until: MINS_TILL_FEE_CAPTURE.minutes.from_now)
+      update!(credit_processed_at: Time.current)
+    end
+  rescue RedisMutex::LockError
+    # Another process is already charging the fee, so do nothing.
+  end
+
+  def should_refund_atm_fee?
+    !credit_processed_at? &&
+      atm_transaction? &&
+      atm_network_fee_in_cents&.positive? &&
+      fee_exempt?
+  end
+
   def fee_exempt?
     return false unless atm_transaction? && account&.is_vip?
 
     # Check to see if any other ATM txes exist this month
     # (not including this one) that have not been charged a fee.
     # If so, don't exempt this fee.
+    !other_fee_exempt_traces.exists?
+  end
 
-    !::Trace.joins(:tran).exists?(
+  def other_fee_exempt_traces(date: Time.current)
+    ::Trace.joins(:tran).where.not(
+      trace_id:
+    ).where(
       tran: { account_id: account.id },
       atm_transaction: true,
       fee_applies: false,
       fee_processed_at: nil,
-      created_at: Time.current.beginning_of_month..Time.current
+      created_at: date.beginning_of_month..date
     )
   end
 
@@ -159,6 +194,8 @@ class Trace < ApplicationRecord
       clearance_processed_at:
         clearance_processed_at || tran&.clearance_processed_at,
       out_of_network_atm: card_events.out_of_network_atm.exists?,
+      atm_network_fee_in_cents: atm_network_fee_in_cents.presence ||
+        card_events.pluck(:atm_network_fee_in_cents).compact.max.presence,
       pin_present: pin_present? || card_events.pin_present.exists?,
       network: card_events.map(&:network).compact.first,
       fraud_risk_score:
@@ -166,6 +203,7 @@ class Trace < ApplicationRecord
           raw_card_events.map(&:fraud_risk_score).compact.max.presence,
       eligible_fee_type: calculate_eligible_fee_type
     )
+    # #chargeable? method relies on the above attributes being set already
     assign_attributes(fee_applies: chargeable?)
     save!
   end

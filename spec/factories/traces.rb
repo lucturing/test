@@ -2,26 +2,28 @@
 #
 # Table name: traces
 #
-#  id                     :bigint           not null, primary key
-#  atm_transaction        :boolean          default(FALSE), not null
-#  card_present           :boolean          default(FALSE), not null
-#  clearance_processed_at :datetime
-#  decline                :boolean          default(FALSE), not null
-#  ecommerce              :boolean          default(FALSE)
-#  eligible_fee_type      :string
-#  fee_applies            :boolean          default(FALSE), not null
-#  fee_processed_at       :datetime
-#  force_skip_fees        :boolean          default(FALSE), not null
-#  foreign_transaction    :boolean          default(FALSE), not null
-#  fraud_risk_score       :integer
-#  network                :string
-#  out_of_network_atm     :boolean          default(FALSE), not null
-#  pin_present            :boolean          default(FALSE)
-#  source_type            :string
-#  created_at             :datetime         not null
-#  updated_at             :datetime         not null
-#  source_id              :bigint
-#  trace_id               :string           not null
+#  id                       :bigint           not null, primary key
+#  atm_network_fee_in_cents :integer
+#  atm_transaction          :boolean          default(FALSE), not null
+#  card_present             :boolean          default(FALSE), not null
+#  clearance_processed_at   :datetime
+#  credit_processed_at      :datetime
+#  decline                  :boolean          default(FALSE), not null
+#  ecommerce                :boolean          default(FALSE)
+#  eligible_fee_type        :string
+#  fee_applies              :boolean          default(FALSE), not null
+#  fee_processed_at         :datetime
+#  force_skip_fees          :boolean          default(FALSE), not null
+#  foreign_transaction      :boolean          default(FALSE), not null
+#  fraud_risk_score         :integer
+#  network                  :string
+#  out_of_network_atm       :boolean          default(FALSE), not null
+#  pin_present              :boolean          default(FALSE)
+#  source_type              :string
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  source_id                :bigint
+#  trace_id                 :string           not null
 #
 # Indexes
 #

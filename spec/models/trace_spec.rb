@@ -2,26 +2,28 @@
 #
 # Table name: traces
 #
-#  id                     :bigint           not null, primary key
-#  atm_transaction        :boolean          default(FALSE), not null
-#  card_present           :boolean          default(FALSE), not null
-#  clearance_processed_at :datetime
-#  decline                :boolean          default(FALSE), not null
-#  ecommerce              :boolean          default(FALSE)
-#  eligible_fee_type      :string
-#  fee_applies            :boolean          default(FALSE), not null
-#  fee_processed_at       :datetime
-#  force_skip_fees        :boolean          default(FALSE), not null
-#  foreign_transaction    :boolean          default(FALSE), not null
-#  fraud_risk_score       :integer
-#  network                :string
-#  out_of_network_atm     :boolean          default(FALSE), not null
-#  pin_present            :boolean          default(FALSE)
-#  source_type            :string
-#  created_at             :datetime         not null
-#  updated_at             :datetime         not null
-#  source_id              :bigint
-#  trace_id               :string           not null
+#  id                       :bigint           not null, primary key
+#  atm_network_fee_in_cents :integer
+#  atm_transaction          :boolean          default(FALSE), not null
+#  card_present             :boolean          default(FALSE), not null
+#  clearance_processed_at   :datetime
+#  credit_processed_at      :datetime
+#  decline                  :boolean          default(FALSE), not null
+#  ecommerce                :boolean          default(FALSE)
+#  eligible_fee_type        :string
+#  fee_applies              :boolean          default(FALSE), not null
+#  fee_processed_at         :datetime
+#  force_skip_fees          :boolean          default(FALSE), not null
+#  foreign_transaction      :boolean          default(FALSE), not null
+#  fraud_risk_score         :integer
+#  network                  :string
+#  out_of_network_atm       :boolean          default(FALSE), not null
+#  pin_present              :boolean          default(FALSE)
+#  source_type              :string
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  source_id                :bigint
+#  trace_id                 :string           not null
 #
 # Indexes
 #
@@ -38,6 +40,7 @@
 require 'rails_helper'
 
 RSpec.describe Trace, type: :model do
+  let!(:system_account) { create :internal_account }
   describe '#update_from_sources' do
     context 'with a foreign transaction' do
       let(:trace) { create(:trace, :with_foreign_tx) }
@@ -160,6 +163,15 @@ RSpec.describe Trace, type: :model do
         it 'should not apply fees' do
           trace.update_from_sources
           expect(trace.fee_applies).to be false
+        end
+
+        it 'should refund the atm network fee up to $2.50' do
+          trace.update_from_sources
+          expect(trace.atm_network_fee_in_cents).to eq 100
+          expect(InternalAdjustment.find_by(source: trace)).to have_attributes(
+            amount_in_cents: 100,
+            code: Fee::ATM_FEE_CREDIT_KEY
+          )
         end
       end
 
