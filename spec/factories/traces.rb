@@ -8,6 +8,7 @@
 #  clearance_processed_at :datetime
 #  decline                :boolean          default(FALSE), not null
 #  ecommerce              :boolean          default(FALSE)
+#  eligible_fee_type      :string
 #  fee_applies            :boolean          default(FALSE), not null
 #  fee_processed_at       :datetime
 #  force_skip_fees        :boolean          default(FALSE), not null
