@@ -15,6 +15,14 @@ module InternalAdjustments
           return false
         end
 
+        unless source.trace.present? && source.trace.should_assess_fee?
+          @errors << {
+            interruption:
+              'CardEvent does not have a chargeable trace (likely a race condition).'
+          }
+          return false
+        end
+
         unless source.tran.amount_in_cents < 0
           msg = 'The Trans from the card event is not a debit.'
           ErrorLog.create(
@@ -43,7 +51,7 @@ module InternalAdjustments
           @errors << { interruption: msg }
         end
 
-        return @errors.empty?
+        @errors.empty?
       end
     end
   end

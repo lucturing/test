@@ -71,16 +71,17 @@ class Trace < ApplicationRecord
   end
 
   def should_refund_atm_fee?
-    !credit_processed_at? &&
-      atm_transaction? &&
-      atm_network_fee_in_cents&.positive? &&
-      fee_exempt?
+    !credit_processed_at? && atm_refund_eligible?
+  end
+
+  def atm_refund_eligible?
+    atm_transaction? && atm_network_fee_in_cents&.positive? && fee_exempt?
   end
 
   def should_assess_fee?
-    return false if force_skip_fees
+    return false if force_skip_fees || fee_already_charged?
 
-    chargeable? && !fee_already_charged? && !should_refund_atm_fee?
+    chargeable? && !atm_refund_eligible?
   end
 
   def chargeable?
@@ -115,7 +116,7 @@ class Trace < ApplicationRecord
   def fee_exempt?
     return true if force_skip_fees
 
-    return false unless atm_transaction? && tran.present? && account&.is_vip?
+    return false unless atm_transaction? && account.present? && account&.is_vip?
 
     # Check to see if any other ATM txes exist this month
     # (not including this one) that have not been charged a fee.
@@ -228,7 +229,7 @@ class Trace < ApplicationRecord
 
   def assess_fee
     RedisMutex.with_lock("Trace.charge_fee.#{trace_id}") do
-      return unless chargeable? && !fee_processed_at?
+      return unless should_assess_fee?
 
       if fee_source.nil?
         ErrorLog.create(
