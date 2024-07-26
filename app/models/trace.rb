@@ -70,10 +70,17 @@ class Trace < ApplicationRecord
       saved_change_to_force_skip_fees?
   end
 
+  def should_refund_atm_fee?
+    !credit_processed_at? &&
+      atm_transaction? &&
+      atm_network_fee_in_cents&.positive? &&
+      fee_exempt?
+  end
+
   def should_assess_fee?
     return false if force_skip_fees
 
-    chargeable? && !fee_already_charged?
+    chargeable? && !fee_already_charged? && !should_refund_atm_fee?
   end
 
   def chargeable?
@@ -103,13 +110,6 @@ class Trace < ApplicationRecord
     end
   rescue RedisMutex::LockError
     # Another process is already charging the fee, so do nothing.
-  end
-
-  def should_refund_atm_fee?
-    !credit_processed_at? &&
-      atm_transaction? &&
-      atm_network_fee_in_cents&.positive? &&
-      fee_exempt?
   end
 
   def fee_exempt?
