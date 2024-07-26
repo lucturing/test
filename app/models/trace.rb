@@ -229,7 +229,7 @@ class Trace < ApplicationRecord
 
   def assess_fee
     RedisMutex.with_lock("Trace.charge_fee.#{trace_id}") do
-      return unless should_assess_fee?
+      return if fee_exempt?
 
       if fee_source.nil?
         ErrorLog.create(

@@ -15,10 +15,10 @@ module InternalAdjustments
           return false
         end
 
-        unless source.trace.present? && source.trace.should_assess_fee?
+        if source.trace&.fee_exempt?
           @errors << {
             interruption:
-              'CardEvent does not have a chargeable trace (likely a race condition).'
+              'Trace is fee exempt, so no fee should be charged.'
           }
           return false
         end
