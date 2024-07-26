@@ -34,6 +34,8 @@ class Admin::MailController < AdminController
                 )
             )
         )
+      elsif params[:t] == 'july_2024_atm_update'
+        AccountMailer.july_2024_atm_update(user:)
       elsif params[:t] == 'unfunded_account_closure_warning'
         AccountMailer.unfunded_account_closure_warning(
           user:,

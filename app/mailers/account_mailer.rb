@@ -12,10 +12,10 @@ class AccountMailer < ApplicationMailer
     unless no_attachment
       pdf_data =
         ERB
-          .new(
-            File.read("#{Rails.root}/app/views/pdfs/direct_deposit.html.erb")
-          )
-          .result(binding)
+        .new(
+          File.read("#{Rails.root}/app/views/pdfs/direct_deposit.html.erb")
+        )
+        .result(binding)
       attachments['direct_deposit.pdf'] =
         WickedPdf.new.pdf_from_string(pdf_data)
     end
@@ -79,7 +79,7 @@ class AccountMailer < ApplicationMailer
 
     if user&.persisted?
       EmailLog.create(
-        user: user,
+        user:,
         email: user.email,
         mailer_class: 'AccountMailer',
         mailer: 'close_inactive_account'
@@ -99,18 +99,16 @@ class AccountMailer < ApplicationMailer
     @closer_name =
       if account.close_requester&.id == user.id
         'your'
+      elsif @account.close_requester&.first_name&.last == 's'
+        "#{@account.close_requester&.first_name}'"
       else
-        if @account.close_requester&.first_name&.last == 's'
-          "#{@account.close_requester&.first_name}'"
-        else
-          "#{@account.close_requester&.first_name}'s"
-        end
+        "#{@account.close_requester&.first_name}'s"
       end
     @cta_url = messages_url
     headers['X-MC-Tags'] = 'close-account'
     if user&.persisted?
       EmailLog.create(
-        user: user,
+        user:,
         email: user.email,
         mailer_class: 'AccountMailer',
         mailer: 'close_account'
@@ -128,7 +126,7 @@ class AccountMailer < ApplicationMailer
     @account = account
     headers['X-MC-Tags'] = 'account-close-warning'
     EmailLog.create(
-      user: user,
+      user:,
       email: user.email,
       mailer_class: 'AccountMailer',
       mailer: 'account_close_warning'
@@ -248,7 +246,7 @@ class AccountMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'vip_enabled'
     if user.is_a?(User) && user.persisted?
       EmailLog.create(
-        user: user,
+        user:,
         email: user.email,
         mailer_class: 'AccountMailer',
         mailer: 'vip_enabled'
@@ -259,6 +257,18 @@ class AccountMailer < ApplicationMailer
       to: user.email,
       from: 'Team Zeta <concierge@askzeta.com>',
       subject: "You've been upgraded to a Zeta VIP"
+    )
+  end
+
+  def july_2024_atm_update(user:)
+    @user = user
+
+    headers['X-MC-Tags'] = 'july_2024_atm_update'
+    log_email(__callee__.to_s)
+    mail(
+      to: user.email,
+      from: 'Team Zeta <concierge@askzeta.com>',
+      subject: 'Changes to our ATM network effective July 31, 2024'
     )
   end
 end
