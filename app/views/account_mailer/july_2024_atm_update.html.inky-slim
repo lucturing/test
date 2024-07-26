@@ -5,7 +5,7 @@ container
         image_path: 'transactionalv2/bank-building.png',
         title: "Changes to our ATM network effective July 31, 2024" \
       }
-      p Dear Zeta Member,
+      p Dear #{@user.first_name},
       spacer{size="16"}
       p 
         | We are making changes to our ATM network in an effort to make 
