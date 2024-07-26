@@ -9,16 +9,18 @@ container
       spacer{size="16"}
       p 
         | We are making changes to our ATM network in an effort to make 
-        | them more easily available to you. Effective July 31, 2024, Zeta 
-        | will no longer be part of the Allpoint ATM network. This means 
-        | any ATMs used after this date will incur fees as dictated on our 
-        | fee schedule. However, if you are a Zeta VIP customer, Zeta will 
+        | them more easily available to you. 
+        b Effective July 31, 2024, Zeta will no longer be part of the Allpoint ATM network. 
+        | This means any ATMs used after this date will incur fees as dictated on our 
+        a{href="https://askzeta.com/fees"} fee schedule.
+        |  However, if you are a Zeta VIP customer, Zeta will 
         | reimburse one ATM transaction per account per month, including 
-        | any Zeta issued ATM fees and external ATM fees up to $2.50. We’re 
-        | hoping these changes will give you more flexibility in which ATMs 
-        | you are able to use instead of being limited to Allpoint ATMs.
+        | any Zeta issued ATM fees and external ATM fees up to $2.50. 
+      p 
+        | We’re hoping these changes will give you more flexibility in which 
+        | ATMs you are able to use instead of being limited to Allpoint ATMs.
 
       = render partial: 'mailer_shared/concierge_signoff'
       spacer{size="16"}
-      p 
+      small
         i * A specific ATM may have their own withdrawal limits which Zeta cannot control
