@@ -83,7 +83,7 @@ class Companion < ApplicationRecord
   before_create :check_birthday
 
   def check_birthday
-    self.onboarded_as_adult = date_of_birth.after?((18.years.ago - 1.day).to_date)
+    self.onboarded_as_adult = date_of_birth.before?((18.years.ago + 1.day).to_date)
   end
 
   def legal_name
