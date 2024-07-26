@@ -22,11 +22,13 @@
 #  source_type              :string
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
+#  account_id               :bigint
 #  source_id                :bigint
 #  trace_id                 :string           not null
 #
 # Indexes
 #
+#  index_traces_on_account_id           (account_id)
 #  index_traces_on_atm_transaction      (atm_transaction)
 #  index_traces_on_card_present         (card_present)
 #  index_traces_on_decline              (decline)
@@ -46,8 +48,8 @@ class Trace < ApplicationRecord
   has_many :card_events, foreign_key: :trace_id, primary_key: :trace_id
   has_many :raw_card_events, through: :card_events
   has_one :tran, foreign_key: :external_trace_id, primary_key: :trace_id
-  has_one :account, through: :tran
   has_many :tran_events, foreign_key: :trace_id, primary_key: :trace_id
+  belongs_to :account, optional: true
 
   validates :trace_id, presence: true, uniqueness: true
 
@@ -64,21 +66,22 @@ class Trace < ApplicationRecord
   def should_update_from_sources?
     saved_change_to_atm_transaction? || saved_change_to_card_present? ||
       saved_change_to_foreign_transaction? ||
-      saved_change_to_clearance_processed_at?
+      saved_change_to_clearance_processed_at? ||
+      saved_change_to_force_skip_fees?
   end
 
   def should_assess_fee?
     return false if force_skip_fees
 
-    tran.present? && fee_applies? && !fee_processed_at? && !fee_exempt?
+    chargeable? && !fee_already_charged?
   end
 
   def chargeable?
     !force_skip_fees &&
       !skip_fees? &&
+      account.present? && # need the account to charge the fee
       calculate_eligible_fee_type.present? &&
       calculate_eligible_fee_type != Fee::NONE_KEY &&
-      !fee_already_charged? &&
       !fee_exempt?
   end
 
@@ -121,10 +124,10 @@ class Trace < ApplicationRecord
   end
 
   def other_fee_exempt_traces(date: Time.current)
-    ::Trace.joins(:tran).where.not(
+    ::Trace.where.not(
       trace_id:
     ).where(
-      tran: { account_id: account.id },
+      account:,
       atm_transaction: true,
       force_skip_fees: true,
       created_at: date.beginning_of_month..date
@@ -186,6 +189,7 @@ class Trace < ApplicationRecord
   # after_save, so this code will run when any Traceable record is saved.
   def update_from_sources
     assign_attributes(
+      account: tran&.account || card_events.first&.card&.account,
       atm_transaction: atm_transaction? || card_events.atm.exists?,
       card_present: card_present? || raw_card_events.any?(&:card_present?),
       decline: decline? || card_events.declined.exists?,

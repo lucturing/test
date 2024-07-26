@@ -95,10 +95,10 @@ class InternalAdjustment < ApplicationRecord
   validates :idempotency_key, uniqueness: true
 
   scope :processable, -> { where(processing_initiated_at: nil) }
-  before_commit :ensure_reason
+  before_save :ensure_reason
 
   def ensure_reason
-    self.reason = code unless reason.present?
+    assign_attributes(reason: code) unless reason.present?
   end
 
   def process(delay_until: nil)
