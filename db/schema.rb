@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_07_25_181921) do
+ActiveRecord::Schema[7.0].define(version: 2024_07_26_171213) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -3009,6 +3009,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_07_25_181921) do
     t.string "eligible_fee_type"
     t.integer "atm_network_fee_in_cents"
     t.datetime "credit_processed_at"
+    t.bigint "account_id"
+    t.index ["account_id"], name: "index_traces_on_account_id"
     t.index ["atm_transaction"], name: "index_traces_on_atm_transaction"
     t.index ["card_present"], name: "index_traces_on_card_present"
     t.index ["decline"], name: "index_traces_on_decline"

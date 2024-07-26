@@ -22,11 +22,13 @@
 #  source_type              :string
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
+#  account_id               :bigint
 #  source_id                :bigint
 #  trace_id                 :string           not null
 #
 # Indexes
 #
+#  index_traces_on_account_id           (account_id)
 #  index_traces_on_atm_transaction      (atm_transaction)
 #  index_traces_on_card_present         (card_present)
 #  index_traces_on_decline              (decline)
