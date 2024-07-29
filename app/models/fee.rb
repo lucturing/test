@@ -46,4 +46,8 @@ class Fee
     # Transaction Fees
     foreign_transaction_fee_percent: 0.0275
   }.with_indifferent_access
+
+  CREDIT_CODES = {
+    atm_fee_credit: ATM_FEE_CREDIT_KEY
+  }
 end

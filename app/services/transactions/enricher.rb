@@ -53,17 +53,17 @@ module Transactions
           card_rules = rules.for_card(tx.card)
           if card_rules.present?
             card_rules.map do |rule|
-              Rules::Applier.new(tx: tx, rule: rule).process
+              Rules::Applier.new(tx:, rule:).process
             end
 
             # find any non-card rules that wouldve applied
             non_card_applicable_rules =
               rules
-                .not_card
-                .category
-                .select { |r| Rules::Matcher.new(tx: tx, rule: r).matches? }
+              .not_card
+              .category
+              .select { |r| Rules::Matcher.new(tx:, rule: r).matches? }
             if non_card_applicable_rules.present? &&
-                 !tx.processed_notifications_at.present?
+               !tx.processed_notifications_at.present?
               ActivityEvent.create(
                 user: tx.card.user,
                 event: Activity::Transactions::ConflictingCardRule::EVENT,
@@ -77,8 +77,8 @@ module Transactions
           end
         end
         rules.not_card.map do |rule|
-          if Rules::Matcher.new(tx: tx, rule: rule).matches?
-            Rules::Applier.new(tx: tx, rule: rule).process
+          if Rules::Matcher.new(tx:, rule:).matches?
+            Rules::Applier.new(tx:, rule:).process
           end
         end
       end
@@ -93,13 +93,13 @@ module Transactions
       end
 
       matchers.map do |dirdep|
-        unless account.qualified_for_referral_full_conversion_at?
-          if dirdep.amount_in_cents >= DIR_DEP_REFERRAL_THRESHOLD
-            dirdep.account.update(
-              qualified_for_referral_full_conversion_at: Time.current
-            )
-          end
+        unless !account.qualified_for_referral_full_conversion_at? && (dirdep.amount_in_cents >= DIR_DEP_REFERRAL_THRESHOLD)
+          next
         end
+
+        dirdep.account.update(
+          qualified_for_referral_full_conversion_at: Time.current
+        )
       end
 
       # map in case theres more than one account in the set
@@ -138,9 +138,11 @@ module Transactions
 
     def zeta_fee_detected?(tx)
       return false if tx.transfer.blank?
+
       xfer = tx.transfer
-      xfer.from_internal_adjustment? && xfer.source.code.in?(Fee::FEES.keys)
+      xfer.from_internal_adjustment? && xfer.source.code.in?(Fee::FEES.keys + Fee::CREDIT_CODES.keys)
     end
+
     def check_deposit_detected?(tx)
       tx.check_deposit_id.present?
     end
@@ -156,14 +158,14 @@ module Transactions
         create_note_from_memo(tx)
 
         if returned_transfer_detected?(tx)
-          Processors::ReturnedTransferClawback.new(tx: tx).process
+          Processors::ReturnedTransferClawback.new(tx:).process
         elsif zeta_fee_detected?(tx)
-          Processors::Transfer.new(tx: tx, category: fee_category).process
+          Processors::Transfer.new(tx:, category: fee_category).process
         elsif transfer_detected?(tx)
-          Processors::Transfer.new(tx: tx, category: transfer_category).process
+          Processors::Transfer.new(tx:, category: transfer_category).process
         elsif check_deposit_detected?(tx)
-          Processors::CheckDeposit.new(tx: tx, category: other_income_category)
-            .process
+          Processors::CheckDeposit.new(tx:, category: other_income_category)
+                                  .process
         end
       end
     end
@@ -194,6 +196,7 @@ module Transactions
 
       enrichment.data.map do |t_data|
         next unless t_data && t_data.id
+
         to_update =
           transactions.select { |trans| trans.id.to_i == t_data.id.to_i }.first
         next unless to_update
@@ -209,12 +212,12 @@ module Transactions
 
         processed_name =
           t_data.vendor_name ||
-            t_data.clean_name.split(' ').map(&:capitalize).join(' ')
+          t_data.clean_name.split(' ').map(&:capitalize).join(' ')
 
         to_update.update(
           name:
             to_update.name_editor_id.present? ? to_update.name : processed_name,
-          processed_name: processed_name,
+          processed_name:,
           category: new_category,
           original_category: new_category&.name,
           vendor_matcher_id: t_data.vendor_matcher_id,
@@ -226,7 +229,8 @@ module Transactions
     def assign_card_events
       transactions.map do |tx|
         next if tx.external_trace_id.blank?
-        CardEvents::AssignToTransaction.new(tx: tx).process
+
+        CardEvents::AssignToTransaction.new(tx:).process
       end
     end
   end
