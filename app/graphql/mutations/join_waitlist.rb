@@ -50,8 +50,8 @@ module Mutations
 
       signup =
         waitlist.waitlist_signups.create(
-          member: member,
-          metadata: metadata,
+          member:,
+          metadata:,
           creator: current_user
         )
       unless signup.persisted?
@@ -72,7 +72,7 @@ module Mutations
 
         # immediately enable features for eligible CAB & VIP members
         if has_suggestions &&
-             (current_user.is_cab? || member.accounts.any?(&:is_vip?))
+           (current_user.is_cab? || member.accounts.any?(&:is_vip?))
           plan =
             if signup.metadata.has_key?('plan')
               SubscriptionPlan.find_by(
@@ -83,6 +83,7 @@ module Mutations
             end
 
           Subscriptions::Creator.new(
+            creator: current_user,
             household: member.household,
             subscription_plan: plan,
             billing_account: member.accounts.open.first
@@ -90,8 +91,9 @@ module Mutations
         else
           member.members.map do |user|
             next if user.id == current_user.id
+
             ActivityEvent.create(
-              user: user,
+              user:,
               event: Activity::Waitlists::Enrolled::EVENT,
               meta: {
                 waitlist_signup_id: signup.id,

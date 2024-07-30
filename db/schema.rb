@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_07_10_135745) do
+ActiveRecord::Schema[7.0].define(version: 2024_07_30_182100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -2880,6 +2880,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_07_10_135745) do
     t.date "original_free_trial_ends_on"
     t.datetime "force_billed_at"
     t.integer "force_billed_by_user_id"
+    t.integer "creator_id"
     t.index ["billing_account_id"], name: "index_subscriptions_on_billing_account_id"
     t.index ["status"], name: "index_subscriptions_on_status"
     t.index ["subscriber_type", "subscriber_id"], name: "index_subscriptions_on_subscriber_type_and_subscriber_id"

@@ -2,7 +2,7 @@ module Subscriptions
   class Creator
     attr_reader :household,
                 :subscription_plan,
-                :subscription,
+                :creator,
                 :errors,
                 :charger,
                 :first_invoice,
@@ -11,12 +11,14 @@ module Subscriptions
     def initialize(
       household:,
       subscription_plan:,
+      creator: nil,
       billing_account: nil,
       first_billing_date: nil,
       no_notify: false
     )
       @household = household
       @subscription_plan = subscription_plan
+      @creator = creator
       @billing_account = billing_account
       @first_billing_date = first_billing_date
       @no_notify = no_notify
@@ -70,7 +72,7 @@ module Subscriptions
         unless no_notify
           household.members.map do |user|
             ActivityEvent.create(
-              user: user,
+              user:,
               event: Activity::ZetaPlus::Enabled::EVENT,
               meta: {
                 async: true,
@@ -82,18 +84,19 @@ module Subscriptions
         end
       end
 
-      Subscriptions::ZetaPlusFeatureManager.new(subscription: subscription)
-        .enable
+      Subscriptions::ZetaPlusFeatureManager.new(subscription:)
+                                           .enable
     end
 
     def subscription
       @subscription ||=
         Subscription.new(
-          billing_account: billing_account,
-          subscription_plan: subscription_plan,
+          creator:,
+          billing_account:,
+          subscription_plan:,
           amount_in_cents: subscription_plan.amount_in_cents,
           free_trial_ends_on: first_billing_date,
-          first_billing_date: first_billing_date,
+          first_billing_date:,
           status: 'active',
           subscriber: household
         )
