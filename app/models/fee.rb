@@ -49,5 +49,5 @@ class Fee
 
   CREDIT_CODES = {
     atm_fee_credit: ATM_FEE_CREDIT_KEY
-  }
+  }.with_indifferent_access
 end
