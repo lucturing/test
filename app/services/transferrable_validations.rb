@@ -259,7 +259,9 @@ module TransferrableValidations
         }
       end
     end
-    if try(:fee_eligible?)
+    if try(:fee_eligible?) &&
+       # Bill payments are not checked for NSF - happens at processing
+       !@obj.try(:from_bill_payment?)
       fee_amount =
         InternalAdjustments::ChargeCreator.new(source: @obj).chargable_amount
       if amount_in_cents + fee_amount > from_balance_in_cents
@@ -273,9 +275,7 @@ module TransferrableValidations
       end
     elsif try(:process_now) &&
           # No balance check for astra deposits. Counterparty is a debit card
-          !@obj.from.try(:astra?) &&
-          # Bill payments are not checked for NSF - happens at processing
-          !@obj.try(:from_bill_payment?)
+          !@obj.from.try(:astra?)
       if amount_in_cents > from_balance_in_cents
         @errors << {
           field: 'amount_in_cents',
