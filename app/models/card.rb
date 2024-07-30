@@ -137,7 +137,7 @@ class Card < ApplicationRecord
   scope :issued_in_last_week, -> { where(created_at: 1.week.ago..Time.current) }
 
   scope :with_astra_counterparty,
-        -> {
+        lambda {
           joins(:internal_counterparty).where(
             counterparties: {
               astra_status: Astra::Utils::ACTIVE_CARD_STATUS
@@ -166,8 +166,9 @@ class Card < ApplicationRecord
   def activate
     return unless tp_id.present?
     return if skip_auto_activate
+
     Cards::Updater
-      .new(card: self, user: user)
+      .new(card: self, user:)
       .update_status(new_status: 'active', skip_notification: true)
     reload
     instrument_update
@@ -195,6 +196,7 @@ class Card < ApplicationRecord
 
   def raw_card_data
     return @raw_card_data if @raw_card_data
+
     @raw_card_data =
       if demo || Rails.env.test?
         { pan: '4111111111111111', cvv: '123', expiration: '0529' }
@@ -210,11 +212,9 @@ class Card < ApplicationRecord
 
   def get_raw_card_data
     r = vault_client.card_api.get(id: tp_id, include_card_data: true)
-    if r.data.try(:id)
-      { pan: r.data.pan, cvv: r.data.cvv, expiration: r.data.expiration }
-    else
-      nil
-    end
+    return unless r.data.try(:id)
+
+    { pan: r.data.pan, cvv: r.data.cvv, expiration: r.data.expiration }
   end
 
   def virtual?
@@ -234,7 +234,7 @@ class Card < ApplicationRecord
   end
 
   def activated?
-    return false if terminated? || unactivated?
+    !terminated? && !unactivated?
   end
 
   def unactivated?
@@ -249,8 +249,13 @@ class Card < ApplicationRecord
     status.in?(DEACTIVATED_STATUS_CODES)
   end
 
+  def suspended?
+    status == SUSPENDED
+  end
+
   def generate_limit_restriction
     return false unless bank_client == Vault::Client::TP_FBO_KEY
+
     Limits::Upserter.new(limited_object: self).process
   end
 
@@ -262,7 +267,8 @@ class Card < ApplicationRecord
     return DELIVERED if activated_at?
     return SHIPPED if estimated_shipped_range.include?(Date.current)
     return ORDERED if Date.current < estimated_arrival_range.first
-    return DELIVERED
+
+    DELIVERED
   end
 
   def estimated_shipped_range
@@ -312,7 +318,7 @@ class Card < ApplicationRecord
   def max_limit_in_cents
     Limits::BankLimitFinder.amount_for(
       obj: self,
-      limit_type: limit_type,
+      limit_type:,
       period: LimitRestriction::PERIOD_DAY
     )
   end
@@ -342,9 +348,9 @@ class Card < ApplicationRecord
       limited_object: self,
       context: LimitRestriction::RISK_UPDATED_CONTEXT
     ).process
-    unless updated_initial_limit_at
-      update(updated_initial_limit_at: Time.current)
-    end
+    return if updated_initial_limit_at
+
+    update(updated_initial_limit_at: Time.current)
   end
 
   def update_name_on_rules

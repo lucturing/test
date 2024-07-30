@@ -21,8 +21,11 @@ def create_dwt(card_id)
   card.reload.digital_wallet_tokens.reload.where(
     status: DigitalWalletToken::REQUESTED
   ).map do |dwt|
+    DigitalWallet::StatusUpdater.new(
+      digital_wallet_token: dwt,
+      new_status: DigitalWalletToken::ACTIVE
+    ).process
     dwt.update(
-      status: DigitalWalletToken::ACTIVE,
       device_name: dwt.device_name || "#{Faker::Device.model_name} (#{Faker::Artist.name})"
     )
   end
