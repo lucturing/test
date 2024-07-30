@@ -244,7 +244,7 @@ module TransferrableValidations
       @errors << { field: 'amount_in_cents', error: "can't be nil" }
     elsif amount_in_cents.zero?
       @errors << { field: 'amount_in_cents', error: "can't be zero" }
-    elsif amount_in_cents < 0
+    elsif amount_in_cents.negative?
       @errors << {
         field: 'amount_in_cents',
         error: 'must be a positive integer'
@@ -271,8 +271,11 @@ module TransferrableValidations
             }, and not enough for this transfer and its fee."
         }
       end
-      # Do not balance check for astra deposits. The counterparty is a debit card
-    elsif try(:process_now) && !@obj.from.try(:astra?)
+    elsif try(:process_now) &&
+          # No balance check for astra deposits. Counterparty is a debit card
+          !@obj.from.try(:astra?) &&
+          # Bill payments are not checked for NSF - happens at processing
+          !@obj.try(:from_bill_payment?)
       if amount_in_cents > from_balance_in_cents
         @errors << {
           field: 'amount_in_cents',
