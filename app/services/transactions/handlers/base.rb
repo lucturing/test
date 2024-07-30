@@ -28,22 +28,22 @@ module Transactions
             Transfer.find_by(tp_id: data.issued_check_id)
           elsif Transactions::Matchers::AstraTransfer.match?(data)
             Transactions::Matchers::AstraTransfer.new(
-              data: data,
-              account: account
+              data:,
+              account:
             ).transfer
-          else
-            nil
           end
       end
 
       def matched_check
         return nil unless data.check_id
+
         @matched_check ||=
           data.check_id ? CheckDeposit.find_by(tp_id: data.check_id) : nil
       end
 
       def matched_card
         return nil unless data.card_id
+
         @matched_card ||= Card.find_by(tp_id: data.card_id)
       end
 
@@ -73,16 +73,14 @@ module Transactions
       # don't match Transfers. They all get run through the Disburser, both
       # direct and multi-disbursement which always spawns a child transaction
       def goal
-        if matched_check && matched_check.to.is_a?(Subaccount)
-          matched_check.to
-        else
-          nil
-        end
+        return unless matched_check && matched_check.to.is_a?(Subaccount)
+
+        matched_check.to
       end
 
       def matched_incoming_ach_datum
         @matched_incoming_ach_datum ||=
-          IncomingAchDatum.find_by(original_transaction_id: data.id)
+          data.id ? IncomingAchDatum.find_by(original_transaction_id: data.id) : nil
       end
     end
   end

@@ -56,7 +56,9 @@ module IncomingAches
     end
 
     def matching_tran
-      @matching_tran ||= Tran.find_by(tp_id: record.original_transaction_id)
+      @matching_tran ||= if record.original_transaction_id
+                           Tran.find_by(tp_id: record.original_transaction_id)
+                         end
     end
   end
 end
