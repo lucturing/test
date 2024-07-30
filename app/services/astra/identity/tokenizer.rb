@@ -59,7 +59,7 @@ module Astra
             message: 'Failed authorize Astra token for user',
             source: user,
             location: "#{self.class}#process",
-            escalation: suspended ? ErrorLog::CX_ESCALATION : nil,
+            escalation: suspended ? ErrorLog::CX_ESCALATION : 'none',
             data: {
               response: user_authorization_response.data,
               params: token_params
