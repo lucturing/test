@@ -27,11 +27,11 @@ describe Mutations::CreateSubscription do
 
       it 'returns an empty response' do
         expect(subject.resolve(**args)).to eq OpenStruct.new(
-             subscription: nil,
-             errors: [
-               { path: %w[attributes user], message: 'must be signed in' }
-             ]
-           )
+          subscription: nil,
+          errors: [
+            { path: %w[attributes user], message: 'must be signed in' }
+          ]
+        )
       end
     end
 
@@ -42,9 +42,13 @@ describe Mutations::CreateSubscription do
           1
         )
         expect(household.reload.subscriptions).to_not be_empty
-        expect(household.subscriptions.last.subscription_plan).to eq plan
-        expect(household.subscriptions.last.subscriber).to eq household
-        expect(household.subscriptions.last.billing_account).to eq account
+        subscription = household.subscriptions.last
+        expect(subscription).to have_attributes(
+          creator: user,
+          subscription_plan: plan,
+          subscriber: household,
+          billing_account: account
+        )
       end
 
       it 'wont double subscribe' do
@@ -74,63 +78,51 @@ describe Mutations::CreateSubscription do
             expect { subject.resolve(**args) }.to change { Subscription.count }
               .by(1)
             expect(household.reload.subscriptions).to_not be_empty
-            expect(household.subscriptions.last.subscription_plan).to eq plan
-            expect(household.subscriptions.last.subscriber).to eq household
-            expect(household.subscriptions.last.billing_account).to eq account
-            expect(
-              household.subscriptions.last.subscription_invoices.first.status
-            ).to eq 'completed'
-            expect(
-              household
-                .subscriptions
-                .last
-                .subscription_invoices
-                .first
-                .billing_completed_at
-            ).to_not eq nil
-            expect(
-              household.subscriptions.last.subscription_invoices.last.status
-            ).to eq 'pending'
-            expect(
-              household
-                .subscriptions
-                .last
-                .subscription_invoices
-                .last
-                .date_of_billing
-            ).to eq 1.month.from_now.to_date
+            subscription = household.subscriptions.last
+            expect(subscription).to have_attributes(
+              creator: user,
+              subscription_plan: plan,
+              subscriber: household,
+              billing_account: account
+            )
+            first_invoice = subscription.subscription_invoices.first
+            last_invoice = subscription.subscription_invoices.last
+            expect(first_invoice).to have_attributes(
+              status: 'completed',
+              billing_completed_at: a_value,
+              date_of_billing: Date.today
+            )
+            expect(last_invoice).to have_attributes(
+              status: 'pending',
+              billing_completed_at: nil,
+              date_of_billing: 1.month.from_now.to_date
+            )
           end
         end
-        context 'and the billing account does not have enough funds' do
+        context 'and the billing account does not have enough funds',
+                :aggregate_failures do
           it 'attempts to subscribe the household and bill the first payment' do
             account.update(last_available_balance: 0)
             expect_any_instance_of(InternalAdjustment).to_not receive(:process)
+
             expect { subject.resolve(**args) }.to change { Subscription.count }
               .by(1)
             expect(household.reload.subscriptions).to_not be_empty
-            expect(household.subscriptions.last.subscription_plan).to eq plan
-            expect(household.subscriptions.last.subscriber).to eq household
-            expect(household.subscriptions.last.billing_account).to eq account
-            expect(
-              household
-                .subscriptions
-                .last
-                .subscription_invoices
-                .first
-                .date_of_billing
-            ).to eq Date.today
-            expect(
-              household.subscriptions.last.subscription_invoices.first.status
-            ).to eq 'billing_error'
+            subscription = household.subscriptions.order(:created_at).last
 
-            expect(
-              household
-                .subscriptions
-                .last
-                .subscription_invoices
-                .first
-                .billing_completed_at
-            ).to eq nil
+            expect(subscription).to have_attributes(
+              creator: user,
+              subscription_plan: plan,
+              subscriber: household,
+              billing_account: account
+            )
+            expect(subscription.subscription_invoices.count).to eq 1
+            first_invoice = subscription.subscription_invoices.first
+            expect(first_invoice).to have_attributes(
+              status: 'dead',
+              billing_completed_at: nil,
+              date_of_billing: Date.today
+            )
           end
         end
       end
@@ -150,7 +142,7 @@ describe Mutations::CreateSubscription do
           }
         }
       }
-      GRAPHQL
+    GRAPHQL
 
     let(:response) do
       mutation(mutation_string, variables: { input: args }, context: ctx)

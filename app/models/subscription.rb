@@ -20,6 +20,7 @@
 #  updated_at                  :datetime         not null
 #  billing_account_id          :integer
 #  canceler_id                 :integer
+#  creator_id                  :integer
 #  force_billed_by_user_id     :integer
 #  subscriber_id               :integer
 #  subscription_plan_id        :integer          not null
@@ -45,6 +46,7 @@ class Subscription < ApplicationRecord
   belongs_to :billing_account, class_name: Account.name
   belongs_to :subscription_plan
   belongs_to :subscriber, polymorphic: true
+  belongs_to :creator, class_name: User.name, optional: true
 
   has_many :subscription_teams
   has_many :teams, through: :subscription_teams
@@ -87,8 +89,6 @@ class Subscription < ApplicationRecord
     @refunder ||=
       if subscription_plan.refund_proration_on_cancelation
         InternalAdjustments::SubscriptionRefunder.new(subscription: self)
-      else
-        nil
       end
   end
 
@@ -124,15 +124,15 @@ class Subscription < ApplicationRecord
   end
 
   def notify_subscribers
-    if cancelation_code == DUNNING_CANCEL_CODE
-      subscriber.members.map do |user|
-        SubscriptionMailer.nsf_canceled(user: user, subscription: self).deliver
-      end
+    return unless cancelation_code == DUNNING_CANCEL_CODE
+
+    subscriber.members.map do |user|
+      SubscriptionMailer.nsf_canceled(user:, subscription: self).deliver
     end
   end
 
   def has_paid?
     subscription_invoices.where(status: SubscriptionInvoice::COMPLETED_KEY)
-      .present?
+                         .present?
   end
 end

@@ -20,6 +20,7 @@
 #  updated_at                  :datetime         not null
 #  billing_account_id          :integer
 #  canceler_id                 :integer
+#  creator_id                  :integer
 #  force_billed_by_user_id     :integer
 #  subscriber_id               :integer
 #  subscription_plan_id        :integer          not null
