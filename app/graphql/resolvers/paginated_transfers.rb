@@ -24,51 +24,51 @@ module Resolvers
 
       base =
         ::Transfers::Filtered
-          .new(user: current_user, account: account, filter: mapped_filter)
-          .transfers
-          .where(context: 'transfer')
-          .order(process_on: :desc)
-          .paginate(page: page, per_page: per_page)
+        .new(user: current_user, account:, filter: mapped_filter)
+        .transfers
+        .where(context: 'transfer')
+        .order([{ processed_at: :desc }, { process_on: :desc }])
+        .paginate(page:, per_page:)
 
       # Substitute transfers that have a AutomationInstance as a source with a AutomationInstanceTransfer
       xfers =
         base
-          .map do |xfer|
-            if xfer.source_type == 'AutomationInstance' ||
-                 xfer.spawned_automation_instances.present?
-              automation_instance =
-                if xfer.source_type == 'AutomationInstance'
-                  xfer.source
-                else
-                  xfer.spawned_automation_instances.first
-                end
-              presentation = AutomationInstanceTransfer.new(automation_instance)
-
-              # Guards against an edge case where a child transfer is
-              # unprocessed, but the parent AutomationInstance is processed
-              if mapped_filter != 'history' &&
-                   presentation.status.in?(
-                     ::AutomationInstance::PROCESSED_STATUSES
-                   )
-                nil
+        .map do |xfer|
+          if xfer.source_type == 'AutomationInstance' ||
+             xfer.spawned_automation_instances.present?
+            automation_instance =
+              if xfer.source_type == 'AutomationInstance'
+                xfer.source
               else
-                presentation
+                xfer.spawned_automation_instances.first
               end
+            presentation = AutomationInstanceTransfer.new(automation_instance)
+
+            # Guards against an edge case where a child transfer is
+            # unprocessed, but the parent AutomationInstance is processed
+            if mapped_filter != 'history' &&
+               presentation.status.in?(
+                 ::AutomationInstance::PROCESSED_STATUSES
+               )
+              nil
             else
-              xfer
+              presentation
             end
+          else
+            xfer
           end
+        end
           .compact
           .uniq { |xfer| xfer.id }
 
       automations =
         ::AutomationInstance
-          .pending
-          .where('process_on >= ?', Date.current)
-          .joins(:automation)
-          .where(automations: { account_id: account.id })
-          .merge(::Automation.active.not_deleted)
-          .distinct || []
+        .pending
+        .where('process_on >= ?', Date.current)
+        .joins(:automation)
+        .where(automations: { account_id: account.id })
+        .merge(::Automation.active.not_deleted)
+        .distinct || []
 
       unprocessed_automations =
         if filter == 'scheduled'
