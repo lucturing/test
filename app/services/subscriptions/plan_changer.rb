@@ -24,10 +24,11 @@ module Subscriptions
       # Create new subscription
       creator =
         Subscriptions::Creator.new(
+          creator: original_sub.creator,
           household: original_sub.subscriber,
           subscription_plan: new_plan,
           billing_account: original_sub.billing_account,
-          first_billing_date: first_billing_date
+          first_billing_date:
         )
 
       creator.process

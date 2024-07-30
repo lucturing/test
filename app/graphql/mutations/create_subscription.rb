@@ -102,9 +102,10 @@ module Mutations
 
       creator =
         Subscriptions::Creator.new(
-          household: household,
-          subscription_plan: subscription_plan,
-          billing_account: billing_account
+          creator: current_user,
+          household:,
+          subscription_plan:,
+          billing_account:
         )
       creator.process
 
