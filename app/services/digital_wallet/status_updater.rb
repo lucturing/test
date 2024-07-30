@@ -28,7 +28,7 @@ module DigitalWallet
           location: "#{self.class.name}#process",
           data: {
             digital_wallet_token_id: dwt.id,
-            response: response.error
+            response: response.data
           },
           message: 'Error updating digital wallet token status'
         )
