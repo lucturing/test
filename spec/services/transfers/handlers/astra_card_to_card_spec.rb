@@ -34,7 +34,7 @@ RSpec.describe Transfers::Handlers::AstraCardToCard,
       :counterparty,
       :astra,
       creator: user,
-      account: account,
+      account:,
       name: 'My Counterparty'
     )
   end
@@ -49,7 +49,7 @@ RSpec.describe Transfers::Handlers::AstraCardToCard,
       process_now: true,
       creator: user,
       idempotency_key: '123',
-      account: account
+      account:
     )
   end
 
@@ -70,8 +70,8 @@ RSpec.describe Transfers::Handlers::AstraCardToCard,
                :virtual,
                :activated,
                :with_astra_counterparty,
-               user: user,
-               account: account
+               user:,
+               account:
       end
 
       before do
@@ -82,7 +82,7 @@ RSpec.describe Transfers::Handlers::AstraCardToCard,
         )
         account
           .account_ownerships
-          .find_by(user: user)
+          .find_by(user:)
           .update(astra_id: 'an_astra_account_id')
       end
 
@@ -99,26 +99,16 @@ RSpec.describe Transfers::Handlers::AstraCardToCard,
       it 'sends the correct information to Astra' do
         expect(vault_client.astra_routines_api).to receive(:create_card_to_card)
           .with(
-          name: "Transfer ##{xfer.id}",
-          amount: '100.00',
-          source_id: cp.astra_id,
-          destination_id: account.astra_debit_card_id_for(user: user), # virtual debt card internal cp id
-          destination_user_id: user.astra_id,
-          start_date: xfer.process_on,
-          idempotency_key: xfer.idempotency_key,
-          access_token: user.astra_access_token
-        )
+            name: "Transfer ##{xfer.id}",
+            amount: '100.00',
+            source_id: cp.astra_id,
+            destination_id: account.astra_debit_card_id_for(user:), # virtual debt card internal cp id
+            destination_user_id: user.astra_id,
+            start_date: xfer.process_on,
+            idempotency_key: xfer.idempotency_key,
+            access_token: user.astra_access_token
+          )
         subject.process
-      end
-
-      it 'makes a call to Hidden Temple to register the transfer if HT is online' do
-        # ht = HiddenTemple::Ach.new(transfer: xfer)
-        # expect(ht).to receive(:online?).and_return true
-        # expect(ht).to receive(:create)
-        # expect(HiddenTemple::Ach).to receive(:new).with(
-        #   transfer: xfer
-        # ).and_return ht
-        # subject.process
       end
     end
 
@@ -131,7 +121,7 @@ RSpec.describe Transfers::Handlers::AstraCardToCard,
         )
         account
           .account_ownerships
-          .find_by(user: user)
+          .find_by(user:)
           .update(astra_id: 'an_astra_account_id')
       end
 
@@ -151,7 +141,7 @@ RSpec.describe Transfers::Handlers::AstraCardToCard,
     context 'when the user cannot be authorized with Astra' do
       let!(:card) do
         # TODO: ENG-6898 Needs an astra counterparty
-        create :card, :virtual, :activated, user: user, account: account
+        create :card, :virtual, :activated, user:, account:
       end
       before do
         user.update(
@@ -161,17 +151,17 @@ RSpec.describe Transfers::Handlers::AstraCardToCard,
         )
         account
           .account_ownerships
-          .find_by(user: user)
+          .find_by(user:)
           .update(astra_id: 'an_astra_account_id')
 
         allow(vault_client.astra_identity_api).to receive(:authorize)
           .and_return(
-          build :api_response,
-                status: 500,
-                body: {
-                  error: 'Internal Server Error'
-                }
-        )
+            build(:api_response,
+                  status: 500,
+                  body: {
+                    error: 'Internal Server Error'
+                  })
+          )
       end
 
       it 'cancels the transfer and raises an error' do
@@ -189,18 +179,18 @@ RSpec.describe Transfers::Handlers::AstraCardToCard,
 
     context 'when the user is not enrolled in Astra and cant be currently' do
       let!(:card) do
-        create :card, :virtual, :activated, user: user, account: account
+        create :card, :virtual, :activated, user:, account:
       end
 
       before do
         allow(vault_client.astra_user_intent_api).to receive(:create)
           .and_return(
-          build :api_response,
-                status: 500,
-                body: {
-                  error: 'Internal Server Error'
-                }
-        )
+            build(:api_response,
+                  status: 500,
+                  body: {
+                    error: 'Internal Server Error'
+                  })
+          )
       end
 
       it 'cancels the transfer and populates errors', :aggregate_failures do
