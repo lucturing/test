@@ -19,8 +19,9 @@
 #  index_error_logs_on_source_id_and_source_type  (source_id,source_type)
 #
 class ErrorLog < ApplicationRecord
-  SRE_ESCALATION = 'sre'
-  CX_ESCALATION = 'cx'
+  SRE_ESCALATION = 'sre'.freeze
+  CX_ESCALATION = 'cx'.freeze
+  DEFAULT_ESCALATION = 'none'.freeze
 
   belongs_to :source, polymorphic: true, optional: true
 
@@ -28,10 +29,11 @@ class ErrorLog < ApplicationRecord
 
   def notify_admin
     return if no_notify
+
     if escalation == SRE_ESCALATION
       Canary::Escalations::Sre.notify(message, data)
     elsif escalation == CX_ESCALATION
-      Canary::Escalations::Cx.notify(summary: message, data: data)
+      Canary::Escalations::Cx.notify(summary: message, data:)
     else
       Canary::Escalations::Slack.notify(
         "#{message} : Log ##{id}",
