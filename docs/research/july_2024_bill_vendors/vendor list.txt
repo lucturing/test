@@ -1,0 +1,7301 @@
+Chase - 445
+Debit Capital One - 429
+Verizon - 368
+Hulu - 366
+Venmo - 267
+American Express - 252
+Discover - 183
+State Farm - 175
+Apple - 158
+Synchrony Bank Web - 149
+Tmobile Web - 148
+Affirm Inc Web - 129
+Geico - 125
+Paypal - 119
+Comcast - 116
+Citi Autopay - 116
+Dominion Power - 100
+U.S. Bank Mortgage - 100
+Spectrum Ppd - 95
+Prog Direct Ins Web - 92
+Rocket Mortgage Web - 89
+Jpmorgan Chase Web - 88
+Vanguard - 86
+Ach In Web - 83
+Target - 80
+Dovenmuehle Mtg Web - 80
+Toyota Financial - 79
+Upstart  - 77
+Xcel Energy - 77
+Citi Online Web - 77
+Google - 75
+Jpmorgan Chase Ppd - 75
+Ngrid Web - 68
+Freedom Web - 67
+Instacart - 66
+Dukeenergy Web - 64
+Ch Jesuschrist Web - 63
+Centurylink - 62
+Earnest Web - 62
+Allstate - 61
+Unitedwholesale Web - 61
+Pwp Wwwdinnerl Web - 60
+Flagstar Web - 60
+Primrose School Ppd - 60
+Nissan Web - 57
+Best Buy Web - 57
+Netflix - 56
+Mr. Cooper / Nationstar - 55
+Discover Web - 55
+Wf Home Mtg Tel - 55
+Debit Cardmember Serv - 54
+Wf Home Mtg Ppd - 54
+Northwest Natura Ppd - 54
+Cox Communications - 53
+Walmart - 52
+Mass Mutual Ins Web - 52
+Trupanion Web - 52
+Mosaic Boston Web - 51
+Lightstream Web - 51
+Check Number - 50
+Home Depot - 50
+HelloFresh - 50
+Nationwide - 50
+SoCalGas - 48
+Rockymtnpacific Web - 48
+Mohela Ppd - 48
+Con Edison - 46
+Lendingclub Ppd - 46
+Wf Home Mtg Web - 45
+Nsm Dbamrcooper Web - 45
+Eversource Ppd - 44
+Sofi Bank Pl Web - 44
+Northwestern Mu Web - 43
+Truist Ln Web - 43
+Credit One Bank Web - 42
+Pennymac - 41
+Ally Web - 41
+Pacific Gas and Electric - 40
+Arcadia Ccd - 40
+Barclaycard Us Web - 40
+Pwp Ic Instaca Web - 40
+Amazon - 38
+Lowe's - 38
+AT&T - 38
+Lakeview Ln Srv Web - 38
+Greenvillewater Ppd - 38
+Educational Comp Web - 38
+Atgpay Online Pa Web - 38
+Usaa Pc Web - 38
+Piedmont N G Ppd - 38
+Southwest Gas - 37
+Ach In Ppd - 37
+Patreon - 36
+Midtown Baptist Web - 36
+Travelers Ppd - 36
+Citizens Energy - 36
+Wells Fargo Web - 36
+Progressive - 35
+San Diego Gas & Electric - 35
+Kmf Ppd - 35
+Electronic Payme Web - 35
+Newrezshellpoin Ppd - 35
+AES - 35
+D Vectrenenergy Ppd - 35
+Honda Payment - 35
+Pwp Spectrum Web - 34
+Irs Ppd - 34
+Usbank Loan Ppd - 34
+Mspbna Ppd - 34
+Bridgecrest Ppd - 34
+Acima Web - 34
+Citizens Pay Web - 34
+Lincoln Natlife Ppd - 33
+Intermountain Ga Ppd - 33
+M T Mortgage Web - 33
+Prog County Mut Web - 33
+Esl Federal Cred Web - 33
+Cash App - 32
+Sunpassacc - 32
+Amer Elect Pwr Web - 32
+Firstenergy Opco Ppd - 32
+Specialized Loan Ppd - 32
+sent ACH to Sofi savings - 32
+Aflac Ppd - 31
+Tender Hearts Ch Ppd - 31
+Aes Web - 30
+Paypal Web - 30
+Firstmark Ppd - 30
+Td Bank Na Web - 30
+Chewy.com - 29
+Cpenergy Mngco Ppd - 29
+Amerihome Mtg Web - 29
+Google Store Web - 29
+Ladder Life Ccd - 28
+Genesisfs Web - 28
+Cenlar - 27
+Portland General Ppd - 27
+Dell Preferred Ppd - 27
+Great Lakes Ppd - 27
+Erie Insurance Group - 26
+Atmos Energy - 26
+For Amz Web - 26
+Safeco Insurance Ppd - 26
+Earnest Ppd - 26
+Spotify - 25
+Reliant Energy - 25
+Dropbox - 25
+Kidz Korner Ppd - 25
+Trader Joe's - 24
+Amerenmo Web - 24
+Hmf Ppd - 24
+Idaho Central Cr Ppd - 24
+Hud Vly Online Web - 24
+Banner Life Ppd - 24
+Bank Of America Web - 24
+Zeta+ - 24
+Betterment - 23
+Caliber Home Loa Web - 23
+Trashbillingcom Ppd - 23
+National Grid Ny Ppd - 23
+Eversource Web - 23
+Best Egg Web - 23
+Microsoft - 22
+Liberty Mutual - 22
+Vw Credit Inc Web - 22
+Self Lender Inc Ppd - 22
+Ok Natural Gas Ppd - 21
+Cityofphila Web - 21
+Marcus By Gs Ppd - 21
+Plpaylease Web - 21
+sent ACH to Jared Sealy - 21
+SF Public Utilities - 20
+United Fin Cas Web - 20
+Principalccapnl Web - 20
+Poppins Payroll Ccd - 20
+Bk Of Amer Visa Web - 20
+Audible - 19
+Ascentiumcapital Ccd - 19
+Prog Northern Web - 19
+Firroadccorg Ccd - 19
+City Of Tulsa Ppd - 19
+Pwp Ifttt Pro Web - 19
+Farmers Ins Ppd - 19
+Atlantic Bay Mtg Web - 19
+One Finance Inc Web - 19
+Pwp Visible Web - 19
+Tally Tech Web - 19
+Brightwheel Ccd - 19
+Spectrum - 18
+Chevron - 18
+Dvcmc Assoc Mgr Ppd - 18
+Craw Kan Telepho Ppd - 18
+Consolidated Com Ppd - 18
+Midamerican Web - 18
+Dvd Inc Ppd - 18
+Eagle Sewer Dist Ppd - 18
+Prog Advanced Web - 18
+American Water E Web - 18
+Bennett Compost Ccd - 18
+Citynet Ppd - 18
+Petal Inc Ccd - 18
+Sunpower Capital Web - 18
+Building Blocks Ppd - 18
+Fidelity Ppd - 18
+Standard Mortgag Web - 18
+Market South Man Web - 18
+Farmington City Web - 18
+St Ppd - 18
+Fid Bkg Svc Llc Ppd - 18
+Waste Connection Web - 18
+Suwerte Alay A Web - 18
+Grange Ins Ppd - 18
+Nv Energy South Web - 18
+Chrysler Capital - 18
+Connectbyamfam Ppd - 18
+Alabama Power - 18
+Sallie Mae Bank Web - 18
+Payoff Inc Ppd - 18
+eRenterPlan - 17
+Coinbase - 17
+Sav Ppd - 17
+Spectrum Web - 17
+Waste Management Ppd - 17
+Freedomfncld Ppd - 17
+First Congregati Ppd - 17
+Lvvwd Ppd - 17
+Invitationhomes Ppd - 17
+Pwp Intl Justic Web - 17
+Elements Financi Ppd - 17
+Chm Web - 17
+Us Bank Na Ppd - 17
+Primeway Fcu Ppd - 17
+Bmwfinancial Svs Ppd - 17
+Roundpoint Mtg Ppd - 17
+Oscar Insurance Web - 17
+Baltimore Gas An Ppd - 17
+Bcbs Premium Ppd - 17
+Metro Water Ppd - 17
+Usaa Pc Ppd - 17
+Ally Lending Web - 17
+Merrick Bank Cor Web - 17
+Cpenergy Entex Ppd - 17
+Cigna - 16
+Navient - 16
+Service Finance Ppd - 16
+Fb Pc Ins Ppd - 16
+Pwp Hetznercom Web - 16
+Cascadenaturalga Ccd - 16
+City Dell Rapids Ppd - 16
+Bowker Roth Pr Web - 16
+Amerinat Web - 16
+Rockland Fcu Pay Web - 16
+Mrr Management Web - 16
+National Grid Ne Ppd - 16
+Ent Cu Web - 16
+St Security Ban Web - 16
+Apts Reynolds Yo Ccd - 16
+Frontier Communi Web - 16
+American Gen Lif Web - 16
+Desoto Christian Web - 16
+Usaacom Web - 16
+Citizens One - iPhone - 15
+Washington Gas - 15
+APS Electric - 15
+Google Fi - 15
+Self Lender (Leadbankselflend) - 15
+Kohls - 15
+Great Lakes Web - 15
+Franklin Mutual Ppd - 15
+Pgw Webpay Web - 15
+Dept Education Web - 15
+Consumers Coop Web - 15
+Golden West Tele Ppd - 15
+Travelers - 15
+Cb St Louis Ppd - 15
+Bokf Na Web - 15
+Greensky Web - 15
+Google Apps for Work - 14
+Town Of Apex Ppd - 14
+Nelnet Loan Serv Ppd - 14
+Florida Savings Ppd - 14
+Nyseg Web - 14
+Dte Energy Ppd - 14
+Plains Commerce Web - 14
+Sofi Bank Web - 14
+Family Security Web - 14
+Kmf Web - 14
+Prog Paloverde Web - 14
+Dnvrwtr Sdpy Ppd - 14
+Goodleap Web - 14
+Citizens Web - 14
+Nefurnmart Web - 14
+Adventistgiving Web - 14
+Shell - 13
+Adobe - 13
+Primrose School - 13
+Toyota Ach Rtl - 13
+Daniel Headrick Web - 13
+Ezpass Rebill Web - 13
+Tesla Motors Ppd - 13
+City Public Srv Web - 13
+Newrezshellpoin Web - 13
+Republicservices Web - 13
+Pwp Googlecbs Web - 13
+Plrisingtideman Web - 13
+Movement Holding Ppd - 13
+Greenwood Credit Ppd - 13
+Orange County Fl Web - 13
+Mirasol Apartmen Web - 13
+Dept Education Ppd - 13
+Mfsusa Lease Pay Web - 13
+Sofi Bank Na Web - 13
+Donatejworg Web - 13
+Pwp Google You Web - 13
+Best Buy - 12
+Purch Evryplt Ny Us - 12
+Carmax - 12
+Opb Membership Web - 12
+Ladwp Web - 12
+Nes Power Web - 12
+Mosaic Ppd - 12
+Plhoapayment Web - 12
+Cefcu Web - 12
+sent check to Sherri Hall - 12
+sent check to Charlie Vernon - 12
+Portland General Web - 12
+Northwest Natura Web - 12
+sent check to Enerbank - 12
+Comn Cap Apy F Web - 12
+Vivint Ppd - 12
+Bgc Web - 12
+Pwp Spire Bill Web - 12
+Rumpke Web - 12
+Toyota Ach Rtl Web - 12
+Columbia Gas - 12
+Prosper Marketpl Ppd - 12
+Sprint - 11
+YouTube TV - 11
+TECO Energy / Peoples Gas - 11
+Safeway - 11
+Navientfdr Ppd - 11
+Midwest Loan Web - 11
+City Of Baltimor Web - 11
+Csu Web - 11
+Prog Select Ins Web - 11
+Cityofralutil Web - 11
+Simpsonville Uni Ppd - 11
+Pwp Googlepeac Web - 11
+Taylorsvilleben Web - 11
+Bloomington Tel - 11
+Metro Fibernet L Web - 11
+Oklahomas Credi Ppd - 11
+So Cal Edison Co Ppd - 11
+Best Egg Ppd - 11
+Amerenil Web - 11
+Fidelis Tax And Ppd - 11
+Roundpoint Mtg Web - 11
+Dpl Web - 11
+Tiaacref Loan Ppd - 11
+Txu Energy Ppd - 11
+Wf Pl Cc Ppd - 11
+Fundrise Real Es Web - 11
+Nes Electric Ppd - 11
+Marcus Invest H Web - 11
+Planet Fitness - 10
+ECSI - 10
+Peloton - 10
+Travelers Web - 10
+Bk Of Amer Mc Web - 10
+Suntrust Ln Web - 10
+Healthnet Web - 10
+Paramount Accept Ppd - 10
+The Ridge Web - 10
+Kroger - 10
+sent ACH to Michael Naughton - 10
+Pentagon Federal Web - 10
+Ppl Eu Web - 10
+Rise Broadband Web - 10
+Natl Fuel Gas Tel - 10
+Mt Bank Loan Web - 10
+Western Virginia Tel - 10
+Raymond James Ppd - 10
+Shenandoah Telec Ppd - 10
+Pwp Iron Tribe Web - 10
+Pwp Discovery Web - 10
+The Learning Exp Web - 10
+Smartpaymentplan Ppd - 10
+National General Ppd - 10
+Woolridge Montes Ppd - 10
+Carrington Mtg Ppd - 10
+Sent check to Cherokee County Rural Water District #1 - 10
+Capital One - 9
+T-Mobile - 9
+Ld Vision - 9
+Ncfarmbureau Ins Ppd - 9
+Prudential Osgli Web - 9
+Honda Pmt Ppd - 9
+Entergy Arkansas Ppd - 9
+Toyota Ach Rtl Ccd - 9
+Navi Ed Serv Pp Ppd - 9
+Pwp Wwptruly N Web - 9
+Denver Ccu Web - 9
+Black Hills Enrg Web - 9
+Simplisafe - 9
+Mainstrenewalsz Ppd - 9
+Wcsmithgarrop Web - 9
+Colonial Savings Web - 9
+Prog Universal Web - 9
+Pmic Web - 9
+AAA - 9
+Focus Ppd - 9
+Entergy Services Web - 9
+Kansas Gas Service - 9
+Am Nat Ins Co Ppd - 9
+Harleydavidson Ppd - 9
+Bluebonnet Elect Ppd - 9
+Water Epays Reoc Web - 9
+Pwp C Spire Rec Web - 9
+Avail Web - 9
+Fairway Mtg Pmt Web - 9
+The Lofts At Wer Web - 9
+Pulse Power Ppd - 9
+Petsbestinsuranc Web - 9
+Sunrun Inc Ppd - 9
+Morgan Stanley Web - 9
+Farmers Gwrp Web - 9
+Costco - 9
+Pwp Truepill Web - 9
+S Savings Bank Ppd - 9
+Stripe Zg Rental Ccd - 9
+Visa Web - 9
+Capital One NA - 9
+Sonic - 9
+sent ACH to Jacob Casper - 9
+sent ACH to Monica Liu - 9
+sent ACH to The Metalhaus Condominium Association - 9
+USAA Credit Card Payment - 9
+Black Hills Enrg Ppd - 9
+Global Ghllccom Ppd - 9
+Vw Credit Tel Ppd - 9
+Comed Ppd - 9
+Pwp Attbill Pa Web - 9
+Usaacom Pay Ext Web - 9
+ADT Security - 8
+Nest Labs - 8
+Citi - 8
+Pwp Roku For Th Web - 8
+Cenarkansaswater Ppd - 8
+Sofi Payments Web - 8
+Alliant Cu Web - 8
+Arrive Universit Web - 8
+Development Serv Web - 8
+City Of Boise Web - 8
+Plseabreezemana Web - 8
+Apa Benefits Ppd - 8
+Pwp Florida Hos Web - 8
+sent check to JRH REALTY SERVICES - 8
+Health Plan Web - 8
+St Bankcard Ctr Web - 8
+City Of Austin T Ppd - 8
+Grange Insurance Ppd - 8
+Centralhudson Web - 8
+Crate & Barrel - 8
+Ting Int Inv Lpblyjlguopgr - 8
+Sls Mortgage Pay Web - 8
+Pwp Sonos Inc Web - 8
+Pwp Onstar Data Web - 8
+Idaho Housing Web - 8
+Sling.com - 8
+Discover Bank Web - 8
+Pwp Ontime Serv Web - 8
+Pwp Zdr Zander Web - 8
+Gm Financial Ppd - 8
+Pwp Shelby Coun Web - 8
+America First Cu Ppd - 8
+Johnson Co Remc Ppd - 8
+Th Street Mana Web - 8
+Pwp Accountable Web - 8
+Primelending Web - 8
+Cca Web - 8
+Harvard Llc Ppd - 8
+Pwp Givbrook H Web - 8
+Bmohb Ck Webxfr Web - 8
+Pwp Ysichelsea Web - 8
+Dsm Preschools L Web - 8
+Autopmt Aspiremc Ppd - 8
+Clearbalance Web - 8
+Pershing Ppd - 8
+Gas South Settle Ppd - 8
+Micds Web - 8
+Goodleap Ppd - 8
+CMU - 8
+Sei Gws Ppd - 8
+Canva I Udgmdcohvukw - 8
+Gfl Env Web - 8
+Srp Web - 8
+Protective Life Ppd - 8
+Entergy Mississi Ppd - 8
+Wells Fargo Auto Web - 8
+Navy Federal - 8
+Venmo - Scott - 8
+Circle K - 7
+Petal Inc Icbc - 7
+Mr. Cooper - 7
+ATM Withdrawal - 7
+Walgreens - 7
+Pnp Billpayment Ek - 7
+Sunoco - 7
+Cpenergy Arkla Ppd - 7
+Pwp Second Natu Web - 7
+Texpo Power Lp Ppd - 7
+Wsecu Web - 7
+Usaa Fsb Ppd - 7
+Nicor Gas - 7
+Noble Street Web - 7
+Lincoln Afs Ppd - 7
+Dukeenergycorpor Web - 7
+Amazon Prime Video - 7
+Home State Bank Web - 7
+Upgrade Inc Ppd - 7
+Trustmrk Natl Bk Web - 7
+One Gas Texas Pr Ppd - 7
+sent ACH to Greg Swartz - 7
+Wf Credit Ppd - 7
+Ford Motor Cr Ppd - 7
+sent ACH to Roxann Galster - 7
+Pwp Swwc Shelby Web - 7
+State Of Ct Drs Ccd - 7
+Pnc Mtg Web - 7
+Springline Web - 7
+Toyota Ach Lease Web - 7
+Freedom Life Ins Ppd - 7
+Green Island Cou Web - 7
+Pwp Ring Monthl Web - 7
+Piedmont Web - 7
+Directcareclinic Ppd - 7
+Semcoenergyinc Tel - 7
+Reliastarlife Ppd - 7
+Alcova Pmt Web - 7
+Embrace Pet Ins Web - 7
+Big Eddy Ppd - 7
+Bmw Bank Ppd - 7
+Pnwfcu Electroni Web - 7
+Northern Electri Web - 7
+Uwcu Visa Pmt Web - 7
+sent ACH to Maria Dos Santosa - 7
+Starlink Service Web - 7
+Msd Web - 7
+The Goddard Scho Ppd - 7
+Bcu Ppd - 7
+Pwp Christian R Web - 7
+Zito - 7
+Plex - 7
+Profed Fed Cu Ppd - 7
+Paulding County Ppd - 7
+Church Comm For Ccd - 7
+Homepoint Pmt Web - 7
+sent check to Allen Coker - 7
+Lmcu Mortgage Web - 7
+Dominium Web - 7
+Premier Property Web - 7
+Contabo - 7
+The Townes At Sh Web - 7
+Creekside Statio Ppd - 7
+Pwp Amazon Web - 7
+Pure Flix - 7
+Comenity Pay Sm Web - 7
+Buckeyeroadach Web - 7
+Unfcu Ppd - 7
+Spire Ppd - 7
+Gerber Life Ins Ppd - 7
+Dukeenergycorpor Ppd - 7
+Discover Bank Ppd - 7
+sent funds to CHASE COLLEGE - 7
+Sent check to Mechanics Bank Auto Finance - 7
+Sent check to Carl's Sanitation Inc. - 7
+Sent check to Allen Coker - 7
+Sent check to Sherri Hall - 7
+Sent check to Charlie Vernon - 7
+Sent check to Turks Group LLC - 7
+Sent check to Indiana American Water - 7
+Sent check to First Service Residential - 7
+Sent check to Enerbank - 7
+Sent check to Morritt Properties Cayman LTD - 7
+Wegmans - 6
+Xfinity Mobile - 6
+Republic Services - 6
+Purch Phonecom - 6
+US Bank - 6
+Nintendo - 6
+7-Eleven - 6
+Google Play - 6
+Mcdonald's - 6
+Pwp Disney Plus Web - 6
+Google Nest - 6
+Apartmentscom Ccd - 6
+Etrade Ppd - 6
+CVS - 6
+Galvanize Inc Ppd - 6
+Tmobile - 6
+Customers Bank Web - 6
+Us Bank Na Web - 6
+Connecticut Wtr Tel - 6
+Banner - 6
+Icglociatse Web - 6
+Harris Na Web - 6
+Central Mortgage Ppd - 6
+Kirby Sanitation Ppd - 6
+Google Disney Mobile - 6
+Veolia Water Ida Ppd - 6
+Paypal Transfer - 6
+Apts Terry Web - 6
+United Concordia Web - 6
+Inona Place Home Web - 6
+Fundriseincomere Web - 6
+Aep Public Servi Web - 6
+Beyondfinanccft Ppd - 6
+City Of Fountain Web - 6
+Nc Farm Bureau Ppd - 6
+Tjx Rewards Cc Web - 6
+DynastyNerds - 6
+Wealthfront - 6
+Jit Energy Servi Web - 6
+Plmillsdevelopm Web - 6
+Guaranteed Rate Web - 6
+Franchise Tax Bo Ppd - 6
+Optimum - 6
+Members St Web - 6
+Medica Health Pl Ppd - 6
+Tautfest Rentals Web - 6
+Adventistschoolp Web - 6
+Consolidated Web - 6
+Servion Inpass Ppd - 6
+Versant Power Wr Web - 6
+AmFam - 6
+Pwp Google Fi Web - 6
+The Front Climbi Ppd - 6
+Midcontinent Web - 6
+Pwp Google Goo Web - 6
+Pwp Vs Wow Web - 6
+sent ACH to Deanne Lawson - 6
+Cinergy Metronet Web - 6
+Cityweatherford Ppd - 6
+Restoration Proj Ppd - 6
+American Family Ppd - 6
+Ngrid Ppd - 6
+Upgrade Inc Web - 6
+Pwp Amazon Prim Web - 6
+Metropolitan Uti Ppd - 6
+Ulster Registere Web - 6
+Change Home Mtg Web - 6
+Oscar Health Ny Web - 6
+Tcu Web - 6
+Select Portfolio Web - 6
+Ssfcu Web - 6
+Dobbins Creek Web - 6
+Hartville Pet In Web - 6
+Connexus Web - 6
+sent ACH to PARMINDER DHILLON - 6
+sent check to Lower Ten Mile Joint Sewer Authority - 6
+sent check to Indiana American Water - 6
+Edward Jones Ppd - 6
+sent ACH to Daniel Bell - 6
+Cont Finance Tel - 6
+Kentucky Utiliti Ppd - 6
+sent check to Morritt Properties Cayman LTD - 6
+Navy Federal  - 6
+sent ACH to Bridget Perez - 6
+First Financial Ppd - 6
+Pwp Crossfit Ch Web - 6
+sent ACH to Maegan Quillan - 6
+sent ACH to Simon Campana - 6
+sent check to First Service Residential - 6
+sent ACH to A. Ali Aslami - 6
+Sent check to Xfinity - 6
+Sent check to Tim Trott - 6
+Mortgage - 5
+Puget Sound Energy - 5
+Rent - 5
+Speedway - 5
+Consumers Energy - 5
+Spire Bill Pay - 5
+Samsclub - 5
+Ameren - 5
+Peacock - 5
+Orange County Fl Ppd - 5
+First Tech Fcu Web - 5
+Disney Plus - 5
+BGE Web - 5
+Hmf Web - 5
+Google Wm Max Llc - 5
+Cleco Power Web - 5
+Reunion Metro Di Ppd - 5
+Bozzutooper Web - 5
+Hnfs Ppd - 5
+Lpcresident Ppd - 5
+Nasa Fcu Web - 5
+Prosper Marketpl Tel - 5
+Loqbox Savings L Web - 5
+Baltimore Gas And Electric - 5
+Pepco Paymentus Ppd - 5
+Fpl Direct Debit Ppd - 5
+City Of Houston Ppd - 5
+sent ACH to Christopher Young - 5
+Spcenvironmental Web - 5
+Stmarkspreschool Web - 5
+Us Fitnesscr Ppd - 5
+Gunnison Rentals Ppd - 5
+Liberty Utilities - 5
+Cityvanc Utility Web - 5
+sent check to First Federal of Greene County - 5
+Montgomery Count Web - 5
+Great Plains Com Ppd - 5
+Amica Mutual Ppd - 5
+Nasa Federal Cu Web - 5
+Nebraska Public Ppd - 5
+Pwp Neverthirst Web - 5
+Goforth Pest Co Web - 5
+Woodwardmgmtptpl Web - 5
+Smud Web - 5
+Gentry Water Dep Ppd - 5
+City Toledo Uti Ppd - 5
+East Providence Tel - 5
+Metronet Web - 5
+Natural Resource Ppd - 5
+sent ACH to Daniel Broyles - 5
+Plallcountydenv Web - 5
+Pwp Amazon Musi Web - 5
+Oppd Ppd - 5
+Pwp Helphbomax Web - 5
+Pwp Py Chadron Web - 5
+Spire Web - 5
+Franklincopud Ppd - 5
+Uwm Mortgage Web - 5
+City Of Pasco Ppd - 5
+Prog Max Ins Co Web - 5
+Pwp Municipal O Web - 5
+Baltimorewater Web - 5
+Monera Financial Ppd - 5
+Studebakersubinc Tel - 5
+Vca Web - 5
+sent check to Turks Group LLC - 5
+Whpaige And Co Ppd - 5
+Pwp Tmobileaut Web - 5
+Christiancaremin Ppd - 5
+Resurrection Cat Web - 5
+Univ La Fcu Ppd - 5
+Aum Ppd - 5
+Hope Gas Ppd - 5
+Stony Creek Swim Ppd - 5
+American Natl Bk Web - 5
+Pwp Irobot Corp Web - 5
+Pwp Iphone Citi Web - 5
+Yamaha Motor Fin Web - 5
+Loandepotcom Llc Web - 5
+Healthinspremium Web - 5
+American Homes Web - 5
+Real Impact Prop Web - 5
+Hagerstown Colle Web - 5
+Central And Secu Ppd - 5
+Metro Water Svcs Tel - 5
+Lewisburg Water - 5
+Comenity Pay Oh Web - 5
+Comenity Pay Jt Web - 5
+sent ACH to Gillian Andres Silva-Braga - 5
+Plamhmainstreet Web - 5
+Baltimore Gas An Web - 5
+LVVWD - 5
+Huntington Banks Web - 5
+sent check to Victory Child Care Inc - 5
+sent ACH to Lowertown Historic Fundings - 5
+sent check to Xfinity - 5
+sent check to Carl's Sanitation Inc. - 5
+sent check to Rubin and Rothman LLC - 5
+Sent check to First Federal of Greene County - 5
+Sent check to St Francis of Assisi - 5
+Sent check to Allen Associates - 5
+Spectrum Mobile - 4
+King Soopers - 4
+New Life Church - 4
+Sam's Club - 4
+Cricket Wireless - 4
+Scott Whitney Salon - 4
+Affirm - 4
+Ipsy Glam Ba - 4
+Esurance Car Insurance - 4
+Berkshire Group - 4
+Public Storage - 4
+Solid Waste Solutions - 4
+Suntrust Ln Olb Pymt - 4
+Honda Pmt - 4
+Hp Instant Ink - 4
+Klarna Inc - 4
+Dinnerly - 4
+Lemonade.com - 4
+Digital Ocean - 4
+Playstation Network - 4
+East West Martia Ppd - 4
+Hdfs Retail Cons Web - 4
+Home Point Finan Ppd - 4
+Spinational Grid - 4
+Bge Web - 4
+Phonecom Akcahxignydej - 4
+Starbucks - 4
+Usps Po - 4
+Pwp Disneyplus Web - 4
+Pwp Spidukeen Web - 4
+Mainstrenewalsz Web - 4
+Waste Management Web - 4
+Google Storage - 4
+HBO Max - 4
+Trails At Su Web - 4
+Reynolds Young Ccd - 4
+Google Boomerang Plus - 4
+City Of Longmont Web - 4
+Forest Hills Bap Web - 4
+Plequitymanagem Web - 4
+Opensky Web - 4
+Google Domains - 4
+Xcel Ezpay - 4
+Fuse App Ccd - 4
+Sjwater Web - 4
+Amazon Music - 4
+Figure Lending L Ppd - 4
+Network Cap Pmt Web - 4
+Cubesmart - 4
+Till Web - 4
+Pwp Republic Se Web - 4
+Merrick Bank Web - 4
+St Luke Umc F Ppd - 4
+Aep Southwestern Web - 4
+Dow Credit Union Web - 4
+Bo'jangles - 4
+Webcal Phone Ppd - 4
+American Water Works C - 4
+Asurion - 4
+Culscinch Web - 4
+Greenlight Web - 4
+sent check to Ann Bronsert / Hilltop Rentals - 4
+sent check to Blue Jay Preschool House - 4
+PetSmart - 4
+M Carddeserve Web - 4
+Synchrony Bank Ppd - 4
+Spot Pet Ins Web - 4
+Doordash.com - 4
+Apple - Peloton - 4
+Toyota ACH - 4
+Cybersoft Techno Web - 4
+Highmark Web - 4
+Cobalt Cu Wp Web - 4
+Santa Rosa Tel - 4
+Clearview Fcu Ppd - 4
+Bluffdale City Web - 4
+South Valley Sew Web - 4
+Fcwa Ccd - 4
+Arlingtonop Ppd - 4
+Web - 4
+Duquesne Light Ppd - 4
+Ri Credit Union Web - 4
+Jcpenney - 4
+Ssfcu Tel - 4
+Comenity Apy F Web - 4
+Lewisburg Electric - 4
+Wwv Remc Web - 4
+Autofortiva Pmt Ppd - 4
+United Powerinc Web - 4
+Ava Web - 4
+State Dept Fcu Ppd - 4
+Pwp Cbb World Web - 4
+Cascade Natural Ppd - 4
+Education Statio Ppd - 4
+Ths Web - 4
+Peakoutdoorstora Web - 4
+Truist Mortg Tel - 4
+Jenna Sitte Ppd - 4
+Uplift Inc Web - 4
+Lords Gym Web - 4
+Minneapolis Web - 4
+Plsandbinvestme Web - 4
+Eastern Bank Ppd - 4
+Fnbo Ppd - 4
+Safe Credit Unio Web - 4
+NV Energy - 4
+Sumday Ppd - 4
+Robinhood - 4
+sent check to Quality Water Conditioning Inc. - 4
+sent ACH to Jon Cordes - 4
+sent check to Kari Moss - 4
+sent ACH to Tim Pettaway - 4
+Sent ACH to Sofi savings - 4
+Sent ACH to Mariana - 4
+Sent check to Lower Ten Mile Joint Sewer Authority - 4
+Digit - 3
+Affirm.com - 3
+Dairy Queen - 3
+Healthy Paws - 3
+BGE - 3
+Acorns - 3
+Amazon Card - 3
+Appliance Warehouse - 3
+Trupanion - 3
+Washington Dental Serv - 3
+Extra Space - 3
+SiriusXM - 3
+Echo Broadband - 3
+SpotHero - 3
+Sdccity Of Alcoa - 3
+Sams Club - 3
+Northwestern Mutual - 3
+LADWP - 3
+Guitar Center - 3
+Compassion Internation - 3
+Regal Cinemas - 3
+Dte Energy - 3
+Lemonade - 3
+Quip Nyc Inc - 3
+City Of Tigard - 3
+Metromile Insurance - 3
+Funimation - 3
+Duke Energy - 3
+Name-cheap.com - 3
+Seattle City Light - 3
+Who Gives A Crap - 3
+LA Fitness - 3
+AGI Renters Insurance - 3
+Nytimes - 3
+Maverik - 3
+Paramount+ - 3
+Sprouts Farmers Market - 3
+Ethnos Inc - 3
+Questargas Web - 3
+Mid America Mort Ppd - 3
+Capital One Pymt - 3
+Google YouTube Premium - 3
+Mohela Web - 3
+Tesla Insurance Servic - 3
+Mmi Ppd - 3
+Amazon Prime - 3
+Oge Ppd - 3
+Plains Commerce Tel - 3
+YouTube Premium - 3
+City Of Vancouver Util - 3
+Heartland Rural Electr - 3
+Pwp Blur Year Web - 3
+Apartmentscom Web - 3
+Tjx Rewards Mc Web - 3
+Hdfs Retail Agen Web - 3
+Td Auto Finance Web - 3
+Wholefds Ntv - 3
+Bright House Net Tel - 3
+St Of Ca Dmv Web - 3
+Elan Shadowridge Web - 3
+Disney+ - 3
+Wholefds Bri - 3
+Tesla - 3
+Amazon Prime Pmts - 3
+Discovery+ - 3
+Hcwater Web - 3
+Heb - 3
+Terry Web - 3
+Google Youtubepremium - 3
+Navasota Valley Electr - 3
+Banner Ppd - 3
+sent funds to DCCU Checking - 3
+Paypal Iangreenwood - 3
+Gm Financial Web - 3
+Wholefds Plm - 3
+Wholefds Rvr - 3
+Experian Credit Report - 3
+Discover Ppd - 3
+United Wholesale Web - 3
+San Diego Made L Web - 3
+Amwaste - 3
+Key City Compost Ccd - 3
+sent ACH to KATHERINE BYSIEWICZ - 3
+Tesla Inc - 3
+Weis Markets - 3
+Goldie Whole Foods - 3
+Ct Dor Ppd - 3
+Bellbde Ppd - 3
+Reality - 3
+City Of North Ad Web - 3
+Lowe's Credit Card - 3
+Farmers Gwrp Ppd - 3
+Weigels Q - 3
+Cvs Store S Vs - 3
+sent check to Guild Mortgage Company LLC - 3
+Backblaze - 3
+Credit Acceptance Corp - 3
+Adventure Academy - 3
+Paypal Discoverydi - 3
+Truist Mortg Web - 3
+sent check to Dana Lodge Condo - 3
+Pwp Voipmsvoi Web - 3
+Bulwark Exterminating - 3
+Lidl - 3
+Kindle Unltd - 3
+Chase Sapphire - 3
+Life Storage - 3
+YouTube Music - 3
+Google Cbs Mobile App - 3
+Everyplate - 3
+Cmg Mortgage Web - 3
+Knox Util Board Web - 3
+Taco Bell - 3
+Sac Cnty Ubil Ppd - 3
+Toyota - 3
+Adventist Giving - 3
+Ff Iat - 3
+Epb - 3
+Irs Web - 3
+Paypal Dell Mkt - 3
+Great Plains Com Web - 3
+Meadow Town Web - 3
+Frantechb Frantech Avbuoocmilvl - 3
+Paypal Chewy Inc - 3
+Tesla Finance Ll Ppd - 3
+Google Store - 3
+DirecTV - 3
+sent ACH to David Lawson - 3
+sent check to Eitan Weltman - 3
+Goprime Mtg Pmt Web - 3
+Target Debit Card - 3
+Pwp City Of Cha Web - 3
+Google Ellation - 3
+Apple - State Farm - 3
+Google Cricut - 3
+Cityofrichmond Web - 3
+Google Deezer - 3
+Open Farm - 3
+Murphyatwal - 3
+Kia - 3
+Att Web - 3
+Recology Sonoma Web - 3
+Metronet Retail - 3
+Crew Carwash - 3
+Today Web - 3
+T Mobile - 3
+Fingerhut Ppd - 3
+Chatham County Ppd - 3
+Apple Card - 3
+Ashland Cu Web - 3
+Loachapoka Water Web - 3
+Paypal Mc Web - 3
+Comenity - 3
+Portlanddisposal Web - 3
+Pwp Mdctallapo Web - 3
+Pwp The Water W Web - 3
+Culs Web - 3
+Canva - 3
+LendKey - 3
+Caln Township Ppd - 3
+Pwp Sstreachin Web - 3
+Knox Util Board Ppd - 3
+New York Times - 3
+Wfcs Ppd - 3
+Terminus Ballet Web - 3
+Google Wyzeappandroid - 3
+Apts Minshall Web - 3
+Mb Auto Finance Web - 3
+Online Access Py Web - 3
+Kikoff Lend Fbo Ccd - 3
+Wf Web - 3
+Gpc Ppd - 3
+Livable Utility Web - 3
+Mb Auto Finance Ppd - 3
+Bswhealth - 3
+United Of Omaha Ppd - 3
+Pwp Ne Chadron Web - 3
+Rocket Money Ccd - 3
+Associated Bank Tel - 3
+Synchrony Bank Tel - 3
+American Gen Lif Ppd - 3
+Mastercard Web - 3
+Php Individual Web - 3
+Rhinebeck Bank Web - 3
+Clark Utilities Ppd - 3
+American Family Tel - 3
+Google Tile Inc - 3
+Pecoenergy Ppd - 3
+Firefighters Fir Web - 3
+Venmo - Kathi - 3
+Lewisburg Electric  - 3
+Comenity Pay Ns Web - 3
+M&T Mortgage - 3
+Ppd - 3
+Pwp Eos Usa Web - 3
+Ting Invmi Pjtnpzqsvygf - 3
+Bilt Ww Bo Web - 3
+Mckenzie At Nato Web - 3
+Structure Proper Web - 3
+Arvest Mortgage Web - 3
+Fremont Street Lofts - 3
+La Capitol Fcu Ppd - 3
+Leisure Heights Web - 3
+Google Youtube - 3
+Waste Management Ccd - 3
+sent ACH to Joint Account - 3
+sent check to EW 22 FCU - 3
+sent ACH to personal hair - 3
+sent check to Mechanics Bank Auto Finance - 3
+sent ACH to Sofi Check - 3
+sent ACH to Mom and Dad Zeta - 3
+sent ACH to Alexander Walz - 3
+Affirm (iPhone) - 3
+Sent check to C.S. Myers & Son, Inc. - 3
+Sent check to Reliable Security - 3
+Sent check to Quality Water Conditioning Inc. - 3
+Sent check to Denver Water - 3
+Sent check to DCP Condominium Association, Inc. - 7721 - 3
+Sent check to Mortgage payment processing center - 3
+Sent check to Kipling Townhouses - 3
+In-n-Out Burger - 2
+Capital One Credit Card Payment - 2
+Spectrum Internet - 2
+Lightstream Personal Loan - 2
+Lemonade Insurance - 2
+Wells Fargo Ccpymt - 2
+sent funds to One-AAA - 2
+Kwik Stop - 2
+Purch Attbill Tx Us - 2
+Baldwin EMC - 2
+Capital One Auto Loan - 2
+sent funds to Chase Joint Account - 2
+Bank Of America Online Pmt - 2
+Optimum Cable Pmnt - 2
+Chipotle - 2
+sent funds to One-XFinity (84.97) - 2
+Purch Vidangelcom Ut Us - 2
+TMobile - 2
+Fancy Hands - 2
+May Rent - 2
+Chewy - 2
+Enerbank Usa - 2
+ACLU - 2
+Old Navy - 2
+Food City - 2
+NewRez Mortgage Payment - 2
+Trashbillingcom - 2
+Trade Coffee - 2
+Sunpass - 2
+sent funds to CHECKING - 2
+Xbox Ultimate - 2
+VW Credit - 2
+Petco - 2
+Amex Payment - 2
+Travelers Insurance - 2
+Tesla Insurance - 2
+Time Warner - 2
+SoFi - 2
+Prodigy Early Learning - 2
+Grubhub - 2
+Twitch - 2
+Dunkin' Donuts - 2
+Google Fiber - 2
+Dominion Gas - 2
+Metlife - 2
+Hover - 2
+Subaru - 2
+Humblebundle.com Humbl - 2
+Northwestern Mu Tel - 2
+Best Egg - 2
+Banner Bill Pay - 2
+City Of Lincoln - 2
+Wawa - 2
+Whole Foods - 2
+The Nouvaux Market Co - 2
+Holiday Station Store - 2
+Marshall's - 2
+Michael's - 2
+Subway - 2
+YouTube Red - 2
+Kumon Fair Oaks - 2
+Spectrum  - 2
+Hyundai Motor Finance - 2
+Lightstream - 2
+Vtgnashville Center T - 2
+Att Bill - 2
+City Of Savannah - 2
+Humblebundlecom Uvrrztaznyzing - 2
+Pandora*internet Radio - 2
+Incoming Ach Debit Tmobile Web - 2
+Fedloanservicing Web - 2
+Spidukeenergy - 2
+Visible - 2
+Pwp Wwwhetzner Web - 2
+Essex Property T Web - 2
+Tmobile Postpaid - 2
+USAA Insurance - 2
+Republic Wireless - 2
+Clark Public Utilities - 2
+State Of Calif Dmv Int - 2
+SP * THEFEED.COM TUKTRZPO6GJRR3U - AUTHORIZATION CLEARING - 2
+Portland General Elect - 2
+Speedpay Web - 2
+City Cnty Of Sf Ppd - 2
+Identityguard - 2
+Cos Utilities Ezpay - 2
+PayPal Credit - 2
+Arcadia Pthxzlmmozgv - 2
+Paypal Disney Plus - 2
+Northpointe Bank Ppd - 2
+Kcmo Water Services - 2
+Evergy Metro - 2
+Us Retailers - 2
+Nytimesnytimes - 2
+You Need A Budget - 2
+Pwp Bread Web - 2
+Affirm Pay Web - 2
+Pwpprivacycom Busine - 2
+Florida Hospital P - 2
+Lenderfi Pmt Web - 2
+Navi Ed Serv Web - 2
+Energy Ogre Fqfoqfkfuvsfv - 2
+Contacts Inc - 2
+Pge Webrecurring - 2
+Springfield Music - 2
+Jewelersmutualpmnt - 2
+Rhythm Ops Llc - 2
+Benbrook Water Authori - 2
+Squarespace Inc Iamndiliorh - 2
+Tonal Systems Inc Fjrclsxyvhyxi - 2
+Bestow Insurance Crozoqbgzlr - 2
+Arco - 2
+Cumberland Farms - 2
+Hendricks Vet Hospital - 2
+Water Cust Svc Online - 2
+Gabb Wireless - 2
+Sharp Health Plan - 2
+Puretalk Holdings - 2
+Careof Synavomimg - 2
+Crossfit Ganbatte - 2
+Vw Credit Tel Web - 2
+Actantietamcable - 2
+Whyy Tv Fm - 2
+Tmobile Tel - 2
+Zoomus Ziovzahpqavcei - 2
+Firstenergyezpayrecur - 2
+Great Adventure Co - 2
+Childfund Internationa - 2
+Sa Water System Web - 2
+Reunion Metro HOA - 2
+Hyundai - 2
+New Seasons Mar - 2
+Bpgiant - 2
+Alliant Cu Ppd - 2
+Ring Monthly Klvrpjygnmdlilx - 2
+Four States Pharmacy - 2
+My Little Box - 2
+Chestnutope Web - 2
+Movement - 2
+1Password - 2
+Behring Jiu Jitsu Sd - 2
+Disneyplus - 2
+Theridgechurch Ibfcbqbwmbavs - 2
+Piano - 2
+Suez Water Idaho Ppd - 2
+Barre3 - 2
+Pwpnextdns - 2
+Butcherbox Llc Kbxdrsttqkl - 2
+Root Insurance - 2
+Kirby Sanitation - 2
+Pwp Expressvpn Web - 2
+Securcare Self Storage - 2
+Fidelis Tax And Web - 2
+Straight Talk - 2
+Portland General - 2
+Northwest Natural - 2
+Keurig Green Mountain - 2
+Txubill - 2
+Seattle Public Utiliti - 2
+Ymca Of The North - 2
+Poppins Payroll - 2
+Astound Powered By Rcn - 2
+Google Stadia - 2
+Newrezshellpoin Tel - 2
+Warrior River Water Au - 2
+Fsicenterpoint Energy - 2
+YouTube Premium  - 2
+The Ups Store - 2
+Afterpay - 2
+City Of Baltimore - 2
+Waste Mgmt Wm Ezpay - 2
+City Of Grapevine - 2
+Walker Pest Management - 2
+Portland Water Tel - 2
+Paramount - 2
+Barrons Auto Enterpri - 2
+Vertex Pest Control - 2
+N Hershey Rd Pnc Bank - 2
+Conoco - 2
+Peacock C Premium - 2
+Texaco - 2
+Ring Protect Plus Yr Klvrpjygnmdlilx - 2
+Headspace - 2
+Usps Change Of Address - 2
+Slputilities - 2
+Sloth Bjj - 2
+Icpgoldfish Swim Scho - 2
+Homedepotcom - 2
+Opcavant - 2
+Welsh Sanitation - 2
+Quality Paws Natural P - 2
+Paulding County - 2
+City Of Longmont - 2
+Aritronix Ltd Inc - 2
+So Cal Edison Co Web - 2
+Agia Insurance Trans - 2
+Omaha Public Power Dis - 2
+Clackamas River Water - 2
+Ppgoogle Google Stora - 2
+Nanagramco Zvnyybqtepangie - 2
+Hydrow Subscription Zdjwqmcbswyiqqy - 2
+Wwpfour Seasons Pest - 2
+Discovery Adfree - 2
+Mission Lane Vis Web - 2
+Debit Avant Llc - 2
+Anaheim Utility Web - 2
+City Of Milwaukieonlin - 2
+Eagle Home Mortg Tel - 2
+Giant East Ma - 2
+Frontier Communication - 2
+Lemonade Insurance Whzhfzjtstupst - 2
+Acima Credit - 2
+Sp Guineadad Qwltqvbgplkpfz - 2
+Casella Waste System - 2
+Wholefds Pcc - 2
+sent check to Country Sunshine Children's Center - 2
+Cumberland Electric Me - 2
+Edco Waste And Recycli - 2
+Cox Kansas Comm - 2
+Trashbillingcom Cc - 2
+City Of Niagara Falls - 2
+Premier Bankcard - 2
+Greater Wichita Ymca - 2
+Dmv - 2
+Googlegoogle Storage - 2
+Green Chef - 2
+Resurrectionchur Web - 2
+Ultimate Shine Car Was - 2
+Water Bill - 2
+Evergy Ks South - 2
+Highmark Benefits Grou - 2
+Moneygram Online Misc - 2
+Tmobilepostpaid Pda - 2
+Doo Pros - 2
+Athleticgreens Lphgaonhq - 2
+Ysiprogress Residenti - 2
+Pwp Sutro Smart Web - 2
+Flow Fit Synergy C - 2
+Tel - 2
+Carepayment - 2
+Homeowners Insurance - 2
+QuikTrip - 2
+Abctx Family Fitness - 2
+Portfolio Recovery Ass - 2
+Jack Hoese Ppd - 2
+State Life Ppd - 2
+MassMutual - 2
+Protonmail Vgtrojanljj - 2
+Evernote - 2
+Ring Unlimited - 2
+Charter Services - 2
+Alberta Veterinary Car - 2
+Vivint Incus - 2
+Proboards Inc Sijtphhevxfohbd - 2
+Apple Card Payment - 2
+Pets Best Insurance Se - 2
+sent ACH to William Nelson - 2
+Water - 2
+The Movement Church In Fqddoujzfrpc - 2
+Hampton Inn - 2
+Pwpivpn - 2
+Opcsouthaven Utl - 2
+Acientergy Services - 2
+Ymca Of Greater Tulsa - 2
+Ott Arrow Drxlzrmypvbbii - 2
+Amazon Kids - 2
+Avmed Inc Web - 2
+Ally Bank Web - 2
+USAA - 2
+Trugreen Lockbox - 2
+Google Webtoon Ent - 2
+Accountableyoucom Ukunhdfteeelc - 2
+Acisantanderchrysler - 2
+Simplepractice Yfxcuaemzhbr - 2
+Acicredit One Bank N - 2
+Paypal Zenimax Onl - 2
+Pybridgecrest - 2
+Bivvy Pet Insurance - 2
+Pawpcom Tnapgextcxqok - 2
+Nutritional Coaching Ajmxzrdzhtxfu - 2
+Irobot Corporation - 2
+Myenergyinvoicecom - 2
+Huel Deondqrylsdos - 2
+Deezernorthamerica Oe - 2
+Parrott Mobi P - 2
+Kikoff Lending Llc Hkoqzuzoqmi - 2
+Aldi - 2
+Naturalcycles - 2
+Meijer - 2
+Pwprsync Net - 2
+Onemain Tel Pay - 2
+Paypal Sdfpubnix - 2
+Pwpring Unlimited Mon - 2
+Pwpgoogle Youtubepre - 2
+Bmw Bank Web - 2
+Mortgage Serv Ct Web - 2
+Pwpngrok Teuqtttegp - 2
+Grow Credit Inc Web - 2
+Ptzptwtch - 2
+Cpsenergy Ezpay - 2
+Mint Mobile - 2
+Cleveland Utilities - 2
+Copilot Jasjgkrtzzlnf - 2
+Swwc Windmere - 2
+Greenlight - 2
+Cox Hartford Comm Ser - 2
+AMC Online - 2
+Rock Solid Warrior - 2
+Pproblox Corp Roblox - 2
+Terminix - 2
+Watertown Service Inc - 2
+Publix - 2
+Etttheparkatlakecomor - 2
+Curology Ozsblknqqmvzfq - 2
+Bonterra Apartme Web - 2
+sent ACH to Middle Street Condo Trust - 2
+sent ACH to Pj Thompson - 2
+Waffle Insurance Diuqkynwvcor - 2
+Tacoma Utilities Onlin - 2
+Ford Motor Cr Web - 2
+Rise Broadband - 2
+Wholefds Wyw - 2
+City Of Pflugerville - 2
+Heb Online - 2
+Fsientergybillmatrix - 2
+Terra Nova Church Ldvdwfokfffqno - 2
+Pwpavista Bill Pay - 2
+Country Mutual Ins Co - 2
+H-E-B - 2
+Abccf Elite Sports - 2
+Farm Hounds Cfexukivdso - 2
+Home Assistant Cloud Ytyspktngkfrr - 2
+Onstar Services - 2
+The Ready State Ioxwpcxzagqfq - 2
+Italki Hk Limited Xunoxikkqcnpme - 2
+Fiji Water Company Llc Ioretipcww - 2
+Baltimore Gas and Electric - 2
+Medplan Credit - 2
+Sbli Life Insurance - 2
+Paypal Pay in 4 - 2
+ComEd Payment - 2
+Quantum Fiber - 2
+Wasabi Technologies Ymacgobltpjvh - 2
+Vcndekalbwatermiscbil - 2
+Wells Fargo Mortgage - 2
+Paypal Visibleserv - 2
+County Of Santa Web - 2
+Fubotv Inc - 2
+Mdcgrey Stone Power C - 2
+Wwpborden Pest Contro - 2
+Pwpfingerhut Payments - 2
+Discord - 2
+Thedispatchcom Dxzqvdklmqnobt - 2
+Neonmob - 2
+Nespresso Usa Inc - 2
+Soundiiz Premium Pvgdjczaovv - 2
+City Life Church Down - 2
+Portland Water Bureau - 2
+Pillpack Llc - 2
+St Marks Umc Prescho - 2
+Pwpabc Mini Storagev - 2
+Tpm Prime Sub Ipkeceugehzrr - 2
+Zdr Zander Idtheft - 2
+Fbs Holland Board Publ - 2
+Google Fi Vpx - 2
+Quickquack Akwdykhmkmjro - 2
+Streamyardcom Jjwvmdskcazlf - 2
+Rpsthe Ridge - 2
+Uhc Exchanges - 2
+Eagle Tribune Pub - 2
+sent check to United Bank of Iowa - 2
+Securespace Ne Portlan - 2
+Bonfes Plumbing Heatin - 2
+Pioneer Telephone Comp - 2
+Ntta Autocharge - 2
+Paypal Bayareacomm - 2
+Lu Empire - 2
+Total Wireless Svcs - 2
+Wells Fargo Auto - 2
+Tmobilepostpaid Fdp - 2
+City Of Cullman Util - 2
+Obcdaniel S Martin Dd - 2
+Bitwarden Xafwpmfxflwtd - 2
+Sac Surburban Water Ds - 2
+Toledo Metro Fed Ppd - 2
+Sunsoil - 2
+Cullman Power Board - 2
+Rhs Pta Gxmpyrsmgafx - 2
+Hungryrootcom Hrwtxjcohjj - 2
+Pwp Hubitat Web - 2
+Stellantis Finan Ppd - 2
+Great Clips - 2
+Auburn Fencing Club - 2
+RI Credit Union - 2
+Farmers Ins Web - 2
+Child Hosp Patient Acc - 2
+Google Discovery Plus - 2
+Cullman Jefferson Gas - 2
+Cricut Hqxmhiykhwawm - 2
+Minno Subscription Dwhjfmymsj - 2
+Codered Llc Erghirfqudqip - 2
+City Of Winston Salem - 2
+Family Dollar - 2
+City Of Fairborn Utili - 2
+Pphouse Of Ruth Pregn - 2
+Citi Card Payment - 2
+Utopia Fiber - 2
+Dividend  - 2
+Pwp Neonmob In Web - 2
+Capital One Venture - 2
+sent check to C.S. Myers & Son, Inc. - 2
+Wholefds Rgy - 2
+Firstmark Web - 2
+Arvest Bank Br - 2
+Py Greenway Pest Solu - 2
+Mater Misericordiae Mi - 2
+Us Mobile Nwwfbvicitl - 2
+Youtube Premium - 2
+Cox Baton Rouge Comm - 2
+Proven Skincare - 2
+Utahdmv Renewal Exp - 2
+Nutrafol - 2
+Xytex Corporation - 2
+Appacorn And Oa - 2
+In Internet Communica - 2
+Spiga Natgas - 2
+Pwpdell Rapids School - 2
+Wodify Pay Wp Primiti Slsfqhsuvztbge - 2
+Desertmarigoldorg Ciufyvtypg - 2
+Ebmud Web - 2
+Comm Banks Of Co Web - 2
+Frontpoint Security - 2
+Serfco Termite And Pes - 2
+Decatur First Umc - 2
+Compostnow Dec Wsjfwlgmssjxqo - 2
+Pwpzerossl Zerossl - 2
+Sumofiber Llc - 2
+Clrpurebarre - 2
+Fnbo Real Estate Ppd - 2
+CBB World - 2
+Mdcdiverse Power - 2
+Aes Ohioezpay - 2
+City Services - 2
+EAMC - 2
+Water Payments - 2
+Wwwbyhumankindcom Ogqcrspfzimfm - 2
+Lu Empire Me - 2
+Ifttt Pro Legacy Plhubmdhcakqgk - 2
+Psnweb Water Dev - 2
+Cloud Salon Sp - 2
+Merry Maids - 2
+Durham Util - 2
+Orkin Llc - 2
+Floriani Gkcmkidzcjea - 2
+Hallmark Movies Now - 2
+Bank of America - 2
+Ikea - 2
+Vsp - 2
+Breezeline Web - 2
+City Of Raleigh - 2
+City Of Ozark - 2
+Google Automattic Inc - 2
+Givaletheia Chu - 2
+Township Of Free Ppd - 2
+Otf Roseville - 2
+Fresh Thyme - 2
+Whoop Gzuohtqyplpe - 2
+Tmobilecom Web - 2
+American Family Insura - 2
+Pwpphilo Inc - 2
+Children International - 2
+Psegutility - 2
+Prog So Eastern Web - 2
+Family Chiropractic Ce - 2
+Tractor Supply - 2
+Home Chef - 2
+City Of Jackson - 2
+The Joint Chiropractic - 2
+Energy Texas Jqrsayziteemsgd - 2
+Dante Rivera Brazilian - 2
+Uber - 2
+Starlink Internet - 2
+Otf Se Powell - 2
+Arizona Public Service - 2
+Department Of Water Qu - 2
+Tmobileprepd Autopy - 2
+Dialpadvoip - 2
+sent ACH to Merlin lehman - 2
+San Miguel Power Assoc - 2
+Fi Fidogs Ckkeqypmfbfl - 2
+Wodify Pay Wp Upward Pcfuoqfgseau - 2
+Compostnow Jan Wsjfwlgmssjxqo - 2
+Buyorborrowmusiccom Hfjjugtoqekjj - 2
+Pyltidewater Property - 2
+Cash App - Rent - 2
+Whoop - 2
+Volunteer Energy Coope - 2
+Managego Llc Web - 2
+Your Extra Closet Jac - 2
+First Financial Rich - 2
+Trust Will Wiemwdobucamz - 2
+NSM dba Mr. Cooper - 2
+Cpenergy Mngco Web - 2
+Sun Tan City Ppd - 2
+Brookshire Municipal W - 2
+Harris County - 2
+Herbs Eaze - 2
+Hy-Vee - 2
+Emotion Dance Soazmyyyypq - 2
+American Family Web - 2
+Constellation Energy G - 2
+Stream Georgia Gas - 2
+Brigham City Online - 2
+Denver Water - 2
+Pnc Make A Pmt Web - 2
+Socieaty Membership Uyesgwfntmdju - 2
+Banfield Pet Hospital - 2
+Nomnom - 2
+Goodwill - 2
+Sunblest Lawn Llc - 2
+Mont County Utility Wb - 2
+Fullscript R Vsolquggadhsh - 2
+Middle Tennessee Elect - 2
+Gotta Store It - 2
+Peacock A Premplus - 2
+Mercari - 2
+Crunchyroll Membershi - 2
+Soylent - 2
+Rite-Aid - 2
+Dynasty Nerds - 2
+Volvo - 2
+Dixieecal Ccd - 2
+Ascend - 2
+Wcigroot North - 2
+Dividend Solar - 2
+Dominion Dental Servic - 2
+Checkfreepay Auto Loan - 2
+Afterpay Rjzgyajsxxkr - 2
+Zip - 2
+Mattingly Lawn Care - 2
+My Rv Mail - 2
+Auto Premium Assistanc - 2
+Amficu Ck Webxfr Web - 2
+Loveland Pulse Web - 2
+Klarna Web - 2
+Usenetservercom - 2
+Tri Cu Credit Union - 2
+Barre Williams - 2
+Cass County Electric C - 2
+Pwp Grove Web - 2
+Ysimaa - 2
+City Of Horace - 2
+Pronto Plus - 2
+Cape Fear Pua - 2
+Marshall County Clerk - 2
+Aes Indianaezpay - 2
+Py Westlanddrivestora - 2
+Filter Subscription Bxuvomipxxwpsb - 2
+Indiana Bmv Ccd - 2
+Uo Athletic Dept - 2
+Thousand Trails Dues - 2
+Opelika Self Storage - 2
+Compostnow Feb Wsjfwlgmssjxqo - 2
+Queer Asterisk - 2
+Metapay Denise R Johns - 2
+Barkco Barkbox - 2
+Lynco Inc Web - 2
+Spideltanaturalgas - 2
+City Of Hagerstown Md - 2
+Rvtburleson Isd - 2
+Ting - 2
+Aci Hdfs - 2
+Cvs Store V Vv - 2
+Apple - Water - 2
+Sp Awesome Socks Ycjryqzqqs - 2
+Thefarmersdogcom Sryzvduebbcylzk - 2
+Optionstrat Lidzywgplwlrh - 2
+Grub Mart R Cr - 2
+Apex Ncutilities - 2
+Awaken Grace Llc - 2
+City Of Wilmore Water - 2
+Volunteer Energy Web - 2
+Famousfootwear - 2
+Treads Meqrvprqmx - 2
+Baltimore City Water - 2
+Regalcinemasunlimited - 2
+Psnspringfield Util B - 2
+Pwp Filter Subs Web - 2
+Basin Disposal Ppd - 2
+Open Air A - 2
+Bbtm - 2
+Thousand Trails Loans - 2
+City Of Cushing Utili - 2
+Sanitary Service Compa - 2
+Coftl Util Pmtcashier - 2
+Sbpcity Of Noblesvill - 2
+The Arena Club - 2
+Hims Hers Health Qvtkqibimiurpzb - 2
+Frysfood W Ray - 2
+Cbb World Hjfvjffgemsahg - 2
+Charmin Pg Distribut - 2
+City Of Converse - 2
+Wv Bridgeportutility - 2
+Cass County Electric - 2
+Summit Utilities Oklah - 2
+Pemco Mutual Insurance - 2
+S D County C U Ppd - 2
+Transdept - 2
+Autoowners Ppd - 2
+Cleco Power Llc - 2
+Donation To Resistbot Rpjovusdplwhs - 2
+Classpass - 2
+Google Peacock - 2
+Storquest King Of Prus - 2
+Dftbacom Wqugtbuouzolt - 2
+Mesa Customer Svc - 2
+Nytimesnytimes Disc - 2
+Spicitzensenergygrpp - 2
+Vetsource - 2
+Primrose School Of Upp - 2
+24 Hour Fitness - 2
+Plushcare Cjiccjlpbm - 2
+Pwpamazon Prime Pmts - 2
+Aqua Tots Swim School - 2
+Act Metroprkstacomai - 2
+Actors Fcu - 2
+Uptown Beer Co - 2
+Compostnow Mar Wsjfwlgmssjxqo - 2
+Actactcitybellingha - 2
+City of Las Vegas - 2
+Optimumcommobile - 2
+SSSCU - 2
+Mdctri County Ec Texa - 2
+Eqtambetterwellcarep - 2
+Ooma Inc - 2
+Jennifer Candice Lcsw Brmheahdbmmdb - 2
+Tru Earth Obccqomlfrou - 2
+Credit Union Of Colora - 2
+Square Enix - 2
+Nebula - 2
+Dollar Tree - 2
+Cash for Daycare - 2
+Abcedge Fitness - 2
+Americas Car Mart - 2
+Childrens Cntr Web - 2
+Lakeshore At And Ppd - 2
+Pnc Bank - 2
+Ideal Concepts - 2
+Wwwcratejoycom Uglaviththkszfk - 2
+Monterey Ppd - 2
+Storquest Greenwood - 2
+Us Law Shield Oh - 2
+Linktree Zjovyxgqcezt - 2
+Dixieecal Ppd - 2
+Roku For Warnermedia G - 2
+Paypal Thredup Inc - 2
+Childworld - 2
+Gfbmic Tel - 2
+Portola Coffee - 2
+City Of Loveland Ppd - 2
+Medical Business Offic - 2
+Google Doist Inc - 2
+Rent A Center Ecommerc - 2
+Chili's - 2
+Sophia Institute Gklimbajz - 2
+Planoly Feaolvgtchp - 2
+Pet Supplies Plus - 2
+Picmonkey - 2
+Hollywood Feed - 2
+Morehands Greater Hous - 2
+Fpl Direct Debit Web - 2
+Marriott Mvc Web - 2
+Dental Ssbf Khrrbekjawiwmx - 2
+Nipsco Web - 2
+Loveland Pulse Ppd - 2
+Chase - Richard - 2
+Ohiodpsoplt Web - 2
+Paradise Vly Ecm Ppd - 2
+Vivint Citizensoneloan - 2
+Pilot - 2
+Sunbit - 2
+Pwp Grove Colla Web - 2
+Kaiser Was Kpif Due - 2
+Republic Bank And Trus - 2
+In Real Turf Solution - 2
+Golds Gym Kennewi - 2
+Salonscale Bqrjlfbqybns - 2
+Acceptance Now - 2
+Cost Plus World Market - 2
+City Of Tulsa Utilitie - 2
+Amica Mutual Ins - 2
+Ysisage Hill - 2
+Water And Ice Supe - 2
+Ysipreston Village Ap - 2
+Studio Five Dance - 2
+Compostnow Apr Wsjfwlgmssjxqo - 2
+Color Street Llc - 2
+Marathon Petro - 2
+Old Mamaronec Web - 2
+Renu Property Mg Web - 2
+American Heritag Web - 2
+Andersen Springs Web - 2
+Union Home Mtg Web - 2
+Pwp Dinnerly Web - 2
+Cash - Daycare - 2
+Chatgpt Subscription Sxongqugqwwjutm - 2
+Billie Ndrxxjmhtlli - 2
+Ascend Fcu Web - 2
+Ww Intldigital - 2
+Moxie Pest Control - 2
+Savannah Place Web - 2
+Greenbrookmanage Web - 2
+Volunteer Energy Ppd - 2
+First Security - 2
+Great Plains Communica - 2
+Srp Power - 2
+Surf Air Wireless Llc - 2
+The Mailroom Barber Co Nndoekudqjdw - 2
+Hungry Harvest - 2
+Purmore Disposal L - 2
+Gpsmariner Finance Ll - 2
+Pnm Oportun Inc Abiz - 2
+Fsitexas Farm Bureau - 2
+Walmart - Money Order - 2
+Nespresso - 2
+Upshur Rural Electric - 2
+sent check to Service Mac - 2
+Daycare Cash - 2
+sent ACH to Wells Fargo 4260 Poplar Cabin - 2
+Max - 2
+The Fresh Market - 2
+sent ACH to Darin Fristrup - 2
+sent check to Cobb Water - 2
+Bank Of America - 2
+sent check to Ameris Bank - 2
+sent ACH to Dad Member One - 2
+sent check to Tiffany - 2
+sent check to Evershine Properties - 2
+sent check to USAA - 2
+sent check to Reliable Security - 2
+sent check to Dominion - 2
+Card Replacement Fee - 2
+sent check to Tim Trott - 2
+Out-of-network ATM Fee - 2
+Intermountain Gas - 2
+sent ACH to America First Credit Union - 2
+ATM Withdrawal - Tithes - 2
+sent ACH to Mariana - 2
+Sent ACH to Gillian Andres Silva-Braga - 2
+Sent ACH to Lowertown Historic Fundings - 2
+Sent ACH to Georgia P. Ritten - 2
+Sent ACH to Daniel Broyles - 2
+Sent ACH to Tim Pettaway - 2
+Warby Parker - 2
+Sent ACH to Jacob Casper - 2
+Daycare - 2
+Sent ACH to Christopher Young - 2
+Sent ACH to Michael Naughton - 2
+Sent ACH to Deanne Lawson - 2
+Sent check to Nourish Farm - 2
+Cobb Water - 2
+AllPoint ATM - 2
+Sent check to 1070 Granville LLC - 2
+National Grid - 1
+City of SF - 1
+BILL PAY AB6CZI7R SUDDEN VALLEY - 1
+Bill Pay Gbdcir Sudden Valley - 1
+Us Bank Home Mtg Pymt - 1
+EARNEST EARNST PMT - 1
+POS PURCHASE AMISH MARKET AMISH MARKET NEW YORK NY US - 1
+AMEX EPAYMENT ACH PMT - 1
+City Of Cfub Oh Us - 1
+Fidelity - 1
+Central Bank - 1
+Apple card  - 1
+CITI CARD ONLINE PAYMENT - 1
+Paypal Inst Xfer - 1
+Discover E-payment - 1
+OPTIMUM 7876 CABLE PMNT - 1
+MSGCU AUTO AND O PAYMENT - 1
+Second Nature Air Filter - 1
+DBT PURCHASE EAST RIVER ENERGY/DOUG EAST RIVER ENERGY/DOUG 2034531200 CT US - 1
+DVCMC ASSOC MGR. EDD-DUES - 1
+CNGC WEB PAY - 1
+Residential Waste - 1
+Second Nature Water Filter - 1
+INVITATIONHOMES- WEB PMTS - 1
+Newrez Mortgage - 1
+Spectrum Tx Us - 1
+DBT RECURRING PURCH VERTEX PEST CONTROL VERTEX PEST CONTROL 208-5141671 ID US - 1
+INTERMOUNTAIN GA PAYMENT - 1
+Development Serv RESIDENT - 1
+Purch Tmobilepostpaid Pda Wa Us - 1
+GRANGE INS. GIG EFT - 1
+DBT PURCHASE Say Insurance Say Insurance Columbia MO US - 1
+USAA P&C PAYMENT - 1
+NEIGHBRHD CU ECM ECM - 1
+Navi Ed Serv Studntloan - 1
+Navient Pmt Spe - 1
+REPUBLICSERVICES RSIBILLPAY - 1
+DBT RECURRING PURCH MISFITS MARKET MISFITS MARKET DELANCO NJ US - 1
+POS PURCHASE SNO-ISLE FOOD C SNO-ISLE FOOD C EVERETT WA US - 1
+Stanley Mortgage - 1
+LendingClub 8885963157 - 1
+Chase Autopay - 1
+NV ENERGY SOUTH NPC PYMT - 1
+Honda Passport - 1
+DBT RECURRING PURCH NBA LEAGUE PASS NBA LEAGUE PASS 516-6228300 NY US - 1
+SAWS - 1
+sent funds to Investor Checking - 1
+Credit Card Payment - 1
+Five Daughters Bakery - 1
+MASS MUTUAL INS. Premium - 1
+Blockhouse - 1
+Check - Condo Fee - 1
+DBT PURCHASE GLOSS* KALLIES SHOP@SO GLOSS* KALLIES SHOP@SO ARVADA CO US - 1
+Mellow Mushroom - 1
+AMERENMO UTIL PAY - 1
+Monera Financial loanpaymen - 1
+CPS Energy - 1
+DBT RECURRING PURCH PHONE.COM 11646982 PHONE.COM 11646982 POWAY CA US - 1
+Tst Jills Place Santa Barbara Ca Us - 1
+V S Soul Food Shac - 1
+TOWN OF APEX UTILITYPMT - 1
+Nelnet Loan Serv - 1
+ATT Payment - 1
+REPUBLIC WIRELESS - 1
+Purch Garmin Services Inc Ks Us - 1
+DBT RECURRING PURCH ATT*BILL PAYMENT ATT*BILL PAYMENT 800-288-2020 TX US - 1
+ALLY ALLY PAYMT - 1
+DISCOVER E-PAYMENT - 1
+MFC CU ECM LOAN PAY - 1
+Eversource Webpay - 1
+Bk Of Amer Mc Online Pmt - 1
+Dvd Inc Eddloans - 1
+Eagle Sewer Dist UTILITY - 1
+CITY CNTY OF SF CTY SF PMT - 1
+Baltimore City Water Bill - 1
+BARCLAYCARD US CREDITCARD - 1
+EVERSOURCE WEB_PAY - 1
+LIGHTSTREAM LOAN PMTS - 1
+DBT RECURRING PURCH HLLFRSH*2261454756 HLLFRSH*2261454756 646-846-3663 NY US - 1
+DBT RECURRING PURCH TMOBILE*AUTO PAY TMOBILE*AUTO PAY 800-937-8997 WA US - 1
+Rob Almond - 1
+sent funds to Stash Bank  - 1
+PAYPAL INST XFER - 1
+Amex Ach Pmt - 1
+Check - 1
+Bridgecrest - 1
+BILL PAY YBVC6ICL SUDDEN VALLEY - 1
+BILL PAY MBECHICL SUDDEN VALLEY - 1
+DBT PURCHASE WASHINGTON DENTAL SERV WASHINGTON DENTAL SERV SEATTLE WA US - 1
+Purch Helphbomaxcom New York Ny Us - 1
+Arcadia - 1
+Sallie Mae Bank Autopay - 1
+Caliber Home Loa Draft Pmt - 1
+Jpmorgan Chase Ext Trnsfr - 1
+Lendingclub - 1
+MOSAIC SURE PAY - 1
+Purch Tmobileauto Pay Wa Us - 1
+Zero Degrees - 1
+Purch Disneyplus Ca Us - 1
+Bite Squad - 1
+College Park Xt Md Us - 1
+Sofi Money Transfer - 1
+N TX HIGHER EDU REPAYAUTOD - 1
+U.S. BANK N.A. PAYMENT - 1
+Navi Ed Serv Pp Studntloan - 1
+South Valley Sewer Dis Ut Us - 1
+Discover Epayment - 1
+Educational Comp - 1
+CONNECTICUT WATE 8002865700 - 1
+Pet Butler - 1
+1800 Contacts - 1
+April Rent Check - 1
+Electronic Payme IDAPOWER - 1
+ROCH GAS & ELEC RG&E PAYMT - 1
+Purch Nytimesnytimes Ny Us - 1
+Purch Hllfrsh Ny Us - 1
+FoundationForFor WEB PMTS - 1
+Northpointe Bank Northpoint - 1
+FREEDOM FINANCIA PAYMENT - 1
+DBT PURCHASE PREPLY PREPLY 8883836917 MA US - 1
+Herriman City Ut Us - 1
+Upgrade Inc - 1
+Check to Brewer's Septic Services - 1
+Midtown Baptist PAYMENT - 1
+Neighbrhd Cu Ecm - 1
+Kmf Kmfusacom - 1
+Ameriprise Contribution - 1
+Acme Smoked Fish Ny Us - 1
+Purch Virtual Complete Care New York City Ny Us - 1
+Healthnet Health Ins - 1
+Prog Direct Ins Prem - 1
+Quicken Loans Mtg Pymts - 1
+City Of Fountain Sale - 1
+Purch The Academy Arvada - 1
+Purch Arcadia Dc Us - 1
+Mlgw Tn Us - 1
+Tmobile Handset - 1
+Synchrony Bank Cc Pymt - 1
+Purch Humblebundlecom Ca Us - 1
+Ch Jesuschrist Donation - 1
+Northwest Natura Billpay - 1
+sent funds to Simple Shared - 1
+Foundationforfor Pmts - 1
+Regions - 1
+Citi Online Payment - 1
+SunPower  - 1
+Rockymtnpacific Power Bill - 1
+Vivint - 1
+Nfcu Mort Debit - 1
+V Power Corpo - 1
+Tmb Banno Xfer Bannoxfers - 1
+Bsi Financial Se Financ - 1
+Fidelity Fprs - 1
+Mortgage  - 1
+Papa Johns Ok Us - 1
+Home Point Finan Achpmt - 1
+Mortgage Payment - 1
+Rochester Public U Mn Us - 1
+East River Energydoug Guilford Ct Us - 1
+Karis Community Church Mo Us - 1
+Great Lakes - 1
+Invitationhomes Pmts - 1
+Dvcmc Assoc Mgr Edddues - 1
+Purch In Hometown Haulers Mn Us - 1
+Mainstrenewalsz Sigonfile - 1
+Rampartnersgsk Pmts - 1
+Farmers N W Life Ins Prem - 1
+Madisongaselect Utilitypmt - 1
+Allure Pmts - 1
+Woodmontrs Pmts - 1
+Wf Home Mtg Auto Pay - 1
+Purch The Star Tribune Circu Mn Us - 1
+Purch Misfits Market Delanco Nj Us - 1
+Rent Check - 1
+University West Pet Cl - 1
+Purch Say Insurance - 1
+Purch Paypal Doodymaster Ca Us - 1
+Wholefds Presto - 1
+Mint Mobile Ca Us - 1
+Purch Tesla Ca Us - 1
+Purch Barkco Barkbox Ny Us - 1
+Waste Connection Webpay - 1
+Msgcu Auto And O - 1
+Usaa Pc Autopay - 1
+Mod Aggrs Investment - 1
+Quicken Loans - 1
+Sanmartinorthodo - 1
+Hud Vly Online Ib Ach Tfr - 1
+Seminole Palms O Assn Dues - 1
+Grange Ins Gig Eft - 1
+Team Kimo Llc Ach - 1
+Apartmentscom Terry - 1
+Cardmember Serv Pymt - 1
+Gospel For Asia Wills - 1
+Intermountain Ga - 1
+Honda - 1
+Air Force Fcu Transfer - 1
+Advanced Disposal Onli Fl Us - 1
+Purch Kcmo Water Services Mo Us - 1
+Cultivate A Counselin San - 1
+Purch Nba League Pass Ny Us - 1
+Tmobile Pcs Svc - 1
+Purch Spectrum Fl Us - 1
+Midtown Baptist - 1
+Alliant Cu Deppymt - 1
+Navientfdr Autopay - 1
+Kindle Unltdxqrhf Wa Us - 1
+Goat Yoga Deposit - 1
+Baldwin County Solid Al Us - 1
+Rvtvillage Of Howard Wi Us - 1
+Purch Soundiiz Premium Coueron Fr - 1
+Purch Lemonade I Ny Us - 1
+City Vancouver Utiliti Wa Us - 1
+Ezpass Rebill Ezp - 1
+Lightstream Loan Pmts - 1
+Frontier Online Ebill - 1
+Kubota Credit - 1
+Earnest Autopay - 1
+Vw Credit Inc Auto Debit - 1
+Mi Fiber Llc Spt Ach - 1
+Mass Mutual Ins Premium - 1
+University Of Wi Loan Pmt - 1
+Elements Financi Ext Transf - 1
+Town Of Apex Utilitypmt - 1
+Suez Suez - 1
+Hollywood Feed Memphis - 1
+Simpledonationc Bldg Ch - 1
+City Of Apopka Utility - 1
+Monera Financial Loanpaymen - 1
+Purch Orange County Utilitie Fl Us - 1
+Key Food Stores - 1
+Tent Rental Part I - 1
+Or Revenue Dept Taxpayment - 1
+Purch Heck Off Commie Mi Us - 1
+Sp Frenchie Ut Us - 1
+Speedpay Amerenmo - 1
+Ally - 1
+Fidelis Tax And Drafts - 1
+Amerinat Mn Hous M - 1
+Opb Membership - 1
+National Grid Ny Utilitypay - 1
+Cngc Web Pay - 1
+Purch Republic Wireless Nc Us - 1
+Cash App - Parents Loan - 1
+Tcutech Cu Ca Us - 1
+Consolidated Com Billpay - 1
+East Ohio Gas - 1
+Riversde Utility Webpay - 1
+Purch Parsley Health New York City Ny Us - 1
+Eagle Sewer Dist Utility - 1
+Heb Katy Freeway - 1
+Costco Whse Farragut Tn Us - 1
+City Of Cuyahoga Falls Utility - 1
+Purch Visible Co Us - 1
+Affirm - Target - 1
+Purch Blazetv Subscription Las - 1
+Purch Ring Multicam Yearly Ca Us - 1
+1800Contacts - 1
+Pershing Brokerage - 1
+Mosaic Sure Pay - 1
+Dubois Rec Cash Conc - 1
+Purch City Of Cedar Hill Tx Us - 1
+Homedepotcom Ga Us - 1
+NW Natural Gas - 1
+Purch Pmtoregonlivecom Or Us - 1
+Purch Strangermercury - 1
+Republicservices Rsibillpay - 1
+Comenity Pay Sb Pymt - 1
+Water Epays Reoc Dwu - 1
+sent funds to One-Life Insurance - 1
+sent funds to One-YoutubeTV - 1
+Midamerican Energy - 1
+N Tx Higher Edu Repayautod - 1
+Tying Vines - 1
+Bill Pay Mbfcg Sudden Valley - 1
+Bill Pay Ibxcg Sudden Valley - 1
+American Express Credit Card Payment - 1
+Samsung Finanacing - 1
+Development Serv Resident - 1
+HBO Subscription - 1
+Purch Spectrum Mo Us - 1
+Pnc Bank Na Online Pmt - 1
+Condo Fees - April 2021 - 1
+Pet Butler Covington Il Us - 1
+Roch Gas Elec Rge - 1
+Electronic Payme Idapower - 1
+Homesite Ins Prem - 1
+Progressive Auto - 1
+Happynest - 1
+St Louis Park Utility - 1
+Sq Rose City Barbers - 1
+*lincoln Natlife Prempaymnt - 1
+Dept Education Student Ln - 1
+Burger Time Bismarck - 1
+Schnucks Concord Sch Village St Louis Mo Us - 1
+Lvvwd Online Pmt - 1
+Freedom Financia - 1
+Dukeenergyfl Cust Bills - 1
+Children Of The Donation - 1
+Vcfs Auto Loan - 1
+Baldwin Co Debank Draft - 1
+Kay Jeweler - 1
+AT&T Internet - 1
+Cpenergy Mngco Mgc Ach Dr - 1
+Cpenergy Arkla Ark Ach Eb - 1
+Principalccapnl Prin Finan - 1
+Prog American Ins Prem - 1
+New York Life Ins Prem - 1
+Purch Paypal Full Belly Or Us - 1
+Purch Evergy Metro Mo Us - 1
+St Of Ca Dmv Internet - 1
+Atm Transfer Wd Affirm Payment San - 1
+Purch Heartfelt Veterinary H Or Us - 1
+San Tung Restaurant - 1
+Suwerte Alay A - 1
+Atm Bp Gas Stati Mclean Ave Yonkers Ny Us - 1
+Colorado Ach Contrib - 1
+Vivint Incus Ut Us - 1
+El Mezcal Mexican Rest Dell - 1
+Sq Sawkill Farm Red Hook Ny Us - 1
+Caseys Ge W Th St Dell - 1
+Great Lakes Student Ln - 1
+Jpmorgan Chase Ach - 1
+Oscar Insurance - 1
+Customers Bank Bankmobile - 1
+Arvest Mortgage Ach Pmt - 1
+Gateway Mortgage Billpay - 1
+Bank Of America Mortgage - 1
+Regents Of The U Ucsf Housi - 1
+V247 Power Corp - 1
+ICG (IATSE Local 600) - 1
+Ford Credit - 1
+Ally Bank Transfer - 1
+JNM Realty, Inc. - 1
+Maple Leaf Real Pmts - 1
+Plains Commerce Loan Pymt - 1
+Woodmontrs Sigonfile - 1
+Amerihome Mtg Loan - 1
+Flagstar Bank Payment - 1
+Metro Fibernet Llc Bat In Us - 1
+NewRez Mortgage - 1
+Purch Wave Wa Us - 1
+Ipsy Add Ons Ca Us - 1
+Caseys Gen Store Dell - 1
+Kindle Unltdfgv Wa Us - 1
+St Maintenanc - 1
+Primelending Ach Borpmt - 1
+Brookwood Management - 1
+Purch Trupanion Trupanioncom Wa Us - 1
+USAA Ext Autopay - 1
+Prog Select Ins Prem - 1
+Farmington City Debits - 1
+Cirrusop Pmts - 1
+Plcpmanagementi Pmts - 1
+Stew Leonard's - 1
+Mohela SoFi - 1
+Phillips United P - 1
+Suntrust Ln Mbw Pymt - 1
+Entergy Arkansas Bank Draft - 1
+Att Payment - 1
+S Savings Bank Premium - 1
+Mohela Qdr - 1
+sent funds to WECU Savings - 1
+sent funds to BECU Savings - 1
+Thrivent Financl - 1
+Premier Members Transfer - 1
+sent funds to Jason - 1
+Sa Water System Debits - 1
+Apartmentscom Minshall - 1
+City Of Midlandwater Mi Us - 1
+Stitch Fix - 1
+Aggressive Goat Llc Tx Us - 1
+Nyseg Bill - 1
+Nv Energy South Npc Pymt - 1
+Baltimore Gas An Billpay - 1
+Firstmark Payments - 1
+Mohela Time Pay - 1
+Fedloanservicing Stdnt Loan - 1
+Welsh Sanitation Ny Us - 1
+Smart Tsmarttuition Nj Us - 1
+IPhone Loan - 1
+Dte Energy Mi Us - 1
+Purch Intl Justice Mission - 1
+Kindle Unltdlca Wa Us - 1
+Vollan Oil Co - 1
+Silverbrookfrbh Pmts - 1
+Barclaycard Us Creditcard - 1
+Carrington Mortgage - 1
+Hmf Hmfusacom - 1
+Csu Web_pay - 1
+Xbox Game Pass - 1
+Blizzard Entertainment - 1
+Elements Financi Ckwth - 1
+Mosaic Boston Bos - 1
+Ascentium Capital - 1
+sent funds to CACU Checking - 1
+Eversource Web_pay - 1
+Watecha Bowl Privacycom - 1
+Figure Lending L Figurepaym - 1
+Atm Transfer Wd Crunch - 1
+American Family Life Prem - 1
+sent funds to Heather - 1
+Scott Whitney Sa Gayfer Road Ext - 1
+Direct energy - 1
+First Tech Fcu Extrnltfr - 1
+First Umc Contributn - 1
+Central Arkansas Utility - 1
+Schnucks Tel St - 1
+Purch Heck Off Commie - 1
+Prudential Ins - 1
+Capital One Phone Pymt - 1
+Ameren Mo Us - 1
+Starlink Service S - 1
+Apartment Rental - 1
+Atm Transfer Wd - 1
+Purch Ladderlife Insurance Palo Alto Ca Us - 1
+Purch Concord Disposal Servi Ca Us - 1
+Costco Whse Ft - 1
+Starflower Or Us - 1
+Galvanize Inc Ach - 1
+American Family Webpayment - 1
+Planet Fit Club Fees - 1
+My Investment - 1
+Natl Fin Svc Llc Eft - 1
+AES Student Loan - 1
+Genisys Credit U Loan - 1
+Cornerstone Asse Cornerston - 1
+Farmers insurance - 1
+Spectrum Cable Bill - 1
+Sidecar Health El - 1
+Microsoft Gamepass - 1
+M1 Finance (mofi - 1
+Florida Savings Achctribs - 1
+Jhhs Automatic - 1
+Klatch Coffee Rc Ca Us - 1
+Guardian Life Ach - 1
+Capital One Auto Directpay - 1
+City of Cuyahoga, Electric - 1
+Synchrony Bank - 1
+First Community Cu Mo Us - 1
+Hometeam Pest Defense - 1
+Benbrook Water Authori Tx Us - 1
+Condo Fees - May 2021 - 1
+T C Other Place Dell - 1
+City Public Srv Cps Webpmt - 1
+Mb Auto Finance Spmbautof - 1
+Purch Picmonkey Llc Wa Us - 1
+Purch Gloss Kallies Shopso - 1
+Hmf Hmfusa.com - 1
+Spidukeenergy Privacycom - 1
+Franklin Mutual Frk Fl Tx - 1
+Travelers Personal Insurance - 1
+unlimited Chase - 1
+Us Bank Na - 1
+Wisconsin Public Autopay - 1
+sent funds to TOTAL CHECKING - 1
+Golden West Tele Gwtele Pmt - 1
+Roundpoint Mt S Roundpoint - 1
+Huhot Rochester - 1
+El Mezcal Mexican Dell - 1
+TD Bank Payment - 1
+Ally Bank - 1
+Waste Management - 1
+Primew Fcu Ecm Loan Pay - 1
+Affirm Inc Pay - 1
+Ngrid Ngridweb - 1
+Kaiser Premiums - 1
+Mater Dei Latin Recurring - 1
+Spectrum Privacycom - 1
+Purch Atlascoffeeclubcom - 1
+Schnucks Sch Concord St Louis Mo Us - 1
+Purch Fancy Hands Ny Us - 1
+Lenoir City Util Pmts - 1
+Dukeenergy-fl Cust Bills - 1
+Freedomfncld - 1
+Purch Ddv Discoveryplus Tn Us - 1
+Clark Public Utilities Wa Us - 1
+Genesisfs - 1
+Orlando Util Com - 1
+Genisys Cu Gculnpymt - 1
+Bill Pay Lbicw Sudden Valley - 1
+Bill Pay Abkcw Sudden Valley - 1
+Navient Navi Debit - 1
+Sharp Health Plan Ca Us - 1
+City Of Kirkland Billpay - 1
+Wells Fargo Auto Draft - 1
+sent funds to CoVantage Checking - 1
+Aeis Debit - 1
+Fortiva Ga Us - 1
+Wholefds Ftw Bryant Irvin Rd Fort - 1
+Purch Paypal Kittypooclu Oh Us - 1
+Check - frank gibson - 1
+Destiny Academy - 1
+Rent to Discover - 1
+Banner Life Insurance Premium - 1
+Suntrust HELOC Payment - 1
+Zeta Transfer - 1
+Northwest Natural Gas - 1
+Purch Bitetoothpastebits Marina Del Re Ca Us - 1
+Seaworld Parksent Sea Fl Us - 1
+Tulsautilitypmnt Ok Us - 1
+Sq Starflower Or Us - 1
+Purch Second Nature Brands Nc Us - 1
+Als Oasis Restaurant - 1
+Lynns Dakotama - 1
+Green Energy Exchange Tx Us - 1
+Bread Privacycom - 1
+Portland General Billpay - 1
+Sprite Toys Llc Privacycom - 1
+First Congregati Donation - 1
+Md College Tran - 1
+My529 Investment - 1
+Gm Financial Gmf Pymt - 1
+Stewart Creek - 1
+Firstenergy Opco Fe Echeck - 1
+Sunpower Capital - 1
+Microsoft Game Pass - 1
+Cd East End - 1
+Big D Rapid City Sd Us - 1
+Essex Property T Rental - 1
+Oscar Insurance Purchase - 1
+sent funds to Afcu Checking ...9914 - 1
+Salliemaebank Smbpayment - 1
+Discover Bank Netmobile - 1
+Mainstrenewalrh Sigonfile - 1
+Progressive Car Insurance - 1
+Cb St Louis Ml - 1
+Current Allowance - 1
+Marcus By Gs - 1
+Italian Estates Pmts - 1
+Usps Po W Britton Rd Oklahoma City Ok Us - 1
+Freedom Mtg Pymts - 1
+June rent - 1
+Ifttt Pro Privacycom - 1
+Plbrookwoodmana Pmts - 1
+Amerihome Mtg Time Dft - 1
+Ladderlife Insurance Palo Alto Ca Us - 1
+Travelers Per Insur - 1
+Purch Icpgoldfish Swim Scho Ut Us - 1
+Aclu - 1
+Purch Extra Space - 1
+Purch Spectrum Tx Us - 1
+Rpg Gift Cards Il Us - 1
+Brghtwhl Sonrise Pres San - 1
+AT&T Phones - 1
+Usps Po Milwaukee St - 1
+Aspire Serv Ctr Qdr - 1
+Kindle Unltdrhrg Wa Us - 1
+Rlms Ach - 1
+Purch Tesla Inc Palo Alto Ca Us - 1
+Thomas Johnson Real Es Tx Us - 1
+Purch Energy Ogre Tx Us - 1
+Purch Vertex Pest Control Us - 1
+County Fair Food N Highway Dell - 1
+Ppmng Wholesale St - 1
+Cash America Las - 1
+Coserv Utiltiies - 1
+Paramount Accept Vasafit - 1
+Metro Water Ut Bill - 1
+Bge Prism Pymt - 1
+Sofi Payments Pl Pymt - 1
+Wwptruly Nolen Privacycom - 1
+Countyfair Store Dell - 1
+Nes Power Utility - 1
+United Powerinc Elec Pmt - 1
+sent funds to CHK *6530 - 1
+Ogeuspaymentsbillpay Ok Us - 1
+One Finance Inc Ach Trans - 1
+Ok Natural Gas Util - 1
+South Adams Coun Sacwsd - 1
+Kindle Unltdlkpa Wa Us - 1
+Pcc Columbia City South Edmunds Stre - 1
+Cenarkansaswater Billpay - 1
+Condo Fee June 2021 - 1
+Amerenmo Util Pay - 1
+Wwwhetznerde Privacycom - 1
+City Of Baltimor Online Pay - 1
+Libertyutilities Online Pmt - 1
+Principalics Principal - 1
+Purch Golds Gym Ok Quail Spr Us - 1
+Dalee Water Conditioni Wi Us - 1
+sent funds to One - Spend - 1
+sent funds to Safe CU checking - 1
+Suez Water Idaho Bill - 1
+Bk Of Amer Visa Online Pmt - 1
+Purch Purplecarrotmealkits Ma Us - 1
+Purch Sidecar Health El - 1
+Purch Outstand Inc - 1
+Preply Ma Us - 1
+Market Basket Elm Street - 1
+Church St Grocer Us San - 1
+Purch Squarespace Inc New York Ny Us - 1
+Falls Overlook Cafe Sioux Sd Us - 1
+Second Nature Br Privacycom - 1
+Careof 8772273631 - 1
+Roku For Thegrea Privacycom - 1
+Pinz Llc Dell - 1
+City Dell Rapids Utility Dd - 1
+Dukeenergycorpor Webpay - 1
+Aes Stdnt Loan - 1
+Sunpass Internet - 1
+Uas Epayment - 1
+Prog County Mut Ins Prem - 1
+Charter Communications - 1
+The Groves Pmts - 1
+First Class Communtiy W Des - 1
+Purch Republic Wireless Co Us - 1
+Purch Ring Monthly Ca Us - 1
+Atm Transfer Wd Hdfs - 1
+Wholefds Frk California St San Francisco Ca Us - 1
+Gloss Kallies Shopso - 1
+Tcbmta Meter Mta I San - 1
+Cpenergy Arkla Ark Ach Dr - 1
+Atm Transfer Wd Crunch Northridge - 1
+Kadlec Regional Med Wa Us - 1
+Portland General Elect Or Us - 1
+Usaacom Loan - 1
+Purch Paypal Blizzardent Ca Us - 1
+New York Radio - 1
+Usfaspca Pet Insur Oh Us - 1
+Wwwdinnerlycom Privacycom - 1
+Wikimedia Privacycom - 1
+Usaa Pc - 1
+United Fin Cas Ins Prem - 1
+Dmv Nv Us - 1
+Beach Pof Lot Parking Santa Monica Ca Us - 1
+YouTube music - 1
+Fancy Bowl Sioux Falls Sd Us - 1
+Okcutilitiescom Ok Us - 1
+Purch Eighostgatorcom Ma Us - 1
+Bootstrap Combootstrap - 1
+Bill Pay Bcj Sudden Valley - 1
+Bill Pay Fboccj Sudden Valley - 1
+Rose City Barbers - 1
+Kaiser Perm Wa Echeck - 1
+Protective Life Epayments - 1
+Purch Uphold Internet Gb - 1
+Purch Seaworld Parksent Sea Fl Us - 1
+Audi Fincl Inc Auto Debit - 1
+Sq The Legendary Red Dell - 1
+Market Basket Calif Highway Rte - 1
+Purch Bennett Compost - 1
+Purch Onstar Services Mi Us - 1
+Purch Heartfelt Veterinary H - 1
+The Seattle Times Wa Us - 1
+Sls Mortgage Pay - 1
+Unitedwholesale Loan - 1
+Mid America Mort Americ - 1
+Crossfit Ganbatte Los - 1
+Seattle Public Utiliti Wa Us - 1
+Doo Pros Llc Bartlett Tn Us - 1
+Newrezshellpoin Ach Pmt - 1
+Aclu C - 1
+Kirby Sanitationcj E Sc Us - 1
+Ella Bliss Beauty Bar Greenwood Vil Co Us - 1
+Tms Mtg Pymnts - 1
+City Of Arvada Util Co Us - 1
+Purch Spectrum Nc Us - 1
+Syncb Ga Us - 1
+Kathmandu Indian Cuisi Sioux Falls Sd Us - 1
+Pgw Webpay Utility - 1
+Winn Dixi Big Be - 1
+Childfund Internationa Va Us - 1
+Gexa Energy Tx Us - 1
+Daniel Headrick - 1
+Pepco Paymentus Billpay - 1
+Schwab Brokerage Moneylink - 1
+Purch Philo Inc San Francisco Ca Us - 1
+Hsbc Autopayment - 1
+Mazda Financial Services - 1
+East West Martia Pymnts - 1
+Reunion Metro Di Hoa Dues - 1
+Purch Intl Justice Mission Va Us - 1
+Kittitas Valley Health Wa Us - 1
+Cmg Mortgage Time Dft - 1
+Purch Spectrum Ca Us - 1
+City Of Watauga Tx Us - 1
+Co Motor Vehicle Servi Us - 1
+Firstenergy Opco Ach - 1
+Kindle Unltdjoqr Wa Us - 1
+Contacts Inc Ut Us - 1
+Purch Republic Services Tras Az Us - 1
+Frndly Tv Co Us - 1
+Dukeenergy Bill Pay - 1
+Christian Health Chm Escrow - 1
+Chestnut Ridge C - 1
+USAA CC Check Payment - 1
+Tualatin Valley Billpay - 1
+Purch Bestow Insurance - 1
+Atm Transfer Wd Msbillinfo Wa Us - 1
+De Post Paid Det Bill Pay - 1
+Cityofphila Water - 1
+Greenvillewater Billpay - 1
+Loan Servicing Pmt - 1
+Moti Physiotherapy In Los Angeles Ca Us - 1
+Kumgo Sioux Fa Falls Sd Us - 1
+Vtgnashville Center T Nashville Tn Us - 1
+Water Cust Svc Online Tx Us - 1
+Lalibela Restaurant Sioux Falls Sd Us - 1
+Zelanthony Brown - 1
+Purch Lemonade I New York City Ny Us - 1
+Purch Careof New York Ny Us - 1
+Christian Health Chm Bk - 1
+Purch Vidangelcom - 1
+Doggie Style Pets Nort - 1
+Ladder Life Ladderlife - 1
+T C Self Serve Dell - 1
+Piedmont N G Draft - 1
+Connectbyamfam Prem - 1
+Missouriamerica - 1
+Credit First Na Cfna Pymt - 1
+Dell Rapids Pizza Ranc - 1
+Clark County Comm Dev Wa Us - 1
+Purch Nytimesnytimes Disc Ny Us - 1
+Condo Fees - July - 1
+Inner Ocean Center Lafayette Co Us - 1
+Purch Whyy Tv Fm Pa Us - 1
+Purch Second Nature Nc Us - 1
+Atgpay Online Pa Onl - 1
+Hdfs Retail Cons Bill Pay - 1
+Aep Indiana Mich Bill Pay - 1
+Karis Community Church - 1
+Lakeview Ln Srv Mtg Pymt - 1
+We Energies Autopay - 1
+Mid America Mortgage - 1
+Lenderfi Pmt Mtg Pymnts - 1
+Emi Health Ins Prem - 1
+Flagstar Loan Pymt - 1
+Pwpprivacycom Busine Ny Us - 1
+Rock Star Music Academ Ca Us - 1
+In Green Pet Llc Wa Us - 1
+Uwcu Sv Webxfr Transfer - 1
+Bcbs Premium Drafts - 1
+Country Ins - 1
+Atm Transfer Wd Speedpay Dukeenergy - 1
+Sp Wolfpack Supply - 1
+Midwest Loan Mtg Pmt - 1
+Kaladis Bistro Sioux Falls Sd Us - 1
+Atm Transfer Wd Trupanion Usa - 1
+Link Scooters - 1
+Goclubcom Go Car Ins San - 1
+Us Retailers Tx - 1
+Fsicenterpoint Energy Tx Us - 1
+Huntington Banks Il Prn Pmt - 1
+Spire Firstech - 1
+KLA Preschool - 1
+Georgia Natural Gas - 1
+L A Fitness - 1
+Path2College 529 - 1
+Dovenmuehle Mortgage - 1
+Kindle Unltdpj Wa Us - 1
+Johnny Carinos Italian Sioux Falls Sd Us - 1
+Purch Rhythm Ops Llc - 1
+Nissan Auto Loan - 1
+Paypal Midtownbapt Ca Us - 1
+Xbox Subscription - 1
+Fsihdfs Bill Pay Il Us - 1
+Baltic Corner Inc Dell Rapids Sd Us - 1
+Primerica Life Ins Prem - 1
+Fid Bkg Svc Llc Moneyline - 1
+Fidelis Tax And Cons Coll - 1
+Dvd Inc Achloans - 1
+Georgia Power - 1
+Second Nature Privacycom - 1
+Citibk Ck Webxfr Transfer - 1
+Earnest Earnst Pmt - 1
+Purch Arcadia Washington Dc Us - 1
+City Of Raleigh Util - 1
+Vagrant Coffee Sta - 1
+City Of Sandiego Water Bill - 1
+Kwiktrip - 1
+Purch Paypal Chewy Inc Fl Us - 1
+Purch Brghtwhl Sonrise Pres San - 1
+Paypal Lewallfs Pa Us - 1
+Purch Gabb Wireless Ut Us - 1
+Bpmabel Bp Qps - 1
+Ag Plus Coopera - 1
+Fleet Farm Maine Ave Se - 1
+Carter's - 1
+Purch Lhws Boat Rental - 1
+Puretalk Holdings Ga Us - 1
+Wf Credit Auto Pay - 1
+Ncfarmbureau Ins Online Pmt - 1
+Caseys Gen Store - 1
+The Original Pancake H Sioux Falls Sd Us - 1
+Purch Rcnstarpowercommunica Ringrcn Pa Us - 1
+Kirklands - 1
+Straighttalkservices Fl Us - 1
+Atm Transfer Wd Olympic Gym - 1
+Margaritaville - 1
+Purch Total Wireless Svcs Fl Us - 1
+Fox Pest Services Ct Us - 1
+Specialized Loan Specialize - 1
+Aaauto Paymbr - 1
+Dovenmuehle Mtg Mortg Pymt - 1
+Purch Merlin Entertainments Winter - 1
+Empower Inc Va Us - 1
+Faulkey Gully Mud Tx Us - 1
+Educational Comp Ach Lnpymt - 1
+Loandepotcom Llc Ldmrtgpmt - 1
+Florida Hospital P Fl Us - 1
+Executive Proper Pmts - 1
+Citizens Bank Na Pay - 1
+Arrive Universit Rent - 1
+Invitationhomes Sigonfile - 1
+Muncieflyymca - 1
+Purch Rock Star Music Academ Ca Us - 1
+Wyndham Timeshare - 1
+Purch Energy Ogre - 1
+Purch Goclubcom Go Car Ins San - 1
+Purch Spectrum Sc Us - 1
+Hardwick Gas Stop Mn Us - 1
+Ascentium Capital  - 1
+Opcavant Il Us - 1
+Cobb Hill Owner Pmts - 1
+Dsm Preschools L Pmts - 1
+Proper Managemen Pmts - 1
+East West Martia - 1
+Progressive Insurance - 1
+Huntington Banks Il - 1
+Purch Ethnos Inc Fl Us - 1
+Unitil Me Ut Bill - 1
+Northwestern Mu - 1
+Ckekhorasan Kabob Hou Sioux Falls Sd Us - 1
+Purch Paypal Visibleserv Nj Us - 1
+Toyota - Taxes - 1
+City Of Tulsa Utilitie Ok Us - 1
+Costco Whse South Jordan Ut Us - 1
+T C Self Serv Dell Sd Us - 1
+Purch Tonal Systems Inc San - 1
+Prog Advanced Ins Prem - 1
+Craw Kan Telepho Tele Bill - 1
+Purch Massage Heights Windha Plano Tx Us - 1
+Service Finance Payments - 1
+Hendricks Vet Hospital Boise Us - 1
+Guarantee Trust Amount Due - 1
+sent funds to Aita Marche Dulin - 1
+Consumer Education Ser Nc Us - 1
+Comenity Pay Jt Pymt - 1
+US Bank - Gladiator - 1
+Cmp Cmp Pmt - 1
+Bread Circ Privacycom - 1
+Wash Subur Sani Online Pmt - 1
+Atm Transfer Wd Dplezpay - 1
+Community Bank Na Ny Us - 1
+Pwp Spectrum Privacycom - 1
+Evergy Metro Mo Us - 1
+Purch Disney Plus - 1
+Purch Straighttalkservices Fl Us - 1
+Fajitas Bar Gril - 1
+BMW FS - 1
+Kabab King Restaur Sioux Falls Sd Us - 1
+Fish Chips Llc Dell - 1
+Protective Life Ins Prem - 1
+Fpb Cr Internet - 1
+Citynet Ach Trans - 1
+Pwp Wwwdinnerly Privacycom - 1
+Spectrum Mo Us - 1
+Floyd S Arvada - 1
+Greenville Water Sc Us - 1
+Sdclaurens Electric C - 1
+Gw Plc Nottingham Gb - 1
+Pwp Sprite Toys Privacycom - 1
+Purch Paypal Freshly Ny Us - 1
+Purch Empower Inc Va Us - 1
+Jnm Realty Inc Pmts - 1
+Pwp Bread Privacycom - 1
+Citi Online Retry Pymt - 1
+Purch Second Nature - 1
+Purch Safeco Insurance Co Ma Us - 1
+Purch Icpgoldfish Swim Scho Co Us - 1
+Kirby Sanitation Sc Us - 1
+Seedfi Ca Us - 1
+Ulta - 1
+Pwp Ifttt Pro Privacycom - 1
+Pwp Protonmail Privacycom - 1
+moved $0.34 to Zeta - 1
+Capriottis Sioux Falls Sd Us - 1
+Ascentiumcapital Leasechg - 1
+Searspartsdirectcom Tx Us - 1
+Purch Fabric Ins Oct - 1
+Crayer CC Payment - 1
+Pwp Wwptruly No Privacycom - 1
+Prog Northern Ins Prem - 1
+Sdccity Of Alcoa  - 1
+Atm Transfer Wd Rocky Mountain Power - 1
+Philly Gas Hunting Par Philadelphia Pa Us - 1
+In Tamraloo Music Ca Us - 1
+Visible  - 1
+People's Gas - 1
+Bouncie - 1
+Pwpwwwdinnerlycom Ny Us - 1
+Rocket Mortgage - Stanley - 1
+Connecticut Wtr Utility - 1
+Squarespace Inc Iamndiliorh  - 1
+Phonecom Akcahxignydej  - 1
+Benbrook Water Authori  - 1
+Pwp Second Natur Privacycom - 1
+Ladderlife Insurance Lyycmeydsufs  - 1
+Johns Hopkins Point Of  - 1
+Amazon Prime CC Payment - 1
+Clark Public Utilities  - 1
+Tcutech Cu  - 1
+Hendricks Vet Hospital  - 1
+Peterson Shopt  - 1
+Amerinat Ach Pmts - 1
+Purch Ring Monthly Santa Monica Ca Us - 1
+Dions Co Ecomm  - 1
+Gpsvillage Of Sturtev - 1
+Purch Tesla Insurance Servic Ca Us - 1
+Aafes Peterson Gas Pum  - 1
+Portland General Elect  - 1
+Dell Preferred Sssnent - 1
+PayPal - 1
+Condo Mortgage - Oct 2021 - 1
+TEXPO POWER LP - 1
+Brghtwhl Sonrise Pres Icycteipcfcpm  - 1
+Paypal Contactlens  - 1
+Helphbomaxcom Dokbrwabkwlo  - 1
+Caseys Ma E Colle  - 1
+Rudis Deli Wint  - 1
+Tmobileauto Pay  - 1
+LEMONADE I* LEMONADE I WHZH4FZJTSTUPST -  - 1
+Jeep Payment - 1
+Paypal Disney Plus  - 1
+Vollan Oil Co  - 1
+AT&T Wireless - 1
+City Of Cedar Hill  - 1
+Chase Card Payment - 1
+South Valley Sewer D  - 1
+Baltimore Utilities - 1
+Puretalk Holdings 002990806196 -  - 1
+OKCUTILITIES.COM 409682000007041 -  - 1
+Pymt To Third Prty Affirm Payment San - 1
+Identityguard  - 1
+Upstart Loan Payment - 1
+Citi Credit Card - 1
+Washington Dental Serv  - 1
+Remember Nhu Hqmobozbgskn  - 1
+THE OLD FARM HOUSE CAF 520003753932 -  - 1
+ATT*BILL PAYMENT 029837000116682 -  - 1
+Herriman City  - 1
+Att Bill  - 1
+NYTimes*NYTimes 067623000079893 -  - 1
+T C Other Place  - 1
+Upstart - 1
+Consolidation Plus - 1
+LendingClub - 1
+Mon Power - 1
+Ach In Ccd - 1
+HUMBLEBUNDLE.COM UVRRZTAZNYZ3ING -  - 1
+PWP*SPRITE TOYS LLC 000395708866856 -  - 1
+Condo Fees - Oct 2021 - 1
+SLPUTILITIES 318191000063576 -  - 1
+Affirm Myx Bike - 1
+Chase Payment - 1
+CenterPoint Energy - 1
+Target RedCard - 1
+Petal Inc Icbca - 1
+Sdclaurens Electric C  - 1
+Aclu  - 1
+Crossfit Ganbatte  - 1
+Parsley Health Ivhrfzawenue  - 1
+Citynet - 1
+Instacart express - 1
+Verizon bill - 1
+Eleven Winery  - 1
+Affirm (Peloton) - 1
+Cvs Store V Vv Authorization And Clearing Request - 1
+SQ *KABAB KING RESTAUR 372041000053360 - AUTHORIZATION CLEARING - 1
+City Of D Dell Authorization And Clearing Request - 1
+Poplar Ave F T B Authorization And Clearing Request - 1
+City Of Lincoln  - 1
+The Nouvaux Market Co  - 1
+THE ORIGINAL PANCAKE H 000021653125000 - AUTHORIZATION CLEARING - 1
+Zoomus Ziovzahpqavcei  - 1
+Lemonade I Whzhfzjtstupst  - 1
+Sioux Falls Food Authorization And Clearing Request - 1
+SIDECAR HEALTH YMAWA5IMBBGWCAB - AUTHORIZATION CLEARING - 1
+Gateway Mortgage  - 1
+Karis Community Church Cdngrrsnxfrvhch  - 1
+Ach In Pos - 1
+Shell Vacation Club - 1
+Homepoint Financial - 1
+Goldfish Swim School - 1
+T C Other Place Authorization Clearing - 1
+YMCA AT THE MARSH 0012361945 - AUTHORIZATION CLEARING - 1
+Echo Broadband  - 1
+1-800-Contacts - 1
+Sunpower - 1
+Farmington City - 1
+AT&T Payment - 1
+Ach In Tel - 1
+SEW*COSD 389644000373153 - AUTHORIZATION CLEARING - 1
+IN *TAMRALOO MUSIC 219040000207048 - AUTHORIZATION CLEARING - 1
+LightStream  - 1
+BGE Payment - 1
+Toyota Car Payment - 1
+Taylors Fbc - 1
+PORTLAND DISPOSAL  REC 300980697949000 - AUTHORIZATION CLEARING - 1
+RLMS ACH - 1
+Pwpprivacycom Busine  - 1
+Incoming Ach Debit Tesla Motors Ppd - 1
+Incoming Ach Debit Tmobilecom Web - 1
+Incoming Ach Debit Mohela Ppd - 1
+Us Retailers  - 1
+Incoming Ach Debit Citi Online Web - 1
+Chase Crayer CC Payment - 1
+County Fair Food - 1
+Gexa Energy - 1
+CKE*KHORASAN KABOB HOU 4445035559491 - AUTHORIZATION CLEARING - 1
+Affirm Pay R Web - 1
+Incoming Ach Debit Trashbillingcom Ppd - 1
+Incoming Ach Debit Idaho Central Cr Ppd - 1
+Pwp Wwptruly No Web - 1
+Incoming Ach Debit Flagstar Web - 1
+CNGC/SPEEDPAY 264920000119835 - AUTHORIZATION CLEARING - 1
+Incoming Ach Debit Spectrum Ppd - 1
+Incoming Ach Debit Banner Life Ppd - 1
+Incoming Ach Debit Elements Financi Ppd - 1
+CULTIVATE  A COUNSELIN 420298303202880 - AUTHORIZATION CLEARING - 1
+Christian Health Ppd - 1
+Pacific Power Utility - 1
+Golds Gym Ok Quail Spr - 1
+SPRINGFIELD MUSIC 8788242947338 - AUTHORIZATION CLEARING - 1
+BOUNCIE - 1
+Tualatin Valley Water - 1
+National Grid Ny Web - 1
+SQUARESPACE INC. IAMND6350ILIORH - AUTHORIZATION CLEARING - 1
+PHONE.COM 12125284 AKX0CAHXIGNYDEJ - AUTHORIZATION CLEARING - 1
+AT&T 1X 000844010106889 - AUTHORIZATION CLEARING - 1
+Aspire Mastercard - 1
+Eagleridge Mini Storag - 1
+BLARNEY STONE PUB 000434585161889 - AUTHORIZATION CLEARING - 1
+Total Mortgage - 1
+Tcutech Cu - 1
+HENDRICKS VET HOSPITAL 8035028185 - AUTHORIZATION CLEARING - 1
+ARCADIA PT4H4XZLMMO6ZGV - AUTHORIZATION CLEARING - 1
+PWP*SD DEPT OF MOTOR V 000395708866855 - AUTHORIZATION CLEARING - 1
+MY FIT FOODS 720000860895001 - AUTHORIZATION CLEARING - 1
+First Class Communtiy - 1
+Csclogic Web - 1
+Chestnut Ridge C Web - 1
+HEARTLAND RURAL ELECTR 000334180822887 - AUTHORIZATION CLEARING - 1
+Ppprimeway Federal Cr - 1
+Love My Maids - 1
+Cenex Friendlys - 1
+Philly Gas Hunting Par - 1
+Helphbomaxcom Dokbrwabkwlo - 1
+DISNEYPLUS 000395704333147 - AUTHORIZATION CLEARING - 1
+Navient Web - 1
+LEMONADE I* LEMONADE I WHZH4FZJTSTUPST - AUTHORIZATION CLEARING - 1
+Tmobileauto Pay - 1
+CAPITAL ONE CARD PYMT 000395700824151 - AUTHORIZATION CLEARING - 1
+GABB WIRELESS 222220401579001 - AUTHORIZATION CLEARING - 1
+City Of Bridgeport - 1
+Pmtoregonlivecom - 1
+City Of Cedar Hill - 1
+AT&T MOBILITY EPAY 000844028311885 - AUTHORIZATION CLEARING - 1
+Strangermercury Bhrerlqmtmzvb - 1
+South Valley Sewer D - 1
+PAYPAL *DISNEY PLUS 000174030076999 - AUTHORIZATION CLEARING - 1
+NYTimes*NYTimes 067623000079893 - AUTHORIZATION CLEARING - 1
+Puretalk Holdings 002990806196 - AUTHORIZATION CLEARING - 1
+Taco Johns - 1
+HELP.HBOMAX.COM DOKBRWABK41WL8O - AUTHORIZATION CLEARING - 1
+Americanwaterwrk Web - 1
+Okcutilitiescom - 1
+T-MOBILE WEB PAYMENT 4445018458885 - AUTHORIZATION CLEARING - 1
+Remember Nhu - 1
+Lhws Boat Rental Ubdykhzlaxgjv - 1
+Herriman City - 1
+Affirm Pay Mpl - 1
+Attbill - 1
+Ddv Discoveryplus - 1
+Straighttalkservices - 1
+CROSSFIT GANBATTE 555573591800000 - AUTHORIZATION CLEARING - 1
+Johns Hopkins - 1
+Affirm Pay Pn Web - 1
+Baldwin Co Deweb - 1
+Bank of America Card - 1
+Bmwfinancial Svs Web - 1
+Brghtwhl Sonrise Pres Icycteipcfcpm - 1
+Starflower - 1
+SHARP HEALTH PLAN 000313294758880 - AUTHORIZATION CLEARING - 1
+Parsley Health Ivhrfzawenue - 1
+Heartfelt Veterinary H - 1
+Theridgechurch - 1
+Affirm Pay Ii Web - 1
+GOLDEN WEST TELECOMMUN 000496364167882 - AUTHORIZATION CLEARING - 1
+Affirm Pay O Web - 1
+Lemonade I Whzhfzjtstupst - 1
+Solid Waste Solutions, 000000678201173 - AUTHORIZATION CLEARING - 1
+ZOOM.US 888-799-9666 ZIOVZAH4PQAVCEI - AUTHORIZATION CLEARING - 1
+Posh Fuel And Food - 1
+Sidecar Health - 1
+Karis Community Church Cdngrrsnxfrvhch - 1
+Gateway Mortgage Web - 1
+United Wholesale Mortgage - 1
+PWP*SPRITE TOYS LLC 000395708866856 - AUTHORIZATION CLEARING - 1
+Taylors Fbc Utvagpefcuu - 1
+PARSLEY HEALTH IVH0RF3ZAWENUE9 - AUTHORIZATION CLEARING - 1
+IN *GREEN PET, LLC 219040000207048 - AUTHORIZATION CLEARING - 1
+DTE ENERGY 000395700420784 - AUTHORIZATION CLEARING - 1
+FIRSTENERGY/EZPAYRECUR 387825000007041 - AUTHORIZATION CLEARING - 1
+PAY* CRYSTAL RUN XCRGBVPXRC42DNE - AUTHORIZATION CLEARING - 1
+Rpg Gift Cards - 1
+Thomas Johnson Real Es - 1
+Sunpass Operations - 1
+SEAWORLD PARKS&ENT SEA 000424207586886 - AUTHORIZATION CLEARING - 1
+Vrvmembership - 1
+Merlin Entertainments - 1
+Uwcu Sv Webxfr Web - 1
+Chase Loan - 1
+AFFIRM * PAY JML1Y6D6 323841000317218 - AUTHORIZATION CLEARING - 1
+Disney PLUS 527021000275356 - AUTHORIZATION CLEARING - 1
+PG&E/EZ-PAY 316534000007041 - AUTHORIZATION CLEARING - 1
+Atlascoffeeclubcom Dznbbufwmjl - 1
+Kmf Tel - 1
+Affirm Pay Gr Web - 1
+My Fit Foods - 1
+Cultivate A Counselin - 1
+HALLMARK MOVIES NOW 000395708785899 - AUTHORIZATION CLEARING - 1
+Bouncie Kogohvlpdgrtqt - 1
+HOMEDEPOT.COM 000067107090037 - AUTHORIZATION CLEARING - 1
+ABC*AXIOM FITNESS 000395700099000 - AUTHORIZATION CLEARING - 1
+Dte Energy Web - 1
+Stop Shop D - 1
+Big Y Kent Rd Un - 1
+Ymca At The Marsh - 1
+Radc Ente Sunset - 1
+EnerBank USA 672100801428000 - AUTHORIZATION CLEARING - 1
+Quality Petrole - 1
+OPTIMUM 7817 394773000383826 - AUTHORIZATION CLEARING - 1
+Stpshpfuel - 1
+Bi Kitchen Inc - 1
+NEW YORK AMERICAN WATE 000445480536991 - AUTHORIZATION CLEARING - 1
+On The Run - 1
+Vidangel Com - 1
+Elliecom Qzypsziosnq - 1
+BOARD OF WATER WORKS O 000445537305994 - AUTHORIZATION CLEARING - 1
+N Tx Higher Edu Ppd - 1
+Rpsthe Groves - 1
+REMEMBER NHU 000445615680995 - AUTHORIZATION CLEARING - 1
+WWP*WALKER PEST MGMT 4445036978419 - AUTHORIZATION CLEARING - 1
+Ncmaled Web - 1
+Suez Tel - 1
+Amerinat Ppd - 1
+Johns Hopkins Point Of - 1
+Ppgoogle Googleyoutu - 1
+JPMorgan Chase & Co. - 1
+202 KFHPW PREM ONLINE 000345020896881 - AUTHORIZATION CLEARING - 1
+Spaff Exclus Web - 1
+Hyundai Finance - 1
+Golden West Tele Web - 1
+SPI*PSEG-LONG ISLD 4445036940534 - AUTHORIZATION CLEARING - 1
+De Celis Place HOA - 1
+Peloton Payment - 1
+Hyundai EV - 1
+RPS*THE GROVES RD 000445679778990 - AUTHORIZATION CLEARING - 1
+Sidecar Health Ymawaimbbgwcab - 1
+In Tamraloo Music - 1
+FLORIDA HOSPITAL WEB P 000021223824000 - AUTHORIZATION CLEARING - 1
+Learners Edge Iteach - 1
+Movieveterancscom - 1
+KCMO WATER SERVICES 454045411020072 - AUTHORIZATION CLEARING - 1
+Pgeezpay - 1
+Cobb Hill Owner Web - 1
+Gap Visa Web - 1
+In Green Pet Llc - 1
+Capital One - Kia - 1
+Pay Crystal Run Xcrgbvpxrcdne - 1
+Greenville Water - 1
+VERTEX PEST CONTROL 008031783890800 - AUTHORIZATION CLEARING - 1
+Monin - 1
+Abcaxiom Fitness - 1
+Qt Outside - 1
+Union Avenue Cbtc - 1
+Godfreyllc - 1
+Thefeedcom Tuktrzpogjrru - 1
+ATT*BILL PAYMENT 029837000116682 - AUTHORIZATION CLEARING - 1
+Phone - Cash App - 1
+Grindhouse Coffee - 1
+MEAL PREP SUNDAY SERVI 000000012168012 - AUTHORIZATION CLEARING - 1
+SQ *NORCAL POOLS 372037000053360 - AUTHORIZATION CLEARING - 1
+West Elm Capital One - 1
+Meal Prep Sunday Servi - 1
+SLPUTILITIES 318191000063576 - AUTHORIZATION CLEARING - 1
+Pwp Dell Rapids Web - 1
+WHYY TV FM 000395708115032 - AUTHORIZATION CLEARING - 1
+Wwpwalker Pest Mgmt - 1
+City Of Brid - 1
+Board Of Water Works O - 1
+Pwpsprite Toys Llc - 1
+THE JOINT CORP SAN MAR 594594536025785 - AUTHORIZATION CLEARING - 1
+BEHRING JIU JITSU SD 520003863760000 - AUTHORIZATION CLEARING - 1
+Abceos Fitness - 1
+Keurig - 1
+Pwp Logmeinlas Web - 1
+Primal Harvest Lejbjrxgifwunx - 1
+YMCA OF THE NORTH 447474200000116 - AUTHORIZATION CLEARING - 1
+Hmf Tel - 1
+Bscsalisbury Latitud - 1
+NATL GEN INS*RECURRING 217711000213775 - AUTHORIZATION CLEARING - 1
+Greenix - 1
+Ach - 1
+Paypal Kittypooclu - 1
+Landis Supermarket Perka - 1
+Green Mango Pest Contr - 1
+Goclubcom Go Car Ins Erxfwafhyxvmh - 1
+Gulf Sellersville - 1
+Mid America Mort Web - 1
+Quik Stop - 1
+Poppins - 1
+Sofi Money Web - 1
+Cerebral - 1
+Stadia - 1
+AFFIRM * PAY TTZF26JJ 323841000317218 - AUTHORIZATION CLEARING - 1
+The Joint Corp San Mar - 1
+Consumer Education Ser - 1
+Paspasspt Portlan Pr - 1
+CAREOF S4YNA01V03OMIMG - AUTHORIZATION CLEARING - 1
+THEFEED.COM TUKTRZPO6GJRR3U - AUTHORIZATION CLEARING - 1
+Wasatch Front Wa Web - 1
+City Of Peoria - 1
+Att Bill Payment - 1
+NEXTLINK INTERNET 000214152286000 - AUTHORIZATION CLEARING - 1
+Wave Captain Pools - 1
+JOHNS HOPKINS MY CHART 000345057356882 - AUTHORIZATION CLEARING - 1
+Faulkey Gully Mud - 1
+Espn Plus - 1
+Marketplace Foods - 1
+MOOMAW FAMILY FARM 6M5PXTTWAVVNSLD - AUTHORIZATION CLEARING - 1
+ID TRANSDEPT 208332010 000235027058991 - AUTHORIZATION CLEARING - 1
+Remember Nhu Hqmobozbgskn - 1
+MCC*MEDIACOM 234081000228378 - AUTHORIZATION CLEARING - 1
+Kfhpw Prem Online - 1
+TOTAL  *WIRELESS SVCS 247234000683672 - AUTHORIZATION CLEARING - 1
+Greenstate Cu Web - 1
+BARRON'S AUTO ENTERPRI 000367168400888 - AUTHORIZATION CLEARING - 1
+NY STATE ELECTRIC GAS 299570000285740 - AUTHORIZATION CLEARING - 1
+XCEL EZ-PAY WEB 416874000007041 - AUTHORIZATION CLEARING - 1
+PWP*SPRITE TOYS LLC 000395708866855 - AUTHORIZATION CLEARING - 1
+Golden Hearts Games Kasylzrqsihsj - 1
+The Seattle Times - 1
+My Little Box 526567000475793 - AUTHORIZATION CLEARING - 1
+Paypal Weewunsweek - 1
+Amica Insurance - 1
+Wciwaste Connections - 1
+Natl Gen Insrecurring - 1
+Keepscom Oyhvaoyouk - 1
+Little Bison Child Car - 1
+A Safe Mini Storage - 1
+Farmington City Park - 1
+Portland Disposal Rec - 1
+Glo Tanning - 1
+Lincoln Blvd Golden Cu - 1
+City Of Sioux Falls Li - 1
+YSI*CROSS CREEK 000395709389556 - AUTHORIZATION CLEARING - 1
+Capeway Station - 1
+Ent Federal Credit Uni - 1
+EQT*HEALTHNET 000395707250314 - AUTHORIZATION CLEARING - 1
+Happy Valley Self Stor - 1
+Klarna Inc Iahcenqqkqsxdwu - 1
+CEREBRAL 000000014154111 - AUTHORIZATION CLEARING - 1
+Peacock Cb Premium - 1
+Universal Insurance Co - 1
+Eliza Steel - 1
+Nextlink Internet - 1
+Bright Health Insuranc - 1
+Sdcbristol Tn Essenti - 1
+Center Point Entergy  - 1
+PORTLAND GENERAL ELECT 000445479081991 - AUTHORIZATION CLEARING - 1
+Milan Corporation - 1
+Terml Reg Lnl Web - 1
+Brandon All Stars - 1
+Huck’s ATM - 1
+Seaworld Parksent Sea - 1
+Car Payment - 1
+Amazon.com*169210NI2 784959000762203 - AUTHORIZATION CLEARING - 1
+Blountville Utility - 1
+Earthquake Insurance - 1
+Flanagan State B Ppd - 1
+Hucks P - 1
+Ysicross Creek - 1
+Google Fi Rfmmw - 1
+Google Fi Wvalr - 1
+Flex Finance Fjofyxqluij - 1
+MINT MOBILE 000445490009997 - AUTHORIZATION CLEARING - 1
+Sears Parts - 1
+Fluz Llc Ppd - 1
+WELSH SANITATION 555923704400000 - AUTHORIZATION CLEARING - 1
+Donut Web - 1
+Asi Lloyds Web - 1
+Barre Pearl Corp - 1
+Google Fiber Puujp - 1
+GOOGLE *YouTubePremium 248747000103177 - AUTHORIZATION CLEARING - 1
+Google Fi Sgxd - 1
+Lemonade For North Ame Whzhfzjtstupst - 1
+QUALITY PAWS NATURAL P 534101918290000 - AUTHORIZATION CLEARING - 1
+RGP*FRODSHAM BETTER LA 000395700891304 - AUTHORIZATION CLEARING - 1
+Intuit - 1
+Hucks U Hu - 1
+Nanagram - 1
+Imperfect Foods Diefaqfdtunqoqf - 1
+Google Fi Lmkcfr - 1
+Eliza Steel Njzoprzzbumugxh - 1
+Bug A Way Pest - 1
+sent ACH to DCCU Checking - 1
+N Veterans Pk - 1
+Exppay Ccd - 1
+MCPHAIL FUEL COMPANY, 000498295210880 - AUTHORIZATION CLEARING - 1
+PAYPAL *KITTYPOOCLU 000174030076999 - AUTHORIZATION CLEARING - 1
+Verizon FiOS - 1
+Carlos Gardener - 1
+US MOBILE  - 1
+Exeter Finance 2011 Cadillac SRX - 1
+Aspire Car Insurance  - 1
+Self Visa/Cash App - 1
+Mallard Mini Storage - 1
+PAYPAL *NAVASOTAVAL 000174030072998 - AUTHORIZATION CLEARING - 1
+Amazon.com*135AU3TC2 249204000762203 - AUTHORIZATION CLEARING - 1
+Omo Dyer Liquor - 1
+Smps - 1
+Sp Thefeedcom Tuktrzpogjrru - 1
+Gold Star Pmt Ppd - 1
+Sdcgrey Stone Power C - 1
+Renters and pet insurance  - 1
+Transunion - 1
+DTE Energy - 1
+Recology Vacavil Web - 1
+Am Gen Life Ins Ppd - 1
+Google Services - 1
+PREMIER Bankcard 277900464151 - AUTHORIZATION CLEARING - 1
+Hotspot Groc P - 1
+City Of Stillwater - 1
+sent check to Vanderbilt Mortgage - 1
+Recology Sonoma Marin - 1
+Grape Creek Vineyards - 1
+Persona Nutrition - 1
+SP GUINEADAD QWLTQV9BGPLKPFZ - AUTHORIZATION CLEARING - 1
+FAULKEY GULLY MUD 070054331748000 - AUTHORIZATION CLEARING - 1
+DACULA SELF STORAGE 4445022696286 - AUTHORIZATION CLEARING - 1
+REMEMBER NHU HQ2MOB7OZBG7SKN - AUTHORIZATION CLEARING - 1
+Trugreen Lp - 1
+Keurig Green Mountain  - 1
+discovery+ Ad-Free 527021002317289 - AUTHORIZATION CLEARING - 1
+sent check to Zeng Yan Wu - 1
+WASHINGTON DENTAL SERV 8788210006892 - AUTHORIZATION CLEARING - 1
+PP*GOOGLE GOOGLE YOUTU 000174030076999 - AUTHORIZATION CLEARING - 1
+EVERGY *METRO 154912000119233 - AUTHORIZATION CLEARING - 1
+PRIMROSE SCHOOL OF UPP 000341208817880 - AUTHORIZATION CLEARING - 1
+Tom Thumb - 1
+Paypal Peacocktvll - 1
+Amazon.com*1X95B0F92 784959000762203 - AUTHORIZATION CLEARING - 1
+GOOGLE *Google Fi 248755000103177 - AUTHORIZATION CLEARING - 1
+Woodmont Terrace Web - 1
+Release hold ttx_11h9e0kjrhx11t - 1
+UHC EXCHANGES 119500000870001 - AUTHORIZATION CLEARING - 1
+ICP*GOLDFISH SWIM SCHO 000395709155698 - AUTHORIZATION CLEARING - 1
+EAST RIVER ENERGY/DOUG 000498277538886 - AUTHORIZATION CLEARING - 1
+Mt Taylor - 1
+Discover Bank Tel - 1
+Stony Run At The Stockade - 1
+Googlegoogle Fi - 1
+Circlemedical Xcetmgklenodp - 1
+Sweetwater Springs Wat - 1
+We Energies Huhirakslwgd - 1
+Greystone Power Ppd - 1
+Paypal Navasotaval - 1
+Amazon.com*FC2XE2QS3 784959000762203 - AUTHORIZATION CLEARING - 1
+SPI*GA NATGAS 4445036940625 - AUTHORIZATION CLEARING - 1
+Gc Dwr Auto Debit Pmt - 1
+Trove Web - 1
+GOOGLE *SVCS4a283147-7 201977000103177 - AUTHORIZATION CLEARING - 1
+Spectrum Phone - 1
+Zellayla Plant Jpm - 1
+Refunded check — Vanderbilt Mortgage - 1
+Fedloanservicing Ppd - 1
+Pwp Py Eide Ba Web - 1
+City Vancouver Utiliti - 1
+GOOGLE *FIBER 5zw2R5 248755000103177 - AUTHORIZATION CLEARING - 1
+Cityofvacaville Web - 1
+Lemonade For North Ame Iiurarxiyz - 1
+MetroPCS - 1
+BERKSHIRE GAS/EZ-PAY 233782000007041 - AUTHORIZATION CLEARING - 1
+Amazoncom - 1
+2019 Nissan Rogue - 1
+Google Fiber Bxrmpd - 1
+Vidangelcom Pxoxsabivlfyj - 1
+Google Niantic Inc - 1
+Rx Plus Pharmacy - 1
+ACIMA CREDIT 400100064123632 - AUTHORIZATION CLEARING - 1
+GOOGLE *WM Max LLC 248750000103177 - AUTHORIZATION CLEARING - 1
+IMPERFECT FOODS DIEFAQFDTUNQOQF - AUTHORIZATION CLEARING - 1
+BITETOOTHPASTEBITS DZLGDZDQBXGDAZ2 - AUTHORIZATION CLEARING - 1
+City of Bloomington - 1
+Zelbrandon Wages Wfb - 1
+Monica Liu Web - 1
+Ccc Insurance - 1
+Paypal Peacocktvll A - 1
+Sewcosd - 1
+Amazon.com*W31FO3SH3 784959000762203 - AUTHORIZATION CLEARING - 1
+COS UTILITIES EZPAY 247078000007041 - AUTHORIZATION CLEARING - 1
+SCOTT WHITNEY SALON 520003678220 - AUTHORIZATION CLEARING - 1
+Thrive Market - 1
+Lpcresident Web - 1
+East River Energydoug - 1
+CNB-MEXIA #24 760004548582628 - AUTHORIZATION CLEARING - 1
+sent check to Joshua Shemroske - 1
+Save Money Car Insuran - 1
+Echo Broadband 672100799950000 - AUTHORIZATION CLEARING - 1
+GOOGLE *SVCS5e07f78e-4 201977000103177 - AUTHORIZATION CLEARING - 1
+Onvo Travel Pla - 1
+SDC*GREY STONE POWER C 8028144783 - AUTHORIZATION CLEARING - 1
+sent ACH to Team Elmer - 1
+Affirm Pay Lkjmz - 1
+Hey Mail - 1
+City of Roseville - 1
+Freshlycom Izuuvjfcpek - 1
+Amazon Fresh - 1
+Hdfs Retail Recu Web - 1
+CUMBERLAND ELECTRIC MC 000334180858881 - AUTHORIZATION CLEARING - 1
+Amazon Prime*TA35309H3 089047000762203 - AUTHORIZATION CLEARING - 1
+GOOGLE *FIBER ZN3M93 248755000103177 - AUTHORIZATION CLEARING - 1
+TEXPO DBA YEP SWPL RIO 166128000157190 - AUTHORIZATION CLEARING - 1
+CITY OF TIGARD 273000176258000 - AUTHORIZATION CLEARING - 1
+Amazon Prime*OA2IP1FX3 089047000762203 - AUTHORIZATION CLEARING - 1
+Google Fiber Pvvck - 1
+PayPal Transfer  - 1
+Central Hudson Web - 1
+Amazon Fresh  - 1
+GoDaddy.com - 1
+IDENTITYGUARD 234171463990 - AUTHORIZATION CLEARING - 1
+Sun Basket - 1
+Foodsco W Pros - 1
+OPC*SOUTHAVEN UTL 4445018585224 - AUTHORIZATION CLEARING - 1
+CREDIT ACCEPTANCE CORP 000445471471992 - AUTHORIZATION CLEARING - 1
+Express Car Wash Color - 1
+KARIS COMMUNITY CHURCH CDNGRRSNXFRVHCH - AUTHORIZATION CLEARING - 1
+sent check to Allstate - 1
+Cnbmexia - 1
+Clark County Water Rec - 1
+Affirm Pay Gmmymjaq - 1
+GOOGLE *Disney Mobile 248751000103177 - AUTHORIZATION CLEARING - 1
+Young Scho - 1
+Roche Bro Arsenal Y - 1
+Sunrun - 1
+SWEETWATER SPRINGS WAT 555879664400000 - AUTHORIZATION CLEARING - 1
+Church Rd Eas - 1
+AFFIRM * PAY 5J8ZNYAW 323841000317218 - AUTHORIZATION CLEARING - 1
+AFFIRM * PAY CTZXKTKV 323841000317218 - AUTHORIZATION CLEARING - 1
+AFFIRM * PAY EVEV9U3I 323841000317218 - AUTHORIZATION CLEARING - 1
+AFFIRM * PAY 1WICOKW8 323841000317218 - AUTHORIZATION CLEARING - 1
+ZZOUNDS.COM 403014000835413 - AUTHORIZATION CLEARING - 1
+Arrow - 1
+PSN*CITY OF LASALLE 017443879000042 - AUTHORIZATION CLEARING - 1
+GOOGLE *SVCS47604774-4 201977000103177 - AUTHORIZATION CLEARING - 1
+Crystal Cityutility - 1
+Weigel’s - 1
+PORTLAND WATER BUREAU 266652000063576 - AUTHORIZATION CLEARING - 1
+Gdpgrey Stone Power C - 1
+GOOGLE *Google Storage 248750000103177 - AUTHORIZATION CLEARING - 1
+AFFIRM * PAY WFK2KTK8 323841000317218 - AUTHORIZATION CLEARING - 1
+Wells Fargo (Hot Tub) - 1
+CFP CAP ONE AUTO LOAN 352114000211059 - AUTHORIZATION CLEARING - 1
+City Of Vancouve Ppd - 1
+Borden Pest Control - 1
+Private Label Masters - 1
+Rgpfrodsham Better La - 1
+GOOGLE *FIBER 5QwQ9H 248755000103177 - AUTHORIZATION CLEARING - 1
+AFFIRM * PAY T1B4UOK5 323841000317218 - AUTHORIZATION CLEARING - 1
+Ymca Of The Pike Peak - 1
+Alliant Tel - 1
+SUNSOIL 630800050108101 - AUTHORIZATION CLEARING - 1
+Google Fiber Xpkrm - 1
+Rsync.net - 1
+PSEG - 1
+Vidangel - 1
+ABC Mini Storage - 1
+Ngrok  - 1
+Mercury Tx Comm Auto - 1
+Pet Insurance  - 1
+Franklin Mutual - 1
+Frantech - 1
+sent check to ORS C000939640 - 1
+Next Door - 1
+Pearl Holding Group - 1
+Amazon Prime*RG6TE8BA3 089047000762203 - AUTHORIZATION CLEARING - 1
+Lenoir City Utility Board (LCUB) - 1
+MOVEMENT PDX 8788242945797 - AUTHORIZATION CLEARING - 1
+THE JOINT CHIROPRACTIC 595773780509067 - AUTHORIZATION CLEARING - 1
+KEURIG GREEN MOUNTAIN 234161000792929 - AUTHORIZATION CLEARING - 1
+BARRE3 PEARL CORP 555746272700000 - AUTHORIZATION CLEARING - 1
+Charter Service Ppd - 1
+Vectren Gas - 1
+Google FI - 1
+COX HARTFORD COMM SER 192146000178541 - AUTHORIZATION CLEARING - 1
+Orangetheory Fitness - 1
+W Main Street Pnc Bank - 1
+Refunded check — Allstate - 1
+Pwptmpsmartpay - 1
+Farmers Auto - 1
+La Familia Auto Ins - 1
+Child Support - 1
+SPI*EVERSOURCE 4445036970366 - AUTHORIZATION CLEARING - 1
+SLOTH BJJ 000100034805000 - AUTHORIZATION CLEARING - 1
+YSI*PROGRESS RESIDENTI 000395709389556 - AUTHORIZATION CLEARING - 1
+Pwp San Lorenzo Web - 1
+NAVASOTA VALLEY ELECTR 407146000063576 - AUTHORIZATION CLEARING - 1
+Affirm Pay Odooel - 1
+Mortgage Company Web - 1
+ACT*ANTIETAMCABLE 028678000024288 - AUTHORIZATION CLEARING - 1
+Plgenesisproper Web - 1
+GREENVILLE WATER 000445486487991 - AUTHORIZATION CLEARING - 1
+BJ's Wholesale - 1
+Affirm Pay Kxeaq - 1
+Stauffers Of Ki - 1
+GOOGLE *SVCS0aee9d05-a 201977000103177 - AUTHORIZATION CLEARING - 1
+Hws El Paso Airpor - 1
+N Logan St Pnc Bank - 1
+WAFFLE (INSURANCE) D8I9UQKYN1WVCOR - AUTHORIZATION CLEARING - 1
+Seo Marketing Kings - 1
+Obe Annual Bzozsjfshf - 1
+EDCO WASTE AND RECYCLI 000227962572995 - AUTHORIZATION CLEARING - 1
+Doubletree - 1
+Indigo Credit - 1
+Avista - 1
+Uplift Inc Mlhvjegjkqj - 1
+AFFIRM * PAY 2ZC8ZY1S 323841000317218 - AUTHORIZATION CLEARING - 1
+AFFIRM * PAY JDOWIYBL 323841000317218 - AUTHORIZATION CLEARING - 1
+AFFIRM * PAY 9BGW879Y 323841000317218 - AUTHORIZATION CLEARING - 1
+AFFIRM * PAY S2SV4AT4 323841000317218 - AUTHORIZATION CLEARING - 1
+AFFIRM * PAY RBEH9SUV 323841000317218 - AUTHORIZATION CLEARING - 1
+AFFORDABLE AUTO RENTAL 443163603000649 - AUTHORIZATION CLEARING - 1
+Paypal Credit - 1
+HotTub - Wells Fargo - 1
+Bret M Johnson Dds - 1
+TACOMA UTILITIES ONLIN 000425035500999 - AUTHORIZATION CLEARING - 1
+ONSTAR SERVICES 391167000253963 - AUTHORIZATION CLEARING - 1
+The Joint Wichita Nort - 1
+MDC*GREY STONE POWER C 8028144783 - AUTHORIZATION CLEARING - 1
+Roseville Home Suites - 1
+Hilton - 1
+TMOBILE*POSTPAID PDA 045691000450304 - AUTHORIZATION CLEARING - 1
+Dennisse Payment - 1
+Mytherapynyc - 1
+Affirm Pay Oyzvo - 1
+Windscribecom Krdi Eskimebinuocd - 1
+By Humankind  - 1
+Pwp Att Bill P Web - 1
+4TE*PETRO S CULLIGAN O 4445036816876 - AUTHORIZATION CLEARING - 1
+PWP*DELL RAPIDS SCHOOL 000395708866855 - AUTHORIZATION CLEARING - 1
+Google Fiber Fbdsx - 1
+Google Fi Dghdb - 1
+Ring - 1
+GOOGLE *FI ZC6L7P 248755000103177 - AUTHORIZATION CLEARING - 1
+FuboTV Inc 527021002012641 - AUTHORIZATION CLEARING - 1
+TUALATIN VALLEY WATER 000445537651991 - AUTHORIZATION CLEARING - 1
+City Of Baltimore Web - 1
+AFFIRM * PAY FTCIBDT6 323841000317218 - AUTHORIZATION CLEARING - 1
+CITY LIFE CHURCH 53470119001391 - AUTHORIZATION CLEARING - 1
+BENBROOK WATER AUTHORI 109028569783000 - AUTHORIZATION CLEARING - 1
+PWP*FINGERHUT PAYMENTS 000395708866855 - AUTHORIZATION CLEARING - 1
+Cleo Ai Tchbrmbjrc - 1
+WASABI TECHNOLOGIES YMACG9OBLTPJV1H - AUTHORIZATION CLEARING - 1
+MONEYGRAM ONLINE MISC 000311174943887 - AUTHORIZATION CLEARING - 1
+Apple Pay Cash Deposit - 1
+CFX MOBILE PAY 345855172887 - AUTHORIZATION CLEARING - 1
+Affirm Pay Hiorhde - 1
+K Affiliated Med Group Mtoowxhwjsesru - 1
+Shell - Snacks - 1
+Dennisse - 1
+Texpo Dba Yep Swpl Rio - 1
+Electronic Planet Fit - 1
+Google Fiber Tbpgvz - 1
+SPECIALTY VETERINARY P 908622828839394 - AUTHORIZATION CLEARING - 1
+PSEGUTILITY 000445488277994 - AUTHORIZATION CLEARING - 1
+Harris Te Walnut S - 1
+Greenvillewater Web - 1
+Pershing IRA - 1
+Pwp Amazoncom Web - 1
+Friday Health Plans - 1
+PAYPAL *JOSH 000174101938994 - AUTHORIZATION CLEARING - 1
+COX BATON ROUGE COMM 308395000178541 - AUTHORIZATION CLEARING - 1
+Google Fi Wrkwws - 1
+FRANTECH/B* FRANTECH 6 1AVBU7OOCMIL7VL - AUTHORIZATION CLEARING - 1
+Discovery - 1
+SUN BASKET 000445504609998 - AUTHORIZATION CLEARING - 1
+Fingerhut Payments - 1
+Pwp Pgeezpay Web - 1
+In Bmv Internet Re - 1
+Natural Vitality - 1
+Google Fi Kvjc - 1
+Oportun Inc Pnm Abiz - 1
+Element Mobi P - 1
+Hercules Corp Mobile - 1
+Affirm Pay Zpn - 1
+PROTONMAIL VG9TROJX9AN0LJJ - AUTHORIZATION CLEARING - 1
+ICP*AERIAL ATHLETICS - 000395709155698 - AUTHORIZATION CLEARING - 1
+GOOGLE *FI LFW4Rz 248755000103177 - AUTHORIZATION CLEARING - 1
+Preferred Cred Web - 1
+1and1.com - 1
+Pwpgoogle Fi Xxvx - 1
+ULTIMATE SHINE CAR WAS 000496507089886 - AUTHORIZATION CLEARING - 1
+Harris Na Tel - 1
+Texas Lawshield Uuwyzskhvwqnpqf - 1
+BROKEN ARROW UTILITIES 000445539885993 - AUTHORIZATION CLEARING - 1
+Cub Foods - 1
+Google Fi Vgxk - 1
+City Of Longmont Tel - 1
+Seo Kings Llc - 1
+Release hold ttx_11hkga1x100wevw - 1
+AVANTGARDE* AVANTGARDE CQARYV5FQUPSGTF - AUTHORIZATION CLEARING - 1
+Google Fi Hskv - 1
+COX TULSA COMM 308320000178541 - AUTHORIZATION CLEARING - 1
+Portillos Hot Dogs - 1
+North Thompson Storage - 1
+Mud Bay Bakerview - 1
+Hctra Ez Tag Rebill - 1
+WODIFY PAY* WP PRIMITI SLSFQHSUVZTBGE2 - AUTHORIZATION CLEARING - 1
+Southwest Pennsylvania - 1
+PWP*PRIVACY.COM BUSINE 000395709772230 - AUTHORIZATION CLEARING - 1
+Affirm Pay Gkcsfa - 1
+HERCULES CORP MOBILE 750467200130405 - AUTHORIZATION CLEARING - 1
+FIV*ALBARAKA MARKET 4445040630402 - AUTHORIZATION CLEARING - 1
+Mecca Mar Market - 1
+Roku for fuboTV 527021000214116 - AUTHORIZATION CLEARING - 1
+AT&T cell bill - 1
+GOOGLE *SVCS0593abe9-b 201977000103177 - AUTHORIZATION CLEARING - 1
+Diverse Power - 1
+Google Fi Hrvpq - 1
+GOOGLE *FI JWQQ7Q 248755000103177 - AUTHORIZATION CLEARING - 1
+Us Lawshield Ahlrcpgkmlgwfh - 1
+HOT WORX - TX0090 518564230209686 - AUTHORIZATION CLEARING - 1
+Paypal Playstation - 1
+Pwp Protonmail Web - 1
+MYFICO.COM 1670658934 - AUTHORIZATION CLEARING - 1
+L2G*NOBLESVILLE UTILIT 064053000079161 - AUTHORIZATION CLEARING - 1
+Ysila - 1
+The Novel Smithy Llc Geihfgfsrrofht - 1
+Amica Mutual Web - 1
+Sara Moore  - 1
+Pro Fed Credit U Tel - 1
+NES - 1
+Werthan Mortgage - 1
+HE-GOVERNMENT PAYMENTS 000445486394999 - AUTHORIZATION CLEARING - 1
+Sears Water Filter - 1
+EPB 8013682375 - AUTHORIZATION CLEARING - 1
+YMCA OF GREATER TULSA 000000011108852 - AUTHORIZATION CLEARING - 1
+Harris County Water Works - 1
+OBC*DANIEL S MARTIN DD 4445007314682 - AUTHORIZATION CLEARING - 1
+Masoma At Bricke Web - 1
+Medica Health Pl Web - 1
+Dog Groomer - 1
+Little Craft Place - 1
+NAF NAF GRILL #0044 720000848515001 - AUTHORIZATION CLEARING - 1
+Grand Junction Brewing 513331040106247 - AUTHORIZATION CLEARING - 1
+Leesa Mattress - 1
+HEB ONLINE #108 000334750051883 - AUTHORIZATION CLEARING - 1
+UPLIFT, INC. M4L8HVJE82GJKQJ - AUTHORIZATION CLEARING - 1
+Mdg Usa - 1
+Affirm Pay Qvgi - 1
+Saws Creditcardpmnt - 1
+Carmel Clay Schools - 1
+BUTCHERBOX, LLC 51K2BXDRSTTQ4KL - AUTHORIZATION CLEARING - 1
+GOOGLE *FI JGDMVJ 248755000103177 - AUTHORIZATION CLEARING - 1
+RAPID EXPRESS CAR WASH 000496368158887 - AUTHORIZATION CLEARING - 1
+Google Fi Zkzr - 1
+Buckeye Broad Primary - 1
+Affirm Pay Chbbeg - 1
+COHUTTA FEED AND SUPPL 8036904541 - AUTHORIZATION CLEARING - 1
+TOTALVISA 844-548-9721 A00000000009588 - AUTHORIZATION CLEARING - 1
+Affirm Pay Yziwxm - 1
+Affirm Pay Obeim - 1
+Affirm Pay Mljp - 1
+Affirm Pay Wqjybxb - 1
+Speedy Stop Poc - 1
+GOOGLE *Monarch Money 248750000103177 - AUTHORIZATION CLEARING - 1
+Garmin - 1
+Stravacom - 1
+Wi Dot Tvr Web - 1
+Lowe's credit Card - 1
+Wells Fargo - HotTub - 1
+Amazon Prime*1K7B33731 089047000762203 - AUTHORIZATION CLEARING - 1
+City Of Toledo S Web - 1
+Us Lawshield Uvzkwakzppgohz - 1
+Wholefds Stv - 1
+RHS PTA GXMPYRSM2GA93FX - AUTHORIZATION CLEARING - 1
+Affirm Pay Jracrt - 1
+ACH CREDIT [ach_11hmbbtj10hvmr3][web][standard] - 1
+COLLEGESTATIONUTILITY 000445474625990 - AUTHORIZATION CLEARING - 1
+XYTEX CORPORATION 630311714005000 - AUTHORIZATION CLEARING - 1
+CITY OF RALEIGH 000445481941992 - AUTHORIZATION CLEARING - 1
+In Fuller Broadband L - 1
+Google Fiber Wnwxkq - 1
+GOOGLE *FI QCMx63 248755000103177 - AUTHORIZATION CLEARING - 1
+Google Fi Xpdm - 1
+Paypal Delvies Pla - 1
+Grover Flex - 1
+THE COMPOUNDING CENTER 000498295363887 - AUTHORIZATION CLEARING - 1
+Affirm Pay Snfp - 1
+Dish Network - 1
+IROBOT CORPORATION 408056000403888 - AUTHORIZATION CLEARING - 1
+sent check to LVVWD - 1
+Icpchapel Hill Gymnas - 1
+FSI*TD AUTO FINANCE 243867000183029 - AUTHORIZATION CLEARING - 1
+AMERICAN WATER WORKS C 000445538242998 - AUTHORIZATION CLEARING - 1
+Release hold ttx_11hmtfdd10vfwnz - 1
+OPTIMUM 7864 394785000383826 - AUTHORIZATION CLEARING - 1
+Pzgjit Energy Servic - 1
+Bjs Fuel Walnut - 1
+City Life Church - 1
+Handy.com - 1
+Affirm Pay Dp - 1
+WATER CUST SVC ONLINE 000345764946884 - AUTHORIZATION CLEARING - 1
+sent funds to Liz Chase Checking - 1
+GOOGLE *FI SMXGH3 248755000103177 - AUTHORIZATION CLEARING - 1
+Hannaford - 1
+Google Fiber Zv - 1
+Hostinger Hostingerc Rxqgddbmbunapd - 1
+WCI*GROOT NORTH 349763000112372 - AUTHORIZATION CLEARING - 1
+CITYOFRICHMOND/EZ-PAY 333099000007041 - AUTHORIZATION CLEARING - 1
+Cos Utilities Web - 1
+Exelon Corporati Web - 1
+WHOOP 5GZU6OHTQY2PLPE - AUTHORIZATION CLEARING - 1
+PARAMOUNT+ 000372658052884 - AUTHORIZATION CLEARING - 1
+Green Mountain Energy - 1
+CITY OF HAGERSTOWN 000000006462603 - AUTHORIZATION CLEARING - 1
+FASHIONPASS YYMXPY2HWKAJWDI - AUTHORIZATION CLEARING - 1
+Amazon Prime*HT2VJ7KR2 089047000762203 - AUTHORIZATION CLEARING - 1
+City Of Aurora - 1
+The Joint Derby - 1
+Flexibits Fantastical Weieslixdft - 1
+CENEX Midland - 1
+NANAGRAM.CO ZVNYYBQTEPANGIE - AUTHORIZATION CLEARING - 1
+City Of Clearwater - 1
+AmFam Insurance - 1
+NFM - 1
+Coloradochoicehe Web - 1
+Icpflips Gym Flip Tx - 1
+DANTE RIVERA BRAZILIAN 555640432400000 - AUTHORIZATION CLEARING - 1
+ALBERTA VETERINARY CAR 000496231468885 - AUTHORIZATION CLEARING - 1
+Zelangela Watkins Wfb - 1
+Affirm Pay Betlqy - 1
+Google Fi Cphp - 1
+Google Fi Rtkf - 1
+CubeSmart - 1
+Metronet Cnp - 1
+Affirm Pay Thdiq - 1
+Countryhomelearningcen Ilklannvopgla - 1
+Borba Investment Web - 1
+State Farm Car Insurance - 1
+AMERICAN FAMILY MUTUAL 000007003495000 - AUTHORIZATION CLEARING - 1
+Google Fi Bcxxw - 1
+Apple - doordash - 1
+Icp Mile Athletic C - 1
+Open Farm Pet - 1
+Affirm Pay Fadsyzou - 1
+GOOGLE *FI VJH5X2 248755000103177 - AUTHORIZATION CLEARING - 1
+IN *INTERNET COMMUNICA 219040000207048 - AUTHORIZATION CLEARING - 1
+Google Fi Zwgsn - 1
+UPLIFT, INC. JQTVSQVZIIYDBI0 - AUTHORIZATION CLEARING - 1
+Exxon - 1
+Wodify Pay Wp Crossfi Ayjejdkemuj - 1
+PALMBEACHTAN AUS441-EF 4445011836833 - AUTHORIZATION CLEARING - 1
+Ltflife Time Mo Dues - 1
+Affirm Pay Auscnvd - 1
+Terra Nova - 1
+Bear Country Con Hags - 1
+CLR*PUREBARRE918933600 000395700073000 - AUTHORIZATION CLEARING - 1
+HARRIS COUNTY 720000763112001 - AUTHORIZATION CLEARING - 1
+Tommys Express Bpryrwumpunk - 1
+Googlefi Zqzwkw - 1
+Ssfcu - 1
+Usaa - 1
+South Side Stori Web - 1
+Ptlaapex Trust Web - 1
+GOOGLE *FI XLPJx7 248755000103177 - AUTHORIZATION CLEARING - 1
+Uab Medicine - 1
+ACH CREDIT [ach_11hp5c1z11r4wsp][web][standard] - 1
+Icpoaklantis - 1
+Myficocom - 1
+Fspclean Arrival Llc - 1
+Whatbox Inc Rushwffnjk - 1
+MDC*DIVERSE POWER 385400000057703 - AUTHORIZATION CLEARING - 1
+NES Power - 1
+Pnc Bank Na Web - 1
+MERRY MAIDS #500 300008906116001 - AUTHORIZATION CLEARING - 1
+GOOGLE *SVCS8e063f9b-a 201977000103177 - AUTHORIZATION CLEARING - 1
+Wageworks - 1
+AMERICAN WATER WORKS C 000445538245991 - AUTHORIZATION CLEARING - 1
+St Natl Mtg Ppd - 1
+Contra Costa Web - 1
+Affirm Pay Mqummw - 1
+Cvs Store C Vc - 1
+GRAMMARLY COBJWRVY1 000445379281998 - AUTHORIZATION CLEARING - 1
+sent funds to Chase Total Checking - 1
+Apple - Glendale Water - 1
+Google Fi Xz - 1
+Affirm Pay Teiyatta - 1
+Affirm Pay Fiwery - 1
+Affirm Pay Kbjd - 1
+Affirm Pay Xbsclo - 1
+Affirm Pay Gukxoq - 1
+Hello Bello - 1
+Affordable Auto Rental - 1
+ORKIN  LLC 002 11770992 - AUTHORIZATION CLEARING - 1
+Connexus - Trailer - 1
+Pnp Billpayment Ppd - 1
+City Of Pasco Web - 1
+Aptive Environmental - 1
+FLORIANI GKC3MK4IDZCJE2A - AUTHORIZATION CLEARING - 1
+In Urban Rewilding An - 1
+Comenity Pay Vi Web - 1
+Affirm Pay Odbkxbk - 1
+Fashionpass Yymxpyhwkajwdi - 1
+PSN*WEB WATER DEV 018991422000072 - AUTHORIZATION CLEARING - 1
+Fsitd Auto Finance - 1
+STREAM GEORGIA GAS 428542000000160 - AUTHORIZATION CLEARING - 1
+FIRSTENERGY/EZPAY WEB 410368000007041 - AUTHORIZATION CLEARING - 1
+Second Nature Bxuvomipxxwpsb - 1
+GIV*ALETHEIA CHU 000395707352473 - AUTHORIZATION CLEARING - 1
+MATER MISERICORDIAE MI 000484125830998 - AUTHORIZATION CLEARING - 1
+Weed Man - 1
+SECOND NATURE BXUVO3MIPXXWPSB - AUTHORIZATION CLEARING - 1
+Nicmydmvportal - 1
+Google Fiber Zzjz - 1
+GOOGLE *FI CGBxWw 248755000103177 - AUTHORIZATION CLEARING - 1
+Google Fi Cmw - 1
+Affirm Pay Svopyjy - 1
+Frysfood Hwy - 1
+PP*House of Ruth Pregn 672100790633000 - AUTHORIZATION CLEARING - 1
+Onemain Pay Web - 1
+Santander Web - 1
+Pwp City Of Ral Web - 1
+Pwp Raleigh Rad Web - 1
+Jeds Barber Shop 230202000351052 - AUTHORIZATION CLEARING - 1
+Affirm Pay Mbgviz - 1
+Collegestationutility - 1
+Paypal Aquasana - 1
+CLARK PUBLIC UTILITIES 8028791674 - AUTHORIZATION CLEARING - 1
+OPC*Rensselaer UTL 4445022394957 - AUTHORIZATION CLEARING - 1
+Construction Loan - 1
+DURHAM UTIL 000445537367994 - AUTHORIZATION CLEARING - 1
+Affirm Pay Wsvguy - 1
+Affirm Pay Gqhijin - 1
+Affirm Pay Hknf - 1
+Affirm Pay Ywwhkg - 1
+VCN*DEKALBWATERMISCBIL 4445057520090 - AUTHORIZATION CLEARING - 1
+East Alabama Ent - 1
+Encore Performing Arts - 1
+OTF ROSEVILLE 0973 555818872700000 - AUTHORIZATION CLEARING - 1
+Wa State Dol Ccd - 1
+GOOGLE *FI D9wVDH 248755000103177 - AUTHORIZATION CLEARING - 1
+Nitco - 1
+Google Fiber Rvbvk - 1
+Alabamapowerrw - 1
+Sp Ivy City Co Wvwmfpmkiihqr - 1
+Nuulycom - 1
+MONEYGRAM US 000311204228887 - AUTHORIZATION CLEARING - 1
+Sp Guineadad - 1
+Google Fi Gvl - 1
+SF property taxes - 1
+Amazon Prime*HW4X60ZR0 089047000762203 - AUTHORIZATION CLEARING - 1
+XCEL EZ-PAY WEB 416877000007041 - AUTHORIZATION CLEARING - 1
+RPS*ROCK ISLAND RD 000445669194992 - AUTHORIZATION CLEARING - 1
+Subaru loan - 1
+Jessaminecountysheriff - 1
+Fi Collar - 1
+Google Fi Vnxz - 1
+Bakers Saddlecr - 1
+SR Water - 1
+ARIZONA PUBLIC SERVICE 000445474219992 - AUTHORIZATION CLEARING - 1
+GOOGLE *FI x3Dwx7 248755000103177 - AUTHORIZATION CLEARING - 1
+Affirm Pay Zqrvcc - 1
+County Web - 1
+Solidarity Healthshare - 1
+OPTIMUM 7707 389618000383826 - AUTHORIZATION CLEARING - 1
+Icpaerial Athletics - 1
+Sp Empress Mimi Plyhufzdwicv - 1
+Paypal Tinynonsens - 1
+Google Fi Wdfzsx - 1
+Affirm Pay Nmytwp - 1
+Charlestons - 1
+Google Fi Cqc - 1
+Rivers Edge Counsel - 1
+Affirm Pay Vugfo - 1
+sent ACH to Navy Federal Credit Union - 1
+SRP - 1
+Google Fi Gwzzwr - 1
+City Of Jackson Tel - 1
+GOOGLE *FI v8BVzJ 248755000103177 - AUTHORIZATION CLEARING - 1
+Heritage Animal Hospit - 1
+Google Fi Qnfk - 1
+PAULDING COUNTY 000445538271997 - AUTHORIZATION CLEARING - 1
+Uplift Inc Jqtvsqvziiydbi - 1
+STARLINK INTERNET 000021776281000 - AUTHORIZATION CLEARING - 1
+Caln Township Web - 1
+Citizens Mortgage - 1
+YOUR EXTRA CLOSET- 000445249671998 - AUTHORIZATION CLEARING - 1
+Hot Worx T - 1
+DOHENY-VIDOVICH 018410001000000 - AUTHORIZATION CLEARING - 1
+SAN MIGUEL POWER ASSOC 000334763066886 - AUTHORIZATION CLEARING - 1
+Google Fi Rhkv - 1
+Pwp Sd Dept Of Web - 1
+Affirm Pay Mvewe - 1
+GREENIX 008030944881800 - AUTHORIZATION CLEARING - 1
+GOOGLE *SVCSd1d7120c-a 201977000103177 - AUTHORIZATION CLEARING - 1
+Google Fi Kpzxw - 1
+Roku For Fubotv - 1
+Google Fi Bfvfb - 1
+AUTO PREMIUM ASSISTANC 8027141111 - AUTHORIZATION CLEARING - 1
+Billie, Inc. - 1
+Fbpay Denise Tiptonjo - 1
+Mr Cooper - 1
+Usaa Web - 1
+Wwwhollywoodfeedcom - 1
+EMOTION DANCE 8SOAZMYYY8Y4PQ9 - AUTHORIZATION CLEARING - 1
+Google Grandplaymedia - 1
+Tru Earth - 1
+Affirmdebitplus Ppd - 1
+Aspire Mc Pmt Web - 1
+Kindle Unlimited  - 1
+Affirm Pay Hiewb - 1
+Affirm Pay Ecde - 1
+US Bank Loan - 1
+ARAPAHOE CU- LOAN PAYM 071693562121025 - AUTHORIZATION CLEARING - 1
+Univ Of Il Ccu Web - 1
+Affirm Pay Sombu - 1
+Amazon Prime*KZ0W74X73 089047000762203 - AUTHORIZATION CLEARING - 1
+SAC SUBURBAN WATER DST 000204206397992 - AUTHORIZATION CLEARING - 1
+Affirm Pay Uijjjc - 1
+Atgpay Windermere Ho Gntqfzsgvymg - 1
+Affirm Pay Qrgsgap - 1
+Affirm Pay Xqdouh - 1
+Google Fi Cgszk - 1
+City Of Web - 1
+Pwp Waste Pro O Web - 1
+ACI*SANTANDER-CHRYSLER 4445036436384 - AUTHORIZATION CLEARING - 1
+YMCA - 1
+Ramsey Ev Trial Over Xhhppuvwkl - 1
+Affirm Pay Koyyt - 1
+Affirm Pay Lwzf - 1
+Affirm Pay Porhwda - 1
+Affirm Pay Khrpa - 1
+Lovevery Inc Rcprsqfqqklb - 1
+GEICO - 1
+BRIGHAM CITY ONLINE 800000057375001 - AUTHORIZATION CLEARING - 1
+The Green Gateau - 1
+Smart Llc Ppd - 1
+East Providence - 1
+American Family - 1
+Wilmore Utilities - 1
+Wofcset Ppd - 1
+Tepetro S Culligan O - 1
+Avantgarde Cqaryvfqupsgtf - 1
+GOOGLE *SVCSef2a54b4-3 201977000103177 - AUTHORIZATION CLEARING - 1
+Google Fiber Vhzd - 1
+METRONET RETAIL 403536400167403 - AUTHORIZATION CLEARING - 1
+Apple One Premier - 1
+Google Fi Gthhvl - 1
+Affirm Pay Xhra - 1
+EMBRYO OPTIONS 000445487058999 - AUTHORIZATION CLEARING - 1
+Delta Gas  - 1
+APEX NC*UTILITIES 428316000070577 - AUTHORIZATION CLEARING - 1
+Affirm Pay Nktk - 1
+Affirm Pay Mbot - 1
+OPTIMUM 7704 389615000383826 - AUTHORIZATION CLEARING - 1
+Blueland Soaps - 1
+Florida Power Li - 1
+Cirkul Water - 1
+Google Fi Bkh - 1
+Google Fiber Lvrzz - 1
+Portland Disposal Re - 1
+Nexamp Bghwunbshqlxm - 1
+Spiamerenil - 1
+Zohozoho Corp Ejnjdrnfotfdw - 1
+Electric - 1
+SoFi Student Loan - 1
+Dividend - 1
+Check issued: ch_11ht3kh514gjrr7 - 1
+Twpsub - 1
+What Pulse (PayPal) - 1
+Affirm Pay Acxkppf - 1
+Affirm Pay Zgwlnv - 1
+Affirm Pay Lwpppvz - 1
+Google Fi Sbz - 1
+Google Fi Mjd - 1
+Google Fi Njz - 1
+Loop Mobility Inc - 1
+Dftba Pin Subscription - 1
+Lemonade 🍋 - 1
+Google Fi Rcxq - 1
+Imperfect Foods - 1
+Focus - Amy - 1
+Google Fi Wqz - 1
+Affirm Pay Rnzhjxn - 1
+Affirm Pay Tbvlha - 1
+Affirm Pay Cdjtll - 1
+Jp Ilsos Veh Web - 1
+Grand Junction Brewing - 1
+Airway Heights Station - 1
+Google Fi Ghqcl - 1
+Google Fi Kqwrd - 1
+Google Fi Rlgvk - 1
+Affirm Pay Higg - 1
+Affirm Pay Mglisd - 1
+City Of Gretna - 1
+Google Fi Zfpk - 1
+sent check to Patricia Sobley - 1
+🏧 - 1
+Fivalbaraka Market - 1
+Googledisney Mobile - 1
+Lgnoblesville Utilit - 1
+BetterHelp - 1
+Google Fi Zmfqk - 1
+Google Fi Rjzr - 1
+Google Fi Hvwm - 1
+Affirm-Bed - 1
+Facebk Denise R Johnso - 1
+Entergy Louisian Ppd - 1
+Crvwwwgetsequenceio - 1
+Google Svcsfbcab - 1
+City of Glendale - 1
+Mortgage  Payment - 1
+Ettsavannahplacerent - 1
+Bloomingtonnormal Ymc - 1
+The Learning Experienc - 1
+Yavapai County Web - 1
+Comenity  - 1
+Bk Of Amer Vimc Web - 1
+Rampartnersgsk Web - 1
+Google Fi Ptkf - 1
+Tcamidtown Rocheste - 1
+Spectrum HOA - 1
+Elevated Securit Ppd - 1
+sent check to American Express - 1
+Ysihickory Point - 1
+Educators Credit Union - 1
+Town Of Montereyotcu - 1
+Ppsdccu - 1
+An Toyota Scion Tempe - 1
+Affirm Pay Rbzqcvj - 1
+Affirm Pay Pddbqg - 1
+Courtneyrae Hurin - 1
+Outschool  - 1
+Google Fi Wlf - 1
+Optionstrat - 1
+Affirm Pay Elemuwj - 1
+BetterHelp  - 1
+My529 Savings - 1
+Google Svcsfd - 1
+Pwp Channels Dv Web - 1
+True Legacy Llc - 1
+SUB Utilities  - 1
+City Of Wilmore Web - 1
+Lastchance - 1
+Mens Hair Co - 1
+Google Fiber Svbb - 1
+Peacock 🦚  - 1
+Google Fi Jctxfb - 1
+Affirm Pay Rioait - 1
+Affirm Pay Ifbygo - 1
+Affirm Pay Fkw - 1
+Affirm Pay Mgmzij - 1
+Affirm Pay Yndyzu - 1
+Affirm Pay Upn - 1
+Affirm Pay Xrcve - 1
+Affirm Pay Htkg - 1
+Affirm Pay Zlkz - 1
+Affirm Pay Gdsnoq - 1
+Affirm Pay Eexftvgc - 1
+Affirm Pay Agdbcu - 1
+Victoria 1.9 - 1
+Peacock Adef Premium - 1
+Embryo Options - 1
+Bp Trapelo - 1
+Affirm Pay Zll - 1
+Affirm Pay Rezxmce - 1
+Roosterteethcom Tmylsfazvii - 1
+Setf - 1
+Discovery Lab Hnwlasdonhjufh - 1
+CareCredit Card - 1
+Google Fi Rblmwz - 1
+Google Fiber Vtm - 1
+Truecarddeserve Web - 1
+Preferred Credit Web - 1
+Google Fi Cnhqj - 1
+In Green Lawn Us Inc - 1
+CodeRed Cloud - 1
+Dea Treasury - 1
+Google Svcsaffc - 1
+Aciwfi Loan - 1
+School Of St Ma Web - 1
+sent check to AmeriGas Propane - 1
+Affirm Pay Fclfr - 1
+Google Fi Hxh - 1
+Google Fi Jhj - 1
+Google Fi Kdxx - 1
+Paddy Mcgowns Pub And - 1
+Ting Wireless Pjtnpzqsvygf - 1
+Donation To Resistbot - 1
+Divine N Divisio - 1
+Braces Finance - 1
+Affirm Pay Hvaxwpn - 1
+Future Elzjazmeihjgbq - 1
+Athleta - 1
+Ifttt Pro Legacy - 1
+Northern Electric Coop - 1
+sent ACH to Maria Sa - 1
+Dftbacom - 1
+Venmo-Kathi - 1
+🦚 Peacock - Jan - 1
+Spaff Dreamland Ba - 1
+Tello - 1
+Window/Gutter Loan - 1
+Google Fi Mlv - 1
+Fitbod Ksmvtvnce - 1
+GasBuddy - 1
+Sp Stella Tide Mmcfmudycswcdr - 1
+sent check to 49 Hanover LLC - 1
+Affirm Pay Csmqvl - 1
+Google Fi Fvfh - 1
+Waste Connections Oywnplqdshlwv - 1
+Thrift Books - 1
+Wis Tvr Dmv Reg Renewa - 1
+Google Fi Gghr - 1
+Paypal Payment - 1
+Xbox Web Pay - 1
+Google Fi Pkszs - 1
+Pwp Lastpassco Web - 1
+Care Credit - 1
+Nsohealthcare Malpins - 1
+Betterhelp Drbell S - 1
+Storquestgreenwoood - 1
+Paypal Weightwatch - 1
+Google Fi Vzvm - 1
+National Grid - Electric - 1
+National Grid - Gas - 1
+Thevueatsugarhousecros - 1
+Paypal Tractorsupp - 1
+Google Fi Tlsn - 1
+Google Fi Zzdr - 1
+Google Svcsdcc - 1
+Google Fi Mlbq - 1
+Medical Cente Pnc Bank - 1
+Affirm Pay Yrbp - 1
+NSM dba Mr Cooper - 1
+Grammarly Coacdqrh - 1
+Tst Sunflower Bakeh - 1
+Affirm Pay Jsiivd - 1
+Pc Pros - 1
+Fplnrth - 1
+Iskcon Temple Ppd - 1
+Chase Flex - 1
+Nebula Subscription - 1
+sent check to GBU Financial Life - 1
+Sp Little Love Bug C Idazhsmreynk - 1
+Affirm Pay Zgsyab - 1
+Affirm Pay Egotye - 1
+Gohomeport Camel Web - 1
+Eversource electric  - 1
+Affirm Pay Gihxu - 1
+Affirm Pay Mpu - 1
+Affirm Pay Tkecm - 1
+sent check to Santander Consumer USA - 1
+Affirm Pay Woasl - 1
+Kickstarter - 1
+Halocollarcom Jbitmfnrvqn - 1
+Cratejoy - Manga Spice Cafe - 1
+Affirm Pay Deilik - 1
+Second  Nature Filter Subscription - 1
+Ascend  - 1
+Azure Standard - 1
+Jinya Ramen Noodle Bar - 1
+Affirm Pay Smce - 1
+Google Fiber Fhtc - 1
+Google Fi Swnm - 1
+Affirm Pay Nholkwp - 1
+Peacock Cdbc Premplus - 1
+Greenspun Media Group - 1
+Affirm Pay Lpywfgru - 1
+Affirm Pay Zdyp - 1
+Sharkninja - 1
+Kobe Steakhouse Omaha - 1
+Google Fi Qnxrz - 1
+Apple - Statefarm - 1
+Carecredit - 1
+Richs Gas De - 1
+Affirm Pay Mqyznuh - 1
+Affirm Pay Ydhy - 1
+Affirm Pay Yjkdew - 1
+Affirm Pay Ekvyijo - 1
+Affirm Pay Mdvpwy - 1
+Wholefds Chr - 1
+Affirm Pay Ucio - 1
+Wholefds Kns - 1
+Midjourney - 1
+Google Fiber Zpst - 1
+Google Fi Qdqqs - 1
+Nvc Jvt - 1
+Google Fi Tfnr - 1
+Venmo - John - 1
+Google Fi Shlcw - 1
+Google Fi Bzb - 1
+Uw Som Slu Parking - 1
+Affirm Pay Atjpbh - 1
+Instamed Web - 1
+🦚Peacock - 1
+Frndlytv Inclive Tv - 1
+The Bark Club - 1
+Modern Allo - 1
+Gage Ventures Ci - 1
+Pylspectrum Associati - 1
+Google Fi Qdlsv - 1
+ATM Withdrawal  - 1
+D Jdow Jones News Eur - 1
+Timberland - 1
+Elizabethtown Ga Ppd - 1
+X Property Man Web - 1
+sent check to California Vista Homeowner’s Association - 1
+Starrycom Bnwfbarihj - 1
+Affirm Pay Dtdxqc - 1
+Affirm Pay Csvayzkm - 1
+Gandinet - 1
+Affirm Pay Jahaes - 1
+Affirm Pay Pzasg - 1
+Pwpopen Source Collec - 1
+LVRJ - 1
+Safe Credit Unio Ppd - 1
+Cash App - Whitney Almond - 1
+RI Energy Electric - 1
+RI Energy Gas - 1
+Abcdenver Gym And Fit - 1
+Google Fi Txjtx - 1
+American Family Insurance - 1
+Rdmerrill Web - 1
+Google Svcse - 1
+Zipco Mercari Jqxmdhavbuuzm - 1
+Tecity Of Blair Ne - 1
+Affirm Pay Rxsljh - 1
+Affirm Pay Ezbr - 1
+Pwpstreamyardcom - 1
+Lochaven Homeown Web - 1
+Pradera Ppd - 1
+City Of Howe - 1
+Flagship Credit - 1
+Google Fi Xjj - 1
+Google Fi Sdgp - 1
+Google Fi Xcgmhr - 1
+Google Fi Kjhvgf - 1
+Affirm Pay Amsagl - 1
+Amazon Digital Service - 1
+Pwpfriends Of Pods - 1
+First Heritage Credit - 1
+Pwpflywheel - 1
+Sparklight - 1
+Zwift Inc - 1
+Affirm Pay Djzm - 1
+Affirm Pay Ydjiufy - 1
+Open Air - 1
+Trugreen - 1
+My529 - 1
+Jesse life insurance - 1
+Tms Web - 1
+Anytime Fitness - 1
+Discord Nitro Basic - 1
+Affirm Pay Seehvqe - 1
+Target ATM - 1
+Target ATM  - 1
+Googlewm Max Llc - 1
+Merci Market P - 1
+Paypal Privateinte - 1
+Carowinds Online - 1
+Affirm Pay Ppiyq - 1
+Cratebarrel Cc Web - 1
+Google Fiber Mzbr - 1
+Google Fi Jwzz - 1
+Google Fi Zpbhv - 1
+Scratching Post Cat Ho - 1
+Ppgoogle Acme Atronom - 1
+Affirm Pay Rqy - 1
+Affirm Pay Ksojjys - 1
+Grover Usa Inc - 1
+Affirm Pay Lusy - 1
+Comenity Bank - 1
+Paypal Ppd - 1
+Affirm Pay Avomdim - 1
+Affirm Pay Wkk - 1
+Wasabi Technologies - 1
+Google Fi Qjnjxs - 1
+Paypal Dom Energy - 1
+Wgu Web - 1
+sent ACH to Duane pressley - 1
+Lakelandezpay Web - 1
+Paypal Wwwplextv Pa - 1
+Ppl Electric Utilities - 1
+City Of Georgetown - 1
+Vcfs Ppd - 1
+Rwb Credit Services - 1
+Paypal Whizkidme - 1
+Midflorida Finance - 1
+Smiths Las Veg - 1
+Affirm Pay Yabmerf - 1
+Crunchyroll Trial - 1
+MidJourney - 1
+Google Fiber Cdb - 1
+Google Fi Kwvw - 1
+Pwpsq Haroldson Farm - 1
+Zipco Zipinstore Jqxmdhavbuuzm - 1
+Paypal Wordpress - 1
+Ripe For Harvest World - 1
+YouTube Premium Family - 1
+Coursera - 1
+Google Fi Ntz - 1
+Dividend Solar payment  - 1
+Payoff - 1
+Google Fi Vwfb - 1
+Google Fi Xfvmxg - 1
+Affirm Pay Usngoaoe - 1
+Saint Benedict Press - 1
+Affirm Pay Ardv - 1
+Springer Bros Air Con - 1
+Beeps - 1
+Groupon - 1
+Pwp City Of Wen Web - 1
+Affirm Pay Avtq - 1
+Molly Maids Blooming - 1
+Wisetack Ppd - 1
+Google Fi Xxvlnh - 1
+sent ACH to Nicole Serano - 1
+Newrez - 1
+Google Fi Hrtnxl - 1
+Google Fi Dqlbzf - 1
+Tunnel City Coffee N - 1
+Botanica At The Fa - 1
+Google Das Budget - 1
+Ttx Property Tax Web - 1
+ Venmo - Kathi - 1
+sent check to Asrar Kazmi - 1
+Clearview FCU - 1
+Rochestergaselectric - 1
+Affirm Pay Uwjmfg - 1
+Affirm Pay Emojc - 1
+Cph Clinics Riverdale - 1
+Launch Credit Un Web - 1
+Total Wine And More - 1
+Amzregalo Internati - 1
+Google Fi Vxsbg - 1
+Gohenry Inc - 1
+Litter Robot Whisker - 1
+Chris Goble Counse - 1
+Consolidated Utility - 1
+Kia Motors America - 1
+Ashp - 1
+Roots Marketclarksvil - 1
+Google Svcsdfd - 1
+Affirm Pay Imi - 1
+Google Fi Vpwvc - 1
+Google Fi Nzzd - 1
+Google Fi Dwbv - 1
+Ameriprise Finc Ppd - 1
+Bayberry Place A Web - 1
+Short South Real Web - 1
+Pwpwusf Public Media - 1
+Parts - 1
+Ness Well Web - 1
+Silver State Schools Credit Union - 1
+Paypal Pact - 1
+Kfc F - 1
+NSM Dba Mr Cooper - 1
+Living Scriptures 📺 - 1
+Affirm Pay Sbupi - 1
+City Of High Point - 1
+S College St Cr - 1
+Kentucky Farm Bureau - 1
+Infinity Cables - 1
+Google Hallowandroid - 1
+Credit One Bank - 1
+City Of Ashland - 1
+Giant Reist - 1
+Earthlink Llc - 1
+Pizza Hut - 1
+Copelands Of New Orlea - 1
+The Cow - 1
+Sam’s Club ⛽️ - 1
+Glossgenius Dnszvuxep - 1
+Winndixi Hwy - 1
+My Web - 1
+Care Credit 💳 - 1
+Ava Finance Ccd - 1
+Tepetros Culligan O - 1
+Uber Eats - 1
+Spaff Glorious Pc - 1
+Northpennanimalhospita - 1
+Lewisburg Water Web - 1
+Rollins Acceptance Co - 1
+Pakasak - 1
+Servbank Web - 1
+Sp Earth Shoes Ykffjzdgjdzzt - 1
+PSO - 1
+Bristol County S Ppd - 1
+Bay County - 1
+Google Popl Co - 1
+Breezeline - 1
+Progressive Insurance Premium - 1
+Oklahoma Natural Gas ONG - 1
+Google Fiber Zbzwl - 1
+Wwwdinnerlycom Grbndaemtbrp - 1
+Lemonade Homestate Jxsowpvmtanjgzt - 1
+Good2Go - 1
+Phils One Stop - 1
+Altitude Trampoline Pa - 1
+Google Fi Vpgql - 1
+Google Fi Kwqlqg - 1
+Oklahomanaturalgas - 1
+Affirm Pay Jrexiy - 1
+Hope Church Baltimore - 1
+Applied Bank Pmt - 1
+Cityofsturgis Web - 1
+Adelfi Credit Un Ppd - 1
+Jackson Emc - 1
+Wscwindstream Compmts - 1
+The Daily Wire - 1
+Citizens St Bksilver - 1
+Honeybookcom Qblnusvxzvcb - 1
+Affirm Pay Ckbvno - 1
+Ebay - 1
+Tsttst Some Burros - 1
+Sprouts Yjafpwsticxiav - 1
+Msi Insurance - 1
+Black Rifle Coffee Lmqkypxxzspy - 1
+Google Fi Rzchv - 1
+Gracie Apollo Beach L - 1
+Google Fi Cbq - 1
+Google Fi Zv - 1
+Maricopa County Parks - 1
+Blink - 1
+The Orange Patch - 1
+Sovereign Grace Church Omnkczhkeset - 1
+Tazikis Mediterran - 1
+Daves Ace Hardware - 1
+Victoria April 14th - 1
+Qt - 1
+Jpmorgan Chase Mortgage - 1
+Samsung Usa - 1
+Aadvangage CC 💳 - 1
+Venmo - M 💇🏼‍♀️ - 1
+Walmart Card - 1
+Gallatin Electri Ppd - 1
+Elephant Insuran Ppd - 1
+Gcgmrvrevvi Web - 1
+Dutchbrosco - 1
+Midjourney Inc Uvozruqkwmgkl - 1
+Ring Unlimited Monthly Klvrpjygnmdlilx - 1
+Activ N Fit - 1
+Questar Gas - 1
+Oklahoma Tax Commission - 1
+Google Fiber Vtzmgt - 1
+Lawncare Lawnstarter Selwkeifaf - 1
+St John Medical Ctr In - 1
+Noom Plan Idf - 1
+Google Fi Fsdztx - 1
+Sleep Number 🛏️  - 1
+Trinity Church Web - 1
+Fifth third bank - 1
+Pp Tel - 1
+Arcadia Energy Bill - 1
+Pak-A-Sak Convenience Stores - 1
+Th Ave Ra - 1
+Ycs Mongolian Grill - 1
+Albertsons - 1
+Apple - iCloud - 1
+Comenity Pay Ur Web - 1
+Amazon CC 💳 - 1
+Dividend Solar  - 1
+Pwpdescript - 1
+Pnm Consumer Portf Aamt - 1
+Domino's - 1
+Kuna Essential Qqtdggpqucpui - 1
+Verizon Visa - 1
+Coursrahuesezuyz - 1
+Gas South Llc Web - 1
+ABC Gold's Gym - 1
+Google Fi Wlrfwn - 1
+ThePublica.com - 1
+Sp Nakedpoppy Bkrjzgleouwu - 1
+Greenix Holdings Ppd - 1
+Straighttalkairtime - 1
+Municipal Online Payme - 1
+City Of Wentzvilleuti - 1
+Google Fi Lpbl - 1
+Google Fi Dvjpn - 1
+City Of Davenport Util Av - 1
+Moneygram Online Mortg - 1
+Mountainview Deli - 1
+Human Rights Campaign - 1
+Create - 1
+Philo Inc Msrsmcsrqhqfepb - 1
+Roku For Peacock Tv Ll - 1
+Roku For Discovery Com - 1
+Sp Shinesty Krlwooyiagvuf - 1
+Rent A Center - 1
+Wired Coffee Bar - 1
+Harrys - 1
+Bjscom Exp - 1
+Tesla Inc Supercharger - 1
+City Of Edwardsville - 1
+Ameren Illinois - 1
+Tst Choo Smokeho - 1
+Ooltewah Youth Ass - 1
+Frys - 1
+Mapco Glenn B - 1
+Sams Club ⛽️ - 1
+United Fcu Web - 1
+Cvs Carepass - 1
+Google Fitbit Llc - 1
+Mister Car Wash - 1
+Canadian Valley Electr - 1
+Nnt Longview Tx - 1
+City Of Siloam Sprin - 1
+Airrosti Rehab Centers - 1
+Remarkable Ggkxuorhjzz - 1
+Google Fi Vdtjl - 1
+Dor Its Payments Ccd - 1
+Ok Natural Gas Web - 1
+Lendingpoint Aaj - 1
+Elevate Pest Control - 1
+Gfl Environmental Inc - 1
+Shadowridge Veterinary - 1
+Sp Albion Sxoepfdvokehiqe - 1
+City Of Maryville - 1
+Wholefds Bel - 1
+City Of La Dwp - 1
+C Of Bellingham Ppd - 1
+Otf North Loop - 1
+Yardi Service Ch Web - 1
+Lakestreetmanage Web - 1
+Citizens One Aut Ppd - 1
+Indebtedco Tvyzpdwdyyfbj - 1
+Cox Tulsa Comm - 1
+Cove - 1
+Hidive Llc Tmafhuxndwjkj - 1
+Pwp Reaching An Web - 1
+RMP 🔌 - 1
+Harford County Util - 1
+Meritrust Credit Union Aw - 1
+Affirm Pay Te - 1
+Affirm Pay Hauhdi - 1
+Affirm Pay Kqwgwl - 1
+Vs Barbershop - 1
+Tsttst Choo Sm - 1
+American Strategic Ins - 1
+Ixl Family Subscript - 1
+Showtime - 1
+Apple Music 🎵  - 1
+Lastpass.com - 1
+Google Fi Xsw - 1
+Metapay Tonya Coffman - 1
+Obsidianmd Arrsuivcdhlegy - 1
+Affirm Pay Rjghgr - 1
+Scratch Aswzcdbqmltiu - 1
+Columbia City Tel - 1
+USAA  - 1
+In Pembroke Pool Serv - 1
+Apple CC - 1
+Apple CC Payment - 1
+Mskgiving Ccd - 1
+Pwp Angelstudio Web - 1
+Kaiser Hps Tel - 1
+Lakejameschristian - 1
+Brightspeed - 1
+In Neighbors Nwa Llc - 1
+Storelocal Tulsa - 1
+Trueaccord Main Trust - 1
+Lollipop Camera Subscription  - 1
+Pnm Oportun Inc A - 1
+Paypal Chegg Txtbk Or - 1
+Reafcoale Web - 1
+Vestwell Ppd - 1
+Core Communities Web - 1
+Gpc Web - 1
+Pnc Lending Web - 1
+Gramercy At Town Web - 1
+Mfsusa Loan Paym Tel - 1
+Clickpay Ppd - 1
+Siloam Storage - 1
+sent check to Freedom Mortgage Corporation - 1
+sent check to PennyMac Loan Services, LLC - 1
+In Bmv Franklin - 1
+City Of Ankeny Utiliti - 1
+Affirm Pay Xsdcxmbt - 1
+Massage Envy - 1
+Cmsvendcv Baltimore - 1
+Nsm Dba Mr Cooper - 1
+Prog Preferred Web - 1
+Letterbox Farm L Web - 1
+Nichols Place To Ppd - 1
+Truist Mortgage - 1
+Iu Credit Union Web - 1
+American Modern Ppd - 1
+Google Fi Vwpvr - 1
+Google Fi Zkc - 1
+Mhvfcu Ppd - 1
+Tasty Pizza - 1
+Grammarly Coprnmpw - 1
+Alpha Property Ccd - 1
+Fsipso Billmatrix - 1
+Google Svcscdecea - 1
+Onemedscottsdale Fshn - 1
+Blizblizzard Us - 1
+Carls San Ach Ppd - 1
+Toyota Ach - 1
+Us Cellular Ppd - 1
+Archway Veritas O - 1
+Living Scripture Web - 1
+Star Financial Bank - 1
+Affirm Pay Fippl - 1
+sent ACH to Service Mac (beneficiary) Wells Fargo - 1
+Tecity Of U - 1
+Sp Manyworldstavern Ruirzthwnfdo - 1
+Affirm Pay Menonb - 1
+Recently Subscription Wethmrdntcy - 1
+Bay County Utilities O - 1
+The Community Tap Csrndkcebhsiw - 1
+Quality Paws Natural P Usihptgnevz - 1
+Movement W Julie App Dljzpndvgxvk - 1
+Hurricane Express Wash - 1
+Uscareerathomemckc Szqcjwnkmmsu - 1
+Ths Ppd - 1
+Ethos Lga Web - 1
+CareCredit - 1
+Duquesne Light Web - 1
+Ma The Meadows Web - 1
+Nnt Elders Hdweool - 1
+Hoffmann Brothers Heat - 1
+sent ACH to Wells Fargo - 1
+Prog Garden St Web - 1
+Chelan County Pud - 1
+Anthem Blue Web - 1
+Adventist Giving  - 1
+Upgrade Inc Tel - 1
+Red Bridge Manag Web - 1
+Ditmars Blvd Vv - 1
+Sunny Wings - 1
+Bpcolum - 1
+Circuit - 1
+Legalshield *membrship - 1
+Keeper Tax Rbhnahbxpvbyt - 1
+Bb Tuition Mgmt Ppd - 1
+Hotels.com - 1
+Nuwave Llc - 1
+Drinvidia - 1
+Onemain Financial Grp - 1
+City Of Gallatin Ppd - 1
+Hslda - 1
+Mlbtv - 1
+Stash Cash Mngt Web - 1
+Cci Nne Web - 1
+Flanagan St Bank Ppd - 1
+Incharge Debt So Web - 1
+Dart Go Pass - 1
+Amazon - Omega 3 gummies  - 1
+Streetparking Ksauacmhzeludp - 1
+Fortiva - 1
+Google Fiber Zdk - 1
+Google Fi Ncbfc - 1
+Google Fi Fvgr - 1
+Paypal Crunchyroll - 1
+Samsung Electronics - 1
+Spiamerenue - 1
+Google Fi Gkbzf - 1
+Google Fi Txdz - 1
+Wasabi - 1
+Google Fi Zszzw - 1
+Murphy Usa - 1
+Jdf Debit Pay - 1
+Acifpl Northwest Fl - 1
+Mpls Utility Bill - 1
+Biggs Mini Mall - 1
+Ok Tax Commivrphone - 1
+Verizon FIOS - 1
+El Paso Electric Web - 1
+Unipay Web - 1
+Nfcu Ach Web - 1
+Launch Servicing Web - 1
+Pnm Consumer Portfol A - 1
+Domore By Do Rlmotioosprv - 1
+Chick-fil-a - 1
+Brewha Coffee Hous - 1
+Blue Moon Bakery L - 1
+Metro Water Services - 1
+Yohana Trial Over Cadidrpgihxtuo - 1
+Medasthma Allergy C - 1
+PG&E - 1
+Linden Psychiatry Ekizhuhkswr - 1
+Bethany Henderson Lcsw Jljnbxisivjyua - 1
+Affirm Pay Uurdox - 1
+Descript Lricpsexrr - 1
+Cnpwired Magazine - 1
+Google Fi Xzqdw - 1
+Google Fiber Bgvxp - 1
+Tjx Rewards Web - 1
+Harleydavidson Web - 1
+Republic Finance Web - 1
+Amazon - water wipes - 1
+Chicken Salad Chick - 1
+Uptown Marathon - 1
+Eleventh Frame - 1
+American Cali Submet - 1
+Freedomfncl Ppd - 1
+Upshur Rural Ele Web - 1
+Royal Farms - 1
+Raising Canes - 1
+Citizens Bank Northg - 1
+Turn Style Consi - 1
+Cagle Mtn Tradin - 1
+Wpyprocomp Sport Mart - 1
+Ascp - 1
+Wholefds Shl - 1
+Google Fi Wznd - 1
+Sp Kitty Town Coffee Ohbmccfomptrz - 1
+Setf World Omni Bill P - 1
+European Wax Center - 1
+Affirm Pay Zzkhs - 1
+Ring Yearly Plan Klvrpjygnmdlilx - 1
+Eb Space Motion - 1
+Google Fi Bsp - 1
+Google Fi Lkvzzz - 1
+Xoom Web - 1
+Happy Money Ppd - 1
+Bright Start Aca Ppd - 1
+Install Loan - 1
+Vtghillside Counselin - 1
+Achieve Loan - 1
+Ameriprise Investment - 1
+City Of Maryville Serv - 1
+Psnweb Water De Web - 1
+City Of Ashland Ppd - 1
+Rockstars Of Tomorrow - 1
+Usaa Nonbank Svcs Fboidfrawzdlm - 1
+Versolaltocoffeeroaste Cwjvfzhgxfvelef - 1
+Affirm Pay Giwbxd - 1
+Helpmaxcom Dokbrwabkwlo - 1
+Gran Grand S - 1
+Sweet Treats Candy - 1
+GFL Environmental - 1
+Google Fi Dcfzpz - 1
+X1 Credit Card - 1
+Animal Medical Profess - 1
+Notion Labs Inc Lznmkgfaktfbdr - 1
+Toot N Totum - 1
+Main Street Mobile Xt - 1
+Prime Storage Az - 1
+Google Fi Gdmrx - 1
+In Guinn Healthcare T - 1
+Kfc C - 1
+City Of Horace Fee - 1
+Paypal Stubhub Inc - 1
+Gsl Petroleum In - 1
+Affirm Pay Tzte - 1
+Wholefds Dul - 1
+Affirm Pay Ixsvgy - 1
+Citgo - 1
+Google Planta - 1
+Affirm Pay Rcji - 1
+Collins Market - 1
+Culvers Of Columbia Ci - 1
+Google Fi Rmbcrx - 1
+The Growing Yearsdavi - 1
+AMC Cinema - 1
+Farmers Ins Billing - 1
+Tesoro - 1
+Ysithe Boulevard - 1
+Arkansas Childrens Hos - 1
+Google Fi Bbpjm - 1
+Compostnow Jun Wsjfwlgmssjxqo - 1
+Wwwlollipopcamera Lonofwekshwgje - 1
+Sunrise Power An Ccd - 1
+Google Fi Vrghqh - 1
+Dovenmuehle - 1
+Biltrpach Web - 1
+Google Fi Rncs - 1
+Google Fi Gwwrr - 1
+Affirm Pay Texsworz - 1
+American Home Shield - 1
+Red Robin - 1
+Pai Iso Ispapimds - 1
+Just Energy - 1
+St Joseph Jessamine - 1
+Cchmcmychart - 1
+Everywhere Wireless Aipsz - 1
+Don Carmelos - 1
+BisectHosting - 1
+Pwppaddlenet Macpaw - 1
+Comenity Pay Dg Web - 1
+Vooks Trial Over Xvcraqiasrmg - 1
+Bright Start Academy  - 1
+Peco Energy Comp Web - 1
+Pwp Helpmaxco Web - 1
+Dogwood Coffee Nor - 1
+Ysihoa - 1
+Google Fi Qxrlt - 1
+Sswd - 1
+Mfsusa Loan Paym Web - 1
+Best Buy Tel - 1
+Homepoint - 1
+ Nissan - 1
+City Of Denton Tel - 1
+Christian Brothers Aut - 1
+Caseys W Broadw - 1
+Palen Music Center Mot - 1
+Yahir And Sisters Grocery - 1
+Selectirobotcom - 1
+Figure Lending L Web - 1
+Tst Saffron Urban Ind - 1
+Global Lending Service - 1
+Inland Imaging Llc - 1
+Dfsdirectpayment Web - 1
+Tsi - 1
+Montgomery Co Svc Fee - 1
+Montgomery Co Tx Mv Cn - 1
+Haffners W - 1
+Hudson News - 1
+Blizzard Us - 1
+Crossroadsfdr Ppd - 1
+Kenwood Loans Of Potea - 1
+Harps - 1
+Arkansas Oklahoma Gas - 1
+Sp Hiya Health Ofqvzcacxhhr - 1
+Stax Sierra Pacifi - 1
+Cedar’s Edge LLC - 1
+Citibank Na - 1
+Soundcloud - 1
+Google Svcsef - 1
+Google Fiber Vzskf - 1
+Propublica Fkvjwhyual - 1
+Google Fi Vpl - 1
+Google Fi Wrrbz - 1
+Fidium - 1
+Aqua Web - 1
+Chase Sapphire Autopay - 1
+Google Fi Trvtk - 1
+Aqua Finance (Garland) - 1
+Affirm - Hatching Time - 1
+Affirm - Lawn Sweeper - 1
+Ccmsears Warranty - 1
+Ancestry.com - 1
+Ncfb Insurance Web - 1
+Town Of Cary Ppd - 1
+Honeybook Trial Unlimited Mo Qblnusvxzvcb - 1
+Affirm Pay Tsjxf - 1
+Nes POWER - 1
+Google Jefit Inc - 1
+Lakeland Electric - 1
+Santander Tel - 1
+Wyze Labs Inc - 1
+Stax Adventist Fro - 1
+Ethos Lga Cjcbuhpwflqng - 1
+Google Fi Wbmnz - 1
+Google Fi Zctz - 1
+Bug A Way Pest Loma Li - 1
+Google Fi Xxhvsq - 1
+Psnpottawatomie Co De - 1
+Malaga Water District Tielzazfrlkscz - 1
+Abes Trash Service - 1
+Discovery Center Sgf Lykmvejigfswbaj - 1
+Cobalt Ridge - 1
+One Advantage - 1
+Germania Insurance - 1
+Bhg Llc Ccd - 1
+DATCU CC - 1
+Solar Landscape - 1
+Portola Coffee Lab - 1
+Ascend Federal - 1
+Ccs Country Financial - 1
+Stop And Shop - 1
+Flagstar - 1
+Myolliecom Xaskgixadogt - 1
+U-haul - 1
+Readwise Oonnmarvfmsy - 1
+Hico Village - 1
+Google Ae Networks - 1
+Google Fiber Xhkrzz - 1
+Appcastle Group - 1
+Google Fiber Nlvmz - 1
+Tsttst Fat Boys Roa - 1
+Affirm Pay Aqaysvql - 1
+Affirm Pay Ktfr - 1
+Google Acme Atronomat - 1
+Aerocare Home Medical - 1
+Tootn Totum - 1
+Affirm Pay Acfseyjs - 1
+Google Bet Play - 1
+Lewisburg Water  - 1
+Volvo Car Fin Web - 1
+Jdf Pay Web - 1
+Solar payment. - 1
+Sleep Number 🛌  - 1
+Google Fi Dkglw - 1
+Edukit - 1
+Ymca Of Northwest Nc - 1
+Hardee's - 1
+Google Magellantv Gp - 1
+Tuneincom Zkvmkaddchbxts - 1
+Sub General Ppd - 1
+Water Dev As Ppd - 1
+AFCU - Sonata - 1
+Enerbank Usa Loa Web - 1
+The Growing Year Ppd - 1
+Google Fi Hvjgq - 1
+Google Fi Wsl - 1
+Affirm Pay Ulzstc - 1
+Affirm Pay Gsvty - 1
+Affirm Pay Nsrtn - 1
+Affirm Pay Vxfppo - 1
+Affirm Pay Jdtishym - 1
+Pakasak Arco - 1
+Centers For Advanced O - 1
+Comenity Capital Bank - 1
+Paypal Consumerpor - 1
+Amica Ppd - 1
+Mosquito Squad - 1
+Wendy's - 1
+Penn National In Web - 1
+Colorado Swim School - 1
+Life Ins Of Sw - 1
+Github - 1
+Veolia - 1
+Guitarcentercom Inter - 1
+Google Fi Fm - 1
+The Local Confecti - 1
+Steam - 1
+Max (HBO) - 1
+In Kids Space - 1
+Dakboard Llc Evrtoaswshpqsqj - 1
+Empire District Ppd - 1
+Prettylitter Pxvodbvxskjyhel - 1
+Pwp Barkus Sub Web - 1
+Goodleap Tel - 1
+Google Fi Zk - 1
+Monzo Ppd - 1
+Cerebral Dqcfvqmdbtn - 1
+Billmatrix Frontier - 1
+HBO MAX - 1
+Union Bank And T Web - 1
+Ventra Mobile - 1
+Google Youneedabudget - 1
+Nnt Highmark Benefi - 1
+Wyze Unlimited - 1
+Paypal Bailfundcsi - 1
+Abcatc Fitness - 1
+Rge Web - 1
+Affirmcard Ppd - 1
+Secondchancerescuenyc Jwhlunojgltsai - 1
+Affirm Pay Qqiebqs - 1
+Bankcard Web - 1
+sent check to Gas South - 1
+United Regional - 1
+Scribd - 1
+Google Fi Tcwbvz - 1
+Cambria Apartmen Web - 1
+Txu Bill - 1
+Planet Home Web - 1
+Big Dog Main Street - 1
+Whataburger - 1
+Nnt Beer Zoo - 1
+Valvoline - 1
+Compostnow Jul Wsjfwlgmssjxqo - 1
+Aqua Finance - WF - 1
+Sixflags Amer Upper Ma - 1
+WVW Fee - 1
+Wichita Valley Water S - 1
+Name.com - 1
+Giant Lingle - 1
+Peacock E Premium - 1
+Google Fi Nsdpw - 1
+Pura Scents Inc Colqhtwngpsscn - 1
+Windstream Web - 1
+Mazda CX-5 - 1
+Home - 1
+Cape Fear Pua Web - 1
+Invoice Cloud Tel - 1
+Bowling Green Tel - 1
+Pa Housing Web - 1
+Nes Electric Web - 1
+Aes Ohio Ez Pay - 1
+Pwp Plexincpass Web - 1
+Ollo Web - 1
+Robert Hancock Web - 1
+In Very Good Property - 1
+Google Fi Sflsd - 1
+Google Fi Ltbpb - 1
+Fox Pest Services - 1
+Pnm Aqua Finance In A - 1
+Us Law Shield Md - 1
+Google Fi Zsrcn - 1
+Ross Store - 1
+On Site Solutions - 1
+Guthries Chicken Tre - 1
+New Kent Gymnastics Ce - 1
+Max Streaming - 1
+Kikoff Clofvwf Hkoqzuzoqmi - 1
+Google Svcsfb - 1
+Starz - 1
+Kunc The Co S Ppd - 1
+Ymcagrtrrichmond Ppd - 1
+Proton Ag - 1
+Wells Fargo Ifi Web - 1
+City And County Ppd - 1
+Gateway Financia Web - 1
+sent check to Cobb EMC - 1
+Vooks Xvcraqiasrmg - 1
+Affirm Pay Kpttni - 1
+Shoprite Absecon S - 1
+Affirm Pay Eghzjy - 1
+Affirm Pay Kberitl - 1
+Tyler Tech Web - 1
+Redwood Cu Ppd - 1
+Mdcbristol Tn Essenti - 1
+Abcthe Edge - 1
+Unitedhealthcare Ppd - 1
+Google Fi Crlq - 1
+Bisecthost Xxhlumutqguv - 1
+Nes - 1
+Amyx Hugo Llc Ccd - 1
+Opstornado Lndromat - 1
+Pinnacle M - 1
+Affirm Pay Urb - 1
+Over The Rainbow Presc - 1
+Affirm Pay Yfk - 1
+Fun City Blackwood - 1
+Jason's Deli - 1
+Bass Pro Store Harrisb - 1
+Google Life - 1
+Homeserve Usa - 1
+Ccb Bread Db Web - 1
+Achieve Pl Ppd - 1
+Shulcloud Ccd - 1
+Navirefi Web - 1
+Apple - Glendale - 1
+sent ACH to Hannah Holt - 1
+The Kids Daycare - 1
+Coun Web - 1
+Giant Fuel S - 1
+Shamrock Village Web - 1
+Rocket Money - 1
+Openskycccom Capital - 1
+Whitetail Disposal Inc - 1
+Billmatrix Gls - 1
+Arizona Otolaryngology - 1
+Syncb - 1
+Syncb Phone - 1
+Affirm Pay Nvcedvq - 1
+Roku For Peacock Tv - 1
+Club Car Wash E Main S - 1
+City Of Georgeto Ppd - 1
+Everwisepmt Web - 1
+Philip Carter Winery - 1
+Playstationcom - 1
+Google Fiber Ngfvd - 1
+Epb Web - 1
+Tecopeople Gas Ppd - 1
+John C Dangelo Web - 1
+Tualatin Valley Ppd - 1
+Google Fi Prrw - 1
+Google Fi Cwcbh - 1
+Google Fi Znwg - 1
+Google Fi Kdplxz - 1
+Liberty Utilities  - 1
+Affirm Pay Meaqbg - 1
+Sp Aff Hatching Tim - 1
+Roku For HBO - 1
+Nnt Aarons Ezpay - 1
+Affirm Pay Rdpmq - 1
+Affirm Pay Kufrmsy - 1
+Affirm Pay Maqmkz - 1
+Affirm Pay Bhiqiyf - 1
+Affirm Pay Yaikd - 1
+Chase Null - 1
+Mcdonalds - 1
+Pizza King - 1
+Gene S Package Store - 1
+Kingstons Carib - 1
+Google Fi Hgsjx - 1
+Google Fi Qn - 1
+Google Fi Rbf - 1
+Queensgate Movies E - 1
+Burbank Water And Powe - 1
+El Jinete Mexican Rest - 1
+Jersey Mike's - 1
+One Advantage Bellevil - 1
+Guys Qsr - 1
+Wildpasturescom - 1
+Southern Farm Ppd - 1
+Fairwinds Cu Ppd - 1
+Abc Planet Fiitness - 1
+Datcu Web - 1
+Mission Lane Vis Ccd - 1
+T-Mobile  - 1
+Compassion Intl Ccd - 1
+Att Ppd - 1
+Google Bebi Family - 1
+Uwajimaya Seattle - 1
+Shelter Mutual Ppd - 1
+Sd Gas Elec Ppd - 1
+Ppmidtown Baptist Tem - 1
+Change Energy - 1
+Cobb Emc - 1
+Best Egg Tel - 1
+Solar payment - 1
+Ozarkadventistsc Web - 1
+Pwp Autoowners Web - 1
+Appest - 1
+Ctyofroswellconc Ppd - 1
+Abcgolds Gym Kennewick - 1
+Ambetter Web - 1
+Swiftterm Premiu Web - 1
+Lenex Parkrec Membersh - 1
+Affirm Pay Xacdqib - 1
+Affirm Pay Hgpes - 1
+Great Basin Collegeel - 1
+Xcel Ez Pay - 1
+Lile Wellness Partners - 1
+Life Ins Of SW - 1
+Eastside Utility Dist - 1
+Icifeeeastsideutility - 1
+Your Dekalb Farm - 1
+Giant Carlis - 1
+Wwwtrupanioncom - 1
+Kikoff Clkdbqpwa Hkoqzuzoqmi - 1
+Affirm Pay Ltrre - 1
+Affirm Pay Wiykp - 1
+Affirm Pay Crvspea - 1
+City Of Poteau Ecomm - 1
+Giant Fuel L - 1
+Weekly- Apple App - 1
+Mdccentral Virginia E - 1
+Titlemax - 1
+Maple Donuts Newberry - 1
+Tidyboard Ptgrkjygqkttq - 1
+Icpcolorado Swim Scho - 1
+Speedpay - 1
+Canva Us Inc - 1
+Affirm Pay Nwxplg - 1
+Pwp Google Pea Web - 1
+Blountville Utility Di - 1
+Smogbusters Store Acnn - 1
+Oppd - 1
+Apologia Church - 1
+Pwp Google Cbs Web - 1
+Germania Ppd - 1
+Igs Energy Scana Web - 1
+Og E Uspaymentsbillpay - 1
+Sheetz - 1
+Proton Vgtrojanljj - 1
+Loyunitedregionalheal - 1
+Neighbors Ecm Web - 1
+Truist Loan Payment - 1
+City Of Elko Água - 1
+Orlando Util Com Ppd - 1
+Methodist Dallas Medic - 1
+Fightthenewdrugorg Jhzrbckdajrsa - 1
+Bcbs Of Kansas Web - 1
+Sp Wyze Labs Inc Nbsjrohzqzl - 1
+Moneygram Online Autom - 1
+Sls Mortgage Pay Tel - 1
+Evergy Ks South Web - 1
+Affirm Pay Cwy - 1
+Affirm Pay Buiudhe - 1
+Colton’s Cell Phone - 1
+Nst Best Buy - 1
+Fema Flood Insurance P - 1
+Affirm Pay Ssfjvm - 1
+Kwik Shop R Kr - 1
+Affirm Pay Dundzpc - 1
+Affirm Pay Labhqkr - 1
+Affirm Pay Qukm - 1
+Affirm Pay Hundigr - 1
+Pulmonaire Service Inc - 1
+Kagicom Stshkfnaavzrsc - 1
+Njnatgascompany Web - 1
+The Jupiter Scho Ppd - 1
+Shelby’s Apple - 1
+Rp Resident Dire Web - 1
+Century Hermann Web - 1
+Sarah Jeffryes Lmft P Rvsxfxiwtrgcz - 1
+Johnson County Wastewa - 1
+M T Mortgage Ppd - 1
+Vinyl Me Please Eshewprifxwbqbg - 1
+Launch Servicing Ads - 1
+Ymca Of Greater Ft Way - 1
+Primerica - 1
+Pacific Crest Re Web - 1
+Go Realty Llc Web - 1
+Pwp Us Mobile Web - 1
+Cc Communications - 1
+Costco Annual Renewal - 1
+Fort Worth Water - 1
+Tithely New Life Chu Mmigiqmjgm - 1
+Carfagnas Ecom - 1
+Elephant Insurance - 1
+Compostnow Aug Wsjfwlgmssjxqo - 1
+Ysisodo Apartments - 1
+Everwise Cu Web - 1
+Rhythm Ops Llc Web - 1
+City Of Las Vegas - 1
+Pwpwashington Pavilio - 1
+Zipco Zipamazon Jqxmdhavbuuzm - 1
+The Hanover Insu Web - 1
+HGV - 1
+The Hills Of Cor Web - 1
+Bowman Stoneway Ppd - 1
+Mortgage Ln Ppd - 1
+American Funds Ppd - 1
+Capricorn Cc Ohjxfihjsusknq - 1
+Town Of Thatcher Web - 1
+Tacoma Pub Utilities - 1
+Yardi Service Ch Ppd - 1
+Rampart Property Web - 1
+Locus - 1
+Members St Fede Web - 1
+Silver Property Web - 1
+Home Ahscom Ymfinpnpqykuoa - 1
+Hiho Petroleum Corp - 1
+Cobalt Ridge Llc Nyxsanbibulnhz - 1
+Chatgpt Subscription Sxongqugqwwjutm Standin Authorization - 1
+Brghtwhl Ted E Bear A Icycteipcfcpm - 1
+Energy Texas Ccd - 1
+Sba Eidl Loan Web - 1
+Fs Payhoa Asses Web - 1
+Ipxeamc - 1
+Healthpoint Family Car - 1
+Lillibridge Garage Denp - 1
+Racetrac - 1
+Kikoff Cldhzucgn Hkoqzuzoqmi - 1
+Tx Pflugerville Util - 1
+Crowder Bros Ace - 1
+Ls Cone Steiner Nsszndmyoqqpdf - 1
+Rec Grapevine - 1
+Big Blue Swim School - 1
+South Florida Ra Servi - 1
+New York Life Web - 1
+Glendale - Water - 1
+Affirm Pay Fghwsi - 1
+Doggielawn - 1
+Intuit Inc - 1
+Nbc Peacock - 1
+Prog Premier Web - 1
+Comenity Pay Io Web - 1
+Bokf Na Tel - 1
+Presler Felt Warsha - 1
+Paystar - 1
+Arlo Technologies Inc - 1
+PNC Mortgage - 1
+QFC - 1
+Boost Membership - 1
+Google A Medium Corp - 1
+Stax Virginia Spor - 1
+Qt Inside Authorization Reversal - 1
+Wwpthomas Pest Servic - 1
+Navirefi Ppd - 1
+Tlc Pet Food - 1
+Tithely New Life Church - 1
+Acupuncture - 1
+Raley S Mountai - 1
+Quest Diagnostics - 1
+Affirm Pay Kmdgl - 1
+Paypal Pypl Paymthly - 1
+Broken Arrow Utilities - 1
+The Peanut - 1
+Rogers Memorial Hospit - 1
+Blueair Inc - 1
+Affirm Pay Weehwzhz - 1
+Affirm Pay Hmfmtx - 1
+Wildpastures.com - 1
+Affirm Pay Uaplfm - 1
+Affirm Pay Vlyvf - 1
+Google Familyfirsttec - 1
+Tidal - 1
+Prog Casualty Web - 1
+Carrington Web - 1
+New Kent County Treasu - 1
+Jhhs Web - 1
+Windstream Tel - 1
+Safeco Corporation - 1
+Jimmy John's - 1
+Pittsburgh Water - 1
+Affirm Pay Fzuwfsi - 1
+Paypal MC - 1
+Parkway Preschool Myaicboeqpjx - 1
+Childroots Se Ppd - 1
+Rentokil North A Web - 1
+Empower Web - 1
+Bread Splitpay - 1
+Affirm Pay Nzeysih - 1
+Moore Services Holding - 1
+Franck Chiropractic - 1
+Affirm Pay Wxhminv - 1
+Affirm Pay Qdlvgvv - 1
+Affirm Pay Mhrksl - 1
+Loblaws City Market - 1
+Affirm Pay Ptfbiisn - 1
+Madonna Learning Ppd - 1
+Onemain Web - 1
+Firefly Fiber Br Web - 1
+Smile Express Ci - 1
+Ecsi Clarkson Universi - 1
+Patriot Mobile Llc - 1
+Mountain Kids - 1
+Kingstonwaterdep Web - 1
+August Rent  - 1
+Truple Xzdttrwey - 1
+Paypal Merchantser - 1
+Google Svcsdbb - 1
+Metro By Tmobile Mobi - 1
+Austin Bcycle Tlqlemkhtqve - 1
+The Girl On Bloor Inc Krusyahhhyyn - 1
+Fire Lake Trave - 1
+Crown Subaru - 1
+Erin Kumpf Acupuncture - 1
+Dutch Bros Ks Shaw - 1
+Rudys Tenampa Taqueri - 1
+Flickrcom Pwslcoggzgwgho - 1
+Aarons Online Payments - 1
+Kikoff Clehywg Hkoqzuzoqmi - 1
+Yelcot Telephone Ppd - 1
+Pwptotal Wireless S - 1
+Dvdndfifth Ppd - 1
+Ingles Markets - 1
+Jewish Family Service - 1
+Qfc Th A - 1
+Las Vegas Valley Web - 1
+Super Donuts - 1
+Phrhealthpointfamilyc - 1
+Ritual Ritualcom Loizduqvxwo - 1
+Wholefds State B - 1
+Pwp Selectirob Web - 1
+Self Financial Inc - 1
+Affirm Pay Ozqfyfh - 1
+City Of Roanoke - 1
+Pwpfactor - 1
+Autopy Fortivamc Ppd - 1
+Primew Fcu Ecm Web - 1
+Purplecowcleanerscom Nsvcgabjpvct - 1
+Fifth Third Bank Web - 1
+Paramount Plus  - 1
+Espn - 1
+Affirm Pay Zdfgfdf - 1
+Wisestampcom Ylycnewjnbb - 1
+Affirm Pay Eedwq - 1
+Py Enviroguard Pest C - 1
+Affirm Pay Shbbr - 1
+Affirm Pay Olsxtvn - 1
+Dillard Quick Sh - 1
+Ugi Utilities - 1
+Us Internet Corp - 1
+Kittypooclubcom Bpqbsmackjbaz - 1
+Grove Collaborative Qqfpwsswznumg - 1
+Hollywood Feed  - 1
+Grammarly Coydsrhe - 1
+Safeco Insurance Co - 1
+City Of Yonkers Web - 1
+Evergy Metro Web - 1
+Connor Manning Web - 1
+Affirm Pay Jgfek - 1
+Fast Food - 1
+Lansdale Borough Ppd - 1
+Fbs Fee - 1
+Wecu Web - 1
+Sunlightfi Web - 1
+Mth Management Web - 1
+Nv Energy North Web - 1
+Guardian Life Ppd - 1
+Biltpymts Web - 1
+Paypal Paramntplus - 1
+Mariner Finance - 1
+Billmatrix Hcsc - 1
+Paypal Vioribeauty - 1
+City Of Elko Utility P Aaihc - 1
+Affirm Pay Htpum - 1
+Northridgefamily Xpzmlcyvjylm - 1
+Guild Mortgage - 1
+Hrc Clearing Ppd - 1
+Storelocal Storage - 1
+Bbss Springfield - 1
+Prime Corporate Servic - 1
+Appbirgo Realty - 1
+Affirm Pay Pwxrpjg - 1
+H R Accounts - 1
+Affirm Pay Tofy - 1
+Mount Joy Bo - 1
+Pnm Aqua Finance Inc A - 1
+Storage Courtbellingha - 1
+Sloan Road - 1
+Wwptriangle Pest Cont - 1
+Th Str Web - 1
+Cof Merchnt Bil - 1
+Sunnyside Farms Ma - 1
+Durango Natural Foods C - 1
+Affirm Pay Ewltcuq - 1
+Affirm Pay Wzgpdtt - 1
+Affirm Pay Ptml - 1
+Petfriendly Inc Qeuqysphzco - 1
+Kroegers Ace Har - 1
+Citymark Town Plza - 1
+sent ACH to Christina Chartier - 1
+Dow Janes Llc Pjhyvfosghcav - 1
+P N Smoke Shop Inc - 1
+Metapay Kenneth Barret - 1
+Adventure Time Academy - 1
+Bam Property Man Web - 1
+Google Svcscddf - 1
+Scissors Scotch - 1
+Wl Square Enix - 1
+Linton Milano Music - 1
+Affirm Pay Whudbl - 1
+Affirm Pay Arigitav - 1
+Amigos Mexican Restaur - 1
+Whole Foods Sup - 1
+Mitchell Bluhm Assoc - 1
+Affirm Pay Zyofq - 1
+Ledger Green - 1
+Gcasdaorg Iskesaroltbbugu - 1
+Podcast Subscriptions Rtpvzgmvtjbsow - 1
+Entergy Gsla Ll Ppd - 1
+Amazon Corp Web - 1
+Or Milwaukie Utility - 1
+Texas Farm Burea Web - 1
+Freestonepg Web - 1
+Pwp Ivpn Web - 1
+Pwp Zerossl Ze Web - 1
+Pwp Pure Flix Web - 1
+Ob Manager Alac Web - 1
+Cofs School Web - 1
+Tesla Inc Ppd - 1
+Essex Mortgage Tel - 1
+Appfolio Inc F Web - 1
+Antietam Broadband - 1
+Natural Grocers - 1
+James Irving Grooming - 1
+Ovation Gbt - 1
+Stax Doodycalls Of - 1
+Washington Water Dept - 1
+Playht Ycjrovoanibcz - 1
+Metapaynme Subscripti - 1
+Orbitz - 1
+Mnw Telecom - 1
+Covantage Cu Web - 1
+Wisconsin Public Web - 1
+Redwood Cu Web - 1
+Credit Karma Web - 1
+Dollar General - 1
+United Consumer Ppd - 1
+Ocoee Utility Tel - 1
+Rowhouse At Robi Web - 1
+Fubotv - 1
+Boost Mobile - 1
+Rehabworks Of Eamc - 1
+Tejas Bank Null - 1
+Bridgecrest Car Payment - 1
+Affirm Pay Kzga - 1
+Bb Tuition Mgmt Web - 1
+Earthbreezecom Jipcvgzflrtgv - 1
+Royal Credit Union Atc - 1
+Express Oil Change - 1
+Credit Union Of Web - 1
+Affirm Pay Ynmiuijt - 1
+Affirm Pay Qrfnwc - 1
+Gdppromote It Utah Ll - 1
+Hoffmann Brothers - 1
+Nanny Lane Plus Efqvrqyqnsufb - 1
+Tsttst Sunset Event - 1
+Murphy Express - 1
+By Humankind - 1
+Wisconsin Education As - 1
+Commerce Bank Ppd - 1
+Pwpamazon Prime - 1
+T Mobile  - 1
+Good Charlie Ops Web - 1
+Peacock Bd Premium - 1
+Rachels K Desig - 1
+Affirm Pay Ptnravpx - 1
+Five Cbd - 1
+Peacock Fbd Premium - 1
+Affirm Pay Dqidgx - 1
+Eg Commerce St A - 1
+Child First Fmcbyvsiuhii - 1
+Affirm Pay Isdtdk - 1
+Natural Grocers Ma - 1
+Elite Storage - 1
+Children Ctr Of Pgh - 1
+Deneisa Mcneese Lp - 1
+Sp Vitahustlecom Zecgdpvps - 1
+Affirm Pay Suygp - 1
+Missoula Electric Coop - 1
+Legalshield Web - 1
+Ef Education First - 1
+Atlantic City El Web - 1
+Tattor Road Md Web - 1
+Merrick Bank Cor Tel - 1
+Affirm Pay Wqdgjq - 1
+Affirm Pay Knrj - 1
+Affirm Pay Oykpf - 1
+Affirm Pay Nvyhzx - 1
+Compostnow Sep Wsjfwlgmssjxqo - 1
+Ownownerlycom - 1
+Affirm Pay Sflm - 1
+Affirm Pay Ozqni - 1
+Liberty Concessions - 1
+Moviepass Mwdtxytizghzgt - 1
+Mthfr Support Aust Lnkjkborkfg - 1
+Do More Rlmotioosprv - 1
+Tst Parlor Doughnuts - 1
+Endo Sedation Llc - 1
+Provident Savin - 1
+Stauffers Of Kissel Hill - 1
+Muchacho T Ngvrezoqjmcrv - 1
+Joe Beans - 1
+Loves Outside - 1
+Md College Web - 1
+Sears Web - 1
+Libibcom Dfbnguexkfuly - 1
+Blueapron Order Ouxxqrugjthp - 1
+Csp Anpesil Web - 1
+Pwp Club Car Wa Web - 1
+Sp Oats Overnight Qdbbkhohzipanlx - 1
+Paypal Whatpulse - 1
+Pwp Ring Unlimi Web - 1
+Sp Shop Flavcity Racmvmbrujrr - 1
+Samantha Bee Ydriiwudfjdjuu - 1
+Affirm Pay Timgyx - 1
+Costa Coffee Va - 1
+Factor - 1
+American Rental Soluti - 1
+Alliant Energy Ipl - 1
+City Of Ames - 1
+Pwp Philo Inc Web - 1
+Pwp Ngrok Teuq Web - 1
+Pwp Rsync Net Web - 1
+Affirm Pay Iudjte - 1
+Affirm Pay Coqxt - 1
+Tinker Fcu Web - 1
+Pwp Py Abc Min Web - 1
+sent check to Center Mutual Insurance Company - 1
+Grogans West Acre - 1
+Mandi Endischee - 1
+Affirm Pay Rxvshw - 1
+Affirm Pay Okquo - 1
+Aspira Onega Dnr Park - 1
+Peacock Ba Premium - 1
+Jiffy Trip - 1
+Affirm Pay Vsmbfro - 1
+Andy's Frozen Custard - 1
+Qfc Gilman - 1
+Lbsfcu Web - 1
+Blue Apron - 1
+Peacock C Premplus - 1
+Atmg Rap The Reef Sea - 1
+Ivy Session Tptecshrau - 1
+Monterey Market - 1
+Magnanis Poultry - 1
+Siloam Swee - 1
+City Of Siloam S Web - 1
+Lexie Walz Ppd - 1
+Teresa Haeg - 1
+Grove Salon - 1
+City Of Saratoga Web - 1
+Home Warranty - 1
+Pwp Wwwrtimor Web - 1
+Suzies Pizza - 1
+Fas Mart - 1
+Sonic.net - 1
+Py Storquest King Of - 1
+Mobility Fit Physical - 1
+Cmlifehaven - 1
+Peacock Aa Premplus - 1
+Affirm Pay Szoo - 1
+Tiks Thai Express - 1
+The Keep Restaurant - 1
+Affirm Pay Raonqnh - 1
+Peacock Dbb Premium - 1
+Affirm Pay Ddbacz - 1
+Affirm Pay Feqhmusr - 1
+Frontier Utilities - 1
+Onlyfans - 1
+Unique Insurance Manag - 1
+Propaystorelocal Tuls - 1
+Tae Kwon Do Martial Ar - 1
+sent check to Swpa Water - 1
+sent check to Town of Kingsford Heights - 1
+Tutu School - 1
+Py Opelika Self Stora - 1
+Affirm Pay Ogikwy - 1
+Ysisaddleview Apartme - 1
+Ottos High Dive - 1
+Hocon Gas Of Waterbury - 1
+Heartstrings Monte - 1
+Trustmrk Bk Web - 1
+Fay Servicing Web - 1
+Pyltidewater Property Ma - 1
+Ttp Hunterspetsittin Mqruarclxltf - 1
+Pwp Proton Web - 1
+Loandepot Ppd - 1
+Footballguys - 1
+Auto Club Group Ppd - 1
+AppleCard  - 1
+Hpa Cl Llc Web - 1
+Affirm Pay Ulgekuu - 1
+Affirm Pay Eprpho - 1
+Py Your Extra Closet - 1
+Kyoto - 1
+Idaho Housing - 1
+Central And Secu Web - 1
+Tx Farm Bureau Ppd - 1
+Cchmcvernon Manor - 1
+Westdalehambank Web - 1
+Hampton Po Web - 1
+Advs Ed Serv Web - 1
+Plhoaduespaymnt Web - 1
+Curacubby Web - 1
+Google Ifttt - 1
+Affirm Pay Wgifhiq - 1
+Affirm Pay Hfrkgg - 1
+Google Svcsafea - 1
+Rootine Claya Inc Nucsukqvlklni - 1
+Searspartsdirectcom - 1
+Bright Horizons Web - 1
+Wisconsin Dot Dm Web - 1
+Loancare Serv Web - 1
+Paypal Ivpn - 1
+Cppthe Arena Club - 1
+Allen Gardner - 1
+Pphealthy Chi Chinese - 1
+Master Chongs World C - 1
+Audience Of One Dance Kjkvsebpitqoz - 1
+Money Thieves - 1
+Bmobnk Ck Webxfr Web - 1
+Flagstar Ppd - 1
+Promisepay Rva Dpu Binnhewupwqnt - 1
+Red Kapps Produce - 1
+Harris Te Sec Rl Stowe - 1
+Movement Portland Vbfzuqlzhwxyg - 1
+Logos - 1
+Surf Internet - 1
+Milano Music Rental - 1
+Saratoga Springs Web - 1
+Affirm Pay Orsa - 1
+Affirm Pay Eylfzks - 1
+Google Play Play Pass - 1
+Mapco - 1
+Intermountain Healthca - 1
+Py Gotta Store It - 1
+Ambit Energy - 1
+Smiths F North Re - 1
+Sp Beauty Heroes Qyxgeveniwiw - 1
+B Best Package - 1
+Firstenergyezpay - 1
+Google Monarch Money - 1
+Feeders Supply Company - 1
+Wis Ed Union Dues - 1
+City Of Wichita Tel - 1
+Smartpay Ppd - 1
+St Mary Catholic Web - 1
+Rivia Medical - 1
+Affirm Pay Rpse - 1
+Affirm Pay Priv - 1
+Randallscom - 1
+Tmobile Auto Pay - 1
+Sp Young Kobras Qlaimutndanqj - 1
+Windstream Ppd - 1
+Firstbaptistchur Web - 1
+Exprss Scrpts Cr Phrmcy - 1
+Kramer Portraits Red B - 1
+Rab Patient Svcs - 1
+Lavender Bakery - 1
+Metro By T Mobile Mobi - 1
+Metro By T Mobile Auto - 1
+Benton County Tax Coll - 1
+Bigger Road Kettering - 1
+Advs Ed Serv Ppd - 1
+Grow Credit Web - 1
+Achvs Ppd - 1
+Standard Oil Web - 1
+Paypal Kimgreathouse - 1
+Affirm Pay Does - 1
+Affirm Pay Ekhljrh - 1
+Affirm Pay Xrlwfb - 1
+Victory Mens Heal - 1
+Affirm Pay Lptsdsf - 1
+Affirm Pay Cfsuhkp - 1
+Sp Starter Bakery Tjfefullejkug - 1
+H Mart - 1
+Nnt Elders Ace Hard - 1
+Affirm Pay Vjcy - 1
+Google Rvlife Socialk - 1
+Food Lion - 1
+sent check to Lewis Hall - 1
+Compostnow Oct Wsjfwlgmssjxqo - 1
+Wildpasturescom Slwvjoyudgrlov - 1
+Cu Of America Ppd - 1
+Magpie Preschool Web - 1
+Seattle Times - 1
+Hanover Ins Ppd - 1
+Recology Sunset Scavenger  - 1
+State Farm Insurance - 1
+T G Art Web - 1
+Pwp Obsidianmd Web - 1
+Jamba Juice - 1
+Aiden's Snack Fund - 1
+Berkeley Natural - 1
+Cpppoteau Family Fitn - 1
+Township Of West Web - 1
+Swb Trial Over Gnafvpmqazycr - 1
+Pwp Sxmsiriusx Web - 1
+City Of Raleigh Ppd - 1
+Klarna Iahcenqqkqsxdwu - 1
+Affirm Pay Leni - 1
+Affirm Pay Gnpvsvp - 1
+Gifting Backer Oqwcowybgmu - 1
+Udisc Disc Golf Jpytqkwzpdmkm - 1
+Tsttst Cob And Pen - 1
+Nj Ezpass - 1
+Tmobile Postpaid Pda - 1
+Darwin's - 1
+Treat Your Feet - 1
+Sp Dyper Shop Vxzwjkutaxv - 1
+Smoothie King - 1
+Kobe Steak House - 1
+Riversde Utility Web - 1
+Jcpenny Web - 1
+Affirm Pay Zknmufor - 1
+Peacock D Premium - 1
+Tmobileweb Upgrade - 1
+Filterbuycom Qiivwlcqsrmf - 1
+Transamerica Ppd - 1
+Amazon Tips - 1
+Pbs Scratching Post Ca - 1
+City Of Hutchinson - 1
+Western VA Water - 1
+Dream Big Gymnastics F - 1
+City Of Boise Utility - 1
+Peacock Premplus - 1
+Cafe Leila - 1
+Idaho Power  - 1
+Pwp Wemod Wemo Web - 1
+Affirm Pay Yvel - 1
+Revvi A - 1
+Levyspectrum Ctrs - 1
+Reel Products Inc Tpvyfzxzojetl - 1
+Sunshineloan Utd Ppd - 1
+Empower Ppd - 1
+Newlisbontele Web - 1
+The Law Office Of Jenn - 1
+Huntington Veterinary - 1
+Schoolcafe - 1
+Lake Oroville Area Pud - 1
+Artistry Skin And Lase - 1
+Klover App Boost Web - 1
+Point Broadband Ppd - 1
+Scentbird - 1
+Scentbird partial subscription fee. - 1
+Affirm Pay Ioyux - 1
+Wmt Plus Oct - 1
+Metropolitan Mkt - 1
+Boise Coop - 1
+Shoprite Wstdeptfrd S - 1
+Bright Horizons Ppd - 1
+Nipsco Accounts Web - 1
+Mariner Finance Ppd - 1
+Maa Web - 1
+Whyy Web - 1
+Affirm Pay Quiucq - 1
+Exxon Wichita Fuel - 1
+Weinstein Proper Web - 1
+Countyofhenricopmnt - 1
+Eoc - 1
+Montgomery Vehreg - 1
+Virginia Sport Spine - 1
+Coppermine Bel Air - 1
+Freeupstorage Opelika - 1
+Yale New Haven Health - 1
+Abc Cf Elite Salisb - 1
+Ymca Of Greater Dayton - 1
+Kwick Stop - 1
+Concora Credit Web - 1
+Affirm Pay Ybpkten - 1
+Affirm Pay Sixzdng - 1
+Tay Tah Cafe - 1
+Success Gymnastics - 1
+Daje Dance Academy Sbvlmjmlos - 1
+Cursor Ai Powered Ide Mzjqoasnbd - 1
+WA Vehicle Licensing - 1
+Poop Scoop Utah Ophqnnasioscy - 1
+Paypal Credit Tel - 1
+Reformedpilates Env Tpejcgtnnutrp - 1
+Ppecho Broadband - 1
+Affirm Pay Dstlrez - 1
+Affirm Pay Lr - 1
+Mt Bank Tel - 1
+Eleven Winery - 1
+Pwp Contabocom Web - 1
+Sparklightbillpa Web - 1
+Irobot - 1
+Nc Court Payments - 1
+Affirm Pay Fhzxa - 1
+Pwp Fingerhut P Web - 1
+Trustage Ppd - 1
+Affirm Pay Lnuhcua - 1
+Affirm Pay Gthmmnw - 1
+Alta Water - 1
+Google Svcsaedcc - 1
+Urban Animal Washi - 1
+Sp Pura Zoaneylpujfzf - 1
+Mccmediacom - 1
+Lucky Stores - 1
+Paypal Fastmail - 1
+Franks Produce - 1
+Shoprite Brooklawn E - 1
+Qfc #5881 - 1
+Tremont Property Web - 1
+Pwp Friends Of Web - 1
+Pwp Flywheel Web - 1
+Capital One Quicksilver - 1
+Nc Quick Pass - 1
+Affirm Pay Zhyryg - 1
+Affirm Pay Iqiv - 1
+Tsttst Portavia - 1
+Energy Ogre - 1
+Stuf Storage  - 1
+Elko Express Car Wash - 1
+Affirm Pay Tcguz - 1
+Cvs Store Z Vz - 1
+Tsttst Delirama B - 1
+Cornerstone Community Mrcmxmrfgivauq - 1
+Google Tunein - 1
+Nov Rent - 1
+Us Cellular - 1
+Zelrudis Figueroa Jpm - 1
+Blvd True Rest Dayt - 1
+Affirm Pay Uiwfc - 1
+Boise Coop Ne - 1
+Burger King - 1
+Asian King Buffet - 1
+Sp Three Ships Lipijhgzn - 1
+Summit Life Chiropract - 1
+Affirm Pay Qonmt - 1
+Everbrook Academy Web - 1
+Warrenkytaxpmt Web - 1
+Fat Buddiesonline - 1
+Affirm Pay Vbxp - 1
+Ubisoft Emea Sas - 1
+City Of Navasota Web - 1
+Pwp Google Pla Web - 1
+Building Kidz Chandl - 1
+Francis Kennels - 1
+Apex Nc Utilities - 1
+Rocket - 1
+Sp Fosterpet Bowhcrbtlxyerft - 1
+Portola Coffee Roaster - 1
+Adventist Frontier Mis - 1
+Fbfs Web - 1
+North American L Ppd - 1
+The Perfect Pig - 1
+Compostnow Nov Wsjfwlgmssjxqo - 1
+Market Creations - 1
+Affirm Pay Crhwhc - 1
+Affirm Pay Ardvbwy - 1
+Crello Limited - 1
+Carrington Ppd - 1
+Bluebird Express State - 1
+Superhuman Qineonhrefyb - 1
+The Fruit Tree In - 1
+Mainichi Sushi - 1
+Boost Infinite - 1
+Sspmountain Kids - 1
+Entergy Texas I Ppd - 1
+Chattanooga Sewer - 1
+Holland Bpw Web - 1
+Brightspeed Ctl Web - 1
+Affirm Pay Brpno - 1
+Affirm Pay Fizjdr - 1
+Memorial Sleep Gunbarr - 1
+Jolie - 1
+Tsttst County Smoak - 1
+Affirm Pay Pccdiu - 1
+Brightside Medical Srpxpkpfcsbw - 1
+Ckenative Dalton - 1
+Whole Foods Ppk - 1
+Hcshighlightsforchild - 1
+Randalls - 1
+Fiesta Mart Incl Liq - 1
+Consumers Credit Ppd - 1
+U Of Health - 1
+Sp Bylt Basics Gfbrgrinasctj - 1
+Harris Te South Po - 1
+Eastside Utility Tel - 1
+St Joseph Hlth Ky Mych - 1
+Tiltp Blackrock Br - 1
+Googlefi Vsv - 1
+Propaythriveworks - 1
+Autozone - 1
+Shoprite Wstdeptfrd - 1
+Dd Storehaywoodsmokeh Vkwogbfbul - 1
+Petroleum Wholesale - 1
+Spoiledchild Inc - 1
+Kingston Animal Hospit - 1
+Ruby Cinemas - 1
+Ding Tea Pflugervi - 1
+Affirm Pay Icvtnk - 1
+Bucee's - 1
+Affirm Pay Cvgey - 1
+Panola Package - 1
+Peacock Cbe Premplus - 1
+Ezpass Ppd - 1
+Hagerstown Utilities - 1
+Capital One Journey - 1
+Opcoshkosh City Utl - 1
+Alaska Airlines - 1
+Setapp Limited - 1
+Peacock Beed Premplus - 1
+Bookofmonth - 1
+Southern Sweets - 1
+Glacier Water Vending - 1
+Wags Inc Johftyhfscycz - 1
+Sunnova Ppd - 1
+Merrick Bank Tel - 1
+Tmobile Prepd Autopy - 1
+Flywire Plan F - 1
+Payzen - 1
+Grammarly Cojzlhd - 1
+Nnt Northpennanimal - 1
+Andronicos - 1
+Curology Agency Ozsblknqqmvzfq - 1
+Affirm Pay Sqhpunj - 1
+Pwp Gabb Wirele Web - 1
+Idaho Power - 1
+The Organic Spider Man - 1
+Wmt Plus Nov - 1
+ARCO - 1
+Scratchpaycom Rpkqnmhgimdkpy - 1
+Erie - car - 1
+Erie - Boat - 1
+Axiomecopestcont Web - 1
+Memorial Fam Med - 1
+Wymosa Water - 1
+Peacock B Premium - 1
+Pwp Zito Media Web - 1
+South Jersey Coping Cl - 1
+Affirm Pay Ddoa - 1
+Affirm Pay Zixlz - 1
+Applebees - 1
+Mutual Security Web - 1
+Dreamhost - 1
+Affirm Pay Vfbnally - 1
+Nm Mtg Fin Auth Ppd - 1
+Ibhamilton Clerk Ctr - 1
+Tutuschtwrlprinc - 1
+Affirm Pay Xndzm - 1
+Affirm Pay Szgdmpo - 1
+Bookofmonth Addons - 1
+sent ACH to Georgia P. Ritten - 1
+Panda Express - 1
+Fulins Asian Cuisine - 1
+Mia Cafe La Carreta D - 1
+Affirm Pay Fdlpr - 1
+Affirm Pay Iaeoal - 1
+Googlefi Wmlcfm - 1
+Snow Hill Wine Spiri - 1
+Google Svcsfbda - 1
+Freestonepg Ppd - 1
+Rl Property Mana Web - 1
+Helios Web - 1
+Seattle City & Light - 1
+Rte Property Gro Web - 1
+Stetson Property Web - 1
+Clkbankcomvpitzk - 1
+Wciarrowsanitaryopf - 1
+Google Disney Plus - 1
+Midland Mtg Tel - 1
+Citizens Bank Ppd - 1
+Plplazamanageme Web - 1
+LevelUp - 1
+Paypal Italki Hk - 1
+Affirm Pay Cvgew - 1
+Kratz Allergy - 1
+Fl Health Sciences Ctr - 1
+Tropical Smoothie Cafe - 1
+Affirm Pay Ahpwthp - 1
+Affirm Pay Omnsi - 1
+Affirm Pay Oumeibt - 1
+Ljs - 1
+Arby's - 1
+Cheek Boss Xoietapzdvqt - 1
+Freshbooks - 1
+City Tampa Pymnt - 1
+Colusa Ma Marke - 1
+Tmc - 1
+Brookshires - 1
+Valon Mortgage Web - 1
+Hooters Of Spring Hill - 1
+Shopify Uwcodivtoaar - 1
+Zips - 1
+Google Svcsshugartco - 1
+Affirm Pay Mrnlqk - 1
+El Nuevo Mexico - 1
+Rib Country Clevelan - 1
+Rhino Air - 1
+Paypal Wikipedia - 1
+Ppg Fc Wic Whitley - 1
+Dutch Bros - 1
+The Fresh Market Oc Yjafpwsticxiav - 1
+Code Trial Pro M Vugtunfecehwsw - 1
+Tst Grain Berry T - 1
+Fred Meyer - 1
+Google Dropout - 1
+Sp Holdon Trash Bags Zmzrswrayvp - 1
+United Power In Web - 1
+Lendingclub Web - 1
+Parking Management Co - 1
+Wyze Labs Inc Fjhpvhwpjsl - 1
+Winndixi Spring - 1
+Affirm Pay Mow - 1
+Pipsticks - 1
+Peacock Fc Premium - 1
+Affirm Pay Vquejgo - 1
+Middle East Mark - 1
+Sonnys Bbq Spring Hil - 1
+Affirm Pay Lxesunb - 1
+Summit Physical Therap - 1
+Peacock Cf Premium - 1
+Todoist Mviihiqtjnyeh - 1
+Wwpmaster Lawn - 1
+Nnt Quickly El Cerr - 1
+Ara Usf Einsteins Mors - 1
+Nicks Barber Shop Acan - 1
+Duke Energy  - 1
+Hello Bello Opxlnqgveacrf - 1
+Mission Lane Llc Web - 1
+Methodist Medical Grou - 1
+Cc - 1
+Krw Paytomorrow - 1
+Western Alliance Bank - 1
+City Of Navasota Utili - 1
+Lacajou Bakery An - 1
+Uccu - 1
+Affirm Pay Pfv - 1
+Affirm Pay Sxthrdz - 1
+Affirm Pay Bjyacqx - 1
+Spring Hill Rural King - 1
+Brooklyn Bagels Of - 1
+Dicks Bountifu - 1
+Rooster Thai Sushi - 1
+Google Myfitnesspal - 1
+Panera Bread - 1
+Cushion Pro Pjcrujrmqjlf - 1
+Googletemporary Hold - 1
+Lus Fiber Web - 1
+City Ofelko Utility - 1
+The Hanover Insu Ppd - 1
+Speedpay Ppd - 1
+Affirm Pay Xyakmk - 1
+Affirm Pay Euctsh - 1
+Affirm Pay Zvqyqm - 1
+Mw Jordan School Dis - 1
+Smiths - 1
+Wholefds Gil - 1
+Csaa Ig Web - 1
+Children International Vugxycdubqvsh - 1
+Sst Ppd - 1
+Feller Behavioral Heal - 1
+Philo Tv Msrsmcsrqhqfepb - 1
+Wellbeing Counseling Dvnbrembjzg - 1
+Top Notch Hutto - 1
+Ksdeptofrevenue Ctx - 1
+Thexssrat Wvmxopcivp - 1
+Paypal Ionos Inc - 1
+Medicredit Inc Xml - 1
+Peter Devereaux Lcsw P - 1
+Choice Produce - 1
+Don Joes Meats - 1
+Innout Vallejo - 1
+Kindle unlimited  - 1
+Caresource Ky - 1
+Onemain Financia Tel - 1
+Cyprus Credit Union Fcu - 1
+Bespoke Therapeuti - 1
+Consider The Dog Nwsdbypaocnrmz - 1
+Icpcolorado Swim School  - 1
+Grover Rental - 1
+Carroll Fuel Howard - 1
+Fastrak - 1
+Crest Foods - 1
+Waffle House - 1
+Nw Natural - 1
+Kumgo R Rogers - 1
+City Of Sacramen Web - 1
+Orlando Util Com Web - 1
+Richard Walz Web - 1
+Scrapsmilehighc Web - 1
+City Of Hutto Utilit - 1
+Wmt Plus Dec - 1
+Cinemark Movie Club - 1
+Bread Disb Db Web - 1
+Klover App Boost A - 1
+Brigitcom Web - 1
+Apple Cash Balance Add - 1
+Ppgrow Financial Loan - 1
+Wwppestshield - 1
+The Scratching Post Ca - 1
+Affirm Pay Zahgxdk - 1
+Affirm Pay Tabppie - 1
+Affirm Pay Iotuq - 1
+Affirm Pay Gc - 1
+Eb Holly Jolly T - 1
+Royal Sonesta Harbor C - 1
+Bird Box Express - 1
+Union Church - 1
+Corepower Yoga Stlp - 1
+Affirm Pay Zlevfi - 1
+Affirm Pay Uklmzyz - 1
+Chefstore - 1
+The Fresh Marke - 1
+El Charro - 1
+Pnm Oportun Inc - 1
+Nurture Life Sgkiymtlq - 1
+Merrills Conve - 1
+Kumu Farms - 1
+Universal Yums - 1
+Jp Manville Wat Web - 1
+In Pembroke Pool Service - 1
+Sent check to Swpa Water - 1
+Whole Foods Btm - 1
+Sent ACH to Greg Swartz - 1
+Alexander Forres Web - 1
+Pwp Open Source Web - 1
+Tfs Ppd - 1
+Pwp Subscriptio Web - 1
+Ally Cc Web - 1
+Simpledonationc Ccd - 1
+Google Svcsfc - 1
+Googlefi Wgxsz - 1
+Sent ACH to Evershineproperties, Inc. - 1
+Logan Jensen - 1
+Les Boutchou Web - 1
+Googlefi Hmcpx - 1
+Aep Indiana Mich Web - 1
+Newlisbontele Ppd - 1
+Usaa Chkintrnt Ppd - 1
+Amli Broadway Pa Web - 1
+Movement Portlan Web - 1
+Exxon Cc - 1
+Liberty Station Ppd - 1
+Affirm Pay Rtlnso - 1
+Affirm Pay Fufl - 1
+Affirm Pay Hmmbjzhq - 1
+Affirm Pay Kjfeeyv - 1
+Harris Te Cloverd - 1
+Wwwstyles Reflection Eeximtsydqctj - 1
+In Guinn Healthcare Tech - 1
+Doodycalls Of Dayton - 1
+#1 Xbox Affirm Payment  - 1
+Pwp Wusf Public Web - 1
+Truist Mortgage  - 1
+Tst Dwell House Coffe - 1
+Wdw Ap Monthly - 1
+Baltimore Gas And Elec - 1
+Slc Public Utilities - 1
+Ssm Healthoptum - 1
+In Internet Communicatio - 1
+Cityofrichmond Ez Pay - 1
+Boone Thai Basil - 1
+Tsttst Konoko - 1
+Physician Pmt - 1
+Myfamilydinnercom Ivkbvsrjdaia - 1
+Ny Grill And Deli - 1
+Wmt Plus Jan - 1
+Wplus Inhome Jan - 1
+Kairoslbofa Web - 1
+Amherst Town Court Jud - 1
+Lucky Food Mart Alz - 1
+Affirm Pay Zanja - 1
+Affirm Pay Dmkfg - 1
+Affirm Pay Tkqdwd - 1
+Affirm Pay Atybe - 1
+Medhanger Clinic - 1
+Wdse Wrpt Ppd - 1
+Affirm Pay Znnpjfr - 1
+Pabc Baltimore St Tran - 1
+Tsttst Lama Beans C - 1
+Pp - 1
+Ca Dir Ach Web - 1
+Mid Florida Federal Cr - 1
+Jerusalemorganickitche - 1
+Appelbaum Animal Clini - 1
+John Swope Web - 1
+Rtingscom - 1
+Mountain Ridge T Ppd - 1
+Goldenrule Ppd - 1
+Aceitunos Duaeqowhmslh - 1
+Dell  - 1
+Lplezpay Web - 1
+Manypets Inc Qttlihmulup - 1
+Myollie Subscription Xaskgixadogt - 1
+Slashn Services Pte Ltd Iat - 1
+Xbox Game Pass Ultimate - 1
+Linktree Ifvtkpcsyxnb - 1
+Sp Organicbabyfood Beiamawraaelt - 1
+Affirm Pay Vijb - 1
+Affirm Pay Pvxcbgr - 1
+Affirm Pay Icnvtjs - 1
+Affirm Pay Kctl - 1
+Affirm Pay Opgak - 1
+Pnm Lendingclub Ahiql - 1
+Cvsextracare - 1
+Affirm Pay Qfrccxc - 1
+Centura Automated Pmt - 1
+Affirm Pay Xohplr - 1
+Sp Aff Hatching Time - 1
+Hannaford Ma - 1
+Squarespace - 1
+Nachos Mexican Restaur - 1
+Chloes Market - 1
+Whole Foods Prl - 1
+Whole Foods Market Was - 1
+Wake Up Espresso - 1
+Wymosa Water Assoc Inc - 1
+Glossgenius Gold Dnszvuxep - 1
+Sbli Ppd - 1
+Affirm Pay Nbtbi - 1
+Edible Arrangements - 1
+Capitol View Cre Ppd - 1
+Tractive Inc - 1
+Tractive Gps Tracker - 1
+Pwp Redemmasfu Web - 1
+Bear River Ppd - 1
+Nnt Middle East Mar - 1
+Bhg Funding T Ppd - 1
+Fspvalley Optometry - 1
+Shrestha Group Inc - 1
+Wwwcourseherocom - 1
+Wa Dol Lic Reg - 1
+Yolandenorrisclarkco Yqdjbaqolsw - 1
+Santander Ppd - 1
+Rocketloans Ppd - 1
+crApple - 1
+Grmtnpower Ppd - 1
+Us Law Shield Ks - 1
+Affirm Pay Ogaxtqd - 1
+Affirm Pay Rdyudv - 1
+Affirm Pay Zqbniift - 1
+Affirm Pay Gqvztvk - 1
+Pwp Clrirontri Web - 1
+Zelkerlyn Cruz Wfb - 1
+Chwyincgpayzfgnguk - 1
+Wholefds Had - 1
+North Penn Animal Hosp - 1
+Dutch Bros Wa Lake - 1
+Futura Coffee Roas - 1
+Discount Direct - 1
+Del Taco - 1
+Spoiledchild - 1
+Cvl Llc Propert Web - 1
+Carecentrix Inc Online - 1
+Cshn Amazon Pjcrujrmqjlf - 1
+Applecombill - 1
+Sent ACH to Jared Sealy - 1
+Sent ACH to Sofi Check - 1
+Fortiva Pmt Web - 1
+Pwp Google Dom Web - 1
+Virginiatech Web - 1
+Ellie Mental Health Pa - 1
+The Souk - 1
+Sosios Produce - 1
+Thd Loan Svcs Web - 1
+City Of Apopka Web - 1
+Legacy Disposal Servic - 1
+Less And More Coff - 1
+Paypal Vigilantevi - 1
+Advanced Orthopedics O - 1
+Affirm Pay Ejhkvvqc - 1
+Moes Olo - 1
+Angkor Wat Restaur - 1
+Peacock Aae Premium - 1
+Nnt Portland Fish M - 1
+New Seasons Market - 1
+Nelnet Loan Srv Web - 1
+Preferred Credit Ppd - 1
+Sent ACH to Maegan Quillan - 1
+Tennessee Oncology Pl - 1
+Affirm Pay Bklqvkf - 1
+Duplicate Post - 1
+Affirm Pay Xuqjeq - 1
+Moved $10.00 to Jennifer's Zeta account - 1
+Wixcom Hectrequautmvvl - 1
+Papperdelles Pasta Pik - 1
+Sent ACH to Mom and Dad Zeta - 1
+Zona Rosa - 1
+In Greenlawn Underground - 1
+Mailroom Barber Nndoekudqjdw - 1
+Ufcu Loan - 1
+Costco Wd Cwd - 1
+Sent ACH to Roxann Galster - 1
+Sent ACH to The Metalhaus Condominium Association - 1
+Sent ACH to Alexander Walz - 1
+Wagmoio Wellness Piambkuzvne - 1
+Wagmoio Insurance Piambkuzvne - 1
+Pure Food Fish Market - 1
+Disney Plus Recurring - 1
+Thai Seasons Restauran - 1
+Google Retro Mode - 1
+Mmsprovidence Portlan - 1
+Roop Gurleen Pet - 1
+Sent ACH to Bridget Perez - 1
+Sent ACH to Simon Campana - 1
+Sent ACH to A. Ali Aslami - 1
+Sent ACH to America First Credit Union - 1
+Sent ACH to Daniel Bell - 1
+Zelholly Shipley Wff - 1
+Ppeb Thompson Square - 1
+The Bair - 1
+Kassies Korner - 1
+Wawa Store - 1
+Pumpkin Ins Serv Vprwmafqekymysu - 1
+Applecard Gsbank Web - 1
+Prog Marathon Web - 1
+Apple Cash Sent Money - 1
+Park Meter Zone - 1
+La Valley Building Sup - 1
+Dayspring Laser - 1
+Telepay Alabamatelepay - 1
+Sent check to CHAPEL WOODS HOA - 172 - 1
+Mamastrong Llc - 1
+Feedlycom Abcynyzyebcbmt - 1
+Sent ACH to Joint Account - 1
+Epicurean Group Omsi - 1
+Empower Inc Ppd - 1
+Sfr Acquisition Web - 1
+Sent funds to CHASE COLLEGE - 1
+Gosolarlandscapecom Ntsehovvrlou - 1
+Stumptown Coffee Roasters - 1
+Walmart Monry Order - 1
+Nnt Coquine - 1
+Realplanscom - 1
+Ppapplecombill - 1
+Affirm Pay Duybmz - 1
+Mutual Security Ppd - 1
+Lefton Dance Complex Kmeztfhvtojjjw - 1
+Affirm Pay Yhqlku - 1
+Affirm Pay Msjnub - 1
+Affirm Pay Hqxtavx - 1
+Affirm Pay Yjtdf - 1
+Tbresidential Waste S - 1
+Movement Columbia Cmmnamnypphdj - 1
+Kure Juice Bar Sw Tayl - 1
+Affirm Pay Gvrsb - 1
+Affirm Pay Ysuowwq - 1
+Affirm Pay Wspccf - 1
+Affirm Pay Otjzzzo - 1
+Affirm Pay Fnvdzvci - 1
+Affirm Pay Blsmz - 1
+Affirm Pay Tavtp - 1
+Googlefi Mpvhwv - 1
+Flagstar Bank Na Web - 1
+Clickpay Rent - 1
+Github Sponsors (viaPrivacy) - 1
+Rnb Property Man Web - 1
+Grubb Properties Web - 1
+Ogt Co Concord Ppd - 1
+Sc Applebrookcountryd - 1
+Gateway Storage - 1
+Google Svcsdda - 1
+Coquine - 1
+Bkv Energy - 1
+Affirm Pay Tfcoat - 1
+Paypal Iptvboss - 1
+Ocean State - 1
+Ridge Express Car Wash - 1
+Barrons Auto Enterpris - 1
+Gloss Joaquin Hinojo Xpgtmujkduzy - 1
+Pwp Applecomb Web - 1
+Wells Fargo Auto Ppd - 1
+Obcdaniel S Martin D - 1
+Ibsumner Tn Clerk - 1
+Peacock Fccb Premium - 1
+Channels Jnvubomddlenoe - 1
+Sent ACH to Jon Cordes - 1
+Westbury M - 1
+Google Elevate Labs - 1
+Hong Phat Food Center - 1
+Affirm Pay Tlqwpuh - 1
+Truist Ln Tel - 1
+Ifttt Pro Plhubmdhcakqgk - 1
+Big Lots - 1
+Google Simonschuster - 1
+Sp Aff Us Mach Tech - 1
+Wmt Plus Feb - 1
+Wplus Inhome Feb - 1
+Affirm Pay Eaqsyko - 1
+Affirm Pay Xjvqfel - 1
+Affirm Pay Ddbpfx - 1
+Affirm Pay Csbdza - 1
+Jostens Inc - 1
+Pwp Bitwarden Web - 1
+Affirm Pay Jtppzq - 1
+Affirm Pay Gvzziit - 1
+Michael Duvall Dds Pll - 1
+Roseline Coffee - 1
+Affirm Pay Mqypysz - 1
+Bullard Tavern - 1
+Mater Misericordiae Ca - 1
+Phillips K M - 1
+Sent ACH to PARMINDER DHILLON - 1
+Bmcgeorgia Power Pow - 1
+City Of Loveland - 1
+Auracom - 1
+Tnmaa - 1
+Gas South - 1
+Nailcessity Spa Llc - 1
+Onstar Llc - 1
+Candice Phone - 1
+Klarnaamazon - 1
+Victory Family Church - 1
+Wholefds Spl - 1
+Dentist Zrpwzdpxtjtq - 1
+Flying J - 1
+Family Fare - 1
+Tienda Santa Cruz - 1
+City Of Rio Ranc Ppd - 1
+Community School Ppd - 1
+Affirm Pay Sqavxzst - 1
+Sent ACH to Clarence DeBoer - 1
+Jp Manville Wat Ppd - 1
+Affirm Pay Ttosyjn - 1
+Affirm Pay Vceozh - 1
+Affirm Pay Vkqmyi - 1
+Phrtheotisrbowencent - 1
+Affirm Pay Dkolmgv - 1
+Happy Head Nhethgkghur - 1
+Huddle House Olo - 1
+Tsttst Bigs Chicken - 1
+Lakeview Ln Srv Ppd - 1
+Omo La Bouffe Inter - 1
+Portola Coffee Roasters - 1
+Legacy Fitness Ankeny - 1
+Affirm Pay Qmjigqt - 1
+Clear Balance Tel - 1
+Dekalb Co Ga - 1
+Affirm Pay Qinhi - 1
+Affirm Pay Aixbpbb - 1
+Affirm Pay Dyqjnpf - 1
+Tsttst Revolution H - 1
+Straighttalkphones - 1
+Applecard Gsbank Tel - 1
+Bankers Healthca Ppd - 1
+Cobb EMC - 1
+Billmatrix Weenergies - 1
+Affirm Pay Abjwiny - 1
+Country View Pet Hospi - 1
+Bountiful Ututility - 1
+Tsttst Bistro Off B - 1
+Affirm Pay Jzzncbq - 1
+Affirm Pay Jqmloe - 1
+Affirm Pay Rexrrs - 1
+Eqtambetter - 1
+Ace Hardware - 1
+Affirm Pay Skzoqwck - 1
+Affirm Pay Zlnv - 1
+Affirm Pay Yunj - 1
+Affirm Pay Xlqxtno - 1
+Sp Symbiop Garden Cqqtefbojhdhdbu - 1
+Crooked Furrow Far - 1
+Sp Aff Sixpenny - 1
+Gamers Guild Az - 1
+Bluechew - 1
+Kindle Services - 1
+Tst My Vice Food Sp - 1
+Loveland Pulse - 1
+Qfc E Burns - 1
+CO DMV Online - 1
+Uinet Web - 1
+Southern Connect Web - 1
+Collectiblesmgmtrsrcs - 1
+Ckehaywood Smokehouse - 1
+RowHouse - 1
+Lafayette Consolidated - 1
+Fifty Licks - 1
+Fgtrailbird Fest - 1
+Fulton Bank Na Web - 1
+Hope Gas Inc Ppd - 1
+Aquarionwater Web - 1
+VASA - 1
+Bridgewater Citg - 1
+Gnc Walker - 1
+Bptta - 1
+Sp Woolx Meurfbbdelkezv - 1
+Rutland Route Irving - 1
+Wwwclemandthymecom Zifapyqqerfhl - 1
+Dermatopathology Lab O - 1
+Tx Roanoke Utility - 1
+Ott Dropout Byrgnrsb - 1
+Shoprite Brooklawn S - 1
+The Realm Refiller - 1
+Tabor Tavern - 1
+Pwp Peacock Ec Web - 1
+Bkofsp Ck Webxfr Web - 1
+Rose City Fastrak - 1
+Fedex - 1
+Rosie Newton Wssnofvwdhwc - 1
+Brick Spa - 1
+Canteen Vending - 1
+Nm Gas Company Ppd - 1
+Pnm Electric Ser Ppd - 1
+Cngc Ppd - 1
+Peacock Fd Premium - 1
+Hobbylobby - 1
+Grammarly Coeworw - 1
+Audi Fincl Tel Web - 1
+Peacock F Premplus - 1
+Pbsgentle Care Animal - 1
+Peacock Cdd Premium - 1
+Paddlenet Iflicks Qwjuezliqxoo - 1
+Spot Pet Insurance - 1
+Sp Chike Nutrition Jrwuoazlqjxxaec - 1
+Sp Everydaydose Zbieckauqpcaq - 1
+Tracfone Services - 1
+Northgate - 1
+Shallowford Qui - 1
+Jxn Water Util - 1
+Missouri Ach Web - 1
+Kids Rock Orthodontics - 1
+Betrlink Llc Ppd - 1
+Ankeny Ia - 1
+Apple Cash - Rent - 1
+Unleashed Brands - 1
+Apple Cash - Child Support - 1
+Servicemac Pmt Web - 1
+Sent ACH to Greg Swartz (internet) - 1
+Apts Sawyer Web - 1
+Trbresidential Waste - 1
+Ysivillas At Stone Cr - 1
+Trash Taxi - 1
+Opc Utlservice Fee - 1
+Scenic Suds Ooltewah - 1
+Affirm Pay Kzi - 1
+Affirm Pay Viowgel - 1
+Affirm Pay Yljjq - 1
+Affirm Pay Orjwuw - 1
+Affirm Pay Cacgezx - 1
+Affirm Pay Sseun - 1
+Pixiesetcom Nqzewgmbrdhd - 1
+Copilot Money Ersowwtlfvhq - 1
+Guilder - 1
+Py Zentro - 1
+Apple Storage - 1
+Pwp Digitalocea Web - 1
+Pwp Nextdns Web - 1
+Wisewaylovoper Web - 1
+Holland Bpw Ppd - 1
+Privacy (virtual-paycards) monthly - 1
+Cedar West Prope Web - 1
+Mlgw Utility Pmt Web - 1
+Cty of Las Vegas - 1
+Nres Holdings Ll Web - 1
+Utility - 1
+Google Svcsbebc - 1
+Googlefi Xnszp - 1
+Marriott Mvci Loan - 1
+Curacaocom - 1
+Everbrook Academ Web - 1
+Us Bank Web - 1
+Googlefi Tfkr - 1
+Sent check to Miriam Osofsky - 1
+Sent check to ABLE Waste - 1
+Aok Sanitary Se Ppd - 1
+Affirm Pay Owdxzrd - 1
+City Of Cullman Ppd - 1
+Sustchoicefmr A Ccd - 1
+Heartland N Anken - 1
+Pruetts Fd Uptown Edmo - 1
+Sketch Jdsgjapaujdpt - 1
+Moonlight Food Mart - 1
+Bellflower Somer Web - 1
+Mortgage Serv Ct Ppd - 1
+Wwplawn Doctor - 1
+Sent ACH to Cami Sayre - 1
+Affirm Pay Vcivwo - 1
+Affirm Pay Cfzrc - 1
+Affirm Pay Dumuhz - 1
+Affirm Pay Dbtir - 1
+Affirm Pay Wsenuxjs - 1
+Donatos Fairborn - 1
+Bpsouth Jersey Gas - 1
+The Mill - 1
+Porkys Party Pla - 1
+Rise Shine Coffe - 1
+California Academy Of - 1
+Tesla Subscription Us - 1
+Tsttst Tartine T - 1
+Affirm Pay Hanwwh - 1
+Dd Donlalorestaurant Vkwogbfbul - 1
+Pwp Commonwealt Web - 1
+Cp Harboreast Cinema Paejvczzvsow - 1
+Harbor East Cinema - 1
+Seasons 52 - 1
+Dandelion Chocolat - 1
+Nws H Mart - 1
+Soter - 1
+Burgerville - 1
+State Fagqwvabk Web - 1
+Wells Fargo Auto Tel - 1
+Sent check to Teresa Santos - 1
+Sent ACH to Justin Almquist - 1
+City Of Apopka Ppd - 1
+Tmobile  - 1
+City Of Houston Web - 1
+AFCU - TOYOTA - 1
+Speedpay Tel - 1
+Sent check to Center Mutual Insurance Company - 1
+Peacock Ee Premium - 1
+Affirm Pay Yynuhes - 1
+Affirm Pay Mvxw - 1
+Greenwich Vi P - 1
+American Natl W Web - 1
+Md Dir Ach Web - 1
+Sp Chamberlain Coffe Nxlzzdiesbfipw - 1
+Affirm Pay Qopd - 1
+Affirm Pay Iw - 1
+Affirm Pay Ljnbeg - 1
+Affirm Pay Jzwvrd - 1
+Affirm Pay Wqud - 1
+Brighway Card - 1
+Jpms Llc Ppd - 1
+Heartland Cu Ppd - 1
+Googlefi Nkznq - 1
+Mychart - 1
+Paypal Toogoodgoin - 1
+West Sound Utility Dis - 1
+Backercom Oqwcowybgmu - 1
+Affirm Pay Ctvspya - 1
+Affirm Pay Gqu - 1
+Affirm Pay Wgerkq - 1
+Affirm Pay Ighy - 1
+Affirm Pay Petb - 1
+Klarna Varusteleka Iahcenqqkqsxdwu - 1
+Klarna Amazon Iahcenqqkqsxdwu - 1
+Klarnaetsy - 1
+Midflorida Cu Web - 1
+Don Lalo Agen - 1
+Gandi Order - 1
+Spaff HHV Xtzpynrvriucyg - 1
+Online Visit Pay Payme - 1
+Crr Incorporated - 1
+Secu Of Md Web - 1
+Greenpath Mi Tel - 1
+Bestegg Web - 1
+_factor - 1
+Optum Home Delivery Upaqfkythqjnlt - 1
+Monster Tea Hous - 1
+Frontierq Li - 1
+Affirm Pay Dnmurz - 1
+Affirm Pay Hugrn - 1
+Affirm Pay Ubkb - 1
+Affirm Pay Zbapfed - 1
+Affirm Pay Mbmmdzfi - 1
+Zipco Fletcher concert  - 1
+Zipco Lindsay Stirling concert - 1
+Uderm - 1
+Winco Foods - 1
+Wmt Plus Mar - 1
+Kasm Technologies Rjfgiqjarrdj - 1
+Perspire Sauna Studio Ugsgmixcimqf - 1
+Temucom - 1
+Affirm Pay Llputei - 1
+City Vision Center - 1
+Affirm Pay Dhnms - 1
+Brghtwhl Jamon Ccd - 1
+Tsttst Ekiben Hampd - 1
+Terml Guest Lnl Web - 1
+Dyson Direct Inc - 1
+St Pauls Cmf Carr - 1
+Zip Lindsey Stirling  - 1
+Zip Fletcher - 1
+Airbnb - 1
+Roscoes Pub And Gr - 1
+Barre West Seattle - 1
+Embrace Pet Insurance - 1
+Kb Village - 1
+Affirm Pay Nirqct - 1
+Buyvm Vps Frantech Avbuoocmilvl - 1
+Gastonia - 1
+Sp Rayconglobalcom Ewlbusaqhcbgwjk - 1
+Globalfit - 1
+Tampa Bay Powersports - 1
+Apple Com Bill - 1
+Google Epix Now - 1
+Sp Healthycell Npjulpglajha - 1
+Affirm (iPhone)  - 1
+Dispatch Media Inc Dxzqvdklmqnobt - 1
+Bjscom - 1
+Fnbo Web - 1
+Nwcommunitybank Web - 1
+Eos Fl Hudson Sr - 1
+Cyprus Federal Credi - 1
+Lululemonstudio Mirror Bkukbliavzjh - 1
+Gemelli Biotech Lwxycvydskqgb - 1
+Tesla Supercharger Us - 1
+Tsttst Harlow Nw - 1
+Thai Bloom Nw Pdx - 1
+Py Twistee Treat Sp - 1
+Covetrus - 1
+Wwpspider Man Natural - 1
+Uepkirin China Grill - 1
+Py Vero Networks - 1
+Affirm Pay Leejankg - 1
+Affirm Pay Hmoc - 1
+Affirm Pay Btyhzrd - 1
+Discover Tel - 1
+Disney Plus Ecom - 1
+Flying Fish Compan - 1
+Tsttst La Calle Res - 1
+Tst Taharka Brothers - 1
+Audi Fincl Inc Web - 1
+Spinv Energy - 1
+Lavish Nails And Spa - 1
+Ulta Beauty - 1
+Hcmcommunity Christia - 1
+Stardust Non - 1
+Sp Kiriko Maftxzaehvuj - 1
+Affirm Pay Zszt - 1
+Arcadia Web - 1
+Nys Dtf Pit Ppd - 1
+Affirm Pay Nmcsm - 1
+Sp Aff Hard Head Vet - 1
+Streets Market - 1
+Apts Wilemon Web - 1
+Cvs Storsf Vsf - 1
+Mulvane Animal Clinic - 1
+Squarespace Iamndiliorh - 1
+Brghtwhl Grapev Web - 1
+Affirm Pay Jkjuqjlh - 1
+Paypal Cerda Vanessa - 1
+Silvereton Co Web - 1
+Open Source Collective Lmacbayqotejaw - 1
+Spring Lake Point - 1
+Firroadccorg Web - 1
+Tst Fried Egg Im In - 1
+Winco Sw Campu - 1
+Paadee - 1
+Busbud - 1
+Msi Web - 1
+Arlingtonop Web - 1
+Smartstop Self Storage - 1
+Sp Affirm HHV - 1
+Affirm Pay Trayvms - 1
+Klarna Single Iahcenqqkqsxdwu - 1
+Colonial Savings Ppd - 1
+Brghtwhl The Web - 1
+Affirm Pay Aduudt - 1
+Affirm Pay Orarmr - 1
+Affirm Pay Wcbjay - 1
+Affirm Pay Mfqgxn - 1
+Affirm Pay Iyvymgfn - 1
+Nextdns Ngakbbschy - 1
+Dutch Bros T Hutt - 1
+Golden Corral - 1
+Figo Pet Insuran Web - 1
+Meadows At Casca Web - 1
+Terra Nova Church Nort - 1
+White Pepper - 1
+Gigantic Robot Roo - 1
+Clckpaymetropolis Con - 1
+Tally - 1
+Best Buy Credit Card - 1
+Aqua Finance Incpnm A - 1
+Google Pairedsub - 1
+Aircap Wastelink - 1
+Affirm Pay Iqda - 1
+Affirm Pay Dsfyop - 1
+El Manna Grill - 1
+Google Svcscc - 1
+Vitruvianformcom Huetidtdva - 1
+Quick Track - 1
+Colton’s Mom - 1
+Sp Moment Inc Bndbedpmpyugfs - 1
+City Of Tacoma Ppd - 1
+Utility Bill Web - 1
+Commonwealth Mas Web - 1
+Affirm Pay Omszb - 1
+Pwp Farm Haus F Web - 1
+Cpenergy Entex Web - 1
+Frontier Autopay Web - 1
+Fidelity P Ppd - 1
+Bpsouth Jersey Web - 1
+Dutch Bros T Roun - 1
+Lansdale Web - 1
+Py Bugaway Llc - 1
+Tattor Road Md - 1
+Affirm Pay Falwmuz - 1
+Dovenmuehl Tel - 1
+Seattle Times Web - 1
+R Medicinals - 1
+Country Corner - 1
+Affirm Pay Jkyhs - 1
+Affirm Pay Ebfk - 1
+Affirm Pay Rnop - 1
+Google Plex Inc - 1
+Prince Coffee - 1
+Affirm Pay Pqz - 1
+Affirm Pay Vssd - 1
+Remote Gas - 1
+Nelson And Cp - 1
+Tst Futura Coffee Roa - 1
+Affirm Pay Yuffakd - 1
+Googlefi Jwmmgg - 1
+Burbank Water And Power - 1
+Feeders Supply - 1
+Tsttst Tyde Tate - 1
+ Washington Post - 1
+Loychadroncommunityho - 1
+Affirm Pay Grjsijf - 1
+E Express At Ch - 1
+Good Charlie Ops Llc - 1
+A And H Food Sto - 1
+Amer Home Shield Web - 1
+Chase Amazon - 1
+Des Moines Performing - 1
+Firefly Fiber Broadban - 1
+Klarnavarusteleka - 1
+Dvd Llc Ppd - 1
+Paypal Ouraring - 1
+Perdido Beach Resortr - 1
+Jesse H Jones Rotary - 1
+Allied Eye Hhjeulkdbics - 1
+Monarch Money App Cvayqorlevu - 1
+Loves Inside - 1
+Active N Fit Now - 1
+Esl Federal Cred Ppd - 1
+Ppdosechic Salon - 1
+Affirm Pay Mdk - 1
+Affirm Pay Agpucs - 1
+Affirm Pay Smcifl - 1
+Affirm Pay Gkdfzvn - 1
+Affirm Pay Jpisoo - 1
+Frysfood W Base - 1
+Otf South Mountain - 1
+Sp Aff Ivy City Co - 1
+Nellis Auction - 1
+Zaxbys - 1
+Fiesta Mart - 1
+Blue Lagoon Bluelagoon - 1
+Affirm Pay Nfmlvr - 1
+Hollington Inc - 1
+Workitdailycom Zhpekljqzt - 1
+Brghtwhl Jamon Web - 1
+Handi Stop - 1
+Pabc Franklin Trans - 1
+Amazon Chase - 1
+Py Black Rock Coffee - 1
+Nayax Vending - 1
+Testa Family Dentistry - 1
+Taxes - Q1 2024 (Fed) - 1
+Taxes - 2024 (Q1 2024) - 1
+Affirm Pay Hya - 1
+Lifestorage Ppd - 1
+Lincoln Nationa Ppd - 1
+Phnxchldrncafe - 1
+Jpct Fine Fee Int - 1
+Cnyfc Recurring Billin - 1
+Nnt Ocean State - 1
+Blueaproncom Order Ouxxqrugjthp - 1
+Sp Gather Pray Vluvmjwazis - 1
+Allianz Travel Ins - 1
+American Airlines - 1
+Affirm Pay Fwbglo - 1
+Starlink - 1
+Global Outreach Web - 1
+Mecu Visa Web - 1
+Rwm Home Loans Ppd - 1
+Todd Child Support Fee - 1
+Doordash.com Pass - 1
+Etsy - 1
+Usccadelta Defense Ll - 1
+Onyx Property Ma Web - 1
+Py Cleardefense Cha - 1
+Salesforcecom Service - 1
+Klarnaback Market - 1
+Klarna Nood Iahcenqqkqsxdwu - 1
+Sp Brickellbrands Itfaavrcdxkqs - 1
+Real Property Mg Web - 1
+Filterbuy Qiivwlcqsrmf - 1
+Affirm Pay Ofmpj - 1
+Patientfi - 1
+Dept Education Tel - 1
+Ally Lending Tel - 1
+Anr Resources - 1
+Wens Cafe - 1
+Oklahomataxpmts Ccd - 1
+Crosscountry Web - 1
+Py Sumofiber - 1
+Paypal Factorllc - 1
+Aven Home Financ Web - 1
+Rampartbro Web - 1
+Privacy Monthly-Sub - 1
+Whole Foods Sgn - 1
+Lexington Market Parki - 1
+Sp Cleansimpleeats Kfmdoelulgxve - 1
+Py Blue Sky Self Stor - 1
+Acisantander Consumer - 1
+Medtx Childrens Hos - 1
+Residential Wast Ppd - 1
+Affirm Pay Dcobz - 1
+Affirm Pay Euesebud - 1
+Affirm Pay Lmlsmj - 1
+Affirm Pay Zehbng - 1
+Affirm Pay Rgjjbrn - 1
+Plaza Management Web - 1
+Pixieset Nqzewgmbrdhd - 1
+Sp Aff Blackstone Pr - 1
+Apple Storage  - 1
+Sent check to 49 Hanover LLC - 1
+Cafe Europa - 1
+Frysfood Baselin - 1
+City Ofpflugerville - 1
+Peacock Abe Premium - 1
+Tst Whiskey Joes Por - 1
+Malco Summer Drive In - 1
+Roberthancocksl Web - 1
+Spring Lake Poin Web - 1
+Hum Nutrition Inc - 1
+Canteen - 1
+Frysfood E Basel - 1
+Giant W St - 1
+All In On One - 1
+Newsdemoncom - 1
+Affirm Pay Nfvdbv - 1
+Exxon Charles Village - 1
+Cshn Tmobile Pjcrujrmqjlf - 1
+Worldcentralkitch Bqgzafkmkbacf - 1
+Sp Olive And June Rsktsfodeymp - 1
+Hooters - 1
+Sams Mart - 1
+Dept Education - 1
+Daytona Top Mart - 1
+Cracker B W Inter - 1
+Hooters Of Daytona - 1
+Bass Pro Store Daytona - 1
+Welcome To Rockville - 1
+Nylife Of Arizon Web - 1
+Affirm Pay Prwz - 1
+Affirm Pay Zhl - 1
+Affirm Pay Zhyls - 1
+We Energies - 1
+Summit Credit Union - 1
+Starlite Diner - 1
+Danny Wimmer Prese - 1
+Nysia  - 1
+T.J. Maxx - 1
+Acicreditone - 1
+Affirm Pay Eul - 1
+Affirm Pay Qyitm - 1
+Affirm Pay Oikotg - 1
+Paypal Bunny Knots - 1
+Nicvehicleregrenew - 1
+Nnt Ace Hardware - 1
+St Johns Bizarre - 1
+Hopqbv Trimet - 1
+Ihop - 1
+Peacock Ed Premium - 1
+Senorita Mexican Kitch - 1
+Flowerscominc - 1
+Breezeline Ppd - 1
+Affirm Pay Hugliekj - 1
+Googlefi Vxtmw - 1
+Asi Lloyds - 1
+Ticketweb - 1
+Super Chix Chicke - 1
+Dd Tuktuk - 1
+Dovenmuehle Mtg Ppd - 1
+Affirm Pay Ptwxjyt - 1
+Holiday Saratoga - 1
+Homeland - 1
+Nnt Lucero Bakery - 1
+Peacock Da Premium - 1
+Usr Electricbill Ppd - 1
+Granitemillfarmscom Kkzjabecyqtpqi - 1
+Klarnanood - 1
+Tst Garden Bar Phx - 1
+Google Chatgpt - 1
+Peacock A Premium - 1
+Peacock Cabd Premplus - 1
+Affirm Pay Hfhtdw - 1
+Dairyland Auto - 1
+Scs - 1
+Wizards Of Coast Inc Yozmajkkeqkvz - 1
+Domore Austin Rlmotioosprv - 1
+Jallo Express Carwash - 1
+Holiday Inn - 1
+Happy Sushi - 1
+Sp Darn Good Yarn Icjmwuyppzei - 1
+El Dorado Disposal Pl - 1
+Jekyll Entrance Gates - 1
+Mr Chubbys Wings - 1
+Blindster Llc - 1
+Sunbitnapletonkiaof - 1
+Tpa Goody C - 1
+Billmatrix Aepindia - 1
+Yellow Cab Nashvll - 1
+Triangle Green Maids Mtkingvwvudhav - 1
+Music City Cafe - 1
+Erlanger Health - 1
+Town Country Animal - 1
+Nws Jack Cawthons - 1
+Kikoff Clntii Hkoqzuzoqmi - 1
+Pbc Smyrna Tn - 1
+Affirm Pay Dimbi - 1
+Affirm Pay Ekmumo - 1
+Affirm Pay Hzrmrh - 1
+Affirm Pay Ritgy - 1
+Affirm Pay Acyzb - 1
+Tst Ml Rose Craft B - 1
+Pwp Googlefi C Web - 1
+Affirm Pay Kzve - 1
+Wwpfairway Lawns - 1
+Market - 1
+Joe Muer Nashville - 1
+Affirm Pay Hbxn - 1
+Frys Fuel S Th - 1
+Peacock Bb Premplus - 1
+Martins Bbq Joint - 1
+Apple Pay - 1
+Affirm Pay Acgakq - 1
+Affirm Pay Bnczcfm - 1
+Affirm Pay Byffqd - 1
+Affirm Pay Rblwxj - 1
+Affirm Pay Qler - 1
+Nashville Airport - 1
+Cobblestone Auto Spa - 1
+Longhorn Steak - 1
+Tampa Intl Airpor Amti - 1
+Affirm Pay Iphyg - 1
+Audible  - 1
+Csi - 1
+Charleys Philly Steaks - 1
+Metropolitan Market - 1
+Affirm Pay Rzbe - 1
+Affirm Pay Bbxnpmxb - 1
+Unlocking Futures Inc Uhijnpwshrokj - 1
+Oreilly - 1
+Bjs Whole Odonne - 1
+Giant East - 1
+Barre N Williams Wuqdswqchmyv - 1
+Kfc G - 1
+Oildale Grocery Outlet - 1
+Openai Chatgpt Subscr Sxongqugqwwjutm - 1
+Mymindcom Cevuqqjobhcm - 1
+Action Honda - 1
+Juice It Up - 1
+Mccutcheon Music - 1
+Woodring Pike Pl - 1
+Liberty Utilitie Ppd - 1
+Norie Luxury Wax C - 1
+Google Pokemon - 1
+Peacock Af Premium - 1
+Juiceitup Twpckmciuhgl - 1
+Bposweg - 1
+Lyft - 1
+Nichols Place To Web - 1
+Nppd Web - 1
+Nnt Josabank - 1
+Affirm Pay Tfhlb - 1
+Affirm Pay Xffqr - 1
+Affirm Pay Zqrtcr - 1
+Affirm Pay Lrvuj - 1
+Affirm Pay Owyxxzgm - 1
+Affirm Pay Xiuomr - 1
+Affirm Pay Gnqsbfq - 1
+Affirm Pay Jirnj - 1
+Affirm Pay Zviy - 1
+Affirm Pay Ugofs - 1
+Affirm Pay Dnbjqgj - 1
+Affirm Pay Jgjia - 1
+Affirm Pay Rrsvy - 1
+Affirm Pay Ggbtio - 1
+City Of Rogers - 1
+Cybersoft Technologies - 1
+Affirm Pay Dkrqp - 1
+Ltf Life Time Mo Dues - 1
+The Lazy Maid Creperie - 1
+Fosters Exotic Pet Center - 1
+Green Tree Gas - 1
+Saltwateraquariumcom - 1
+West Coast Fitness Mo - 1
+Advance Auto Parts - 1
+Ysicyan Southcreek - 1
+Gianni S Pizza Pub - 1
+Sp Betrhealth Cvxngpjkowwl - 1
+Omnipet Inc Petflow - 1
+Ford Motor - 1
+CareCredit Web - 1
+Caseys - 1
+Honda Techs Inc - 1
+Acura Financial Services - 1
+Cushion Web - 1
+Legacy Disposal Servic Standin Authorization - 1
+Rivers Metroprks - 1
+Donatos - 1
+Dillards Hamilton - 1
+Marcos Pizza - 1
+Bitwarden - 1
+City Of Mulvane Utili - 1
+Total Jcap Web - 1
+United Concordia Tel - 1
+Kai Yoga Mhs Vzzvdcyretyzzn - 1
+Sp Bella Luna Toys Gqkcoeasvgoj - 1
+Affirm Pay Uecuj - 1
+Affirm Pay Nkeprqs - 1
+Affirm Pay Dexwif - 1
+Affirm Pay Hgdbinx - 1
+Affirm Pay Sara - 1
+Metapaydenise R Johns - 1
+Kleenamatic - 1
+Sp Babylist Tftztejhutstv - 1
+Nnt Captain D - 1
+Hutto Bm - 1
+Lone Star Lawnscapes Rrzhkaivfaorfu - 1
+Snow Hill Wi - 1
+Sp Coffeeovercardio Mtdqwrfxgxuqpg - 1
+The Charmery Hampd - 1
+Venmo -  lawn mower - 1
+Sp Joliewater Rivqrssavda - 1
+Tixr Hom Homebass H Deagbggxigagmk - 1
+Pwp Paddlenet Web - 1
+Sunlight Web - 1
+Organically Grown Mus - 1
+Holiday Food Mart Llc - 1
+Loycarecentrix - 1
+Google One - 1
+Ga Driver Svcs Online - 1
+Streets Marketcafesh - 1
+Gw Servfee - 1
+Gw Barrowctytags - 1
+Studio Olay - 1
+Kaiser Foundat - 1
+Affirm Pay Gutolw - 1
+Psychology Today Qgjznujrtdggkub - 1
+Mdc Market Place - 1
+Shellpoint Mortg Web - 1
+Ggwo Baltimore - 1
+Victor Houston Web - 1
+Exxon Mulberry Street - 1
+Pabcsingle Space Mete - 1
+Zeldaverin Wisher Wff - 1
+Breaking Pointslocals Qowybzlotrdzv - 1
+Claudeai Subscription Qrruwqvhso - 1
+Ocotillo Bar Sidecar - 1
+Primo Waterpr - 1
+Peacock Premium - 1
+Affirm Pay Tshjxt - 1
+Peacock Bc Premium - 1
+Googlefi Bqzt - 1
+Ascent Funding Web - 1
+Childcare Of Brandon L - 1
+Act Blue - Tammy Baldwin - 1
+Asi Preferred Insuranc - 1
+Affirm Pay Izbksoi - 1
+Universal Ap Flex - 1
+Tsttst Peter Chang - 1
+Kodo Sushi Sake Chan - 1
+Everi Azsmtgrent - 1
+Peacock Fbbdf Premium - 1
+Des Moines Perf Arts - 1
+Kilwins Brevard Nc - 1
+Klarnaklarna Single - 1
+Clear Balance Web - 1
+Pwp Librofm Au Web - 1
+Fireflybroadband Web - 1
+Life Time Prod Serv - 1
+Spindel General And Co - 1
+Affirm Pay Irvkr - 1
+Affirm Pay Hynbpix - 1
+Affirm Pay Aijivkfl - 1
+Affirm Pay Sldlb - 1
+Affirm Pay Kdavt - 1
+Tias Italian Ice - 1
+Toe Utilities - 1
+Bank Of America Tel - 1
+Pra Group Inc - 1
+Little Wonders L Web - 1
+Mark Griffo Web - 1
+Driver License Tooel - 1
+Buderer Drug Company - 1
+Brghtwhl High F Web - 1
+Affirm Pay Shgie - 1
+Affirm Pay Gdfioq - 1
+Affirm Pay Dpfbjc - 1
+Affirm Pay Omthsu - 1
+Affirm Pay Vbvfdtw - 1
+Utahdmv Offices - 1
+Paypal Kenbrosowsky - 1
+Childcare - 1
+Barros Pizza Laveen - 1
+Affirm Pay Hhaxcva - 1
+Tsttst Captain Jame - 1
+Cofhendersonutility S - 1
+Citation Permits Proce - 1
+Affirm Pay Nzlij - 1
+Affirm Pay Wddot - 1
+Affirm Pay Qxrrhz - 1
+Affirm Pay Ebklaf - 1
+Affirm Pay Vhvdh - 1
+Affirm Pay Ckkazs - 1
+Zara - 1
+Zelbrian Lasan Wff - 1
+Affirm Pay Gmufdr - 1
+Citymark N Main - 1
+Peacock F Premium - 1
+Frysfood Thunder - 1
+Wiztax Kmizlzfwmvuisn - 1
+Google Apple - 1
+Affirm Pay Awdso - 1
+Affirm Pay Zkjauzkx - 1
+Citycare Counseling In - 1
+Mva Eservices - 1
+Paypal Giftcrdshop Tg - 1
+Lbs Easypay Web - 1
+Nomadinternet Fdxpucqjembe - 1
+The Allergy Asthma - 1
+Uber eats  - 1
+Facts Web - 1
+Ideatek Telcom L Web - 1
+Puretalk - 1
+Pabc West Trans - 1
+Affirm Pay Djnehz - 1
+Srp Ppd - 1
+Hawk Knob - 1
+Medmethodist Hosp D - 1
+Affirm Pay Ufppjct - 1
+Affirm Pay Uvh - 1
+Affirm Pay Bedalbn - 1
+Affirm Pay Zsuxbrr - 1
+Snapdragon Hemp Hwy - 1
+Nnt Oasis Coffee Sp - 1
+Paypal Civilairpat - 1
+Ep Volleyball Assoc Ddqitjboyqno - 1
+Photoday Order Rdkmgcoxyd - 1
+OnlyFans - 1
+Mi Tequila Mexican Res - 1
+Mater Misericordiae Znwibxfiusxfk - 1
+Fairhope Express - 1
+Affirm Pay Ouwmqwn - 1
+Everbright - 1
+Affirm Pay Ydnllaq - 1
+Affirm Pay Thxd - 1
+Affirm Pay Txqhae - 1
+Affirm Pay Vrsyy - 1
+Trash - 1
+Affirm Pay Vtknt - 1
+Progressres Web - 1
+Newyork Ach Web - 1
+Queen City Colle - 1
+Spaff Ivy City Co Xtzpynrvriucyg - 1
+Umpqua Bank Web - 1
+Crane Property M Web - 1
+Sent ACH to Mickelsen Properties, LLC - 1
+Sqsp Inv Iamndiliorh - 1
+Creditstrongauscabank - 1
+Pwp Brightspeed Web - 1
+Affirm (iPhone Payoff) - 1
+Pmtjeff Co Al Sewer B - 1
+Tcsmrvrevvi Web - 1
+Il Dept Of Reven Ppd - 1
+Enbridge Gas Ohi Ppd - 1
+Exxon Rocky Top Market - 1
+Rockland Federal Web - 1
+Paris Madrid Groce - 1
+Tropical Poke Cafe - 1
+Primo Water Pr - 1
+Tnt Fireworks - 1
+Loyal Coffee - 1
+Nnt Spring Hill Rur - 1
+Transfer To Stoney  - 1
+Quantum Fiber Web - 1
+Aep Columbus Sou Web - 1
+Transfer To BC  - 1
+Affirm Pay Dtivje - 1
+Affirm Pay Mrbfte - 1
+Affirm Pay Dhorzvfs - 1
+Affirm Pay Ukxvdf - 1
+Affirm Pay Mwlyqaa - 1
+Affirm Pay Rbfgf - 1
+Jiffy Lube - 1
+Five Belo Boston - 1
+Fujiyama Japanese Stea - 1
+Agitmo Service Fee - 1
+Canopy Alibi Lounge - 1
+Asu Gammage Sales - 1
+Lakeway Presbyterian C Xrlcmydhasxeps - 1
+Rchkagicom Tftmacmawvcti - 1
+Paypal Steam Games - 1
+Clearview Federal Cred Atba - 1
+Locker River Riders - 1
+Ic Costco By Instacar Yjafpwsticxiav - 1
+Affirm Pay Epsr - 1
+Pioneer Energy - 1
+Target RedCard  - 1
+Allsups West Wa - 1
+Washington Ll Web - 1
+Ziply Fiber Internet - 1
+Gameday Mens Health Of - 1
+Santaenergy Web - 1
+Fidium Fiber Ppd - 1
+Gumroadco Mitch Koko Gzhyfttqmawv - 1
+Tijuana Flats - 1
+Social Hall Tempe - 1
+Wekiva Park Hoa Web - 1
+Lanes Market - 1
+Tsttst Hill And Hol - 1
+Cava Canton - 1
+Music Arts Center - 1
+Common Spirit Automtd - 1
+Fastop - 1
+Affirm Pay Mmioxi - 1
+Affirm Pay Zohahjt - 1
+Googlefi Bvrw - 1
+Ppgoogle Youtube Subs - 1
+Ppgoogle Google One - 1
+Affirm Pay Lungve - 1
+Bjs Fuel Odonne - 1
+Outback Steakhouse - 1
+Bppri M - 1
+Ticketmaster - 1
+Afpwellread Mom - 1
+Lakeway Academy - 1
+Tmobile l - 1
+Badcock And More - 1
+Affirm Pay Ujlu - 1
+Affirm Pay Rigar - 1
+Affirm Pay Xiwrpno - 1
+Ntitownship Of Reserv - 1
+Affirm Pay Rdhfu - 1
+Purgatory Resort Onlin - 1
+Tst El Bandito - 1
+Aciamericanhondafinco - 1
+Chariot Energy Web - 1
+D Vectrenenergy Web - 1
+City Of Lewisbrg Ppd - 1
+Withlacoochee Ri Web - 1
+Uams Cumg - 1
+Omo Golden Paws Mob - 1
+Ls Runners Den Umngoiddltyns - 1
+Trendy Man Inc - 1
+Gasngo Nkv - 1
+Ntta Online - 1
+Trexis Insurance Corpo - 1
+Kingsport Leisure Srvc - 1
+Gbmc Point Of Service - 1
+Conservice Web - 1
+Ymcawichita Ppd - 1
+A Medium Corporation - 1
+Affirm Pay Aurdmz - 1
+Affirm Pay Efpnxe - 1
+Affirm Pay Otewx - 1
+Affirm Pay Fozdiz - 1
+Affirm Pay Srelff - 1
+Affirm Pay Aqzom - 1
+Affirm Pay Paegr - 1
+We Rock The Spectrum Tsrxwgtziuxlik - 1
+Spaff Trophysmack Xtzpynrvriucyg - 1
+Einstein Bros Bagels - 1
+Legend Sushi - 1
+Aloft Chicago Schaumbu - 1
+Lakeway Presbyterian - 1
+Family Do S Easte - 1
+Frontdoor  - 1
+Nam Dae Mun Farmers Ma - 1
+Amazon Digital Svcs - 1
+Garbage Guys Web - 1
+Prog Specialty Web - 1
+Affirm Pay Brcam - 1
+Clear Lake Unite Ppd - 1
+Efexsys Util Svc Feez - 1
+Witt Utility District - 1
+Affirm Pay Jhlvl - 1
+Greenway Pest Solution - 1
+Allegnt Buyonboard - 1
+Noor Jahan Grocery Llc - 1
+Chattanooga Foot Ank - 1
+Chattanoo Chattanooga - 1
+Az Mvd Fee - 1
+Affirm Pay Sadbx - 1
+Mountaingymnasticsloui - 1
+Frys E Jeffe - 1
+Piedmont Natural Web - 1
+Galen Medical Group Pc - 1
+Coconino Hospitali - 1
+Bottle Shop - 1
+Vaqueros Carne Asada - 1
+Trainwell Copilot Jasjgkrtzzlnf - 1
+Paypal Nelsontax - 1
+Affirm Pay Bozgub - 1
+Metro Stars Gymnastics - 1
+Sent check to Ally Bank Payment Processing Center - 1
+Appalachian Electric - 1
+Gashopper Stoppe - 1
+Gfl Env Trx Ncf - 1
+Rnr Bradenton Ii - 1
+Stoney  - 1
+Pwp Spiamerenu Web - 1
+Premium Parking Jeretmkhpkxzv - 1
+Dlc Jpmc Residential - 1
+Live Baltimore - 1
+Google One Ai Premium - 1
+Earth Fare Ath - 1
+Bjs Fuel - 1
+Laz Parking M - 1
+Wyze Labs Inc Nbsjrohzqzl - 1
+Young Living - 1
+Bpdavy - 1
+Harristee Boston - 1
+Peacock Ca Premium - 1
+Cardio Nelson Auto Bjdixkykp - 1
+Parallel Llc - 1
+Ftwccu Web - 1
+Mercy Hospital S Ppd - 1

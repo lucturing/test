@@ -134,11 +134,12 @@ module Mutations
         zeta_payee_id:
       }
 
-      if from_id == to_id && from_type == to_type
+      if from_id == to_id && from_type == to_type && disbursements.empty?
         return(
           OpenStruct.new(
             transfer: nil,
-            errors: [error_response('to_id', 'Transfers to and from the same account are not allowed.')]
+            errors: [error_response('to_id',
+                                    'Transfers to and from the same account are not allowed.')]
           )
         )
       end

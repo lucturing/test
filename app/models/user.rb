@@ -90,8 +90,8 @@ class User < ApplicationRecord
 
   BALANCE_PREFERENCES =
     Struct
-      .new(:BALANCE, :AVAILABLE_TO_SPEND)
-      .new('balance', 'available_to_spend')
+    .new(:BALANCE, :AVAILABLE_TO_SPEND)
+    .new('balance', 'available_to_spend')
 
   CARD_MAX = 10
   ADMINS = { kevin: 'kevin@askzeta.com', anna: 'anna@askzeta.com' }
@@ -250,8 +250,7 @@ class User < ApplicationRecord
             accounts: {
               status: 'open',
               close_requested_at: nil,
-              closed_at: nil,
-              interest_eligible: true
+              closed_at: nil
             }
           }
         )
@@ -268,16 +267,14 @@ class User < ApplicationRecord
   end
 
   def initialize_identity
-    begin
-      unless analytics_profile
-        create_analytics_profile(
-          external_id: identity_id,
-          sync_target: 'mixpanel'
-        )
-      end
-    rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
-      analytics_profile
+    unless analytics_profile
+      create_analytics_profile(
+        external_id: identity_id,
+        sync_target: 'mixpanel'
+      )
     end
+  rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
+    analytics_profile
   end
 
   def can_apply_for_account?
@@ -318,7 +315,7 @@ class User < ApplicationRecord
 
   def owner_id_for_account(account)
     account_ownerships
-      .where(account: account)
+      .where(account:)
       .where.not(tp_owner_id: nil)
       .order(:created_at)
       .last
@@ -327,7 +324,7 @@ class User < ApplicationRecord
 
   def set_owner_id_for_account(account, owner_id)
     account_ownerships
-      .where(account: account)
+      .where(account:)
       .where(tp_owner_id: nil)
       .order(:created_at)
       .last
@@ -344,13 +341,14 @@ class User < ApplicationRecord
 
   def login_unlocks_at
     return nil unless login_locked?
+
     login_locked_at + 30.minutes
   end
 
   def record_failed_login
     should_reset =
       first_recent_failed_login_at.blank? ||
-        Time.current - first_recent_failed_login_at > 30.minutes
+      Time.current - first_recent_failed_login_at > 30.minutes
     failure_count = failed_login_count + 1
     should_lock = !should_reset && failure_count >= User::LOGIN_RETRY_LIMIT
 
@@ -399,7 +397,7 @@ class User < ApplicationRecord
 
   def regenerate_two_factor_code
     update(
-      two_factor_code: (0..9).to_a.shuffle[0, 6].join,
+      two_factor_code: (0..9).to_a.sample(6).join,
       two_factor_code_issued_at: DateTime.current
     )
   end
@@ -447,6 +445,7 @@ class User < ApplicationRecord
 
   def fully_closed?
     return false unless accounts.present?
+
     accounts.closed.count == accounts.count
   end
 
@@ -473,6 +472,7 @@ class User < ApplicationRecord
 
   def relationships
     return Relationship.none unless id.present?
+
     Relationship.where('user_ids @> ?', "{#{id}}")
   end
 
@@ -487,14 +487,14 @@ class User < ApplicationRecord
   def household_partners
     @household_partners ||=
       User
-        .where(id: households.map(&:member_ids).flatten.uniq)
-        .where.not(id: id)
+      .where(id: households.map(&:member_ids).flatten.uniq)
+      .where.not(id:)
   end
 
   def partner_ids
     teams
       .joins(:members)
-      .where.not(users: { id: id })
+      .where.not(users: { id: })
       .distinct('users.id')
       .pluck('users.id')
   end
@@ -507,6 +507,7 @@ class User < ApplicationRecord
   def onboarding_partner
     return @onboarding_partner if @onboarding_partner
     return nil unless relationships.active.first
+
     @onboarding_partner =
       User.find_by(id: relationships.active.first.user_ids - [id.to_s])
   end
@@ -536,30 +537,31 @@ class User < ApplicationRecord
   def team_member?
     id.in?(
       [
-        4, #kevin
-        5, #court
-        7, #aditi
-        8, #dalmar
-        9, #jess
-        112, #brett
-        113, #sam
-        30_580, #hannah's sam
-        30_582, #hannah
-        31_175, #capen
-        31_177, #evelyn
-        548, #mike
-        549, #danika
-        1367, #anna
-        1373, #dennis
-        57_752, #alexis,
-        63_129, #rebecca
-        85_223 #frank
+        4, # kevin
+        5, # court
+        7, # aditi
+        8, # dalmar
+        9, # jess
+        112, # brett
+        113, # sam
+        30_580, # hannah's sam
+        30_582, # hannah
+        31_175, # capen
+        31_177, # evelyn
+        548, # mike
+        549, # danika
+        1367, # anna
+        1373, # dennis
+        57_752, # alexis,
+        63_129, # rebecca
+        85_223 # frank
       ]
     ) || (email&.end_with?('@askzeta.com') && email != DEMO_EMAIL)
   end
 
   def push_tokens
     return nil unless device_tokens.present?
+
     device_tokens.active.in_env.pluck(:token)
   end
 
@@ -569,7 +571,7 @@ class User < ApplicationRecord
 
   def update_from_tp
     # later will do something with this.
-    return true
+    true
   end
 
   def unread_conversations
@@ -579,7 +581,7 @@ class User < ApplicationRecord
       .map do |convo|
         receipts =
           convo.comments.order(:created_at).last&.comment_read_receipts ||
-            CommentReadReceipt.none
+          CommentReadReceipt.none
         if receipts.empty?
           unread << convo
         elsif receipts.select { |crr| crr.user_id == id }.empty?
@@ -587,6 +589,7 @@ class User < ApplicationRecord
         end
       end
     return Conversation.none unless unread.present?
+
     conversations.where(id: unread.map(&:id))
   end
 
@@ -594,9 +597,10 @@ class User < ApplicationRecord
     if main_account
       return 'closed' if main_account.closed?
       return 'locked' if main_account.tp_locked
+
       'active'
     elsif accounts.present? && accounts.not_closed.empty?
-      return 'closed'
+      'closed'
     elsif account_applications.present?
       account_applications.last.status
     else
@@ -633,7 +637,7 @@ class User < ApplicationRecord
   def remaining_virtual_card_issuance_velocity_limit(account_id:)
     [
       virtual_card_issuance_velocity_limit -
-        cards.virtual.where(account_id: account_id).issued_in_last_week.count,
+        cards.virtual.where(account_id:).issued_in_last_week.count,
       0
     ].max
   end
@@ -643,7 +647,7 @@ class User < ApplicationRecord
   def reached_virtual_card_issuance_velocity_limit?(account_id: nil)
     return true if total_card_issuances_remaining <= 0
 
-    cards.virtual.where(account_id: account_id).issued_in_last_week.count >=
+    cards.virtual.where(account_id:).issued_in_last_week.count >=
       virtual_card_issuance_velocity_limit
   end
 
@@ -657,7 +661,7 @@ class User < ApplicationRecord
 
     # If a user has no active subscription, they can't issue any more VCs if they already have one for this account
     if !has_cards_plus? &&
-         cards.virtual.active.where(account: account).count > 0
+       cards.virtual.active.where(account:).count > 0
       0
     else
       # Return the lesser of the user's remaining velocity limit or remaining total active card limit
@@ -704,7 +708,8 @@ class User < ApplicationRecord
 
   def archive_person_application_id
     return false if accounts.present?
-    return false if !tp_id
+    return false unless tp_id
+
     new_archive = previously_recorded_tp_ids || {}
     new_archive[tp_id] = Time.current
     update(previously_recorded_tp_ids: new_archive, tp_id: nil)
@@ -712,6 +717,7 @@ class User < ApplicationRecord
 
   def reset_onboarding_path
     return false if accounts.present?
+
     update(onboarding_status: nil, completed_onboarding_at: nil)
   end
 
@@ -721,6 +727,7 @@ class User < ApplicationRecord
 
   def formatted_timezone
     return nil unless timezone
+
     ActiveSupport::TimeZone[timezone]&.now&.zone
   end
 
@@ -733,8 +740,8 @@ class User < ApplicationRecord
   def default_team_id
     miser_team =
       teams
-        .joins(:accounts)
-        .find_by(accounts: { bank_client: Vault::Client::TP_MISER_KEY })
+      .joins(:accounts)
+      .find_by(accounts: { bank_client: Vault::Client::TP_MISER_KEY })
     (miser_team || teams.first)&.id
   end
 
@@ -747,14 +754,12 @@ class User < ApplicationRecord
   end
 
   def special_event_cache(evt)
-    if evt.present?
-      Caching::SimpleValue.new(
-        cache_key_for_special_event(evt),
-        expire_in: 24.hours
-      )
-    else
-      nil
-    end
+    return unless evt.present?
+
+    Caching::SimpleValue.new(
+      cache_key_for_special_event(evt),
+      expire_in: 24.hours
+    )
   end
 
   def cache_key_for_special_event(evt)
@@ -769,6 +774,7 @@ class User < ApplicationRecord
 
   def showable_special_event
     return nil unless current_special_event
+
     if special_event_cache(current_special_event).value.present?
       nil
     else
@@ -801,8 +807,6 @@ class User < ApplicationRecord
       'valentines_day'
     elsif Date.current.month == 1 && Date.current.day == 1
       'new_years_day'
-    else
-      nil
     end
   end
 
@@ -818,7 +822,7 @@ class User < ApplicationRecord
     # App stores differ in how often they allow in-app prompts for review. Apple limits us to
     # 3x per 365-day period; Google is more obscure but recommends no more than once in a month
     if store_review_prompted_at? &&
-         store_review_prompted_at >= 31.days.ago.beginning_of_day
+       store_review_prompted_at >= 31.days.ago.beginning_of_day
       return false
     end
 
@@ -836,7 +840,8 @@ class User < ApplicationRecord
 
   def balance_preference_for(team)
     return nil unless team.present?
-    team_memberships.find_by(team: team)&.balance_preference
+
+    team_memberships.find_by(team:)&.balance_preference
   end
 
   # Used in 'magic links'
@@ -866,6 +871,7 @@ class User < ApplicationRecord
 
   def cache_auth_token(token)
     return false unless token.present?
+
     Rails.cache.write("user-#{id}-auth-token", token, expire_in: 36.hours)
   end
 
@@ -883,7 +889,7 @@ class User < ApplicationRecord
   end
 
   def valid_password?(pwd)
-    Heimdall::Session.create(email: email, password: pwd)&.data&.id.present?
+    Heimdall::Session.create(email:, password: pwd)&.data&.id.present?
   end
 
   def update_password(pwd)

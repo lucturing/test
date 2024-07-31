@@ -12,15 +12,15 @@ RSpec.describe Cards::Updater, :include_vault_client do
   let!(:card) do
     create(
       :card,
-      account: account,
-      user: user,
+      account:,
+      user:,
       tp_id: 'abc123',
       status: 'unactivated',
       card_product: phy_card_product
     )
   end
 
-  let(:subject) { described_class.new(card: card, user: user) }
+  let(:subject) { described_class.new(card:, user:) }
 
   describe '#new' do
     it 'requires arguments' do
@@ -30,9 +30,9 @@ RSpec.describe Cards::Updater, :include_vault_client do
 
     it 'raises an error if the user does not have access to the card' do
       user2 = create(:user)
-      expect {
-        described_class.new(user: user2, card: card)
-      }.to raise_error Exception
+      expect do
+        described_class.new(user: user2, card:)
+      end.to raise_error Exception
     end
   end
 
@@ -82,8 +82,8 @@ RSpec.describe Cards::Updater, :include_vault_client do
         subject.set_pin(pin: 1234)
         expect(card.reload.pin_is_set).to eq false
         expect(subject.errors).to eq [
-             { pin: 'Pin could not be set. Please try again later.' }
-           ]
+          { pin: 'Pin could not be set. Please try again later.' }
+        ]
       end
     end
   end
@@ -97,24 +97,24 @@ RSpec.describe Cards::Updater, :include_vault_client do
       card.update(status: 'terminated')
       expect(subject.update_status(new_status: 'active')).to eq false
       expect(subject.errors).to eq [
-           { status: 'Cannot be changed from terminated to active' }
-         ]
+        { status: 'Cannot be changed from terminated to active' }
+      ]
     end
 
     it 'returns an error trying to change terminated card to suspended' do
       card.update(status: 'terminated')
       expect(subject.update_status(new_status: 'suspended')).to eq false
       expect(subject.errors).to eq [
-           { status: 'Cannot be changed from terminated to suspended' }
-         ]
+        { status: 'Cannot be changed from terminated to suspended' }
+      ]
     end
 
     it 'returns an error trying to change suspended card to terminated' do
       card.update(status: 'suspended')
       expect(subject.update_status(new_status: 'terminated')).to eq false
       expect(subject.errors).to eq [
-           { status: 'Cannot be changed from suspended to terminated' }
-         ]
+        { status: 'Cannot be changed from suspended to terminated' }
+      ]
     end
 
     context 'activation' do
@@ -183,6 +183,27 @@ RSpec.describe Cards::Updater, :include_vault_client do
         expect(subject.errors).to eq []
         expect(card.reload.status).to eq 'active'
       end
+
+      it 'unsuspends any related suspended digital wallet tokens' do
+        card.update(status: 'suspended')
+        dwt = create(:digital_wallet_token, card:, status: 'suspended')
+        expect(account.vault_client.card_api).to receive(:update)
+          .with(id: card.tp_id, params: { status: 'active' })
+          .and_return(
+            Vault::Responses::Generic.new(
+              OpenStruct.new(body: { id: card.tp_id, status: 'active' }.to_json)
+            )
+          )
+        status_updater = instance_double(
+          DigitalWallet::StatusUpdater,
+          process: true
+        )
+        expect(DigitalWallet::StatusUpdater).to receive(:new).with(
+          digital_wallet_token: dwt, new_status: 'active'
+        ).and_return(status_updater)
+        expect(status_updater).to receive(:process)
+        subject.update_status(new_status: 'active')
+      end
     end
 
     context 'treasury error' do
@@ -200,8 +221,8 @@ RSpec.describe Cards::Updater, :include_vault_client do
         expect(ActivityEvent).to_not receive(:create)
         subject.update_status(new_status: 'active')
         expect(subject.errors).to eq [
-             { status: 'Status could not be changed. Please try again later.' }
-           ]
+          { status: 'Status could not be changed. Please try again later.' }
+        ]
         expect(card.reload.status).to eq 'unactivated'
       end
     end
@@ -210,8 +231,8 @@ RSpec.describe Cards::Updater, :include_vault_client do
       let!(:other_card) do
         create(
           :card,
-          account: account,
-          user: user,
+          account:,
+          user:,
           tp_id: 'abc321',
           status: Card::ACTIVE,
           card_product: phy_card_product
@@ -222,7 +243,7 @@ RSpec.describe Cards::Updater, :include_vault_client do
         create(
           :card,
           account: create(:account, owners: [user]),
-          user: user,
+          user:,
           tp_id: 'abc456',
           status: Card::ACTIVE,
           card_product: phy_card_product
@@ -254,11 +275,11 @@ RSpec.describe Cards::Updater, :include_vault_client do
           allow(vault_client.card_api).to receive(:update)
             .with(id: other_card.tp_id, params: { status: Card::TERMINATED })
             .and_return(
-              build :api_response,
+              build(:api_response,
                     status: 502,
                     body: {
                       error: 'bad gateway bru'
-                    }
+                    })
             )
         end
 
@@ -267,11 +288,11 @@ RSpec.describe Cards::Updater, :include_vault_client do
             change { card.reload.status }.from(Card::UNACTIVATED)
           )
           expect(subject.errors).to eq [
-               {
-                 status:
-                   'Existing card could not be terminated. Please try again later.'
-               }
-             ]
+            {
+              status:
+                'Existing card could not be terminated. Please try again later.'
+            }
+          ]
         end
       end
     end

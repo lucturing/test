@@ -10,10 +10,10 @@ module Resolvers
       presenter =
         ::AlertsPresenter.new(
           user: current_user,
-          team: current_user.teams.active.find_by(id: team_id)
+          team: team_id ? current_user.teams.active.find_by(id: team_id) : nil
         )
 
-      return presenter.scoped_alerts.where(read_at: nil).count
+      presenter.scoped_alerts.where(read_at: nil).count
     end
   end
 end
