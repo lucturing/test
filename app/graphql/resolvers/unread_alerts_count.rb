@@ -5,7 +5,7 @@ module Resolvers
     type Int, null: true
 
     def resolve(team_id: nil)
-      return Alert.none unless current_user
+      return 0 unless current_user
 
       presenter =
         ::AlertsPresenter.new(
