@@ -75,7 +75,7 @@ class Trace < ApplicationRecord
   end
 
   def atm_refund_eligible?
-    tran.present? && atm_transaction? && atm_network_fee_in_cents&.positive? && fee_exempt?
+    !decline && tran.present? && atm_transaction? && atm_network_fee_in_cents&.positive? && fee_exempt?
   end
 
   def should_assess_fee?
@@ -87,6 +87,7 @@ class Trace < ApplicationRecord
   def chargeable?
     !force_skip_fees &&
       !skip_fees? &&
+      !decline &&
       tran.present? &&
       account.present? && # need the account to charge the fee
       calculate_eligible_fee_type.present? &&
