@@ -218,14 +218,23 @@ RSpec.describe Trace, type: :model do
             account:
           ).reload
         end
+        let!(:trace3) do
+          create(
+            :trace,
+            :with_domestic_tx,
+            atm_transaction: true,
+            account:
+          ).reload
+        end
         it 'should apply fees' do
           trace.update_from_sources
           trace2.update_from_sources
 
           expect([
                    trace.fee_applies,
-                   trace2.fee_applies
-                 ]).to eq([false, true])
+                   trace2.fee_applies,
+                   trace3.fee_applies
+                 ]).to eq([false, true, true])
         end
 
         context 'when first trace is for a decline' do
@@ -237,15 +246,25 @@ RSpec.describe Trace, type: :model do
               account:
             ).reload
           end
+          let!(:trace3) do
+            create(
+              :trace,
+              :with_domestic_tx,
+              atm_transaction: true,
+              account:
+            ).reload
+          end
 
-          it 'should not apply fees' do
+          it 'should not apply fees to the second trace' do
             trace.update_from_sources
             trace2.update_from_sources
+            trace3.update_from_sources
 
             expect([
                      trace.fee_applies,
-                     trace2.fee_applies
-                   ]).to eq([false, false])
+                     trace2.fee_applies,
+                     trace3.fee_applies
+                   ]).to eq([false, false, true])
           end
         end
       end
