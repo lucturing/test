@@ -29,7 +29,7 @@ module Cards
         FeeCodeDeriver.new(
           account: card.account,
           user: card.user,
-          override_fees: override_fees,
+          override_fees:,
           companion: card.companion
         )
 
@@ -55,14 +55,14 @@ module Cards
 
     def run_fee_balance_check
       return unless issue_new_card
-      if fee_code.present? && fee_code_deriver.requires_charging?
-        unless fee_code_deriver.meets_required_balance?
-          errors << {
-            status:
-              'There are not enough funds to replace your card. Tap to add funds.'
-          }
-        end
-      end
+
+      return unless fee_code.present? && fee_code_deriver.requires_charging?
+      return if fee_code_deriver.meets_required_balance?
+
+      errors << {
+        status:
+          'There are not enough funds to replace your card. Tap to add funds.'
+      }
     end
 
     def process
@@ -103,20 +103,20 @@ module Cards
 
       deregister_counterparty if card.internal_counterparty.present?
       issue_replacement_card if issue_new_card
-      unless reason == Card::OTHER
-        ActivityEvent.create(
-          user: card.user,
-          event:
-            if reason == Card::REPLACED
-              "card_#{Card::DAMAGED}"
-            else
-              "card_#{reason}"
-            end,
-          meta: {
-            id: card.id
-          }
-        )
-      end
+      return if reason == Card::OTHER
+
+      ActivityEvent.create(
+        user: card.user,
+        event:
+          if reason == Card::REPLACED
+            "card_#{Card::DAMAGED}"
+          else
+            "card_#{reason}"
+          end,
+        meta: {
+          id: card.id
+        }
+      )
     end
 
     def terminate_card
@@ -134,27 +134,29 @@ module Cards
           terminated_at: Time.now.utc
         )
       else
-        ErrorLog.create(
-          data: {
-            response: response
-          },
-          source: card,
-          location: self.class,
-          message: "#{card.template.titleize} Card could not be terminated."
-        )
-        Updater.new(card: card).process # force a status update
+        unless card.account.closed?
+          ErrorLog.create(
+            data: {
+              response:
+            },
+            source: card,
+            location: self.class,
+            message: "#{card.template.titleize} Card could not be terminated."
+          )
+        end
+        Updater.new(card:).process # force a status update
         errors << {
           status: 'Card could not be canceled. Please try again later.'
         }
-        return false
+        false
       end
     end
 
     def deregister_counterparty
-      if card.internal_counterparty&.astra_id.present?
-        Astra::Cards::Destroyer.new(counterparty: card.internal_counterparty)
-          .process
-      end
+      return unless card.internal_counterparty&.astra_id.present?
+
+      Astra::Cards::Destroyer.new(counterparty: card.internal_counterparty)
+                             .process
     end
 
     def issue_replacement_card(override_active_check: false)
@@ -188,12 +190,12 @@ module Cards
         Cards::IssuanceRecorder.new(
           user: card.user,
           account: card.account,
-          card_product: card_product,
-          override_active_check: override_active_check,
+          card_product:,
+          override_active_check:,
           skip_auto_enqueue: true,
           replaces_card_id: card.id,
           fee_code: card.physical? ? fee_code : nil,
-          fee_override_reason: fee_override_reason,
+          fee_override_reason:,
           companion: card.companion
         )
       cir = recorder.issue_new_card
@@ -203,16 +205,16 @@ module Cards
         return false
       end
 
-      if !cir.persisted?
+      unless cir.persisted?
         message =
           "Card was canceled, but its replacement couldn't be issued. Please contact your Concierge."
         ErrorLog.create(
           location: "#{self.class}#issue_replacement_card",
           source: card,
-          message: message,
+          message:,
           data: {
             card_id: card.id,
-            reason: reason,
+            reason:,
             issue_new_card: true,
             errors: recorder.errors
           }
@@ -224,13 +226,13 @@ module Cards
       issuer =
         Cards::Issuer.new(card_issue_record: cir, override_active_check: true)
       issuer.process
-      unless issuer.cir.processed_at.present?
-        errors << {
-          status:
-            "Replacement card couldn't be issued. Please contact your Concierge."
-        }
-        return false
-      end
+      return if issuer.cir.processed_at.present?
+
+      errors << {
+        status:
+          "Replacement card couldn't be issued. Please contact your Concierge."
+      }
+      false
     end
   end
 end
