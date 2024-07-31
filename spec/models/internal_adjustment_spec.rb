@@ -51,30 +51,31 @@ RSpec.describe InternalAdjustment, type: :model do
   describe '::LIST' do
     it 'contains the expected values' do
       expect(InternalAdjustment::LIST).to match_array %w[
-                    wire_fee
-                    wire_return
-                    other
-                    account_close_charge_off
-                    interest_disbursement
-                    referral_conversion_referrer
-                    referral_conversion_referred
-                    marketing_promo
-                    out_of_network_atm_fee
-                    out_of_network_atm_fee_return
-                    premium_taxes_fee
-                    foreign_transaction_fee_percent
-                    foreign_transaction_fee_percent_return
-                    foreign_out_of_network_atm_fee
-                    foreign_out_of_network_atm_fee_return
-                    premium_fee
-                    premium_fee_return
-                    check_issue_fee
-                    check_issue_fee_return
-                    card_replacement_fee
-                    card_replacement_fee_return
-                    astra_ach_credit_fee_percent
-                    astra_ach_credit_fee_percent_return
-                  ]
+        wire_fee
+        wire_return
+        other
+        account_close_charge_off
+        interest_disbursement
+        referral_conversion_referrer
+        referral_conversion_referred
+        marketing_promo
+        out_of_network_atm_fee
+        out_of_network_atm_fee_return
+        premium_taxes_fee
+        foreign_transaction_fee_percent
+        foreign_transaction_fee_percent_return
+        foreign_out_of_network_atm_fee
+        foreign_out_of_network_atm_fee_return
+        premium_fee
+        premium_fee_return
+        check_issue_fee
+        check_issue_fee_return
+        card_replacement_fee
+        card_replacement_fee_return
+        astra_ach_credit_fee_percent
+        astra_ach_credit_fee_percent_return
+        atm_fee_credit
+      ]
     end
   end
 
@@ -106,10 +107,10 @@ RSpec.describe InternalAdjustment, type: :model do
     end
 
     it 'calls to the processor to do its thang' do
-      iap = InternalAdjustments::Processor.new(ia: ia)
+      iap = InternalAdjustments::Processor.new(ia:)
       expect(iap).to receive(:process)
       expect(InternalAdjustments::Processor).to receive(:new).with(
-        ia: ia
+        ia:
       ).and_return iap
       ia.process
     end

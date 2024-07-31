@@ -110,19 +110,19 @@ RSpec.describe Counterparty, type: :model do
       let(:account_2) { create :account }
       let!(:internal_1) do
         create :counterparty,
-               account: account,
+               account:,
                context: 'internal',
                creator: user
       end
       let!(:paysomeone_1) do
         create :counterparty,
-               account: account,
+               account:,
                context: 'paysomeone',
                creator: user
       end
       let!(:transfer_1) do
         create :counterparty,
-               account: account,
+               account:,
                context: 'transfer',
                creator: user
       end
@@ -132,13 +132,13 @@ RSpec.describe Counterparty, type: :model do
         expect(internal_1).to be_valid
         internal_2 =
           build :counterparty,
-                account: account,
+                account:,
                 context: 'internal',
                 creator: user
         expect(internal_2).to_not be_valid
         expect(internal_2.errors.full_messages).to eq [
-             'Context "internal" counterparty already exists for this account'
-           ]
+          'Context "internal" counterparty already exists for this account'
+        ]
       end
     end
   end
@@ -387,9 +387,9 @@ RSpec.describe Counterparty, type: :model do
 
       it 'updates the admin override when provided' do
         expect { cp.update_risk_score('low', risk_overrider: admin) }.to change(
-            cp,
-            :risk_score
-          )
+          cp,
+          :risk_score
+        )
           .from(nil)
           .to('low')
         expect(cp.risk_overrider).to eq admin
@@ -404,9 +404,9 @@ RSpec.describe Counterparty, type: :model do
       end
 
       it 'changes the risk score when bypassing override' do
-        expect {
+        expect do
           cp.update_risk_score('low', bypass_override_lockout: true)
-        }.to change(cp, :risk_score).from('high').to('low')
+        end.to change(cp, :risk_score).from('high').to('low')
         expect(cp.risk_updated_at).to_not eq nil
       end
 
@@ -492,7 +492,7 @@ RSpec.describe Counterparty, type: :model do
   end
 
   describe '#all_transfers' do
-    let(:goal) { create(:goal, account: account, creator: cp.creator) }
+    let(:goal) { create(:goal, account:, creator: cp.creator) }
     let!(:from_transfer) do
       create(
         :transfer,
@@ -524,7 +524,7 @@ RSpec.describe Counterparty, type: :model do
   end
 
   describe '#process_holds' do
-    let(:goal) { create(:goal, account: account, creator: cp.creator) }
+    let(:goal) { create(:goal, account:, creator: cp.creator) }
     let(:transfer) do
       create(
         :transfer,
@@ -561,7 +561,7 @@ RSpec.describe Counterparty, type: :model do
     end
   end
 
-  describe '#update_funding_options', :focus do
+  describe '#update_funding_options' do
     it 'triggers on create' do
       cp = build(:counterparty, creator: user)
       expect(cp).to receive(:update_funding_options)

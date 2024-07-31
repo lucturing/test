@@ -15,6 +15,14 @@ module InternalAdjustments
           return false
         end
 
+        if source.trace&.fee_exempt?
+          @errors << {
+            interruption:
+              'Trace is fee exempt, so no fee should be charged.'
+          }
+          return false
+        end
+
         unless source.tran.amount_in_cents < 0
           msg = 'The Trans from the card event is not a debit.'
           ErrorLog.create(
@@ -43,7 +51,7 @@ module InternalAdjustments
           @errors << { interruption: msg }
         end
 
-        return @errors.empty?
+        @errors.empty?
       end
     end
   end

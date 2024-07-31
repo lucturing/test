@@ -86,7 +86,7 @@ module InternalAdjustments
           if xfer.status.in?(%w[canceled error])
             ia.cancel(reason: xfer.error_message)
             @errors << { transfer: xfer.error_message }
-            return nil
+            nil
           else
             ia.update(
               processing_completed_at: Time.current,
@@ -103,7 +103,7 @@ module InternalAdjustments
               internal_adjustment_id: ia.id
             }
           )
-          return nil
+          nil
         end
       else
         xfer
@@ -112,7 +112,7 @@ module InternalAdjustments
           .map do |attr, value|
             @errors << { field: attr.to_s, error: value.join(', ') }
           end
-        return nil
+        nil
       end
     end
 
@@ -121,14 +121,14 @@ module InternalAdjustments
     def check_for_initial_errors
       @processing_interruptor =
         if ia.code.in?(
-             [Fee::OUT_OF_NETWORK_ATM_KEY, Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY]
-           )
+          [Fee::OUT_OF_NETWORK_ATM_KEY, Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY]
+        )
           ProcessingInterruptors::OutOfNetworkAtmFee
         elsif ia.code == Fee::FOREIGN_TRANSACTION_KEY
           ProcessingInterruptors::ForeignTransactionFee
         else
           ProcessingInterruptors::General
-        end.new(ia: ia)
+        end.new(ia:)
 
       # process for things to interrupt, and if errors are present, stop
       processing_interruptor.process
@@ -138,14 +138,14 @@ module InternalAdjustments
     def run_adjustments
       @amount_adjuster =
         if ia.code.in?(
-             [Fee::OUT_OF_NETWORK_ATM_KEY, Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY]
-           )
+          [Fee::OUT_OF_NETWORK_ATM_KEY, Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY]
+        )
           AmountAdjusters::OutOfNetworkAtmFee
         elsif ia.code == Fee::FOREIGN_TRANSACTION_KEY
           AmountAdjusters::ForeignTransactionFee
         else
           AmountAdjusters::General
-        end.new(ia: ia)
+        end.new(ia:)
       amount_adjuster.process
     end
   end
