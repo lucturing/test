@@ -6,8 +6,7 @@ class Types::Union::InternalAdjustmentSource < Types::Union::Base
                  Types::CardEventType,
                  Types::AdminReferralLogType,
                  Types::SubscriptionInvoiceType,
-                 Types::CardIssueRecordType,
-                 nil
+                 Types::CardIssueRecordType
 
   def self.resolve_type(object, _context)
     if object.is_a? Account
