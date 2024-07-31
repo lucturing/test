@@ -173,28 +173,80 @@ RSpec.describe Trace, type: :model do
         it 'should refund the atm network fee up to $2.50' do
           trace.update_from_sources
           expect(trace.atm_network_fee_in_cents).to eq 100
+          expect(trace.credit_processed_at).to be_present
           expect(InternalAdjustment.find_by(source: trace)).to have_attributes(
             amount_in_cents: 100,
             code: Fee::ATM_FEE_CREDIT_KEY
           )
+        end
+
+        context 'transaction has not yet appeared' do
+          let(:trace) do
+            create(:trace, :with_declined_card_event, atm_transaction: true,
+                                                      account:)
+          end
+
+          it 'should not apply fees' do
+            trace.update_from_sources
+            expect(trace.fee_applies).to be false
+          end
+
+          it 'should not refund any atm network fee' do
+            trace.update_from_sources
+            expect(trace.atm_network_fee_in_cents).to eq 100
+            expect(trace.credit_processed_at).to be nil
+            expect(InternalAdjustment.find_by(source: trace)).to be nil
+          end
         end
       end
 
       context 'when account is VIP & not the first ATM tx of the month' do
         let!(:account) { create(:account, :vip) }
         let!(:trace) do
-          create(:trace, :with_domestic_tx, atm_transaction: true, account:)
+          create(
+            :trace,
+            :with_domestic_tx,
+            atm_transaction: true,
+            account:
+          ).reload
         end
         let!(:trace2) do
-          create(:trace, :with_domestic_tx, atm_transaction: true, account:)
+          create(
+            :trace,
+            :with_domestic_tx,
+            atm_transaction: true,
+            account:
+          ).reload
         end
         it 'should apply fees' do
           trace.update_from_sources
           trace2.update_from_sources
+
           expect([
                    trace.fee_applies,
                    trace2.fee_applies
                  ]).to eq([false, true])
+        end
+
+        context 'when first trace is for a decline' do
+          let!(:trace) do
+            create(
+              :trace,
+              :with_declined_card_event,
+              atm_transaction: true,
+              account:
+            ).reload
+          end
+
+          it 'should not apply fees' do
+            trace.update_from_sources
+            trace2.update_from_sources
+
+            expect([
+                     trace.fee_applies,
+                     trace2.fee_applies
+                   ]).to eq([false, false])
+          end
         end
       end
     end

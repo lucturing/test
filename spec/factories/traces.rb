@@ -185,5 +185,28 @@ FactoryBot.define do
         end
       end
     end
+
+    trait :with_declined_card_event do
+      after(:create) do |trace, evaluator|
+        create(
+          :card_event,
+          :decline,
+          :auth_request,
+          trace_id: trace.trace_id,
+          pin_present: evaluator.pin_present,
+          atm_network_fee_in_cents: evaluator.atm_transaction ? 100 : nil,
+          decline_reason: 'Bad things',
+          status: CardEvent::STATUS_CODES[:denied]
+        ).tap do |ce|
+          create(
+            :raw_card_event,
+            :domestic_merchant_auth,
+            card_event: ce,
+            card_present: evaluator.presented_card,
+            fraud_risk_score: evaluator.fraud_risk_score
+          )
+        end
+      end
+    end
   end
 end

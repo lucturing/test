@@ -75,7 +75,7 @@ class Trace < ApplicationRecord
   end
 
   def atm_refund_eligible?
-    atm_transaction? && atm_network_fee_in_cents&.positive? && fee_exempt?
+    tran.present? && atm_transaction? && atm_network_fee_in_cents&.positive? && fee_exempt?
   end
 
   def should_assess_fee?
@@ -87,6 +87,7 @@ class Trace < ApplicationRecord
   def chargeable?
     !force_skip_fees &&
       !skip_fees? &&
+      tran.present? &&
       account.present? && # need the account to charge the fee
       calculate_eligible_fee_type.present? &&
       calculate_eligible_fee_type != Fee::NONE_KEY &&
@@ -116,7 +117,9 @@ class Trace < ApplicationRecord
   def fee_exempt?
     return true if force_skip_fees
 
-    return false unless atm_transaction? && account.present? && account&.is_vip?
+    unless atm_transaction? && tran.present? && account.present? && account&.is_vip?
+      return false
+    end
 
     # Check to see if any other ATM txes exist this month
     # (not including this one) that have not been charged a fee.
