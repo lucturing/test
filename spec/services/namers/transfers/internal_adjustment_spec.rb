@@ -15,7 +15,7 @@ RSpec.describe Namers::Transfers::InternalAdjustment do
           from: account,
           to: internal_account,
           amount_in_cents: 25_00,
-          code: code
+          code:
         )
       end
 
@@ -59,7 +59,7 @@ RSpec.describe Namers::Transfers::InternalAdjustment do
         let(:code) { Fee::OUT_OF_NETWORK_ATM_KEY }
 
         it 'returns the correct name' do
-          expect(subject.name).to eq 'Out-of-network ATM Fee'
+          expect(subject.name).to eq 'ATM Fee'
         end
       end
 
@@ -67,7 +67,7 @@ RSpec.describe Namers::Transfers::InternalAdjustment do
         let(:code) { Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY }
 
         it 'returns the correct name' do
-          expect(subject.name).to eq 'Out-of-network ATM Fee'
+          expect(subject.name).to eq 'ATM Fee'
         end
       end
 
@@ -94,7 +94,7 @@ RSpec.describe Namers::Transfers::InternalAdjustment do
             from: internal_account,
             to: account,
             amount_in_cents: 25_00,
-            code: code
+            code:
           )
         end
 
@@ -137,14 +137,14 @@ RSpec.describe Namers::Transfers::InternalAdjustment do
         context 'out of network atm fee' do
           let(:code) { 'out_of_network_atm_fee' }
           it 'returns the correct name' do
-            expect(subject.name).to eq 'Out-of-network ATM Fee'
+            expect(subject.name).to eq 'ATM Fee'
           end
         end
 
         context 'out of network atm fee' do
           let(:code) { 'out_of_network_atm_fee_return' }
           it 'returns the correct name' do
-            expect(subject.name).to eq 'Out-of-network ATM Fee Return'
+            expect(subject.name).to eq 'ATM Fee Return'
           end
         end
 

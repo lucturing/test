@@ -18,6 +18,7 @@ class Fee
     "#{FOREIGN_OUT_OF_NETWORK_ATM_KEY}_return"
   OUT_OF_NETWORK_ATM_KEY = 'out_of_network_atm_fee'
   OUT_OF_NETWORK_ATM_RETURN_KEY = "#{OUT_OF_NETWORK_ATM_KEY}_return"
+  ATM_FEE_CREDIT_KEY = 'atm_fee_credit'
 
   # Transaction Fees
   FOREIGN_TRANSACTION_KEY = 'foreign_transaction_fee_percent'
@@ -45,5 +46,9 @@ class Fee
     out_of_network_atm_fee: 250,
     # Transaction Fees
     foreign_transaction_fee_percent: 0.0275
+  }.with_indifferent_access
+
+  CREDIT_CODES = {
+    atm_fee_credit: ATM_FEE_CREDIT_KEY
   }.with_indifferent_access
 end

@@ -45,14 +45,14 @@ module Namers
           'Zeta Wire Fee'
         elsif code == Fee::WIRE_RETURN_KEY
           'Zeta Wire Fee Return'
-        elsif code == Fee::OUT_OF_NETWORK_ATM_KEY
-          'Out-of-network ATM Fee'
-        elsif code == Fee::OUT_OF_NETWORK_ATM_RETURN_KEY
-          'Out-of-network ATM Fee Return'
-        elsif code == Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY
-          'Out-of-network ATM Fee'
-        elsif code == Fee::FOREIGN_OUT_OF_NETWORK_ATM_RETURN_KEY
-          'Out-of-network ATM Fee Return'
+        elsif code == Fee::ATM_FEE_CREDIT_KEY
+          'VIP ATM Fee Return'
+        elsif code.in? [Fee::OUT_OF_NETWORK_ATM_KEY,
+                        Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY]
+          'ATM Fee'
+        elsif code.in? [Fee::OUT_OF_NETWORK_ATM_RETURN_KEY,
+                        Fee::FOREIGN_OUT_OF_NETWORK_ATM_RETURN_KEY]
+          'ATM Fee Return'
         elsif code == Fee::FOREIGN_TRANSACTION_KEY
           'Foreign Transaction Fee'
         elsif code == Fee::FOREIGN_TRANSACTION_RETURN_KEY

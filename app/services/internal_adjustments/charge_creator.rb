@@ -18,7 +18,10 @@ module InternalAdjustments
           error: 'Zeta operational account is not configured'
         }
       end
-      @errors << { field: 'amount_in_cents', error: 'Amount is invalid' } unless ia.amount_in_cents > 0
+      unless ia.amount_in_cents > 0
+        @errors << { field: 'amount_in_cents',
+                     error: 'Amount is invalid' }
+      end
 
       return nil unless errors.empty?
 
@@ -44,7 +47,8 @@ module InternalAdjustments
     end
 
     def fee_is_percentage?
-      type_code.in?([Fee::FOREIGN_TRANSACTION_KEY, Fee::ASTRA_ACH_CREDIT_FEE_KEY])
+      type_code.in?([Fee::FOREIGN_TRANSACTION_KEY,
+                     Fee::ASTRA_ACH_CREDIT_FEE_KEY])
     end
 
     def chargable_amount
@@ -84,22 +88,15 @@ module InternalAdjustments
               Transfer::ASTRA_CARD_TO_CARD_DEPOSIT_CODE
           # same fee as credit for the time being
           Fee::ASTRA_ACH_CREDIT_FEE_KEY
-        elsif source.is_a?(CardEvent) &&
-              source.trace.chargeable_foreign_atm_transaction?
-          Fee::FOREIGN_OUT_OF_NETWORK_ATM_KEY
-        elsif source.is_a?(CardEvent) &&
-              !source.trace.chargeable_foreign_atm_transaction? &&
-              source.is_out_of_network_atm?
-          Fee::OUT_OF_NETWORK_ATM_KEY
-        elsif source.is_a?(CardEvent) &&
-              source.trace.chargeable_foreign_transaction?
-          Fee::FOREIGN_TRANSACTION_KEY
         elsif source.is_a?(TaxFiling) && source.successful?
           Fee::PREMIUM_TAXES_FEE
         elsif source.is_a?(SubscriptionInvoice)
           Fee::SUBSCRIPTION_INVOICE_FEE_KEY
         elsif source.is_a?(CardIssueRecord)
           Fee::CARD_REPLACEMENT_KEY
+        elsif source.is_a?(CardEvent) &&
+              source.trace.present?
+          source.trace.eligible_fee_type
         end
     end
 
