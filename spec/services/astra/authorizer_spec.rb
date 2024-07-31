@@ -24,7 +24,6 @@ RSpec.describe Astra::Authorizer, :include_vault_client do
       end
 
       it 'obtains an access token' do
-        binding.pry
         expect { subject.authorize }.to change {
           user.reload.astra_access_token
         }.from(nil)

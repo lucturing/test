@@ -92,7 +92,7 @@ module Astra
           return false
         end
 
-        return unless token.blank?
+        return true unless token.blank?
 
         @errors << { message: GENERIC_ERROR_COPY }
         AnalyticsEvent.create(
