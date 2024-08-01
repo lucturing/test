@@ -114,8 +114,10 @@ module Transfers
         transfer.cancel!(by_user: false,
                          error_message: 'Transfer amount is far too dank')
         @errors << { 'id' => 'Transfer amount is far too dank' }
-        notify_user_of_cancellation
-        return false
+        return false unless raise_errors
+
+        raise Transfers::ProcessingError,
+              'Transfer amount is far too dank'
       end
       # /PREPROD-ONLY ERROR
 
