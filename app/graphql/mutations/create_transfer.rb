@@ -86,6 +86,7 @@ module Mutations
              description: 'Recipient User ID for Zeta Pay transfers'
 
     field :transfer, Types::TransferType, null: true
+    field :persisted, Boolean, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(
