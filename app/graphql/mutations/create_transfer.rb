@@ -185,7 +185,7 @@ module Mutations
 
         OpenStruct.new(
           transfer: xfer.reload,
-          persisted: xfer.persisted?,
+          persisted: true,
           errors: []
         )
       else
@@ -229,7 +229,7 @@ module Mutations
 
       OpenStruct.new(
         transfer: xfer&.persisted? ? xfer.reload : nil,
-        persisted: xfer.persisted?,
+        persisted: xfer&.persisted?,
         errors: [error_response('transfer', e.message)]
       )
     end
