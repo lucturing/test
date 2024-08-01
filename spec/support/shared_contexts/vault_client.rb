@@ -58,7 +58,10 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
       astra_user_intent_api:
         instance_double(
           'Vault::Interfaces::Astra::UserIntent',
-          create: build(:api_response, body: { 'id': 'string' }),
+          create: build(:api_response, body: { 
+              'id': 'string',
+              'status': 'approved'
+           }),
           get:
             build(
               :api_response,

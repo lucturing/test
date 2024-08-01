@@ -23,14 +23,25 @@ module Astra
       # is in the future, then the user is already authorized. Refresh
       # the token if it's expired.
       if astra_access_token &&
-           astra_access_token_expires_at.after?(Time.current)
+         astra_access_token_expires_at.after?(Time.current)
         return true
       end
 
       # OTHERWISE,
       # Create user intent ID or use existing
       if user.astra_user_intent_id.blank?
-        Astra::UserIntents::Creator.new(user: user).process
+        intent_creator = Astra::UserIntents::Creator.new(user:)
+        intent_creator.process
+        if intent_creator.errors.present?
+          ErrorLog.create(
+            source: user,
+            location: "#{self.class}#authorize",
+            message: intent_creator.errors.first[:message],
+            data: intent_creator.errors
+          )
+          @errors += intent_creator.errors
+          return false
+        end
 
         # Make sure Astra user intent ID is present at least
         if user.reload.astra_user_intent_id.blank?
@@ -50,7 +61,7 @@ module Astra
       while !user.reload.astra_intent_approved? && checking_counter < 6
         checking_counter += 1
         sleep(1)
-        Astra::UserIntents::Updater.new(user: user).process
+        Astra::UserIntents::Updater.new(user:).process
       end
 
       unless user.reload.astra_intent_approved?
@@ -61,15 +72,14 @@ module Astra
         ErrorLog.create(
           source: user,
           location: "#{self.class}#authorize",
-          message: 'User intent has not been approved yet.',
-          escalation: ErrorLog::SRE_ESCALATION
+          message: 'User intent has not been approved yet.'
         )
         return false
       end
 
       # Tokenizer will authorize the user via api using "Trusted Authentication"
       # This token is used to obtain an access token and refresh token
-      tokenizer = Astra::Identity::Tokenizer.new(user: user)
+      tokenizer = Astra::Identity::Tokenizer.new(user:)
       tokenizer.process
       user.reload
 

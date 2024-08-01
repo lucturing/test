@@ -137,6 +137,9 @@ FactoryBot.define do
       astra_access_token { SecureRandom.hex }
       astra_access_token_expires_at { 1.day.from_now }
       astra_id { SecureRandom.hex }
+      astra_refresh_token { SecureRandom.hex }
+      astra_refresh_token_expires_at { 1.day.from_now }
+      astra_user_intent_id { SecureRandom.hex }
     end
   end
 end
