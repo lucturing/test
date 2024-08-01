@@ -23,3 +23,9 @@ Style/Documentation:
 
 Layout/LineLength:
   Max: 80
+
+Style/NumericLiterals:
+  Strict: false
+
+Naming/VariableNumber:
+  Enabled: false
