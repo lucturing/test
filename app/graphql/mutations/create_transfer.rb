@@ -112,6 +112,7 @@ module Mutations
         return(
           OpenStruct.new(
             transfer: nil,
+            persisted: false,
             errors: [error_response('user', 'must be signed in')]
           )
         )
@@ -139,6 +140,7 @@ module Mutations
         return(
           OpenStruct.new(
             transfer: nil,
+            persisted: false,
             errors: [error_response('to_id',
                                     'Transfers to and from the same account are not allowed.')]
           )
@@ -156,6 +158,7 @@ module Mutations
           return(
             OpenStruct.new(
               transfer: nil,
+              persisted: false,
               errors: [
                 error_response(
                   'idempotency_key',
@@ -180,7 +183,11 @@ module Mutations
           }
         )
 
-        OpenStruct.new(transfer: xfer.reload, errors: [])
+        OpenStruct.new(
+          transfer: xfer.reload,
+          persisted: xfer.persisted?,
+          errors: []
+        )
       else
         if xfer.persisted? && xfer.status != 'canceled'
           xfer.cancel!
@@ -207,6 +214,7 @@ module Mutations
 
         OpenStruct.new(
           transfer: xfer.persisted? ? xfer.reload : xfer,
+          persisted: xfer.persisted?,
           errors: errors.map { |e| error_response(e[:field], e[:error]) }
         )
       end
@@ -221,6 +229,7 @@ module Mutations
 
       OpenStruct.new(
         transfer: xfer&.persisted? ? xfer.reload : nil,
+        persisted: xfer.persisted?,
         errors: [error_response('transfer', e.message)]
       )
     end
