@@ -2,6 +2,7 @@ module Transfers
   class Processor
     attr_reader :transfer, :will_retry, :errors, :handler_obj
     HOURS_BEFORE_TP_BATCH = 2
+    IS_PRODUCTION = ENV.fetch('SERVER_ENV', 'production') == 'production'
 
     delegate :from, :to, :amount_in_cents, :service, to: :transfer
 
@@ -114,6 +115,16 @@ module Transfers
           return false
         end
       end
+
+      # PREPROD-ONLY ERROR
+      unless IS_PRODUCTION
+        if transfer.amount_in_cents == 420_69
+          transfer.cancel!(by_user: false, error_message: 'Transfer amount is far too dank')
+          @errors << { 'id' => 'Transfer amount is far too dank' }
+          notify_user_of_cancellation
+          return false
+      end
+      # /PREPROD-ONLY ERROR
 
       # ensure that every transfer (including instant books) have a process on
       transfer.update(process_on: Date.today) unless transfer.process_on
