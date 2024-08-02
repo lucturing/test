@@ -1,23 +1,3 @@
-# Paycheck uniqueness should be determined based on Company External ID & Name to ensure we’re handling two people working at the same company. See this document for more details
-
-# Service should take an incoming ACH record and determine if it’s likely a paycheck using the following criteria:
-
-# Is this a credit to the account?
-
-# Is there an existing paycheck stream that matches this company + name for this account? →
-# UPDATE
-# Does the company_desc contain TAX, P2P, CASHOUT, ACCTVERIFY, Cash App, Transfer, Venmo, Zelle, PayPal, Chime, Refund, Apple Cash, or GoFundMe?  →
-# ignore
-# Does the company_desc contain PAYROLL, DIR DEP/DIRECT DEPOSIT, ADP, or SALARY? →
-# UPSERT
-#
-# If the company_desc does not contain any of the above, evaluate the schedule of like incoming ACH data to see if it matches up with a paycheck-like schedule.
-# Has this incoming ACH only happened once? →
-# ignore
-# If this account has received more than one matching record from this company, does it match up with a valid schedule? One of weekly, semi-monthly, every-other-week, or monthly. →
-# upsert
-# ignore
-
 module IncomingAches
   class PaycheckDetector
     NON_PAYCHECK_COMPANY_DESCS = [
