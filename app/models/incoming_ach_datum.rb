@@ -40,7 +40,28 @@ class IncomingAchDatum < ApplicationRecord
   belongs_to :account
   has_one :tran
 
-  RISK_DANGER_KEY = 'danger'
-  RISK_VERIFIED_KEY = 'verified'
-  RISK_WARNING_KEY = 'warning'
+  RISK_DANGER_KEY = 'danger'.freeze
+  RISK_VERIFIED_KEY = 'verified'.freeze
+  RISK_WARNING_KEY = 'warning'.freeze
+
+  INCOMING_DIRECTION = 'credit'.freeze
+  OUTGOING_DIRECTION = 'debit'.freeze
+
+  def credit?
+    direction == INCOMING_DIRECTION
+  end
+
+  def debit?
+    direction == OUTGOING_DIRECTION
+  end
+
+  def similar_records
+    IncomingAchDatum
+      .where.not(id:)
+      .where(
+        name:,
+        company_external_id:,
+        account_id:
+      )
+  end
 end

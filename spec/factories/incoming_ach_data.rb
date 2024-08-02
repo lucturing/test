@@ -38,26 +38,23 @@
 #
 FactoryBot.define do
   factory :incoming_ach_datum do
-    account_id { 1 }
-    account_type { "MyString" }
-    amount_in_cents { 1 }
-    bank_external_id { "MyString" }
-    company_desc { "MyString" }
-    company_external_id { "MyString" }
-    company_name { "MyString" }
-    external_created_at { "2023-12-11 17:19:16" }
-    description { "MyString" }
-    effective_date { "2023-12-11" }
-    external_id { "MyString" }
-    nacha_body { "MyString" }
-    name { "MyString" }
-    org_id { "MyString" }
-    original_transaction_id { "MyString" }
-    related_transaction_ids { "MyText" }
-    sec_code { "MyString" }
-    status { "MyString" }
-    trace_number { "MyString" }
-    transaction_code { "MyString" }
-    external_updated_at { "2023-12-11 17:19:16" }
+    amount_in_cents { rand(1000..100_000) }
+    company_name { Faker::Company.name }
+    description { Faker::Lorem.sentence }
+    direction { IncomingAchDatum::INCOMING_DIRECTION }
+    effective_date { Date.current }
+    external_created_at { Time.current }
+    external_updated_at { Time.current }
+    name { Faker::Name.name }
+    related_transaction_ids { [] }
+    account { create(:account) }
+
+    trait :debit do
+      direction { IncomingAchDatum::OUTGOING_DIRECTION }
+    end
+
+    trait :credit do
+      direction { IncomingAchDatum::INCOMING_DIRECTION }
+    end
   end
 end
