@@ -228,6 +228,7 @@ describe Mutations::CreateTransfer do
     let(:mutation_string) { <<-GRAPHQL }
       mutation createTransfer($input: CreateTransferInput!) {
         createTransfer(input: $input) {
+          persisted
           transfer {
             id
             amountInCents
@@ -371,6 +372,47 @@ describe Mutations::CreateTransfer do
         xfer = response.data.dig('createTransfer', 'transfer')
         expect(xfer['id']).to_not eq nil
         expect(xfer['transactions']).to_not be_empty
+      end
+
+      context 'with an error' do
+        let(:xfer) { create(:transfer) }
+        before do
+          allow_any_instance_of(Transfers::Creator)
+            .to receive(:create)
+            .and_raise(
+              Transfers::ProcessingError, 'something went wrong'
+            )
+          allow_any_instance_of(Transfers::Creator)
+            .to receive(:transfer)
+            .and_return(
+              xfer
+            )
+        end
+
+        it 'should return the error' do
+          expect(response.data).to match(
+            'createTransfer' => {
+              'transfer' => {
+                'amountInCents' => xfer.amount_in_cents,
+                'id' => xfer.id.to_s,
+                'status' => xfer.status,
+                'transactions' => [],
+                'disbursements' => [],
+                'notes' => xfer.notes,
+                'from' => { 'id' => xfer.from_id.to_s },
+                'to' => { 'id' => xfer.to_id.to_s },
+                'processAt' => xfer.process_on&.iso8601,
+                'processOn' => xfer.process_on&.iso8601,
+                'service' => xfer.service,
+                'includeFullAvailableAccountBalance' => xfer.include_full_available_account_balance,
+                'zetaContext' => xfer.context
+              },
+              'errors' => [{ 'path' => %w[attributes transfer],
+                             'message' => 'something went wrong' }],
+              'persisted' => true
+            }
+          )
+        end
       end
     end
 

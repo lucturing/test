@@ -219,6 +219,7 @@ module Mutations
         )
       end
     rescue Transfers::ProcessingError => e
+      created_transfer = xfer || creator&.transfer
       log_event(
         name: 'transfer-processing-error',
         source: 'Mutations::CreateTransfer',
@@ -228,8 +229,8 @@ module Mutations
       )
 
       OpenStruct.new(
-        transfer: xfer&.persisted? ? xfer.reload : nil,
-        persisted: xfer&.persisted?,
+        transfer: created_transfer&.persisted? ? created_transfer.reload : nil,
+        persisted: created_transfer&.persisted? || false,
         errors: [error_response('transfer', e.message)]
       )
     end
