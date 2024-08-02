@@ -408,7 +408,7 @@ describe Mutations::CreateTransfer do
                 'zetaContext' => xfer.context
               },
               'errors' => [{ 'path' => %w[attributes transfer],
-                             'message' => 'something went wrong' }],
+                             'message' => 'Transfer canceled due to a processing error. Try again or contact your Concierge' }],
               'persisted' => true
             }
           )

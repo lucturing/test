@@ -231,7 +231,11 @@ module Mutations
       OpenStruct.new(
         transfer: created_transfer&.persisted? ? created_transfer.reload : nil,
         persisted: created_transfer&.persisted? || false,
-        errors: [error_response('transfer', e.message)]
+        errors: [error_response(
+          'transfer',
+          'Transfer canceled due to a processing error. ' \
+          'Try again or contact your Concierge'
+        )]
       )
     end
   end
