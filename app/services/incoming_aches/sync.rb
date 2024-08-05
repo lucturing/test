@@ -19,12 +19,19 @@ module IncomingAches
     end
 
     def data
-      @data ||=
-        Vault::Client.new.incoming_ach_api.all(
-          from:,
-          to:,
-          account_id: account&.tp_id
-        )
+      @data ||= if HiddenTemple::Client.online?
+                  HiddenTemple::IncomingAch.all(
+                    from:,
+                    to:,
+                    account_id: account&.tp_id
+                  )
+                else
+                  Vault::Client.new.incoming_ach_api.all(
+                    from:,
+                    to:,
+                    account_id: account&.tp_id
+                  )
+                end
     end
   end
 end
