@@ -32,13 +32,16 @@ module Webhooks
         elsif event == 'apply.account.update'
           Account.find_by(tp_id: obj_id)
         elsif event == 'incoming_ach.create'
-          account_id =
-            Vault::Client
-              .new
-              .treasury_adapter
-              .get(resource: query_path)
-              &.data
-              &.account_id
+          account_id = if HiddenTemple::Client.online?
+                         record.params['account_id']
+                       else
+                         Vault::Client
+                           .new
+                           .treasury_adapter
+                           .get(resource: query_path)
+                           &.data
+                           &.account_id
+                       end
           Account.find_by(external_id: account_id)
         elsif event == 'check.create'
           Transfers::CheckFromTreasuryPrimeCreator.new(id: obj_id)
@@ -49,20 +52,20 @@ module Webhooks
 
             tp_card_id =
               Vault::Client
-                .new(context: 'fbo')
-                .card_event_api
-                .find(id: obj_id)
-                &.data
-                &.card_id
+              .new(context: 'fbo')
+              .card_event_api
+              .find(id: obj_id)
+              &.data
+              &.card_id
             Card.find_by(tp_id: tp_card_id).account if tp_card_id
           else
             tp_card_id =
               Vault::Client
-                .new(context: 'fbo')
-                .card_event_api
-                .find(id: obj_id)
-                &.data
-                &.card_id
+              .new(context: 'fbo')
+              .card_event_api
+              .find(id: obj_id)
+              &.data
+              &.card_id
             Card.find_by(tp_id: tp_card_id).account if tp_card_id
           end
         elsif event == 'check_deposit.update'
