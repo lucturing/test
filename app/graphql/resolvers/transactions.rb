@@ -69,11 +69,14 @@ module Resolvers
              required: false,
              description:
                'Method of transaction (e.g. "ach", "card", "wire", "check", "mobile check deposit", "zeta pay")'
+    argument :has_notes, Boolean, required: false,
+                                  description: 'If the results are filtered by trans with notes.'
 
     type [Types::TransactionType], null: true
 
     def resolve(**args)
       return Tran.none unless current_user
+
       f =
         if args[:from]
           begin
@@ -81,8 +84,6 @@ module Resolvers
           rescue StandardError
             nil
           end
-        else
-          nil
         end
 
       t =
@@ -92,16 +93,12 @@ module Resolvers
           rescue StandardError
             nil
           end
-        else
-          nil
         end
 
       account =
         begin
           if args[:account_id].present?
             current_user.accounts.find(args[:account_id])
-          else
-            nil
           end
         rescue ActiveRecord::RecordNotFound
           return Tran.none
@@ -111,7 +108,7 @@ module Resolvers
 
       subaccount_id = args[:goal_id] || args[:subaccount_id]
       if subaccount_id &&
-           current_user.subaccounts.where(id: subaccount_id).exists?
+         current_user.subaccounts.where(id: subaccount_id).exists?
         filter = 'subaccount'
       elsif args[:bill_id] && current_user.bills.exists?(id: args[:bill_id])
         filter = 'bill'
@@ -122,9 +119,9 @@ module Resolvers
           user: current_user,
           from: f,
           to: t,
-          status: (args[:status] || :all),
+          status: args[:status] || :all,
           owner_id: args[:owner_id],
-          ownership: (args[:ownership] || :all),
+          ownership: args[:ownership] || :all,
           search: args[:search],
           context: filter == 'checking' ? filter : nil,
           card_id: args[:card_id],
@@ -135,10 +132,10 @@ module Resolvers
           amount_type: args[:amount_type]
         ).transactions
 
-      trans = trans.where(account: account) if account.present?
+      trans = trans.where(account:) if account.present?
 
-      trans = trans.where(subaccount_id: subaccount_id) if filter ==
-        'subaccount'
+      trans = trans.where(subaccount_id:) if filter ==
+                                             'subaccount'
       if filter == 'bill'
         bill = current_user.bills.find_by(id: args[:bill_id])
         if bill
@@ -156,25 +153,35 @@ module Resolvers
           trans
         end.order('trans.display_date DESC, trans.created_at DESC')
 
+      # true, false or nil
+      unless args[:has_notes].nil?
+        trans = if args[:has_notes]
+                  trans.where(has_notes: true)
+
+                else
+                  trans.where(has_notes: false)
+                end
+      end
+
       if args.key? :per_page
         id = args.fetch(:starting_after_id, nil)
-        last_tx = Tran.select(:display_date, :created_at).find_by(id: id)
+        last_tx = Tran.select(:display_date, :created_at).find_by(id:)
 
         if id.present? && last_tx.present?
           query = <<~SQL
-            trans.display_date = ? AND trans.created_at < ? 
-            OR trans.display_date < ? 
+            trans.display_date = ? AND trans.created_at < ?
+            OR trans.display_date < ?
           SQL
 
           trans =
             trans
-              .where(
-                query,
-                last_tx.display_date,
-                last_tx.created_at,
-                last_tx.display_date
-              )
-              .limit(args[:per_page])
+            .where(
+              query,
+              last_tx.display_date,
+              last_tx.created_at,
+              last_tx.display_date
+            )
+            .limit(args[:per_page])
         else
           trans = trans.limit(args[:per_page])
         end
