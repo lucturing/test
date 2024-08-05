@@ -2181,6 +2181,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_02_214736) do
     t.bigint "account_id", null: false
     t.string "name", null: false
     t.string "company_desc", null: false
+    t.string "company_external_id", null: false
     t.string "frequency", null: false
     t.integer "day_one", null: false
     t.integer "day_two"
@@ -2194,7 +2195,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_02_214736) do
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_paycheck_streams_on_account_id"
     t.index ["archived_at"], name: "index_paycheck_streams_on_archived_at"
-    t.index ["company_desc", "name", "account_id"], name: "index_paycheck_streams_on_company_desc_and_name_and_account_id", unique: true
+    t.index ["company_external_id", "name", "account_id"], name: "index_paycheck_streams_on_company_id_and_name_and_account_id", unique: true
     t.index ["owner_id"], name: "index_paycheck_streams_on_owner_id"
     t.index ["recurring_deposit_id"], name: "index_paycheck_streams_on_recurring_deposit_id"
   end

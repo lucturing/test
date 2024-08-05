@@ -42,6 +42,8 @@ FactoryBot.define do
   factory :incoming_ach_datum do
     amount_in_cents { rand(1000..100_000) }
     company_name { Faker::Company.name }
+    company_external_id { SecureRandom.uuid }
+    company_desc { Faker::Company.catch_phrase }
     description { Faker::Lorem.sentence }
     direction { IncomingAchDatum::INCOMING_DIRECTION }
     effective_date { Date.current }

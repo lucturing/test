@@ -57,13 +57,16 @@ class IncomingAchDatum < ApplicationRecord
     direction == OUTGOING_DIRECTION
   end
 
-  def similar_records
+  def self_and_similar_records
     IncomingAchDatum
-      .where.not(id:)
       .where(
         name:,
         company_external_id:,
         account_id:
       )
+  end
+
+  def similar_records
+    self_and_similar_records.where.not(id:)
   end
 end

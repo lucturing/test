@@ -30,14 +30,17 @@ module IncomingAches
         desc.is_a?(Regexp) ? desc : /#{desc}/i
       end)
 
-    attr_reader :incoming_ach_data
+    attr_reader :incoming_ach_datum
 
-    def initialize(incoming_ach_data:)
-      @incoming_ach_data = incoming_ach_data
+    delegate :earliest_date, :latest_date, :day_one, :day_two,
+             to: :schedule_deriver
+
+    def initialize(incoming_ach_datum:)
+      @incoming_ach_datum = incoming_ach_datum
     end
 
     def detected?
-      return false if incoming_ach_data.debit?
+      return false if incoming_ach_datum.debit?
       return true if paycheck_company_desc?
       return false if ignore_company_desc?
       return false unless schedule_qualifies?
@@ -46,15 +49,16 @@ module IncomingAches
     end
 
     def paycheck_company_desc?
-      PAYCHECK_DESC_MATCHER.match?(incoming_ach_data.company_desc)
+      PAYCHECK_DESC_MATCHER.match?(incoming_ach_datum.company_desc)
     end
 
     def ignore_company_desc?
-      NON_PAYCHECK_DESC_MATCHER.match?(incoming_ach_data.company_desc)
+      NON_PAYCHECK_DESC_MATCHER.match?(incoming_ach_datum.company_desc)
     end
 
     def schedule_qualifies?
-      false if incoming_ach_data.similar_records.empty?
+      return false if incoming_ach_datum.similar_records.empty?
+
       detected_frequency.in?(
         [
           RecurringDeposits::ScheduleDeriver::WEEKLY,
@@ -66,12 +70,15 @@ module IncomingAches
     end
 
     def detected_frequency
-      @detected_frequency ||= RecurringDeposits::ScheduleDeriver.new(
-        dates: [
-          incoming_ach_data.effective_date,
-          *incoming_ach_data.similar_records.map(&:effective_date)
-        ]
-      ).frequency
+      @detected_frequency ||= schedule_deriver.frequency
+    end
+
+    def schedule_deriver
+      @schedule_deriver ||= RecurringDeposits::ScheduleDeriver.new(
+        dates: incoming_ach_datum
+          .self_and_similar_records
+          .pluck(:effective_date)
+      )
     end
   end
 end

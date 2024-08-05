@@ -4,6 +4,7 @@ class CreatePaycheckStreams < ActiveRecord::Migration[7.0]
       t.references :account, null: false
       t.string :name, null: false
       t.string :company_desc, null: false
+      t.string :company_external_id, null: false
       t.string :frequency, null: false
       t.integer :day_one, null: false
       t.integer :day_two
@@ -20,7 +21,8 @@ class CreatePaycheckStreams < ActiveRecord::Migration[7.0]
 
     add_index :paycheck_streams, :archived_at
     add_index :paycheck_streams,
-              %i[company_desc name account_id],
-              unique: true
+              %i[company_external_id name account_id],
+              unique: true,
+              name: 'index_paycheck_streams_on_company_id_and_name_and_account_id'
   end
 end

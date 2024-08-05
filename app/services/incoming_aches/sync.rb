@@ -9,19 +9,20 @@ module IncomingAches
     end
 
     def account
-      return nil unless account_id
+      return nil unless account_id.present?
+
       @account ||= Account.find_by(id: account_id)
     end
 
     def process
-      data.map { |d| Upserter.new(data: d, account: account).process }
+      data.map { |d| Upserter.new(data: d, account:).process }
     end
 
     def data
       @data ||=
         Vault::Client.new.incoming_ach_api.all(
-          from: from,
-          to: to,
+          from:,
+          to:,
           account_id: account&.tp_id
         )
     end

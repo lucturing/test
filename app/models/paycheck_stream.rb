@@ -15,16 +15,17 @@
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
 #  account_id           :bigint           not null
+#  company_external_id  :string           not null
 #  owner_id             :bigint
 #  recurring_deposit_id :bigint
 #
 # Indexes
 #
-#  index_paycheck_streams_on_account_id                            (account_id)
-#  index_paycheck_streams_on_archived_at                           (archived_at)
-#  index_paycheck_streams_on_company_desc_and_name_and_account_id  (company_desc,name,account_id) UNIQUE
-#  index_paycheck_streams_on_owner_id                              (owner_id)
-#  index_paycheck_streams_on_recurring_deposit_id                  (recurring_deposit_id)
+#  index_paycheck_streams_on_account_id                          (account_id)
+#  index_paycheck_streams_on_archived_at                         (archived_at)
+#  index_paycheck_streams_on_company_id_and_name_and_account_id  (company_external_id,name,account_id) UNIQUE
+#  index_paycheck_streams_on_owner_id                            (owner_id)
+#  index_paycheck_streams_on_recurring_deposit_id                (recurring_deposit_id)
 #
 class PaycheckStream < ApplicationRecord
   belongs_to :account

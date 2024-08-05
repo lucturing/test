@@ -3,16 +3,90 @@ require 'rails_helper'
 RSpec.describe PaycheckStreams::Upserter do
   let!(:user) { create :user, :with_partner, :with_account }
   let(:account) { user.accounts.first }
-  let(:incoming_ach_datum) { create :incoming_ach_datum, account: }
+  let!(:incoming_ach_datum) do
+    create :incoming_ach_datum,
+           account:,
+           name: 'Francine Marcelle',
+           company_external_id: 'ABC-123-XYZ'
+  end
   subject { described_class.new(incoming_ach_datum:) }
 
   describe '#process' do
-    it 'creates a new paycheck stream' do
-      expect(subject.process).to have_attributes(
-        account:,
-        class: 'PaycheckStream',
-        incoming_ach_data: [incoming_ach_data]
-      )
+    context 'when the paycheck detector does not detect a paycheck' do
+      let!(:incoming_ach_datum) do
+        create :incoming_ach_datum,
+               account:,
+               name: 'Moop Mooperson',
+               company_external_id: 'ABC-123-XYZ'
+      end
+
+      it 'returns false', :aggregate_failures do
+        expect(subject.process).to eq false
+        expect(subject.errors).to eq [{ paycheck: 'not detected' }]
+      end
+
+      it 'does not create a paycheck stream' do
+        expect { subject.process }.not_to(change { PaycheckStream.count })
+      end
+    end
+
+    context 'when the paycheck detector detects a paycheck' do
+      let!(:other_record) do
+        create :incoming_ach_datum,
+               :credit,
+               account:,
+               name: 'Francine Marcelle',
+               company_external_id: 'ABC-123-XYZ',
+               effective_date: 1.month.ago
+      end
+
+      it 'creates a new paycheck stream', :aggregate_failures do
+        expect(subject.process).to have_attributes(
+          account:,
+          id: a_kind_of(Integer),
+          class: PaycheckStream,
+          incoming_ach_datum_ids: a_collection_containing_exactly(
+            incoming_ach_datum.id, other_record.id
+          ),
+          name: incoming_ach_datum.name,
+          company_external_id: incoming_ach_datum.company_external_id,
+          day_one: incoming_ach_datum.effective_date.day,
+          first_occurrence_at: other_record.effective_date,
+          frequency: 'monthly',
+          last_occurrence_at: incoming_ach_datum.effective_date
+        )
+        expect(subject.errors).to be_empty
+      end
+
+      context 'when the paycheck stream already exists' do
+        let!(:existing_stream) do
+          create :paycheck_stream,
+                 account:,
+                 name: 'Francine Marcelle',
+                 company_external_id: 'ABC-123-XYZ',
+                 company_desc: 'Smipsmoop',
+                 day_one: 15,
+                 first_occurrence_at: 1.month.ago,
+                 frequency: 'weekly',
+                 last_occurrence_at: 1.month.ago
+        end
+        it 'updates the existing paycheck stream', :aggregate_failures do
+          expect { subject.process }.to change {
+            existing_stream.reload.values_at(
+              :company_desc, :day_one, :first_occurrence_at, :frequency, :last_occurrence_at
+            )
+          }.from(
+            ['Smipsmoop', 15, 1.month.ago.to_date, 'weekly',
+             1.month.ago.to_date]
+          ).to(
+            [incoming_ach_datum.company_desc,
+             incoming_ach_datum.effective_date.day,
+             other_record.effective_date,
+             'monthly',
+             incoming_ach_datum.effective_date]
+          )
+        end
+      end
     end
   end
 end
