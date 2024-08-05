@@ -20,7 +20,7 @@ module IncomingAches
 
     def data
       @data ||= if HiddenTemple::Client.online?
-                  HiddenTemple::IncomingAch.all(
+                  HiddenTemple::IncomingAch.new.all(
                     from:,
                     to:,
                     account_id: account&.tp_id
