@@ -64,7 +64,7 @@ class PaycheckStream < ApplicationRecord
   end
 
   def suggested_automation_name
-    "#{company_desc} (#{name})"
+    "#{company_name.presence || company_desc} (#{name})"
   end
 
   def recurring_schedule
