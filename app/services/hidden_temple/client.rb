@@ -12,6 +12,7 @@ module HiddenTemple
       connection.post do |req|
         req.url format_url(resource)
         req.headers['Content-Type'] = 'application/json'
+        req.headers['Accept'] = 'application/json'
         req.body = data.to_json
       end
     rescue Faraday::ConnectionFailed, Faraday::SSLError => e
@@ -22,6 +23,7 @@ module HiddenTemple
       connection.get do |req|
         req.url format_url(resource)
         req.headers['Content-Type'] = 'application/json'
+        req.headers['Accept'] = 'application/json'
         req.body = data.to_json
       end
     rescue Faraday::ConnectionFailed, Faraday::SSLError => e
