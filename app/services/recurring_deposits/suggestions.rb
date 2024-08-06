@@ -1,6 +1,7 @@
 module RecurringDeposits
   class Suggestions
     attr_reader :account
+
     def initialize(account:)
       @account = account
     end
@@ -13,7 +14,7 @@ module RecurringDeposits
 
     def transactions
       incoming_automation_items + recurring_transfer_items +
-        non_odfi_recurring_items
+        non_odfi_recurring_items + paycheck_items
     end
 
     def recurring_transfer_items
@@ -34,21 +35,22 @@ module RecurringDeposits
         .map do |recurring_transfer|
           # Do not suggest if recurring transfer is already used for a recurring deposit
           if RecurringDeposit
-               .active
-               .not_deleted
-               .from_recurring_transfer
-               .exists?(recurring_transfer: recurring_transfer)
+             .active
+             .not_deleted
+             .from_recurring_transfer
+             .exists?(recurring_transfer:)
             next
           end
+
           latest_tran =
-            recurring_transfer.trans.where(account: account) # handle case where transfer is cross-team
-              .order(:occurred_at).last
+            recurring_transfer.trans.where(account:) # handle case where transfer is cross-team
+                              .order(:occurred_at).last
 
           latest_transfer_at =
             recurring_transfer.transfers.maximum(:processed_at)
 
           Presenters::Suggestion.new(
-            latest_tran: latest_tran,
+            latest_tran:,
             source: recurring_transfer,
             average_amount_in_cents: recurring_transfer.amount_in_cents,
             frequency: recurring_transfer.frequency,
@@ -78,10 +80,10 @@ module RecurringDeposits
         .map do |disbursement|
           # Do not suggest if automation disbursement is already used for a recurring deposit
           if RecurringDeposit
-               .active
-               .not_deleted
-               .from_automation_disbursement
-               .exists?(automation_disbursement: disbursement)
+             .active
+             .not_deleted
+             .from_automation_disbursement
+             .exists?(automation_disbursement: disbursement)
             next
           end
 
@@ -92,23 +94,23 @@ module RecurringDeposits
           # of the automation rule's processed instances
           automation_txes =
             account
-              .trans
-              .where(
-                transfer_id:
-                  rule
-                    .automation_instances
-                    .processed
-                    .flat_map do |ai|
-                      ai.automation_disbursements.pluck(:transfer_id)
-                    end
-              )
-              .order(:occurred_at)
+            .trans
+            .where(
+              transfer_id:
+                rule
+                  .automation_instances
+                  .processed
+                  .flat_map do |ai|
+                    ai.automation_disbursements.pluck(:transfer_id)
+                  end
+            )
+            .order(:occurred_at)
 
           latest_tran = automation_txes.last
           latest_tran_at = automation_txes.maximum(:occurred_at)
 
           Presenters::Suggestion.new(
-            latest_tran: latest_tran,
+            latest_tran:,
             source: disbursement,
             average_amount_in_cents: disbursement.amount_in_cents,
             frequency: rule.automation.frequency,
@@ -132,12 +134,12 @@ module RecurringDeposits
         .map do |name, trans|
           # Do not suggest if tx name is already used for a recurring tx deposit
           if RecurringDeposit
-               .where(account: account)
-               .from_transaction
-               .not_deleted
-               .active
-               .joins(:tran)
-               .exists?(tran: { name: name })
+             .where(account:)
+             .from_transaction
+             .not_deleted
+             .active
+             .joins(:tran)
+             .exists?(tran: { name: })
             next
           end
 
@@ -145,6 +147,7 @@ module RecurringDeposits
             trans.filter do |tran|
               # If the transaction is not push-to-card, then it is not eligible (Likely a refund)
               next true if tran.card_id.nil?
+
               tran.is_push_to_card?
             end
 
@@ -162,8 +165,8 @@ module RecurringDeposits
           # Exclude irregular suggestions if there are less than 3 transactions
           # to avoid false positives
           if deriver.frequency ==
-               RecurringDeposits::ScheduleDeriver::IRREGULAR &&
-               filtered.length < 3
+             RecurringDeposits::ScheduleDeriver::IRREGULAR &&
+             filtered.length < 3
             next
           end
 
@@ -182,6 +185,25 @@ module RecurringDeposits
           )
         end
         .compact
+    end
+
+    def paycheck_items
+      account
+        .paycheck_streams
+        .not_archived
+        .not_promoted
+        .map do |paycheck_stream|
+          Presenters::Suggestion.new(
+            source: paycheck_stream,
+            latest_tran: paycheck_stream.trans.order(:occurred_at).last,
+            average_amount_in_cents: paycheck_stream.average_amount_in_cents,
+            frequency: paycheck_stream.frequency,
+            first_date: paycheck_stream.first_occurrence_at,
+            next_predicted_date: paycheck_stream.next_occurrence_at,
+            date_editable: false,
+            tx_count: paycheck_stream.trans.count
+          )
+        end
     end
 
     def base_trans

@@ -39,9 +39,23 @@ describe Resolvers::RecurringDepositSuggestions do
            source: account
   end
 
+  let_it_be(:paycheck_stream) do
+    create :paycheck_stream,
+           :with_incoming_ach_datum,
+           account:,
+           name: user.name,
+           company_name: 'Flounder Inc',
+           company_desc: 'Flounder Inc',
+           company_external_id: '12345',
+           frequency: 'every_other_week',
+           day_one: last_payday.wday + 1,
+           first_occurrence_at: last_payday - 2.weeks,
+           last_occurrence_at: last_payday
+  end
+
   let(:context) { { current_user: user } }
   let(:subject) do
-    described_class.new(object: nil, context: context, field: nil)
+    described_class.new(object: nil, context:, field: nil)
   end
 
   describe '#resolve' do
@@ -58,7 +72,22 @@ describe Resolvers::RecurringDepositSuggestions do
         it 'returns expected paycheck suggestions' do
           response = subject.resolve(team_id: account.team.id)
 
-          expect(response).to match_array([paycheck_item])
+          expect(response.map(&:to_h)).to match_array(
+            [{
+              id: paycheck_stream.id,
+              average_amount_in_cents: paycheck_stream.average_amount_in_cents,
+              frequency: 'every_other_week',
+              first_date: paycheck_stream.first_occurrence_at,
+              next_predicted_date: paycheck_stream.next_occurrence_at,
+              last_amount_in_cents: paycheck_stream.latest_amount_in_cents,
+              merchant_name: "Flounder Inc (#{user.name})",
+              last_date: paycheck_stream.last_occurrence_at,
+              date_editable: false,
+              source_type: 'PaycheckStream',
+              tx_count: 0,
+              category: 'paycheck'
+            }]
+          )
         end
       end
     end
@@ -71,7 +100,7 @@ describe Resolvers::RecurringDepositSuggestions do
         variables: {
           team_id: account.team.id
         },
-        context: context
+        context:
       )
     end
 
@@ -111,7 +140,7 @@ describe Resolvers::RecurringDepositSuggestions do
       [1, 2].map do |i|
         create(
           :tran,
-          account: account,
+          account:,
           amount_in_cents: 100_00,
           name: 'Cash Snap',
           occurred_at: i.weeks.ago
@@ -122,7 +151,7 @@ describe Resolvers::RecurringDepositSuggestions do
     let!(:recurring_transfer) do
       create(
         :recurring_transfer,
-        account: account,
+        account:,
         amount_in_cents: 100_00,
         frequency: 'monthly',
         to: account,
@@ -146,47 +175,46 @@ describe Resolvers::RecurringDepositSuggestions do
               sourceType
             }
           }
-        GRAPHQL
+      GRAPHQL
       it 'should return the expected response' do
         expect(response.data['paycheckSuggestions']).to eq(
           [
             {
-              'averageAmountInCents' => 100_000,
-              'firstDate' => nil,
-              'frequency' => 'every_other_week',
-              'id' => paycheck_item.id.to_s,
-              'lastAmountInCents' => 100_000,
-              'lastDate' => last_payday.iso8601,
-              'name' => 'Sewer Ratz Payroll',
-              'nextPredictedDate' => paycheck_item.next_predicted_date.iso8601,
-              'dateEditable' => true,
-              'sourceType' => 'RecurringItemStream'
-            },
-            {
-              'averageAmountInCents' => 100_000,
-              'firstDate' => nil,
-              'frequency' => 'semi_monthly',
-              'id' => other_paycheck_item.id.to_s,
-              'lastAmountInCents' => 100_000,
-              'lastDate' => last_payday.iso8601,
-              'name' => '2x Turtle Payroll',
-              'nextPredictedDate' =>
-                other_paycheck_item.next_predicted_date.iso8601,
-              'dateEditable' => true,
-              'sourceType' => 'RecurringItemStream'
-            },
-            {
-              'averageAmountInCents' => 100_000,
+              'averageAmountInCents' => 100_00,
+              'dateEditable' => false,
               'firstDate' => nil,
               'frequency' => 'monthly',
-              'id' => paycheck_item_today.id.to_s,
-              'lastAmountInCents' => 100_000,
-              'lastDate' => Date.current.iso8601,
-              'name' => 'I got paid TODAY',
+              'id' => recurring_transfer.id.to_s,
+              'lastAmountInCents' => 10_000,
+              'lastDate' => nil,
+              'name' => 'Bingo',
               'nextPredictedDate' =>
-                paycheck_item_today.next_predicted_date.iso8601,
+                recurring_transfer.schedule_calc.next_date.iso8601,
+              'sourceType' => 'RecurringTransfer'
+            },
+            {
+              'averageAmountInCents' => 100_00,
+              'firstDate' => 2.weeks.ago.to_date.iso8601,
+              'frequency' => 'weekly',
+              'id' => recurring_deposit.first.id.to_s,
+              'lastAmountInCents' => 100_00,
+              'lastDate' => 1.week.ago.to_date.iso8601,
+              'name' => 'Cash Snap',
+              'nextPredictedDate' => Date.current.iso8601,
               'dateEditable' => true,
-              'sourceType' => 'RecurringItemStream'
+              'sourceType' => 'Tran'
+            },
+            {
+              'averageAmountInCents' => paycheck_stream.average_amount_in_cents,
+              'dateEditable' => false,
+              'firstDate' => paycheck_stream.first_occurrence_at.iso8601,
+              'frequency' => 'every_other_week',
+              'id' => paycheck_stream.id.to_s,
+              'lastAmountInCents' => paycheck_stream.latest_amount_in_cents,
+              'lastDate' => paycheck_stream.last_occurrence_at.iso8601,
+              'name' => paycheck_stream.suggested_automation_name,
+              'nextPredictedDate' => paycheck_stream.next_occurrence_at.iso8601,
+              'sourceType' => 'PaycheckStream'
             }
           ]
         )
@@ -209,47 +237,46 @@ describe Resolvers::RecurringDepositSuggestions do
               sourceType
             }
           }
-        GRAPHQL
+      GRAPHQL
       it 'should return the expected response' do
         expect(response.data['recurringDepositSuggestions']).to eq(
           [
             {
-              'averageAmountInCents' => 100_000,
-              'firstDate' => nil,
-              'frequency' => 'every_other_week',
-              'id' => paycheck_item.id.to_s,
-              'lastAmountInCents' => 100_000,
-              'lastDate' => last_payday.iso8601,
-              'name' => 'Sewer Ratz Payroll',
-              'nextPredictedDate' => paycheck_item.next_predicted_date.iso8601,
-              'dateEditable' => true,
-              'sourceType' => 'RecurringItemStream'
-            },
-            {
-              'averageAmountInCents' => 100_000,
-              'firstDate' => nil,
-              'frequency' => 'semi_monthly',
-              'id' => other_paycheck_item.id.to_s,
-              'lastAmountInCents' => 100_000,
-              'lastDate' => last_payday.iso8601,
-              'name' => '2x Turtle Payroll',
-              'nextPredictedDate' =>
-                other_paycheck_item.next_predicted_date.iso8601,
-              'dateEditable' => true,
-              'sourceType' => 'RecurringItemStream'
-            },
-            {
-              'averageAmountInCents' => 100_000,
+              'averageAmountInCents' => 100_00,
+              'dateEditable' => false,
               'firstDate' => nil,
               'frequency' => 'monthly',
-              'id' => paycheck_item_today.id.to_s,
-              'lastAmountInCents' => 100_000,
-              'lastDate' => Date.current.iso8601,
-              'name' => 'I got paid TODAY',
+              'id' => recurring_transfer.id.to_s,
+              'lastAmountInCents' => 10_000,
+              'lastDate' => nil,
+              'name' => 'Bingo',
               'nextPredictedDate' =>
-                paycheck_item_today.next_predicted_date.iso8601,
+                recurring_transfer.schedule_calc.next_date.iso8601,
+              'sourceType' => 'RecurringTransfer'
+            },
+            {
+              'averageAmountInCents' => 100_00,
+              'firstDate' => 2.weeks.ago.to_date.iso8601,
+              'frequency' => 'weekly',
+              'id' => recurring_deposit.first.id.to_s,
+              'lastAmountInCents' => 100_00,
+              'lastDate' => 1.week.ago.to_date.iso8601,
+              'name' => 'Cash Snap',
+              'nextPredictedDate' => Date.current.iso8601,
               'dateEditable' => true,
-              'sourceType' => 'RecurringItemStream'
+              'sourceType' => 'Tran'
+            },
+            {
+              'averageAmountInCents' => paycheck_stream.average_amount_in_cents,
+              'dateEditable' => false,
+              'firstDate' => paycheck_stream.first_occurrence_at.iso8601,
+              'frequency' => 'every_other_week',
+              'id' => paycheck_stream.id.to_s,
+              'lastAmountInCents' => paycheck_stream.latest_amount_in_cents,
+              'lastDate' => paycheck_stream.last_occurrence_at.iso8601,
+              'name' => paycheck_stream.suggested_automation_name,
+              'nextPredictedDate' => paycheck_stream.next_occurrence_at.iso8601,
+              'sourceType' => 'PaycheckStream'
             }
           ]
         )
@@ -279,7 +306,7 @@ describe Resolvers::RecurringDepositSuggestions do
               team_id: account.team.id,
               type: 'all'
             },
-            context: context
+            context:
           )
         end
 
@@ -287,45 +314,7 @@ describe Resolvers::RecurringDepositSuggestions do
           puts response.errors unless response.errors.blank?
           expect(response.data['recurringDepositSuggestions']).to eq(
             [
-              {
-                'averageAmountInCents' => 100_000,
-                'firstDate' => nil,
-                'frequency' => 'every_other_week',
-                'id' => paycheck_item.id.to_s,
-                'lastAmountInCents' => 100_000,
-                'lastDate' => last_payday.iso8601,
-                'name' => 'Sewer Ratz Payroll',
-                'nextPredictedDate' =>
-                  paycheck_item.next_predicted_date.iso8601,
-                'dateEditable' => true,
-                'sourceType' => 'RecurringItemStream'
-              },
-              {
-                'averageAmountInCents' => 100_000,
-                'firstDate' => nil,
-                'frequency' => 'semi_monthly',
-                'id' => other_paycheck_item.id.to_s,
-                'lastAmountInCents' => 100_000,
-                'lastDate' => last_payday.iso8601,
-                'name' => '2x Turtle Payroll',
-                'nextPredictedDate' =>
-                  other_paycheck_item.next_predicted_date.iso8601,
-                'dateEditable' => true,
-                'sourceType' => 'RecurringItemStream'
-              },
-              {
-                'averageAmountInCents' => 100_000,
-                'firstDate' => nil,
-                'frequency' => 'monthly',
-                'id' => paycheck_item_today.id.to_s,
-                'lastAmountInCents' => 100_000,
-                'lastDate' => Date.current.iso8601,
-                'name' => 'I got paid TODAY',
-                'nextPredictedDate' =>
-                  paycheck_item_today.next_predicted_date.iso8601,
-                'dateEditable' => true,
-                'sourceType' => 'RecurringItemStream'
-              },
+
               {
                 'averageAmountInCents' => 100_00,
                 'dateEditable' => false,
@@ -350,6 +339,18 @@ describe Resolvers::RecurringDepositSuggestions do
                 'nextPredictedDate' => Date.current.iso8601,
                 'dateEditable' => true,
                 'sourceType' => 'Tran'
+              },
+              {
+                'averageAmountInCents' => paycheck_stream.average_amount_in_cents,
+                'dateEditable' => false,
+                'firstDate' => paycheck_stream.first_occurrence_at.iso8601,
+                'frequency' => 'every_other_week',
+                'id' => paycheck_stream.id.to_s,
+                'lastAmountInCents' => paycheck_stream.latest_amount_in_cents,
+                'lastDate' => paycheck_stream.last_occurrence_at.iso8601,
+                'name' => paycheck_stream.suggested_automation_name,
+                'nextPredictedDate' => paycheck_stream.next_occurrence_at.iso8601,
+                'sourceType' => 'PaycheckStream'
               }
             ]
           )
@@ -381,7 +382,7 @@ describe Resolvers::RecurringDepositSuggestions do
               team_id: account.team.id,
               type: 'recurring_deposit'
             },
-            context: context
+            context:
           )
         end
 
@@ -415,6 +416,19 @@ describe Resolvers::RecurringDepositSuggestions do
                 'dateEditable' => true,
                 'category' => 'other expense',
                 'sourceType' => 'Tran'
+              },
+              {
+                'averageAmountInCents' => paycheck_stream.average_amount_in_cents,
+                'category' => 'paycheck',
+                'dateEditable' => false,
+                'firstDate' => paycheck_stream.first_occurrence_at.iso8601,
+                'frequency' => 'every_other_week',
+                'id' => paycheck_stream.id.to_s,
+                'lastAmountInCents' => paycheck_stream.latest_amount_in_cents,
+                'lastDate' => paycheck_stream.last_occurrence_at.iso8601,
+                'name' => paycheck_stream.suggested_automation_name,
+                'nextPredictedDate' => paycheck_stream.next_occurrence_at.iso8601,
+                'sourceType' => 'PaycheckStream'
               }
             ]
           )

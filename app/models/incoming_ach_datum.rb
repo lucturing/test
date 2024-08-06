@@ -40,6 +40,7 @@
 #
 class IncomingAchDatum < ApplicationRecord
   belongs_to :account
+  belongs_to :paycheck_stream, optional: true
   has_one :tran
 
   RISK_DANGER_KEY = 'danger'.freeze
@@ -48,6 +49,11 @@ class IncomingAchDatum < ApplicationRecord
 
   INCOMING_DIRECTION = 'credit'.freeze
   OUTGOING_DIRECTION = 'debit'.freeze
+
+  PENDING_STATUS = 'pending'.freeze
+  DONE_STATUS = 'done'.freeze
+  FAILED_STATUS = 'failed'.freeze
+  RETURNED_STATUS = 'returned'.freeze
 
   def credit?
     direction == INCOMING_DIRECTION

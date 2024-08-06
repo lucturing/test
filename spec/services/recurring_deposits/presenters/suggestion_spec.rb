@@ -95,7 +95,7 @@ RSpec.describe RecurringDeposits::Presenters::Suggestion do
     end
 
     context 'when the suggestion is from a recurring transaction' do
-      let(:tx) { create :tran, account: account }
+      let(:tx) { create :tran, account: }
 
       subject do
         described_class.new(
@@ -122,6 +122,58 @@ RSpec.describe RecurringDeposits::Presenters::Suggestion do
           source_type: 'Tran',
           tx_count: nil,
           category: 'other expense'
+        )
+      end
+    end
+
+    context 'when the suggestion is from a paycheck stream' do
+      let(:last_payday) { Date.today - 1.week }
+      let(:paycheck_stream) do
+        create :paycheck_stream,
+               account:,
+               name: user.name,
+               company_name: 'Flounder Inc',
+               company_desc: 'Flounder Inc',
+               company_external_id: '12345',
+               frequency: 'every_other_week',
+               day_one: last_payday.wday + 1,
+               first_occurrence_at: last_payday - 2.weeks,
+               last_occurrence_at: last_payday
+      end
+      let!(:incoming_ach_data) do
+        create_list :incoming_ach_datum, 1,
+                    amount_in_cents: 100_000,
+                    effective_date: last_payday,
+                    paycheck_stream:,
+                    account:
+      end
+
+      subject do
+        described_class.new(
+          latest_tran: nil,
+          source: paycheck_stream,
+          average_amount_in_cents: 100_00,
+          frequency: 'every_other_week',
+          first_date: last_month,
+          next_predicted_date: Date.today + 1.week,
+          date_editable: false
+        )
+      end
+
+      it 'returns the right data' do
+        expect(subject.to_h).to eq(
+          id: paycheck_stream.id,
+          average_amount_in_cents: 100_00,
+          frequency: 'every_other_week',
+          first_date: last_month,
+          next_predicted_date: Date.today + 1.week,
+          last_amount_in_cents: paycheck_stream.latest_amount_in_cents,
+          merchant_name: paycheck_stream.suggested_automation_name,
+          last_date: paycheck_stream.last_occurrence_at,
+          date_editable: false,
+          source_type: 'PaycheckStream',
+          tx_count: nil,
+          category: 'paycheck'
         )
       end
     end

@@ -33,8 +33,53 @@ class PaycheckStream < ApplicationRecord
   belongs_to :recurring_deposit, optional: true
 
   has_many :incoming_ach_data
+  has_many :trans, through: :incoming_ach_data
 
   scope :not_archived, -> { where(archived_at: nil) }
+  scope :not_promoted, -> { where(recurring_deposit_id: nil) }
+
+  # TODO: store in DB
+  # latest amount in cents
+  # average_amount_in_cents
+  # archiver type & id
+
+  def average_amount_in_cents
+    incoming_ach_data.average(:amount_in_cents).to_i
+  end
+
+  def latest_amount_in_cents
+    latest_incoming_ach_datum&.amount_in_cents
+  end
+
+  def latest_incoming_ach_datum
+    incoming_ach_data.order(effective_date: :desc).first
+  end
+
+  def next_occurrence_at
+    if latest_incoming_ach_datum&.status == 'pending'
+      return latest_incoming_ach_datum.effective_date
+    end
+
+    recurring_schedule.date_after(date: last_occurrence_at)
+  end
+
+  def suggested_automation_name
+    "#{company_desc} (#{name})"
+  end
+
+  def recurring_schedule
+    RecurringSchedule.new(
+      obj:
+        OpenStruct.new(
+          frequency:,
+          day_one:,
+          day_two:,
+          starts_on: first_occurrence_at
+        ),
+      exclude_today: false,
+      use_prior_business_day: false
+    )
+  end
 
   validates_presence_of :account_id,
                         :name,

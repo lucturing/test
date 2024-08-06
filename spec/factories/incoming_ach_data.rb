@@ -52,6 +52,7 @@ FactoryBot.define do
     name { Faker::Name.name }
     related_transaction_ids { [] }
     account { create(:account) }
+    status { IncomingAchDatum::PENDING_STATUS }
 
     trait :debit do
       direction { IncomingAchDatum::OUTGOING_DIRECTION }

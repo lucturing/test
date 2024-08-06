@@ -29,6 +29,12 @@
 #
 FactoryBot.define do
   factory :paycheck_stream do
-    
+    trait :with_incoming_ach_datum do
+      after(:create) do |paycheck_stream|
+        create(:incoming_ach_datum,
+               paycheck_stream:,
+               account: paycheck_stream.account)
+      end
+    end
   end
 end
