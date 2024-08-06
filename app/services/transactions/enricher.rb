@@ -107,10 +107,6 @@ module Transactions
         .map(&:account)
         .uniq
         .map { |a| Tiers::Vip.new(account: a).enable_if_qualifies }
-
-      account.sync_recurring_item_streams(
-        flow: RecurringItemStreams::Paychecks::FLOW
-      )
     end
 
     def process_payday_rules

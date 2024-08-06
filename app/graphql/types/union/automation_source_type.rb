@@ -4,9 +4,10 @@ class Types::Union::AutomationSourceType < Types::Union::Base
   possible_types Types::DisbursementEffectType,
                  Types::RecurringTransferType,
                  Types::RecurringItemStreamType,
-                 Types::TransactionType
+                 Types::TransactionType,
+                 Types::PaycheckStreamType
 
-  def self.resolve_type(object, context)
+  def self.resolve_type(object, _context)
     if object.is_a? AutomationDisbursement
       Types::DisbursementEffectType
     elsif object.is_a? RecurringTransfer
@@ -15,6 +16,8 @@ class Types::Union::AutomationSourceType < Types::Union::Base
       Types::RecurringItemStreamType
     elsif object.is_a? Tran
       Types::TransactionType
+    elsif object.is_a? PaycheckStream
+      Types::PaycheckStreamType
     end
   end
 end
