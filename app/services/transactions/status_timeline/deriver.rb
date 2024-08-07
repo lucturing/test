@@ -4,6 +4,7 @@ module Transactions
     class Deriver
       include ApplicationHelper
       attr_reader :tran
+
       delegate :transfer, :check_deposit, :card, to: :tran
 
       def initialize(tran:)
@@ -12,16 +13,14 @@ module Transactions
 
       def timeline
         @timeline ||=
-          begin
-            if items.any? { |item| item[:active].present? }
-              items.map.with_index do |item, index|
-                item.merge(position: index + 1, active: !!item[:active])
-              end
-            else
-              active_index = items.rindex { |item| item[:timestamp].present? }
-              items.map.with_index do |item, index|
-                item.merge(position: index + 1, active: index == active_index)
-              end
+          if items.any? { |item| item[:active].present? }
+            items.map.with_index do |item, index|
+              item.merge(position: index + 1, active: !!item[:active])
+            end
+          else
+            active_index = items.rindex { |item| item[:timestamp].present? }
+            items.map.with_index do |item, index|
+              item.merge(position: index + 1, active: index == active_index)
             end
           end
       end
@@ -140,7 +139,7 @@ module Transactions
 
         remaining =
           check_deposit.amount_in_cents -
-            check_deposit.tran_events.sum(&:amount_in_cents)
+          check_deposit.tran_events.sum(&:amount_in_cents)
         return nil if remaining <= 0
 
         {
@@ -210,21 +209,19 @@ module Transactions
           else
             "#{initiator} initiated a transfer#{on_behalf_of}"
           end
-        else
-          if transfer.context == 'paysomeone'
-            case transfer.provider
-            when Transfer::ACH_KEY
-              'ACH payment sent'
-            when Transfer::WIRE_KEY
-              'Wire payment sent'
-            when Transfer::CHECK_ISSUE_KEY
-              'Check mailed'
-            else
-              'Payment sent'
-            end
+        elsif transfer.context == 'paysomeone'
+          case transfer.provider
+          when Transfer::ACH_KEY
+            'ACH payment sent'
+          when Transfer::WIRE_KEY
+            'Wire payment sent'
+          when Transfer::CHECK_ISSUE_KEY
+            'Check mailed'
           else
-            'Transfer initiated'
+            'Payment sent'
           end
+        else
+          'Transfer initiated'
         end
       end
 
@@ -238,6 +235,7 @@ module Transactions
 
       def on_behalf_of
         return '' if transfer&.zeta_pay?
+
         " for #{creator_name}" if initiator == 'Zeta'
       end
 
