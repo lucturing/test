@@ -95,7 +95,7 @@ module Automations
                 source: old_automation.source,
                 recurring_item_stream: old_automation.source
               )
-            when Tran
+            when Tran, PaycheckStream
               automation.update(source: old_automation.source)
             when AutomationDisbursement
               # Do nothing - Chained automations are handled separately
@@ -172,7 +172,8 @@ module Automations
       return data.automation_type if data.automation_type.present?
 
       case data.source_type
-      when RecurringItemStream.name
+
+      when RecurringItemStream.name, PaycheckStream.name
         Paycheck.name
       else
         RecurringDeposit.name
@@ -201,7 +202,12 @@ module Automations
 
     def recurring_item_stream
       # Only retain this for backwards compatibility
-      if data.source_type.in? %w[AutomationDisbursement RecurringTransfer Tran]
+      if data.source_type.in? [
+        AutomationDisbursement.name,
+        RecurringTransfer.name,
+        Tran.name,
+        PaycheckStream.name
+      ]
         return
       end
 
