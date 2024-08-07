@@ -28,5 +28,39 @@
 require 'rails_helper'
 
 RSpec.describe PaycheckStream, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  it { is_expected.to belong_to(:account) }
+  it { is_expected.to belong_to(:owner).class_name('User').optional }
+  it { is_expected.to have_many(:incoming_ach_data) }
+  it { is_expected.to have_many(:trans).through(:incoming_ach_data) }
+  it { is_expected.to have_many(:automations) }
+
+  describe 'scopes' do
+    describe '.not_promoted' do
+      let!(:paycheck_stream) do
+        create(:paycheck_stream)
+      end
+
+      it 'returns paycheck streams that have not been promoted' do
+        expect(described_class.not_promoted).to include(paycheck_stream)
+      end
+
+      context 'when the paycheck stream has been promoted' do
+        let!(:automation) { create(:automation, source: paycheck_stream) }
+
+        it 'does not return the paycheck stream' do
+          expect(described_class.not_promoted).not_to include(paycheck_stream)
+        end
+      end
+
+      context 'when the automation has been deleted' do
+        let!(:automation) do
+          create(:automation, source: paycheck_stream, deleted_at: Time.current)
+        end
+
+        it 'returns the paycheck stream' do
+          expect(described_class.not_promoted).to include(paycheck_stream)
+        end
+      end
+    end
+  end
 end

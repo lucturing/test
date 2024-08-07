@@ -27,6 +27,17 @@
 #
 FactoryBot.define do
   factory :paycheck_stream do
+    association :account
+    company_desc { Faker::Company.name }
+    company_name { company_desc }
+    day_one { 1 }
+    day_two { 15 }
+    first_occurrence_at { Date.current }
+    frequency { 'every_other_week' }
+    last_occurrence_at { Date.current }
+    name { account.users.first.name }
+    company_external_id { SecureRandom.uuid }
+
     trait :with_incoming_ach_datum do
       after(:create) do |paycheck_stream|
         create(:incoming_ach_datum,

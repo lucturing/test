@@ -34,14 +34,11 @@ class PaycheckStream < ApplicationRecord
   has_many :automations, as: :source
 
   scope :not_archived, -> { where(archived_at: nil) }
-  scope :promoted, -> { joins(:automations) }
+  scope :promoted, lambda {
+                     joins(:automations).merge(Automation.not_deleted.active)
+                   }
   scope :not_promoted, lambda {
-                         left_joins(:automations)
-                           .where(automations: {
-                                    id: nil, activated_at: nil
-                                  }).or(
-                                    where(automations: { deleted_at: nil })
-                                  )
+                         not_archived.where.not(id: promoted.select(:id))
                        }
 
   # TODO: store in DB
