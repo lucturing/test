@@ -38,12 +38,19 @@ module RecurringDeposits
           date_editable:,
           source_type:,
           tx_count:,
-          category:
+          category:,
+          flow:
         }
       end
 
       def id
         source.present? ? source.id : tran&.id
+      end
+
+      def flow
+        return 'paycheck' if source.is_a?(PaycheckStream)
+
+        'other_deposit'
       end
 
       def name
