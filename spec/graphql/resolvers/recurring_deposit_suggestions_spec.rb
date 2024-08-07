@@ -58,6 +58,10 @@ describe Resolvers::RecurringDepositSuggestions do
     described_class.new(object: nil, context:, field: nil)
   end
 
+  before do
+    mock_env_key('PAYCHECK_STREAMS_ENABLED', 'true')
+  end
+
   describe '#resolve' do
     context 'without an authenticated user' do
       it 'returns an empty response' do
@@ -69,25 +73,41 @@ describe Resolvers::RecurringDepositSuggestions do
 
     context 'with an authenticated user' do
       describe 'by team with items for account' do
-        it 'returns expected paycheck suggestions' do
-          response = subject.resolve(team_id: account.team.id)
+        context 'paycheck streams disabled' do
+          before do
+            mock_env_key('PAYCHECK_STREAMS_ENABLED', 'false')
+          end
+          it 'returns expected paycheck suggestions' do
+            response = subject.resolve(team_id: account.team.id)
 
-          expect(response.map(&:to_h)).to match_array(
-            [{
-              id: paycheck_stream.id,
-              average_amount_in_cents: paycheck_stream.average_amount_in_cents,
-              frequency: 'every_other_week',
-              first_date: paycheck_stream.first_occurrence_at,
-              next_predicted_date: paycheck_stream.next_occurrence_at,
-              last_amount_in_cents: paycheck_stream.latest_amount_in_cents,
-              merchant_name: "Flounder Inc (#{user.name})",
-              last_date: paycheck_stream.last_occurrence_at,
-              date_editable: false,
-              source_type: 'PaycheckStream',
-              tx_count: 0,
-              category: 'paycheck'
-            }]
-          )
+            expect(response).to match_array(
+              [paycheck_item]
+            )
+          end
+        end
+
+        context 'paycheck streams enabled' do
+          it 'returns expected paycheck suggestions' do
+            response = subject.resolve(team_id: account.team.id)
+
+            expect(response.map(&:to_h)).to match_array(
+              [{
+                id: paycheck_stream.id,
+                average_amount_in_cents: paycheck_stream.average_amount_in_cents,
+                frequency: 'every_other_week',
+                first_date: paycheck_stream.first_occurrence_at,
+                next_predicted_date: paycheck_stream.next_occurrence_at,
+                last_amount_in_cents: paycheck_stream.latest_amount_in_cents,
+                merchant_name: "Flounder Inc (#{user.name})",
+                last_date: paycheck_stream.last_occurrence_at,
+                date_editable: false,
+                source_type: 'PaycheckStream',
+                tx_count: 0,
+                flow: 'paycheck',
+                category: 'paycheck'
+              }]
+            )
+          end
         end
       end
     end
@@ -238,6 +258,7 @@ describe Resolvers::RecurringDepositSuggestions do
             }
           }
       GRAPHQL
+
       it 'should return the expected response' do
         expect(response.data['recurringDepositSuggestions']).to eq(
           [

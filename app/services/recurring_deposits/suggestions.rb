@@ -1,9 +1,10 @@
 module RecurringDeposits
   class Suggestions
-    attr_reader :account
+    attr_reader :account, :include_paycheck_streams
 
-    def initialize(account:)
+    def initialize(account:, include_paycheck_streams: false)
       @account = account
+      @include_paycheck_streams = include_paycheck_streams
     end
 
     def list
@@ -14,7 +15,9 @@ module RecurringDeposits
 
     def transactions
       incoming_automation_items + recurring_transfer_items +
-        non_odfi_recurring_items + paycheck_items
+        non_odfi_recurring_items + (
+          include_paycheck_streams ? paycheck_items : []
+        )
     end
 
     def recurring_transfer_items

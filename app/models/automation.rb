@@ -46,9 +46,9 @@ class Automation < ApplicationRecord
   LUNCH_LADY = 'lunchlady'.freeze
 
   enum disbursement_strategy: {
-         user_defined: USER_DEFINED,
-         lunchlady: LUNCH_LADY
-       }
+    user_defined: USER_DEFINED,
+    lunchlady: LUNCH_LADY
+  }
 
   belongs_to :account
   has_one :team, through: :account
@@ -93,12 +93,13 @@ class Automation < ApplicationRecord
 
   def self.targeting(target)
     joins(:automation_rule_disbursements)
-      .where(automation_rule_disbursements: { target: target })
+      .where(automation_rule_disbursements: { target: })
       .distinct
   end
 
   def set_default_disbursement_strategy
     return if disbursement_strategy.present?
+
     assign_attributes(disbursement_strategy: USER_DEFINED)
   end
 
@@ -131,7 +132,7 @@ class Automation < ApplicationRecord
 
     automation_rules.active.map do |rule|
       AutomationRules::Destroyer.new(automation_rule: rule, editor: deleter)
-        .process
+                                .process
     end
   end
 
@@ -149,14 +150,14 @@ class Automation < ApplicationRecord
     (force_include_today ? schedule_calc_including_today : schedule_calc).list(
       limit: 2.years.from_now
     ) # need to have a long enough range in case there are yearly bills and one gets skipped
-      .map { |d| d.to_date }
+                                                                         .map { |d| d.to_date }
   end
 
   def derived_completion_dates
     if source.is_a?(RecurringTransfer) && source.ach_pull?
       derived_schedule_dates.map do |date|
         BankingDaysFrom.new(from: date, days_to_add: 2, historical: true)
-          .calculate
+                       .calculate
       end
     else
       derived_schedule_dates
@@ -172,12 +173,12 @@ class Automation < ApplicationRecord
     RecurringSchedule.new(
       obj:
         OpenStruct.new(
-          frequency: frequency,
-          day_one: day_one,
-          day_two: day_two,
+          frequency:,
+          day_one:,
+          day_two:,
           starts_on: starts_on_adjusted_for_business_days
         ),
-      exclude_today: schedule_editable?,
+      exclude_today: schedule_editable? && !source.is_a?(PaycheckStream),
       use_prior_business_day: schedule_editable?
     )
   end
@@ -187,9 +188,9 @@ class Automation < ApplicationRecord
     RecurringSchedule.new(
       obj:
         OpenStruct.new(
-          frequency: frequency,
-          day_one: day_one,
-          day_two: day_two,
+          frequency:,
+          day_one:,
+          day_two:,
           starts_on: starts_on_adjusted_for_business_days
         ),
       exclude_today: false,
@@ -199,6 +200,8 @@ class Automation < ApplicationRecord
 
   def starts_on_adjusted_for_business_days
     return starts_on unless runs_on_business_days_only?
+    return source.next_occurrence_at if source.is_a?(PaycheckStream)
+
     @starts_on_adjusted_for_business_days ||=
       begin
         d = starts_on
@@ -224,6 +227,7 @@ class Automation < ApplicationRecord
 
   def should_run_predictions?
     return unless active?
+
     saved_change_to_activated_at? || saved_change_to_amount_in_cents? ||
       saved_change_to_day_one? || saved_change_to_day_two? ||
       saved_change_to_name? || saved_change_to_deleted_at? ||
@@ -242,8 +246,9 @@ class Automation < ApplicationRecord
       .members
       .map do |user|
         next if user.id == creator.id
+
         ActivityEvent.create(
-          user: user,
+          user:,
           event: Activity::AutomationPlus::AutomationRuleCreated::EVENT,
           meta: {
             async: true,

@@ -5,7 +5,9 @@ RSpec.describe RecurringDeposits::Suggestions do
   let(:account) { user.accounts.first }
   let(:partner) { user.partners.first }
   let!(:partner_account) { create :account, owners: [partner] }
-  subject { described_class.new(account:) }
+  let(:include_paycheck_stream) { false }
+
+  subject { described_class.new(account:, include_paycheck_stream:) }
 
   # Choosing a date that is not the first or last of the month/near a weekend/holiday/etc. to avoid schedule flapping
   before { Timecop.freeze(Date.parse('2023-08-28')) }
@@ -92,6 +94,7 @@ RSpec.describe RecurringDeposits::Suggestions do
               last_date: recurring_tx.reload.occurred_at,
               date_editable: false,
               source_type: 'RecurringTransfer',
+              flow: 'other_deposit',
               tx_count: nil,
               category: 'transfer'
             }
@@ -152,6 +155,7 @@ RSpec.describe RecurringDeposits::Suggestions do
               last_date: nil,
               date_editable: false,
               source_type: 'AutomationDisbursement',
+              flow: 'other_deposit',
               tx_count: nil,
               category: 'transfer'
             }
@@ -257,6 +261,7 @@ RSpec.describe RecurringDeposits::Suggestions do
               last_date: non_odfi_recurring_items.first.occurred_at,
               date_editable: true,
               source_type: 'Tran',
+              flow: 'other_deposit',
               tx_count: 2,
               category: 'other expense'
             },
@@ -271,6 +276,7 @@ RSpec.describe RecurringDeposits::Suggestions do
               last_date: non_odfi_recurring_items.third.occurred_at,
               date_editable: true,
               source_type: 'Tran',
+              flow: 'other_deposit',
               tx_count: 4,
               category: 'other expense'
             }
@@ -314,6 +320,7 @@ RSpec.describe RecurringDeposits::Suggestions do
                 date_editable: true,
                 source_type: 'Tran',
                 tx_count: 2,
+                flow: 'other_deposit',
                 category: 'other expense'
               }
             ]
@@ -323,6 +330,7 @@ RSpec.describe RecurringDeposits::Suggestions do
     end
 
     context 'with paycheck streams' do
+      let(:include_paycheck_stream) { true }
       context 'with no transactions yet and only one incoming ACH datum' do
         let(:last_payday) { 1.day.ago }
         let(:paycheck_stream) do
@@ -358,6 +366,7 @@ RSpec.describe RecurringDeposits::Suggestions do
                 date_editable: false,
                 source_type: 'PaycheckStream',
                 tx_count: 0,
+                flow: 'paycheck',
                 category: 'paycheck'
 
               }
