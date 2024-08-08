@@ -50,13 +50,14 @@ module IncomingAches
       )
 
       IdentityMatcher.new(record:).process if is_new_record
-
-      paycheck_detector = IncomingAches::PaycheckDetector.new(incoming_ach_datum: record)
-      if paycheck_detector.detected?
-        PaycheckStreams::Upserter.new(
-          incoming_ach_datum: record,
-          paycheck_detector:
-        ).process
+      if is_new_record || record.saved_change_to_status?
+        paycheck_detector = IncomingAches::PaycheckDetector.new(incoming_ach_datum: record)
+        if paycheck_detector.detected?
+          PaycheckStreams::Upserter.new(
+            incoming_ach_datum: record,
+            paycheck_detector:
+          ).process
+        end
       end
       return if record.tran
 
