@@ -31,3 +31,7 @@ Style/NumericLiterals:
 # We use street_line_1, not street_line1
 Naming/VariableNumber:
   EnforcedStyle: snake_case
+
+AllCops:
+  Excludes:
+    - db/schema.rb

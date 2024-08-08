@@ -32,6 +32,20 @@ RSpec.describe IncomingAches::PaycheckDetector do
       end
     end
 
+    context 'when the incoming_ach_data already belongs to a stream' do
+      let(:stream) do
+        create :paycheck_stream, account:
+      end
+      let(:incoming_ach_datum) do
+        create :incoming_ach_datum, company_desc: 'A_DESC',
+                                    paycheck_stream: stream
+      end
+
+      it 'returns true' do
+        expect(subject.detected?).to eq true
+      end
+    end
+
     context 'when the incoming_ach_data has not happened on a schedule' do
       let!(:incoming_ach_datum) do
         create :incoming_ach_datum,
