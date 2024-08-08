@@ -44,11 +44,13 @@ module PaycheckStreams
       {
         day_one: paycheck_detector.day_one,
         day_two: paycheck_detector.day_two,
+        company_name: incoming_ach_datum.name,
         company_desc: incoming_ach_datum.company_desc,
         first_occurrence_at: paycheck_detector.earliest_date,
         frequency: paycheck_detector.detected_frequency,
         last_occurrence_at: paycheck_detector.latest_date,
-        incoming_ach_data: incoming_ach_datum.self_and_similar_records
+        incoming_ach_datum_ids: incoming_ach_datum
+          .self_and_similar_records.pluck(:id)
       }
     end
 

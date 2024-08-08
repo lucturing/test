@@ -51,7 +51,7 @@ module RecurringDeposits
     end
 
     def day_two
-      days.second
+      days.length > 1 ? days.second : nil
     end
 
     def earliest_date

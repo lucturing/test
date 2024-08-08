@@ -40,6 +40,7 @@ module IncomingAches
     end
 
     def detected?
+      return true if incoming_ach_datum.paycheck_stream.present?
       return false if incoming_ach_datum.debit?
       return true if paycheck_company_desc?
       return false if ignore_company_desc?
@@ -57,7 +58,9 @@ module IncomingAches
     end
 
     def schedule_qualifies?
-      return false if incoming_ach_datum.similar_records.empty?
+      return false if incoming_ach_datum.similar_records.where(
+        effective_date: 3.months.ago..Date.current
+      ).empty?
 
       detected_frequency.in?(
         [
@@ -77,6 +80,7 @@ module IncomingAches
       @schedule_deriver ||= RecurringDeposits::ScheduleDeriver.new(
         dates: incoming_ach_datum
           .self_and_similar_records
+          .where(effective_date: 3.months.ago..Date.current)
           .pluck(:effective_date)
       )
     end
