@@ -86,6 +86,7 @@
 #  index_trans_on_display_date                 (display_date)
 #  index_trans_on_display_date_and_created_at  (display_date,created_at)
 #  index_trans_on_external_trace_id            (external_trace_id) UNIQUE
+#  index_trans_on_incoming_ach_datum_id        (incoming_ach_datum_id)
 #  index_trans_on_interest                     (interest)
 #  index_trans_on_occurred_at                  (occurred_at)
 #  index_trans_on_owner_id_and_owner_type      (owner_id,owner_type)

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_08_08_153612) do
+ActiveRecord::Schema[7.0].define(version: 2024_08_08_190420) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -3161,6 +3161,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_08_153612) do
     t.index ["display_date", "created_at"], name: "index_trans_on_display_date_and_created_at"
     t.index ["display_date"], name: "index_trans_on_display_date"
     t.index ["external_trace_id"], name: "index_trans_on_external_trace_id", unique: true
+    t.index ["incoming_ach_datum_id"], name: "index_trans_on_incoming_ach_datum_id"
     t.index ["interest"], name: "index_trans_on_interest"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"
     t.index ["owner_id", "owner_type"], name: "index_trans_on_owner_id_and_owner_type"
