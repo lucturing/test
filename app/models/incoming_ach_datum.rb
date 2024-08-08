@@ -29,18 +29,50 @@
 #  external_id             :string
 #  org_id                  :string
 #  original_transaction_id :string
+#  paycheck_stream_id      :bigint
 #
 # Indexes
 #
 #  index_incoming_ach_data_on_account_id_and_effective_date  (account_id,effective_date)
 #  index_incoming_ach_data_on_external_id                    (external_id) UNIQUE
 #  index_incoming_ach_data_on_original_transaction_id        (original_transaction_id)
+#  index_incoming_ach_data_on_paycheck_stream_id             (paycheck_stream_id)
 #
 class IncomingAchDatum < ApplicationRecord
   belongs_to :account
+  belongs_to :paycheck_stream, optional: true
   has_one :tran
 
-  RISK_DANGER_KEY = 'danger'
-  RISK_VERIFIED_KEY = 'verified'
-  RISK_WARNING_KEY = 'warning'
+  RISK_DANGER_KEY = 'danger'.freeze
+  RISK_VERIFIED_KEY = 'verified'.freeze
+  RISK_WARNING_KEY = 'warning'.freeze
+
+  INCOMING_DIRECTION = 'credit'.freeze
+  OUTGOING_DIRECTION = 'debit'.freeze
+
+  PENDING_STATUS = 'pending'.freeze
+  DONE_STATUS = 'done'.freeze
+  FAILED_STATUS = 'failed'.freeze
+  RETURNED_STATUS = 'returned'.freeze
+
+  def credit?
+    direction == INCOMING_DIRECTION
+  end
+
+  def debit?
+    direction == OUTGOING_DIRECTION
+  end
+
+  def self_and_similar_records
+    IncomingAchDatum
+      .where(
+        name:,
+        company_external_id:,
+        account_id:
+      )
+  end
+
+  def similar_records
+    self_and_similar_records.where.not(id:)
+  end
 end

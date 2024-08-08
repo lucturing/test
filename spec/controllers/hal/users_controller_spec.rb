@@ -19,21 +19,18 @@ RSpec.describe Hal::UsersController, type: :controller do
 
     before do
       mock_basic_auth(ENV['IVR_UN'], ENV['IVR_PW'])
-
-      allow(ENV).to receive(:fetch) do |key, default|
-        key == 'SERVER_ENV' ? 'production' : default
-      end
+      mock_env_key('SERVER_ENV', 'production')
     end
 
     it 'returns the expected response' do
-      get :voicemail_received, params: params
+      get(:voicemail_received, params:)
 
       expect(response.status).to eq 200
       expect(response.body).to eq({ ok: true }.to_json)
     end
 
     it 'records a webhook record' do
-      expect { get :voicemail_received, params: params }.to change(
+      expect { get :voicemail_received, params: }.to change(
         WebhookRecord,
         :count
       ).by(1)
@@ -81,7 +78,7 @@ RSpec.describe Hal::UsersController, type: :controller do
         eng: false
       )
 
-      get :voicemail_received, params: params
+      get :voicemail_received, params:
     end
 
     it 'sends a pagerduty alert' do
@@ -94,7 +91,7 @@ RSpec.describe Hal::UsersController, type: :controller do
           )
       )
 
-      get :voicemail_received, params: params
+      get :voicemail_received, params:
     end
   end
 end

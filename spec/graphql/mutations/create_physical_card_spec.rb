@@ -17,14 +17,7 @@ describe Mutations::CreatePhysicalCard, :include_vault_client do
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
   before do
-    allow(ENV).to receive(:fetch) do |key, default|
-      case key
-      when 'CHARGE_CARD_FEES'
-        'true'
-      else
-        default
-      end
-    end
+    mock_env_key('CHARGE_CARD_FEES', 'true')
   end
 
   describe '#resolve' do
@@ -33,11 +26,11 @@ describe Mutations::CreatePhysicalCard, :include_vault_client do
 
       it 'returns an error response' do
         expect(subject.resolve(account_id: account.id)).to eq OpenStruct.new(
-             card: nil,
-             errors: [
-               { path: %w[attributes user], message: 'must be signed in' }
-             ]
-           )
+          card: nil,
+          errors: [
+            { path: %w[attributes user], message: 'must be signed in' }
+          ]
+        )
       end
     end
 
@@ -62,8 +55,8 @@ describe Mutations::CreatePhysicalCard, :include_vault_client do
           create(
             :card,
             :physical,
-            user: user,
-            account: account,
+            user:,
+            account:,
             status: Card::TERMINATED
           )
         end
@@ -92,23 +85,23 @@ describe Mutations::CreatePhysicalCard, :include_vault_client do
           end
 
           it 'does not issue a new card' do
-            expect { subject.resolve(account_id: account.id) }.not_to change {
+            expect { subject.resolve(account_id: account.id) }.not_to(change do
               user.reload.cards.physical.count
-            }
+            end)
           end
 
           it 'returns an error response' do
             expect(subject.resolve(account_id: account.id)).to eq OpenStruct
-                 .new(
-                 card: nil,
-                 errors: [
-                   {
-                     path: %w[attributes account],
-                     message:
-                       'There are not enough funds to replace your card. Please add funds to your account and try again.'
-                   }
-                 ]
-               )
+              .new(
+                card: nil,
+                errors: [
+                  {
+                    path: %w[attributes account],
+                    message:
+                      'There are not enough funds to replace your card. Please add funds to your account and try again.'
+                  }
+                ]
+              )
           end
         end
       end
@@ -118,29 +111,29 @@ describe Mutations::CreatePhysicalCard, :include_vault_client do
           create(
             :card,
             :physical,
-            user: user,
-            account: account,
+            user:,
+            account:,
             status: Card::UNACTIVATED
           )
         end
 
         it 'does not issue a new card' do
-          expect { subject.resolve(account_id: account.id) }.not_to change {
+          expect { subject.resolve(account_id: account.id) }.not_to(change do
             user.reload.cards.physical.count
-          }
+          end)
         end
 
         it 'returns an error response' do
           expect(subject.resolve(account_id: account.id)).to eq OpenStruct.new(
-               card: nil,
-               errors: [
-                 {
-                   path: %w[attributes account],
-                   message:
-                     'You already have an active physical card for this account.'
-                 }
-               ]
-             )
+            card: nil,
+            errors: [
+              {
+                path: %w[attributes account],
+                message:
+                  'You already have an active physical card for this account.'
+              }
+            ]
+          )
         end
       end
 
@@ -149,29 +142,29 @@ describe Mutations::CreatePhysicalCard, :include_vault_client do
           create(
             :card,
             :physical,
-            user: user,
-            account: account,
+            user:,
+            account:,
             status: Card::ACTIVE
           )
         end
 
         it 'does not issue a new card' do
-          expect { subject.resolve(account_id: account.id) }.not_to change {
+          expect { subject.resolve(account_id: account.id) }.not_to(change do
             user.reload.cards.physical.count
-          }
+          end)
         end
 
         it 'returns an error response' do
           expect(subject.resolve(account_id: account.id)).to eq OpenStruct.new(
-               card: nil,
-               errors: [
-                 {
-                   path: %w[attributes account],
-                   message:
-                     'You already have an active physical card for this account.'
-                 }
-               ]
-             )
+            card: nil,
+            errors: [
+              {
+                path: %w[attributes account],
+                message:
+                  'You already have an active physical card for this account.'
+              }
+            ]
+          )
         end
       end
     end
@@ -192,7 +185,7 @@ describe Mutations::CreatePhysicalCard, :include_vault_client do
           }
         }
       }
-      GRAPHQL
+    GRAPHQL
 
     let(:response) do
       mutation(

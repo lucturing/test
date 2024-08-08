@@ -12,12 +12,7 @@ module RecurringDeposits
 
       def initialize(
         latest_tran:,
-        source: nil,
-        average_amount_in_cents:,
-        frequency:,
-        first_date:,
-        next_predicted_date:,
-        date_editable:,
+        average_amount_in_cents:, frequency:, first_date:, next_predicted_date:, date_editable:, source: nil,
         tx_count: nil
       )
         @tran = latest_tran
@@ -32,18 +27,19 @@ module RecurringDeposits
 
       def to_h
         {
-          id: id,
-          average_amount_in_cents: average_amount_in_cents,
-          frequency: frequency,
-          first_date: first_date,
-          next_predicted_date: next_predicted_date,
-          last_amount_in_cents: last_amount_in_cents,
+          id:,
+          average_amount_in_cents:,
+          frequency:,
+          first_date:,
+          next_predicted_date:,
+          last_amount_in_cents:,
           merchant_name: name,
-          last_date: last_date,
-          date_editable: date_editable,
-          source_type: source_type,
-          tx_count: tx_count,
-          category: category
+          last_date:,
+          date_editable:,
+          source_type:,
+          tx_count:,
+          category:,
+          flow:
         }
       end
 
@@ -51,28 +47,42 @@ module RecurringDeposits
         source.present? ? source.id : tran&.id
       end
 
+      def flow
+        return 'paycheck' if source.is_a?(PaycheckStream)
+
+        'other_deposit'
+      end
+
       def name
-        if automation_disbursement.present?
+        if source.is_a?(PaycheckStream)
+          return source.suggested_automation_name
+        elsif automation_disbursement.present?
           return(
             "#{automation_disbursement.source.automation.creator.first_name.possessive} automation to Team #{automation_disbursement.target.team.name}"
           )
         end
+
         recurring_transfer&.from&.name || tran&.name
       end
-      alias_method :merchant_name, :name
+      alias merchant_name name
 
       def last_amount_in_cents
+        return source.latest_amount_in_cents if source.is_a?(PaycheckStream)
+
         source&.try(:amount_in_cents) || tran&.amount_in_cents
       end
 
       def last_date
-        tran&.occurred_at
+        source&.try(:last_occurrence_at) || tran&.occurred_at
       end
 
       def category
-        if recurring_transfer.present? || automation_disbursement.present?
+        if source.is_a?(PaycheckStream)
+          return 'paycheck'
+        elsif recurring_transfer.present? || automation_disbursement.present?
           return 'transfer'
         end
+
         tran&.category_name
       end
 
