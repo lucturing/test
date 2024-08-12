@@ -15,6 +15,8 @@ module Companions
               "TP ID not yet set for companion ##{companion_id}"
       end
 
+      return if companion.host_user.info_change_requests.incomplete.exists?
+
       return true if companion.cards.exists?
 
       issuer =
