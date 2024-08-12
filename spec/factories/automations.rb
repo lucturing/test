@@ -45,7 +45,7 @@ FactoryBot.define do
   factory :automation do
     transient { disbursements { [] } }
     activated_at { Time.current }
-    amount_in_cents { 10000_00 }
+    amount_in_cents { 1_000_000 }
     day_one { 1 }
     day_two { 15 }
     frequency { 'semi_monthly' }
@@ -55,7 +55,7 @@ FactoryBot.define do
     account { create(:account) }
     creator { account.users.first }
 
-    after(:build) { |a, e| a.creator = a.creator || a.account.users.first }
+    after(:build) { |a, _e| a.creator = a.creator || a.account.users.first }
 
     trait :active do
       activated_at { Time.current }
@@ -80,23 +80,28 @@ FactoryBot.define do
       source do
         create(
           :tran,
-          account: account,
-          amount_in_cents: amount_in_cents,
-          name: name
+          account:,
+          amount_in_cents:,
+          name:
         )
       end
     end
 
     trait :with_recurring_transfer do
       type { 'RecurringDeposit' }
-      source { create(:recurring_transfer, account: account, creator: creator) }
+      source { create(:recurring_transfer, account:, creator:) }
     end
 
     trait :with_automation_disbursement do
       type { 'RecurringDeposit' }
       source do
-        create(:automation_disbursement, account: account, creator: creator)
+        create(:automation_disbursement, account:, creator:)
       end
+    end
+
+    trait :with_paycheck_stream do
+      type { 'Paycheck' }
+      source { create(:paycheck_stream, account:) }
     end
   end
 end
