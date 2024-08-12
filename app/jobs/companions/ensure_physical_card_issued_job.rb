@@ -29,6 +29,19 @@ module Companions
         return unless issuer.validator.allowed?
 
         issuer.process
+
+        if issuer.card
+          companion.account.owners.each do |owner|
+            ActivityEvent.create(
+              user: owner,
+              event: Activity::Companions::CardIssued::EVENT,
+              meta: {
+                account_id: companion.account.id,
+                companion_id: companion.id
+              }
+            )
+          end
+        end
       end
     end
   end
