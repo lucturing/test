@@ -18,7 +18,7 @@ module RecurringDeposits
     end
 
     def frequency
-      return ONETIME if dates.count < 1
+      return ONETIME if dates.count <= 1
 
       return DAILY if daily?
       return WEEKLY if weekly?
