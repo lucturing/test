@@ -357,12 +357,14 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
           :automation,
           :with_paycheck_stream,
           name:,
-          account:
+          account:,
+          created_at: 1.day.ago
         )
       end
 
       before do
         tx.update(
+          recurring_item_stream_id: nil,
           incoming_ach_datum: create(
             :incoming_ach_datum,
             account:,

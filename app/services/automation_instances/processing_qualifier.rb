@@ -76,9 +76,9 @@ module AutomationInstances
 
     def matching_paycheck_streams
       if tx.incoming_ach_datum_id.present?
-        PaycheckStream.where(id: tx.incoming_ach_datum.paycheck_stream_id)
+        ::Automation.where(source: tx.incoming_ach_datum.paycheck_stream)
       else
-        PaycheckStream.none
+        Automation.none
       end
     end
 
@@ -164,9 +164,8 @@ module AutomationInstances
         .or(Automation.where(id: matching_recurring_transfers.select(:id)))
         .or(
           Automation.where(id: matching_automation_disbursements.select(:id))
-        ).or(
-          Automation.where(id: matching_paycheck_streams.select(:id))
         )
+        .or(Automation.where(id: matching_paycheck_streams.select(:id)))
         .active
         .not_deleted
         .where('automations.created_at < ?', tx.created_at) # We don't want to match automations that were created after the TX
