@@ -3,7 +3,7 @@ module Companions
     queue_as :urgent
 
     def perform(companion_id:)
-      companion = Companions.find_by(id: companion_id)
+      companion = Companion.find_by(id: companion_id)
 
       unless companion.present?
         raise StandardError,
