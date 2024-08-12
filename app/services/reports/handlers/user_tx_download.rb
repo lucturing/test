@@ -22,6 +22,7 @@ module Reports
 
       def process
         return false unless account
+
         generate_csv_file
         upload_file
         if report.reload.output_url.present?
@@ -43,7 +44,7 @@ module Reports
       def upload_file
         SecureFiles::UserCsvUploader.new(
           file: File.open(file_path),
-          report: report
+          report:
         ).process
       end
 
@@ -54,18 +55,18 @@ module Reports
       def trans
         @trans ||=
           Transactions::FilteredQuery
-            .new(
-              user: user,
-              account: account,
-              from: start_date,
-              to: end_date,
-              context: 'checking',
-              ownership: :all
-            )
-            .transactions
-            .where.not(amount_in_cents: 0)
-            .includes(:category, :transfer, :goal, :card)
-            .order(:occurred_at, :created_at)
+          .new(
+            user:,
+            account:,
+            from: start_date,
+            to: end_date,
+            context: 'checking',
+            ownership: :all
+          )
+          .transactions
+          .where.not(amount_in_cents: 0)
+          .includes(:category, :transfer, :goal, :card)
+          .order(:occurred_at, :created_at)
       end
 
       def headers
@@ -77,12 +78,14 @@ module Reports
           'Category',
           'Spend From / Deposit To',
           'Amount',
-          'Via'
+          'Via',
+          'Notes'
         ]
       end
 
       def csv_data
         return @csv_data if @csv_data
+
         @csv_data = [headers]
         trans.find_each { |tx| @csv_data << trans_csv_row(tx) }
         @csv_data
@@ -134,7 +137,8 @@ module Reports
           tx.category&.name || tx.original_category,
           spent_from,
           amount_to_show,
-          via
+          via,
+          tx.notes.pluck(:body).join('; ').gsub(',', ' ')
         ]
       end
 

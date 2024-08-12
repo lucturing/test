@@ -1,28 +1,39 @@
-class Types::Union::InternalAdjustmentSource < Types::Union::Base
-  description 'Objects that are the from or to of internal adjustment objects'
-  possible_types Types::AccountType,
-                 Types::InternalAccountType,
-                 Types::TransferType,
-                 Types::CardEventType,
-                 Types::AdminReferralLogType,
-                 Types::SubscriptionInvoiceType,
-                 Types::CardIssueRecordType
+module Types
+  module Union
+    class InternalAdjustmentSource < Types::Union::Base
+      description 'Objects that are the from or to of internal adjustment objects'
+      possible_types Types::AccountType,
+                     Types::InternalAccountType,
+                     Types::TransferType,
+                     Types::CardEventType,
+                     Types::AdminReferralLogType,
+                     Types::SubscriptionInvoiceType,
+                     Types::CardIssueRecordType,
+                     Types::InternalAdjustmentType,
+                     Types::AdminTraceType
 
-  def self.resolve_type(object, _context)
-    if object.is_a? Account
-      Types::AccountType
-    elsif object.is_a? InternalAccount
-      Types::InternalAccountType
-    elsif object.is_a? Transfer
-      Types::TransferType
-    elsif object.is_a? CardEvent
-      Types::CardEventType
-    elsif object.is_a? ReferralLog
-      Types::AdminReferralLogType
-    elsif object.is_a? SubscriptionInvoice
-      Types::SubscriptionInvoiceType
-    elsif object.is_a? CardIssueRecord
-      Types::CardIssueRecordType
+      def self.resolve_type(object, _context)
+        case object
+        when Account
+          Types::AccountType
+        when InternalAccount
+          Types::InternalAccountType
+        when Transfer
+          Types::TransferType
+        when CardEvent
+          Types::CardEventType
+        when ReferralLog
+          Types::AdminReferralLogType
+        when SubscriptionInvoice
+          Types::SubscriptionInvoiceType
+        when CardIssueRecord
+          Types::CardIssueRecordType
+        when Trace
+          Types::AdminTraceType
+        when InternalAdjustment
+          Types::InternalAdjustmentType
+        end
+      end
     end
   end
 end
