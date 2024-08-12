@@ -24,11 +24,11 @@ module Mutations
       email:,
       phone_number:,
       account_id:,
-      existing_user_id: nil,
-      persona: nil,
-      idempotency_key:
+      idempotency_key:, existing_user_id: nil,
+      persona: nil
     )
       return errors('user', 'Must be signed in') unless current_user
+
       normalized_email = email.downcase
       normalized_phone_number = phone_number&.gsub(/\D+/, '')
 
@@ -44,7 +44,7 @@ module Mutations
 
       # Account not closed and not pending closed and not locked.
       if account.closed? || account.pending_close? || account.locked? ||
-           account.individual?
+         account.individual?
         return(
           errors(
             'notEligible',
@@ -55,34 +55,36 @@ module Mutations
 
       existing_invite =
         Invitation
-          .where(
-            account: account,
-            email: normalized_email,
-            phone_number: normalized_phone_number
-          )
-          .not_expired
-          .not_deleted
-          .not_declined
-          .unclaimed
-          .not_full_claimed
-          .first
+        .where(
+          account:,
+          email: normalized_email,
+          phone_number: normalized_phone_number
+        )
+        .not_expired
+        .not_deleted
+        .not_declined
+        .unclaimed
+        .not_full_claimed
+        .first
 
       if existing_invite
         return OpenStruct.new(invitation: existing_invite, errors: [])
       end
 
+      log_data = {
+        first_name:,
+        last_name:,
+        email:,
+        phone_number:,
+        account_id:,
+        existing_user_id:,
+        idempotency_key:
+      }
+
       unless account.team.feature_enabled?(TeamFeature::ADDITIONAL_OWNERS)
         ErrorLog.create(
           location: "#{self.class}#resolve",
-          data: {
-            first_name: first_name,
-            last_name: last_name,
-            email: email,
-            phone_number: phone_number,
-            account_id: account_id,
-            existing_user_id: existing_user_id,
-            idempotency_key: idempotency_key
-          },
+          data: log_data,
           message: 'team feature not enabled'
         )
         return(
@@ -96,33 +98,29 @@ module Mutations
       user_to_invite =
         if existing_user_id
           account.household.members.find_by(id: existing_user_id)
-        else
-          nil
         end
 
-      if !user_to_invite
-        # this is a net new user, so check open slots
-        unless account.household.remaining_member_slots.positive?
-          ErrorLog.create(
-            location: "#{self.class}#resolve",
-            data: {
-              first_name: first_name,
-              last_name: last_name,
-              email: email,
-              phone_number: phone_number,
-              account_id: account_id,
-              existing_user_id: existing_user_id,
-              idempotency_key: idempotency_key
-            },
-            message: 'household out of slots'
+      # this is a net new user, so check open slots
+      if !user_to_invite && !account.household.remaining_member_slots.positive?
+        ErrorLog.create(
+          location: "#{self.class}#resolve",
+          data: {
+            first_name:,
+            last_name:,
+            email:,
+            phone_number:,
+            account_id:,
+            existing_user_id:,
+            idempotency_key:
+          },
+          message: 'household out of slots'
+        )
+        return(
+          errors(
+            'notEligible',
+            'Sorry, the household for that account is at its member limit.'
           )
-          return(
-            errors(
-              'notEligible',
-              'Sorry, the household for that account is at its member limit.'
-            )
-          )
-        end
+        )
       end
 
       # Good First Name
@@ -197,22 +195,15 @@ module Mutations
 
         # User not involved with fraudulent accounts.
         if existing_user
-             .accounts
-             .select { |a| a.involved_in_fraud? || a.locked? }
-             .present?
+           .accounts
+           .select { |a| a.involved_in_fraud? || a.locked? }
+           .present?
           ErrorLog.create(
             location: "#{self.class}#resolve",
-            data: {
-              first_name: first_name,
-              last_name: last_name,
-              email: email,
-              phone_number: phone_number,
-              account_id: account_id,
-              existing_user_id: existing_user_id,
-              idempotency_key: idempotency_key
-            },
+            data: log_data,
             message: 'user involved in fraud / locked'
           )
+          log_event(name: 'user involved in fraud / locked', data: log_data)
           return(
             errors(
               'notEligible',
@@ -225,17 +216,10 @@ module Mutations
         if existing_user.person_applications.denied.present?
           ErrorLog.create(
             location: "#{self.class}#resolve",
-            data: {
-              first_name: first_name,
-              last_name: last_name,
-              email: email,
-              phone_number: phone_number,
-              account_id: account_id,
-              existing_user_id: existing_user_id,
-              idempotency_key: idempotency_key
-            },
+            data: log_data,
             message: 'user has denied person applications'
           )
+          log_event(name: 'user has denied person applications', data: log_data)
           return(
             errors(
               'notEligible',
@@ -260,13 +244,13 @@ module Mutations
 
       dupe_invitation =
         Invitation.not_expired.not_deleted.not_declined.find_by(
-          account: account,
+          account:,
           email: normalized_email
         ) ||
-          Invitation.not_expired.not_deleted.not_declined.find_by(
-            account: account,
-            phone_number: normalized_phone_number
-          )
+        Invitation.not_expired.not_deleted.not_declined.find_by(
+          account:,
+          phone_number: normalized_phone_number
+        )
 
       if dupe_invitation
         return(
@@ -308,12 +292,12 @@ module Mutations
           email: normalized_email,
           phone_number: normalized_phone_number,
           sender: current_user,
-          account: account,
+          account:,
           existing_user: user,
           subtype: user&.id ? 'existing_user' : 'new_user',
-          persona: persona,
+          persona:,
           is_new_to_household:
-            user ? !account.household.includes_member?(user: user) : true
+            user ? !account.household.includes_member?(user:) : true
         )
 
       if invitation.persisted?
@@ -323,7 +307,7 @@ module Mutations
           .users
           .map do |user|
             ActivityEvent.create(
-              user: user,
+              user:,
               event: Activity::AdditionalOwners::InvitationCreated::EVENT,
               meta: {
                 id: invitation.id,
@@ -341,11 +325,11 @@ module Mutations
             }
           )
         end
-        return OpenStruct.new(invitation: invitation, errors: [])
+        OpenStruct.new(invitation:, errors: [])
       else
-        return(
-          errors('invitation', 'Sorry, we could not create your invitation.')
-        )
+
+        errors('invitation', 'Sorry, we could not create your invitation.')
+
       end
     end
   end
