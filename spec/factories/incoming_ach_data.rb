@@ -29,35 +29,38 @@
 #  external_id             :string
 #  org_id                  :string
 #  original_transaction_id :string
+#  paycheck_stream_id      :bigint
 #
 # Indexes
 #
 #  index_incoming_ach_data_on_account_id_and_effective_date  (account_id,effective_date)
 #  index_incoming_ach_data_on_external_id                    (external_id) UNIQUE
+#  index_incoming_ach_data_on_name_company_id_account_id     (name,company_external_id,account_id)
 #  index_incoming_ach_data_on_original_transaction_id        (original_transaction_id)
+#  index_incoming_ach_data_on_paycheck_stream_id             (paycheck_stream_id)
 #
 FactoryBot.define do
   factory :incoming_ach_datum do
-    account_id { 1 }
-    account_type { "MyString" }
-    amount_in_cents { 1 }
-    bank_external_id { "MyString" }
-    company_desc { "MyString" }
-    company_external_id { "MyString" }
-    company_name { "MyString" }
-    external_created_at { "2023-12-11 17:19:16" }
-    description { "MyString" }
-    effective_date { "2023-12-11" }
-    external_id { "MyString" }
-    nacha_body { "MyString" }
-    name { "MyString" }
-    org_id { "MyString" }
-    original_transaction_id { "MyString" }
-    related_transaction_ids { "MyText" }
-    sec_code { "MyString" }
-    status { "MyString" }
-    trace_number { "MyString" }
-    transaction_code { "MyString" }
-    external_updated_at { "2023-12-11 17:19:16" }
+    amount_in_cents { rand(1000..100_000) }
+    company_name { Faker::Company.name }
+    company_external_id { SecureRandom.uuid }
+    company_desc { Faker::Company.catch_phrase }
+    description { Faker::Lorem.sentence }
+    direction { IncomingAchDatum::INCOMING_DIRECTION }
+    effective_date { Date.current }
+    external_created_at { Time.current }
+    external_updated_at { Time.current }
+    name { Faker::Name.name }
+    related_transaction_ids { [] }
+    account { create(:account) }
+    status { IncomingAchDatum::PENDING_STATUS }
+
+    trait :debit do
+      direction { IncomingAchDatum::OUTGOING_DIRECTION }
+    end
+
+    trait :credit do
+      direction { IncomingAchDatum::INCOMING_DIRECTION }
+    end
   end
 end

@@ -18,15 +18,13 @@ module Automations
         }
       end
 
-      if replacing_automation? && old_automation.source.is_a?(RecurringTransfer)
-        if old_automation.source.creator != creator
-          @errors << {
-            field: 'amount_in_cents',
-            error:
-              "Only #{old_automation.source.creator&.first_name || 'your partner'} can edit this automation."
-          }
-          return false
-        end
+      if replacing_automation? && old_automation.source.is_a?(RecurringTransfer) && (old_automation.source.creator != creator)
+        @errors << {
+          field: 'amount_in_cents',
+          error:
+            "Only #{old_automation.source.creator&.first_name || 'your partner'} can edit this automation."
+        }
+        return false
       end
 
       validate_schedule
@@ -57,58 +55,56 @@ module Automations
       if errors.empty? && automation.persisted?
         if !replacing_automation?
           recurring_item_stream&.promote!(result: automation, promoter: creator)
+        elsif old_automation.blank?
+          ErrorLog.create(
+            message: 'Could not find automation to replace',
+            location: "#{self.class.name}#process",
+            source: account,
+            data: {
+              automation_id_to_replace: data.automation_id_to_replace,
+              account_id: account.id,
+              new_automation_id: automation.id
+            }
+          )
         else
-          if old_automation.blank?
-            ErrorLog.create(
-              message: 'Could not find automation to replace',
-              location: "#{self.class.name}#process",
-              source: account,
-              data: {
-                automation_id_to_replace: data.automation_id_to_replace,
-                account_id: account.id,
-                new_automation_id: automation.id
-              }
-            )
+          # Clean up old automation
+          Automations::Destroyer.new(
+            automation: old_automation,
+            editor: creator,
+            replacement_automation: automation
+          ).process
+
+          source_has_been_replaced =
+            automation.source.present? &&
+            automation.source != old_automation.source
+          if source_has_been_replaced
+            # just do some cleanup
+            case old_automation.source
+            when RecurringItemStream
+              old_automation.source.unpromote!
+            end
           else
-            # Clean up old automation
-            Automations::Destroyer.new(
-              automation: old_automation,
-              editor: creator,
-              replacement_automation: automation
-            ).process
-
-            source_has_been_replaced =
-              automation.source.present? &&
-                automation.source != old_automation.source
-            if source_has_been_replaced
-              # just do some cleanup
-              case old_automation.source
-              when RecurringItemStream
-                old_automation.source.unpromote!
-              end
-            else
-              # Ensure new automation has either a replacement source
-              # (ex: Recurring Transfer) or the automation's original source
-              # (ex: Recurring Item Stream, Tran).
-              case old_automation.source
-              when RecurringTransfer
-                automation.update(source: replacement_recurring_xfer_source)
-              when RecurringItemStream
-                automation.update(
-                  source: old_automation.source,
-                  recurring_item_stream: old_automation.source
-                )
-              when Tran
-                automation.update(source: old_automation.source)
-              when AutomationDisbursement
-                # Do nothing - Chained automations are handled separately
-                # in AutomationRules::Creator#update_dependent_automations
-              end
+            # Ensure new automation has either a replacement source
+            # (ex: Recurring Transfer) or the automation's original source
+            # (ex: Recurring Item Stream, Tran).
+            case old_automation.source
+            when RecurringTransfer
+              automation.update(source: replacement_recurring_xfer_source)
+            when RecurringItemStream
+              automation.update(
+                source: old_automation.source,
+                recurring_item_stream: old_automation.source
+              )
+            when Tran, PaycheckStream
+              automation.update(source: old_automation.source)
+            when AutomationDisbursement
+              # Do nothing - Chained automations are handled separately
+              # in AutomationRules::Creator#update_dependent_automations
             end
+          end
 
-            if automation.source.is_a?(RecurringItemStream)
-              automation.source.promote!(result: automation, promoter: creator)
-            end
+          if automation.source.is_a?(RecurringItemStream)
+            automation.source.promote!(result: automation, promoter: creator)
           end
         end
       end
@@ -132,12 +128,10 @@ module Automations
 
       processed_on =
         old_automation.automation_instances.sent.maximum(:process_on)
-      if processed_on.present?
-        processed_on +
-          AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
-      else
-        nil
-      end
+      return unless processed_on.present?
+
+      processed_on +
+        AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
     end
 
     def new_starts_on
@@ -151,12 +145,12 @@ module Automations
     def automation
       @automation ||=
         Automation.new(
-          type: type,
-          creator: creator,
-          account: account,
+          type:,
+          creator:,
+          account:,
           activated_at: data.active ? Time.current : nil,
-          source: source,
-          recurring_item_stream: recurring_item_stream,
+          source:,
+          recurring_item_stream:,
           disbursement_strategy:
             data.disbursement_strategy || old_automation&.disbursement_strategy,
           name: data.name,
@@ -168,7 +162,7 @@ module Automations
           day_two: data.day_two
         )
     end
-    alias_method :obj, :automation
+    alias obj automation
 
     def account
       @account ||= creator.accounts.open.find_by(id: data.account_id)
@@ -178,16 +172,19 @@ module Automations
       return data.automation_type if data.automation_type.present?
 
       case data.source_type
-      when 'AutomationDisbursement', 'RecurringTransfer', 'Tran'
-        RecurringDeposit.name
-      else
+
+      when RecurringItemStream.name, PaycheckStream.name
         Paycheck.name
+      else
+        RecurringDeposit.name
       end
     end
 
     def source
       @source ||=
         case data.source_type
+        when PaycheckStream.name
+          PaycheckStream.find_by(id: data.source_id)
         when 'RecurringTransfer'
           RecurringTransfer.find_by(id: data.source_id)
         when 'Tran'
@@ -205,11 +202,17 @@ module Automations
 
     def recurring_item_stream
       # Only retain this for backwards compatibility
-      if data.source_type.in? %w[AutomationDisbursement RecurringTransfer Tran]
+      if data.source_type.in? [
+        AutomationDisbursement.name,
+        RecurringTransfer.name,
+        Tran.name,
+        PaycheckStream.name
+      ]
         return
       end
 
       return @recurring_item_stream if @recurring_item_stream
+
       if data.recurring_stream_id
         @recurring_item_stream =
           account.recurring_item_streams.find_by(id: data.recurring_stream_id)
@@ -242,7 +245,7 @@ module Automations
 
     def replacement_recurring_xfer_source
       unless replacing_automation? &&
-               old_automation.source.is_a?(RecurringTransfer)
+             old_automation.source.is_a?(RecurringTransfer)
         return
       end
 
@@ -297,7 +300,7 @@ module Automations
         data: {
           creation_params: data.to_h,
           old_automation_id: old_automation&.id,
-          errors: errors
+          errors:
         }
       )
     end

@@ -3,7 +3,7 @@ module Transfers
     class AstraCardToCard < Base
       include Transfers::ProcessingHelpers::AstraCounterparty
       include TransferrableValidations
-      attr_reader :astra_creator, :obj, :canceler
+      attr_reader :obj, :canceler
 
       delegate :from,
                :to,
@@ -21,9 +21,14 @@ module Transfers
         validate_amount_and_limit
 
         if errors.present?
-          raise Transfers::ProcessingError.new(
-                  errors.flat_map(&:values).to_sentence
-                )
+          ErrorLog.create(
+            location: "#{self.class.name}#process",
+            message: 'Transfer validation failed',
+            data: errors,
+            source: transfer
+          )
+          raise Transfers::ProcessingError,
+                errors.flat_map(&:values).to_sentence
         end
         transfer.update(status: 'submitting')
         astra_response.success? ? handle_astra_success : handle_astra_error
@@ -31,7 +36,7 @@ module Transfers
       end
 
       def astra_creator
-        @astra_creator ||= ::Astra::Routines::Creator.new(transfer: transfer)
+        @astra_creator ||= ::Astra::Routines::Creator.new(transfer:)
       end
 
       private
@@ -42,23 +47,21 @@ module Transfers
           msg =
             "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
           @errors << { card: msg }
-          cancel!(msg: msg)
+          cancel!(msg:)
           return false
         end
-        unless card.registered_in_astra?
-          registrar = ::Cards::RegisterInAstra.new(card: card)
-          registrar.process
-          if registrar.errors.present?
-            @errors += registrar.errors
-            cancel!(
-              msg:
-                "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
-            )
-            raise Transfers::ProcessingError.new(
-                    "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
-                  )
-          end
-        end
+        return if card.registered_in_astra?
+
+        registrar = ::Cards::RegisterInAstra.new(card:)
+        registrar.process
+        return unless registrar.errors.present?
+
+        @errors += registrar.errors
+        cancel!(
+          msg: "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
+        )
+        raise Transfers::ProcessingError,
+              "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
       end
 
       def counterparty
@@ -88,6 +91,7 @@ module Transfers
 
       def astra_response
         return @astra_response if @astra_response
+
         astra_creator.process
         if astra_creator.errors.present?
           @errors = errors.concat(astra_creator.errors).uniq { |e| e[:message] }
@@ -104,6 +108,7 @@ module Transfers
 
       def handle_astra_success
         return false unless astra_response.success?
+
         routine =
           AstraRoutine.create(
             ::Astra::Routines::ObjectMapper
@@ -123,7 +128,7 @@ module Transfers
         end
 
         if HiddenTemple::Client.online?
-          HiddenTemple::AstraDeposit.new(transfer: transfer).create
+          HiddenTemple::AstraDeposit.new(transfer:).create
         end
 
         # At this point, Astra has created the routine which will spawn a transfer.
@@ -148,7 +153,7 @@ module Transfers
 
         @canceler =
           Transfers::Canceler.new(
-            transfer: transfer,
+            transfer:,
             by_user: false,
             reason:
               "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
@@ -160,9 +165,8 @@ module Transfers
             { transfer_id: transfer.id }
           )
         end
-        raise Transfers::ProcessingError.new(
-                "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
-              )
+        raise Transfers::ProcessingError,
+              "We were unable to send funds using your Zeta debit card. Verify your virtual card's status, and try again later."
       end
     end
   end

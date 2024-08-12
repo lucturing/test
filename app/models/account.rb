@@ -175,6 +175,8 @@ class Account < ApplicationRecord
   has_many :automations
   has_many :automation_rules, through: :automations
   has_many :recurring_item_streams, as: :source
+  has_many :incoming_ach_data
+  has_many :paycheck_streams
   has_many :companions
   has_many :invitations
 

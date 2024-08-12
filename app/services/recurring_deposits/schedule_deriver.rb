@@ -18,7 +18,7 @@ module RecurringDeposits
     end
 
     def frequency
-      return ONETIME if dates.count < 1
+      return ONETIME if dates.count <= 1
 
       return DAILY if daily?
       return WEEKLY if weekly?
@@ -36,14 +36,30 @@ module RecurringDeposits
       ::RecurringSchedule.new(
         obj:
           OpenStruct.new(
-            day_one: days.first,
-            day_two: days.second,
+            day_one:,
+            day_two:,
             month_one: months.first,
             month_two: months.second,
-            frequency: frequency,
+            frequency:,
             starts_on: starts_on.to_date
           )
       )
+    end
+
+    def day_one
+      days.first
+    end
+
+    def day_two
+      days.length > 1 ? days.second : nil
+    end
+
+    def earliest_date
+      dates.first
+    end
+
+    def latest_date
+      dates.last
     end
 
     private
@@ -70,6 +86,7 @@ module RecurringDeposits
 
     def twice_a_month?
       return unless biweekly?
+
       dates
         .each_cons(2)
         .map do |date1, date2|
@@ -115,11 +132,11 @@ module RecurringDeposits
         begin
           distances =
             dates
-              .each_cons(2)
-              .map do |date1, date2|
-                # convert to days
-                ((date2 - date1) / 60 / 60 / 24).round
-              end
+            .each_cons(2)
+            .map do |date1, date2|
+              # convert to days
+              ((date2 - date1) / 60 / 60 / 24).round
+            end
 
           if distances.count > 2
             # find the median & average distances

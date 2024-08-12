@@ -86,6 +86,7 @@
 #  index_trans_on_display_date                 (display_date)
 #  index_trans_on_display_date_and_created_at  (display_date,created_at)
 #  index_trans_on_external_trace_id            (external_trace_id) UNIQUE
+#  index_trans_on_incoming_ach_datum_id        (incoming_ach_datum_id)
 #  index_trans_on_interest                     (interest)
 #  index_trans_on_occurred_at                  (occurred_at)
 #  index_trans_on_owner_id_and_owner_type      (owner_id,owner_type)
@@ -113,7 +114,7 @@ class Tran < ApplicationRecord
   MICRODEPOSIT_THRESHOLD = 100
   DEFAULT_CATEGORY = 'other expense'
   DEPOSIT_HEURISTIC = '%zeta ext%'
-  FBO_DEPOSIT_HEURISTIC = /^ACH IN \[\d+\]\[WEB\]$/.freeze
+  FBO_DEPOSIT_HEURISTIC = /^ACH IN \[\d+\]\[WEB\]$/
   BILLPAY_TYPE = 'bill_payment'
   TRANSFER_TYPE = 'transfer'
   CHECK_DEPOSIT_TYPE = 'check_deposit'
@@ -121,6 +122,7 @@ class Tran < ApplicationRecord
   INTEREST_TYPE = 'interest'
   FEE_TYPE = 'fee'
   PAYDAY_TYPE = 'payday'
+  INCOMING_ACH_DATUM_TYPE = 'incoming_ach_datum'
   VIA_METHODS = %w[ach card wire check mobile_check_deposit zeta_pay].freeze
 
   attr_accessor :editor
@@ -205,7 +207,7 @@ class Tran < ApplicationRecord
   scope :not_microdeposit,
         -> { where('amount_in_cents > ?', MICRODEPOSIT_THRESHOLD) }
   scope :from_wire,
-        -> {
+        lambda {
           joins(:transfer).where(
             transfer: {
               provider: Transferrable::WIRE_KEY
@@ -244,22 +246,21 @@ class Tran < ApplicationRecord
              if: :saved_change_to_recurring_item_stream_id?
 
   def support_conversation
-    # TODO https://askzeta.atlassian.net/browse/ENG-57
+    # TODO: https://askzeta.atlassian.net/browse/ENG-57
     nil
   end
 
   def set_display_date
     return if display_date
+
     self.display_date =
       occurred_at.to_date > Date.current ? Date.current : occurred_at.to_date
   end
 
   def hold_type
-    if scheduled_settlement_at.present? && hold_released_at.nil?
-      'bank_hold'
-    else
-      nil
-    end
+    return unless scheduled_settlement_at.present? && hold_released_at.nil?
+
+    'bank_hold'
   end
 
   def hold_release_date
@@ -292,11 +293,13 @@ class Tran < ApplicationRecord
 
   def transfer_completion_estimate
     return nil unless transfer_id
+
     transfer&.scheduled_settlement || transfer&.completion_estimate
   end
 
   def check_deposit_completion_estimate
     return nil unless check_deposit_id
+
     check_deposit&.completion_estimate&.to_date
   end
 
@@ -307,6 +310,7 @@ class Tran < ApplicationRecord
 
   def ensure_refund_flag
     return if refund?
+
     self.refund = true if is_refund?
   end
 
@@ -346,8 +350,6 @@ class Tran < ApplicationRecord
       'CheckDeposit'
     elsif subaccount.present?
       subaccount.type
-    else
-      nil
     end
   end
 
@@ -370,7 +372,9 @@ class Tran < ApplicationRecord
       TRANSFER_TYPE
     elsif check_deposit_id
       CHECK_DEPOSIT_TYPE
-    elsif external_trace_id
+    elsif incoming_ach_datum_id
+      INCOMING_ACH_DATUM_TYPE
+    elsif card_id && external_trace_id
       CARD_TYPE
     else
       'unknown'
@@ -397,6 +401,7 @@ class Tran < ApplicationRecord
 
   def owner_avatar_url(size: 120)
     return nil unless owner
+
     if owner_type == Companion.name
       owner.avatar&.url(width: size, height: size)
     else
@@ -420,15 +425,16 @@ class Tran < ApplicationRecord
 
   def tp_data
     return nil unless tp_id
+
     account.vault_client.transaction_api.get(id: tp_id)
   end
 
   def machine_name_editable?
-    return false if name_editor_id || vendor_matcher_id || name_is_stable?
+    false if name_editor_id || vendor_matcher_id || name_is_stable?
   end
 
   def update_tp_data
-    Transactions::TpUpdaterJob.perform_later(id: id) if interest
+    Transactions::TpUpdaterJob.perform_later(id:) if interest
   end
 
   def card_events_flagged_recurring?
@@ -441,6 +447,7 @@ class Tran < ApplicationRecord
 
   def update_recurring_item_stream
     return unless recurring_item_stream.present?
+
     recurring_item_stream.run_predictions
   end
 

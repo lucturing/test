@@ -31,7 +31,7 @@ module Astra
               else
                 card_number
               end,
-            card_security_code: card_security_code,
+            card_security_code:,
             expiration_date:
               Date.parse(args[:expiration_date].to_s).strftime('%m/%y'),
             first_name: args[:first_name],
@@ -46,7 +46,7 @@ module Astra
           )
         @use_proxy =
           args.key?(:tokenized_card_number) ||
-            args.key?(:tokenized_card_security_code)
+          args.key?(:tokenized_card_security_code)
         @errors = []
         validate
       end
@@ -54,21 +54,24 @@ module Astra
       def validate
         card_data.to_h.each do |k, v|
           next if k.to_s == 'street_line_2'
-          if v.nil? || v.to_s.empty?
-            @errors << {
-              field: k,
-              error: "#{k.to_s.humanize.capitalize} is required"
-            }
-          end
+
+          next unless v.nil? || v.to_s.empty?
+
+          @errors << {
+            field: k,
+            error: "#{k.to_s.humanize.capitalize} is required"
+          }
         end
       end
 
       def process
         return false if errors.any?
+
         ensure_authorization
         return false if errors.any?
 
         return false unless response.success?
+
         d = response.data
 
         status =
@@ -80,7 +83,7 @@ module Astra
 
         creator =
           Counterparties::ManualCreator.new(
-            user: user,
+            user:,
             params: {
               context: internal ? 'internal' : 'astra',
               payment_method: 'card',
@@ -134,30 +137,30 @@ module Astra
       def response
         @response ||=
           vault_client
-            .astra_cards_api
-            .create(
-              access_token: user.astra_access_token,
-              data: card_data.to_h,
-              proxy: use_proxy
-            )
-            .tap do |r|
-              unless r.success?
-                ErrorLog.create(
-                  location: "#{self.class}#process",
-                  message: 'Astra card creation failed',
-                  data: {
-                    user_id: user.id,
-                    card_data: card_data.to_h,
-                    response: r.data
-                  }
-                )
-                @errors << {
-                  field: :card_number,
-                  error:
-                    'This card could not be added to your account at this time.'
+          .astra_cards_api
+          .create(
+            access_token: user.astra_access_token,
+            data: card_data.to_h,
+            proxy: use_proxy
+          )
+          .tap do |r|
+            unless r.success?
+              ErrorLog.create(
+                location: "#{self.class}#process",
+                message: 'Astra card creation failed',
+                data: {
+                  user_id: user.id,
+                  card_data: card_data.to_h,
+                  response: r.data
                 }
-              end
+              )
+              @errors << {
+                field: :card_number,
+                error:
+                  'This card could not be added to your account at this time.'
+              }
             end
+          end
       end
     end
   end
@@ -165,7 +168,7 @@ end
 
 # Example response:
 
-#<OpenStruct address_verified=true,
+# <OpenStruct address_verified=true,
 # card_company="Visa",
 # card_type="debit",
 # city="Nokesville",
