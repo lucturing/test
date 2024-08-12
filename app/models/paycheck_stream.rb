@@ -40,6 +40,17 @@ class PaycheckStream < ApplicationRecord
   scope :not_promoted, lambda {
                          not_archived.where.not(id: promoted.select(:id))
                        }
+  scope :with_automatable_frequency,
+        lambda {
+          where(
+            frequency: [
+              RecurringDeposits::ScheduleDeriver::WEEKLY,
+              RecurringDeposits::ScheduleDeriver::EVERY_OTHER_WEEK,
+              RecurringDeposits::ScheduleDeriver::SEMI_MONTHLY,
+              RecurringDeposits::ScheduleDeriver::MONTHLY
+            ]
+          )
+        }
 
   # TODO: store in DB
   # latest amount in cents
