@@ -25,21 +25,21 @@ module Activity
 
         alert =
           Alert.create(
-            user: user,
-            title: title,
+            user:,
+            title:,
             subtitle: body,
-            event: event,
+            event:,
             source: transfer,
             meta: meta.merge(grouping: 'transfers'),
             team: transfer.account.team
           )
         PushNotifications::Creator.new(
-          user: user,
+          user:,
           title:
             "⚠️ Alert: #{
               transfer.creator.first_name.possessive
             } transfer was canceled.",
-          body: body,
+          body:,
           event: EVENT,
           meta:
             meta.merge(
@@ -59,11 +59,7 @@ module Activity
       private
 
       def transfer_frequency
-        if transfer.frequency == 'onetime'
-          'one-time'
-        else
-          transfer.frequency.humanize(capitalize: false)
-        end
+        transfer.humanized_frequency
       end
     end
   end

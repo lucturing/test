@@ -47,18 +47,18 @@ module Activity
 
         alert =
           Alert.create(
-            user: user,
-            title: title,
+            user:,
+            title:,
             subtitle: body,
-            event: event,
+            event:,
             source: transfer,
             meta: meta.merge(grouping: 'transfers'),
             team: transfer.account.team
           )
         PushNotifications::Creator.new(
-          user: user,
-          title: title,
-          body: body,
+          user:,
+          title:,
+          body:,
           event: EVENT,
           meta:
             meta.merge(
@@ -70,7 +70,7 @@ module Activity
           priority: 'high'
         ).create
 
-        TransferMailer.error(transfer: transfer, user: user).deliver
+        TransferMailer.error(transfer:, user:).deliver
       end
 
       def process_async
@@ -84,11 +84,7 @@ module Activity
       end
 
       def transfer_frequency
-        if transfer.frequency == 'onetime'
-          'one-time'
-        else
-          transfer.frequency.humanize(capitalize: false)
-        end
+        transfer.humanized_frequency
       end
     end
   end

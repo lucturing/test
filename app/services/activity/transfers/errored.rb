@@ -29,7 +29,7 @@ module Activity
 
       def process
         unless transfer&.creator_id == user.id &&
-                 transfer&.involved_account.present?
+               transfer&.involved_account.present?
           return
         end
 
@@ -41,24 +41,24 @@ module Activity
             ActivityEvent.create(
               user: partner,
               event: Activity::Transfers::PartnerErrored::EVENT,
-              meta: meta
+              meta:
             )
           end
 
         alert =
           Alert.create(
-            user: user,
+            user:,
             title: '⚠️ Alert: Transfer canceled',
             subtitle: body,
-            event: event,
+            event:,
             source: transfer,
             meta: meta.merge(grouping: 'transfers'),
             team: transfer.account.team
           )
         PushNotifications::Creator.new(
-          user: user,
+          user:,
           title: '⚠️ Alert: Transfer canceled',
-          body: body,
+          body:,
           event: EVENT,
           meta:
             meta.merge(
@@ -70,7 +70,7 @@ module Activity
           priority: 'high'
         ).create
 
-        TransferMailer.error(transfer: transfer, user: user).deliver
+        TransferMailer.error(transfer:, user:).deliver
       end
 
       def process_async
@@ -84,11 +84,7 @@ module Activity
       end
 
       def transfer_frequency
-        if transfer.frequency == 'onetime'
-          'one-time'
-        else
-          transfer.frequency.humanize(capitalize: false)
-        end
+        transfer.humanized_frequency
       end
     end
   end

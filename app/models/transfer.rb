@@ -389,6 +389,14 @@ class Transfer < ApplicationRecord
     recurring_transfer ? recurring_transfer.frequency : 'onetime'
   end
 
+  def humanized_frequency
+    if frequency == 'onetime'
+      'one-time'
+    else
+      frequency.humanize(capitalize: false)
+    end
+  end
+
   def editable?
     processed_at.blank? && tp_id.blank? && !status.in?(FAILED_STATUSES)
   end
