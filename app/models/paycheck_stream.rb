@@ -32,9 +32,18 @@ class PaycheckStream < ApplicationRecord
     RecurringDeposits::ScheduleDeriver::SEMI_MONTHLY,
     RecurringDeposits::ScheduleDeriver::MONTHLY
   ].freeze
+  validates_presence_of :account_id,
+                        :name,
+                        :company_desc,
+                        :frequency,
+                        :day_one,
+                        :first_occurrence_at,
+                        :last_occurrence_at
+
   belongs_to :account
   belongs_to :owner, class_name: 'User', optional: true
-
+  has_one :prediction_item, as: :source
+  has_many :possible_trans, through: :prediction_item
   has_many :incoming_ach_data
   has_many :trans, through: :incoming_ach_data
   has_many :automations, as: :source
@@ -52,6 +61,7 @@ class PaycheckStream < ApplicationRecord
             frequency: AUTOMATABLE_FREQUENCIES
           )
         }
+  after_create :run_predictions
 
   def self.paychecks_enabled?
     ENV.fetch(
@@ -66,6 +76,10 @@ class PaycheckStream < ApplicationRecord
 
   def automatable?
     AUTOMATABLE_FREQUENCIES.include?(frequency)
+  end
+
+  def archived?
+    archived_at.present?
   end
 
   def average_amount_in_cents
@@ -106,11 +120,9 @@ class PaycheckStream < ApplicationRecord
     )
   end
 
-  validates_presence_of :account_id,
-                        :name,
-                        :company_desc,
-                        :frequency,
-                        :day_one,
-                        :first_occurrence_at,
-                        :last_occurrence_at
+  def run_predictions
+    return if archived? || latest_amount_in_cents.blank?
+
+    Predictive::PaycheckStreamCreator.new(stream: self).process
+  end
 end
