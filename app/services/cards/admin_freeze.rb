@@ -37,15 +37,15 @@ module Cards
     private
 
     def validate_initial_status
-      if card.terminated? || card.unactivated?
-        errors << {
-          admin_freeze: "Cannot modify admin freeze on a #{card.status} card"
-        }
-      end
+      return unless card.terminated? || card.unactivated?
+
+      errors << {
+        admin_freeze: "Cannot modify admin freeze on a #{card.status} card"
+      }
     end
 
     def updater
-      @updater ||= Cards::Updater.new(card: card, user: card.user)
+      @updater ||= Cards::Updater.new(card:, user: card.user)
     end
 
     def apply_changes(freeze:)
@@ -53,11 +53,11 @@ module Cards
       new_status = freeze ? ::Card::SUSPENDED : ::Card::ACTIVE
 
       if card.update(
-           admin_frozen: freeze,
-           admin_frozen_at: freeze ? Time.current : nil
-         )
+        admin_frozen: freeze,
+        admin_frozen_at: freeze ? Time.current : nil
+      )
         unless card.status == new_status
-          updater.update_status(new_status: new_status)
+          updater.update_status(new_status:, bypass_freeze: true)
           @errors += updater.errors if updater.errors.present?
         end
       else
@@ -73,7 +73,7 @@ module Cards
           message: "An error occurred attempting to #{action} a card",
           data: {
             card_id: card.id,
-            errors: errors
+            errors:
           }
         )
         card.update(

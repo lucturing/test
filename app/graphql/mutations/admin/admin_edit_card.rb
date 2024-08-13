@@ -49,7 +49,7 @@ module Mutations
           )
         end
 
-        card = Card.find_by(id: id)
+        card = Card.find_by(id:)
 
         unless card
           return(
@@ -59,7 +59,7 @@ module Mutations
             )
           )
         end
-        freezer = ::Cards::AdminFreeze.new(card: card, admin: current_admin)
+        freezer = ::Cards::AdminFreeze.new(card:, admin: current_admin)
         case admin_freeze
         when 'frozen'
           freezer.apply
@@ -70,7 +70,7 @@ module Mutations
         if status && !status.in?(Card::USER_EDITABLE_STATUS_CODES)
           return(
             OpenStruct.new(
-              card: card,
+              card:,
               errors: [
                 error_response(
                   'status',
@@ -84,7 +84,7 @@ module Mutations
         if status == 'terminated' && !reason.to_s.in?(Card::TERMINATION_REASONS)
           return(
             OpenStruct.new(
-              card: card,
+              card:,
               errors: [
                 error_response(
                   'status',
@@ -96,16 +96,16 @@ module Mutations
         end
 
         updater =
-          Cards::Updater.new(card: card, user: card.user, admin: current_admin)
+          Cards::Updater.new(card:, user: card.user, admin: current_admin)
 
         if admin_freeze.blank? && status && status == 'terminated'
           updater =
             Cards::Terminator.new(
-              card: card,
-              issue_new_card: issue_new_card,
-              reason: reason,
+              card:,
+              issue_new_card:,
+              reason:,
               override_fees: fee_override_reason.present?,
-              fee_override_reason: fee_override_reason
+              fee_override_reason:
             )
           updater.process
         elsif admin_freeze.blank? && status
@@ -121,18 +121,18 @@ module Mutations
               end
           )
         elsif updater.errors.present?
-          return(
-            OpenStruct.new(
-              card: card.reload,
-              errors:
-                updater.errors.map do |err|
-                  error_response(err.keys[0].to_s, err.values[0])
-                end
-            )
+
+          OpenStruct.new(
+            card: card.reload,
+            errors:
+              updater.errors.map do |err|
+                error_response(err.keys[0].to_s, err.values[0])
+              end
           )
+
         else
           card_action =
-            if status == 'terminated' || status == 'suspended'
+            if %w[terminated suspended].include?(status)
               status
             elsif status == 'active'
               'reactivated'
@@ -144,7 +144,7 @@ module Mutations
             context: 'admin_action',
             event: 'admin_edit_card',
             source: card.account,
-            message: message,
+            message:,
             data: {
               card_id: card.id
             }

@@ -75,8 +75,12 @@ module Cards
         (card.status == Card::UNACTIVATED && new_status == Card::ACTIVE)
     end
 
-    def update_status(new_status:, skip_notification: false)
-      if card.admin_frozen? && admin.blank?
+    def update_status(
+      new_status:,
+      skip_notification: false,
+      bypass_freeze: false
+    )
+      if card.admin_frozen? && !bypass_freeze && admin.blank?
         errors << { card: 'This card cannot be edited at this time.' }
         return false
       end
