@@ -41,6 +41,7 @@ module IncomingAches
 
     def detected?
       return true if incoming_ach_datum.paycheck_stream.present?
+      return true if paycheck_stream_exists?
       return false if incoming_ach_datum.debit?
       # Add check for sec code?
       return true if paycheck_company_desc?
@@ -48,6 +49,14 @@ module IncomingAches
       return false unless schedule_qualifies?
 
       true
+    end
+
+    def paycheck_stream_exists?
+      PaycheckStream.exists?(
+        account: incoming_ach_datum.account,
+        company_external_id: incoming_ach_datum.company_external_id,
+        name: incoming_ach_datum.name
+      )
     end
 
     def paycheck_company_desc?

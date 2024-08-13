@@ -47,11 +47,36 @@ module PaycheckStreams
         company_name: incoming_ach_datum.company_name,
         company_desc: incoming_ach_datum.company_desc,
         first_occurrence_at: paycheck_detector.earliest_date,
-        frequency: paycheck_detector.detected_frequency,
+        frequency: new_valid_frequency,
         last_occurrence_at: paycheck_detector.latest_date,
         incoming_ach_datum_ids: incoming_ach_datum
           .self_and_similar_records.pluck(:id)
       }
+    end
+
+    def new_valid_frequency
+      case paycheck_detector.detected_frequency
+      when RecurringDeposits::ScheduleDeriver::WEEKLY,
+        RecurringDeposits::ScheduleDeriver::EVERY_OTHER_WEEK,
+        RecurringDeposits::ScheduleDeriver::SEMI_MONTHLY,
+        RecurringDeposits::ScheduleDeriver::MONTHLY
+        paycheck_detector.detected_frequency
+      else
+        ErrorLog.create(
+          source: incoming_ach_datum,
+          location: "#{self.class}#new_valid_frequency",
+          message: "Invalid frequency detected: #{paycheck_detector.detected_frequency}",
+          data: {
+            incoming_ach_datum_id: incoming_ach_datum.id,
+            paycheck_stream_id: stream.id,
+            account_id: incoming_ach_datum.account_id,
+            detected_frequency: paycheck_detector.detected_frequency,
+            original_frequency: stream.frequency
+          }
+        )
+
+        stream.frequency || 'monthly'
+      end
     end
 
     def log_frequency_change

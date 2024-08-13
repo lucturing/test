@@ -195,6 +195,7 @@ module RecurringDeposits
         .paycheck_streams
         .not_archived
         .not_promoted
+        .with_automatable_frequency
         .map do |paycheck_stream|
           Presenters::Suggestion.new(
             source: paycheck_stream,

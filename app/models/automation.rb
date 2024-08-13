@@ -200,7 +200,7 @@ class Automation < ApplicationRecord
 
   def starts_on_adjusted_for_business_days
     return starts_on unless runs_on_business_days_only?
-    return source.next_occurrence_at if source.is_a?(PaycheckStream)
+    return source.next_occurrence_at if source.is_a?(PaycheckStream) && source.next_occurrence_at.present?
 
     @starts_on_adjusted_for_business_days ||=
       begin
