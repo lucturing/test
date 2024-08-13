@@ -19,7 +19,7 @@ module Types
     field :original_transaction_id, String, null: true
     field :paycheck_stream_id, ID, null: true
     field :related_transaction_ids, [ID], null: true
-    field :risk_score, Integer, null: true
+    field :risk_score, String, null: true
     field :sec_code, String, null: true
     field :status, String, null: true
     field :trace_number, String, null: true
