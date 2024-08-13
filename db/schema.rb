@@ -3149,6 +3149,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_08_190420) do
     t.integer "incoming_ach_datum_id"
     t.datetime "scheduled_settlement_at"
     t.string "owner_type"
+    t.boolean "has_notes", default: false, null: false
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
@@ -3161,6 +3162,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_08_190420) do
     t.index ["display_date", "created_at"], name: "index_trans_on_display_date_and_created_at"
     t.index ["display_date"], name: "index_trans_on_display_date"
     t.index ["external_trace_id"], name: "index_trans_on_external_trace_id", unique: true
+    t.index ["has_notes"], name: "index_trans_on_has_notes"
     t.index ["incoming_ach_datum_id"], name: "index_trans_on_incoming_ach_datum_id"
     t.index ["interest"], name: "index_trans_on_interest"
     t.index ["occurred_at"], name: "index_trans_on_occurred_at"

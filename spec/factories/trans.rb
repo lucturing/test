@@ -17,6 +17,7 @@
 #  display_date                   :date
 #  extended_timestamp             :string
 #  fingerprint                    :string
+#  has_notes                      :boolean          default(FALSE), not null
 #  hold_released_at               :datetime
 #  interest                       :boolean          default(FALSE), not null
 #  merchant_hold_expires_at       :datetime
@@ -86,6 +87,7 @@
 #  index_trans_on_display_date                 (display_date)
 #  index_trans_on_display_date_and_created_at  (display_date,created_at)
 #  index_trans_on_external_trace_id            (external_trace_id) UNIQUE
+#  index_trans_on_has_notes                    (has_notes)
 #  index_trans_on_incoming_ach_datum_id        (incoming_ach_datum_id)
 #  index_trans_on_interest                     (interest)
 #  index_trans_on_occurred_at                  (occurred_at)
@@ -134,7 +136,7 @@ FactoryBot.define do
         create(
           :transfer,
           :ach_debit,
-          account: account,
+          account:,
           to: account,
           from: create(:counterparty, creator: create(:user))
         )
@@ -146,7 +148,7 @@ FactoryBot.define do
         create(
           :transfer,
           :zeta_pay,
-          account: account,
+          account:,
           to: account,
           from: create(:counterparty, creator: create(:user))
         )
@@ -157,7 +159,7 @@ FactoryBot.define do
       check_deposit do
         create(
           :check_deposit,
-          account: account,
+          account:,
           creator: account.users.first || create(:user)
         )
       end
@@ -167,13 +169,13 @@ FactoryBot.define do
       pending { true }
       hold_released_at { nil }
       external_trace_id { SecureRandom.hex }
-      card { create(:card, account: account) }
+      card { create(:card, account:) }
       after(:create) do |tran, evaluator|
         events =
           create_list(
             :card_event,
             1,
-            tran: tran,
+            tran:,
             card: tran.card,
             trace_id: tran.external_trace_id
           )
@@ -182,7 +184,7 @@ FactoryBot.define do
           :tran_event,
           1,
           :hold,
-          tran: tran,
+          tran:,
           trace_id: tran.external_trace_id
         )
 
@@ -198,13 +200,13 @@ FactoryBot.define do
     end
 
     trait :posted_card do
-      card { create(:card, account: account) }
+      card { create(:card, account:) }
       hold_released_at { Time.current }
       card_events do
         create_list(
           :card_event,
           1,
-          card: card,
+          card:,
           tran: instance,
           trace_id: external_trace_id
         )
@@ -236,14 +238,14 @@ FactoryBot.define do
 
     trait :push_to_card do
       amount_in_cents { rand(150..100_000) }
-      card { create(:card, account: account) }
+      card { create(:card, account:) }
       hold_released_at { Time.current }
       external_trace_id { SecureRandom.hex }
       card_events do
         create_list(
           :card_event,
           1,
-          card: card,
+          card:,
           tran: instance,
           message_type: 'original-credit-auth-clear-request',
           trace_id: external_trace_id
@@ -254,11 +256,11 @@ FactoryBot.define do
         if evaluator.fraud_risk_score.present?
           card_event =
             tran.card_events.first ||
-              create(:card_event, tran: tran, trace_id: tran.external_trace_id)
+            create(:card_event, tran:, trace_id: tran.external_trace_id)
           rce =
             create :raw_card_event,
                    :domestic_merchant_auth,
-                   card_event: card_event,
+                   card_event:,
                    fraud_risk_score: evaluator.fraud_risk_score
         end
       end

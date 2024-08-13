@@ -41,12 +41,14 @@ module Mutations
         )
       end
       if source.respond_to?(:user_notes)
-        source.user_notes.create(body: body, creator: current_user)
+        source.user_notes.create(body:, creator: current_user)
       else
-        source.notes.create(body: body, creator: current_user)
+        source.notes.create(body:, creator: current_user)
       end
 
-      return OpenStruct.new(source: source, errors: [])
+      source.update(has_notes: true) if source.is_a?(Tran)
+
+      OpenStruct.new(source:, errors: [])
     end
   end
 end

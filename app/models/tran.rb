@@ -17,6 +17,7 @@
 #  display_date                   :date
 #  extended_timestamp             :string
 #  fingerprint                    :string
+#  has_notes                      :boolean          default(FALSE), not null
 #  hold_released_at               :datetime
 #  interest                       :boolean          default(FALSE), not null
 #  merchant_hold_expires_at       :datetime
@@ -86,6 +87,7 @@
 #  index_trans_on_display_date                 (display_date)
 #  index_trans_on_display_date_and_created_at  (display_date,created_at)
 #  index_trans_on_external_trace_id            (external_trace_id) UNIQUE
+#  index_trans_on_has_notes                    (has_notes)
 #  index_trans_on_incoming_ach_datum_id        (incoming_ach_datum_id)
 #  index_trans_on_interest                     (interest)
 #  index_trans_on_occurred_at                  (occurred_at)
