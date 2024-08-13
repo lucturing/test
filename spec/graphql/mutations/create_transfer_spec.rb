@@ -34,11 +34,12 @@ describe Mutations::CreateTransfer do
 
       it 'returns an empty response' do
         expect(subject.resolve(**args)).to eq OpenStruct.new(
-             transfer: nil,
-             errors: [
-               { path: %w[attributes user], message: 'must be signed in' }
-             ]
-           )
+          transfer: nil,
+          persisted: false,
+          errors: [
+            { path: %w[attributes user], message: 'must be signed in' }
+          ]
+        )
       end
     end
 
@@ -88,15 +89,15 @@ describe Mutations::CreateTransfer do
         resp = subject.resolve(**args.merge(amount_in_cents: 0))
         expect(resp.transfer.persisted?).to eq false
         expect(resp.errors).to eq [
-             { path: %w[attributes amountInCents], message: "can't be zero" }
-           ]
+          { path: %w[attributes amountInCents], message: "can't be zero" }
+        ]
       end
 
       it 'calls to the creator with the correct arguments' do
-        creator = Transfers::Creator.new(data: args, user: user)
+        creator = Transfers::Creator.new(data: args, user:)
         expect(creator).to receive(:create)
         expect(Transfers::Creator).to receive(:new).with(
-          user: user,
+          user:,
           data: args
         ).and_return creator
         subject.resolve(**args)
@@ -106,10 +107,10 @@ describe Mutations::CreateTransfer do
         # create the first transfer
         subject.resolve(**args)
 
-        creator = Transfers::Creator.new(data: args, user: user)
+        creator = Transfers::Creator.new(data: args, user:)
         expect(creator).to receive(:create)
         expect(Transfers::Creator).to receive(:new).with(
-          user: user,
+          user:,
           data: args
         ).and_return creator
         subject.resolve(**args)
@@ -123,10 +124,10 @@ describe Mutations::CreateTransfer do
 
       context 'with an optional idempotency key' do
         it 'calls the transfer creator' do
-          creator = Transfers::Creator.new(data: args, user: user)
+          creator = Transfers::Creator.new(data: args, user:)
           expect(creator).to receive(:create)
           expect(Transfers::Creator).to receive(:new).with(
-            user: user,
+            user:,
             data: args
           ).and_return creator
           subject.resolve(**args.merge(idempotency_key: 'abc123'))
@@ -138,21 +139,22 @@ describe Mutations::CreateTransfer do
           expect(
             subject.resolve(**args.merge(idempotency_key: 'abc123'))
           ).to eq OpenStruct.new(
-               transfer: nil,
-               errors: [
-                 {
-                   path: %w[attributes idempotencyKey],
-                   message:
-                     'Sorry, it looks like this was a duplicate attempt. Please restart your app and try again'
-                 }
-               ]
-             )
+            transfer: nil,
+            persisted: false,
+            errors: [
+              {
+                path: %w[attributes idempotencyKey],
+                message:
+                  'Sorry, it looks like this was a duplicate attempt. Please restart your app and try again'
+              }
+            ]
+          )
         end
       end
 
       context 'with a counterparty created by your partner' do
         let(:partner) { to.users.last }
-        let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
+        let!(:rel) { Relationship.create_couple(user:, partner:) }
         let(:partner_from) { create(:counterparty, creator: partner) }
 
         it 'creates the paysomeone transfer for a counterparty thats my partners' do
@@ -226,6 +228,7 @@ describe Mutations::CreateTransfer do
     let(:mutation_string) { <<-GRAPHQL }
       mutation createTransfer($input: CreateTransferInput!) {
         createTransfer(input: $input) {
+          persisted
           transfer {
             id
             amountInCents
@@ -284,7 +287,7 @@ describe Mutations::CreateTransfer do
           }
         }
       }
-      GRAPHQL
+    GRAPHQL
     let(:args) do
       {
         amount_in_cents: 10_000,
@@ -370,6 +373,47 @@ describe Mutations::CreateTransfer do
         expect(xfer['id']).to_not eq nil
         expect(xfer['transactions']).to_not be_empty
       end
+
+      context 'with an error' do
+        let(:xfer) { create(:transfer) }
+        before do
+          allow_any_instance_of(Transfers::Creator)
+            .to receive(:create)
+            .and_raise(
+              Transfers::ProcessingError, 'something went wrong'
+            )
+          allow_any_instance_of(Transfers::Creator)
+            .to receive(:transfer)
+            .and_return(
+              xfer
+            )
+        end
+
+        it 'should return the error' do
+          expect(response.data).to match(
+            'createTransfer' => {
+              'transfer' => {
+                'amountInCents' => xfer.amount_in_cents,
+                'id' => xfer.id.to_s,
+                'status' => xfer.status,
+                'transactions' => [],
+                'disbursements' => [],
+                'notes' => xfer.notes,
+                'from' => { 'id' => xfer.from_id.to_s },
+                'to' => { 'id' => xfer.to_id.to_s },
+                'processAt' => xfer.process_on&.iso8601,
+                'processOn' => xfer.process_on&.iso8601,
+                'service' => xfer.service,
+                'includeFullAvailableAccountBalance' => xfer.include_full_available_account_balance,
+                'zetaContext' => xfer.context
+              },
+              'errors' => [{ 'path' => %w[attributes transfer],
+                             'message' => 'Transfer canceled due to a processing error. Try again or contact your Concierge' }],
+              'persisted' => true
+            }
+          )
+        end
+      end
     end
 
     context 'with a book transfer where the from has insufficient funds' do
@@ -402,14 +446,14 @@ describe Mutations::CreateTransfer do
         expect(xfer['status']).to eq 'canceled'
         expect(xfer['transactions']).to be_empty
         expect(errors).to eq [
-             {
-               'path' => %w[attributes amountInCents],
-               'message' =>
-                 "#{
+          {
+            'path' => %w[attributes amountInCents],
+            'message' =>
+              "#{
                    from.nickname
                  } balance is $80.00, and not enough for this transfer."
-             }
-           ]
+          }
+        ]
       end
     end
   end

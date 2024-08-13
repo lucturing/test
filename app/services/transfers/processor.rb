@@ -1,7 +1,9 @@
 module Transfers
   class Processor
     attr_reader :transfer, :will_retry, :errors, :handler_obj
+
     HOURS_BEFORE_TP_BATCH = 2
+    IS_PRODUCTION = ENV.fetch('SERVER_ENV', 'production') == 'production'
 
     delegate :from, :to, :amount_in_cents, :service, to: :transfer
 
@@ -23,7 +25,7 @@ module Transfers
         )
       t = d >= base ? base + 1.day : base
       while !t.wday.in?(Treasury::Utils::ACH_ALLOWED_DAYS) ||
-              Holidays.on(t, %i[us observed]).present?
+            Holidays.on(t, %i[us observed]).present?
         t += 1.day
       end
       (t - HOURS_BEFORE_TP_BATCH.hours).in_time_zone('UTC')
@@ -34,42 +36,38 @@ module Transfers
         transfer.cancel!(error_message: 'invalid from_type', by_user: false)
         notify_user_of_cancellation
         @errors << { 'from_type' => 'invalid' }
-        raise Transfers::ProcessingError.new(
-                "'from' must be an #{Transfer::PROCESSABLE_TYPES.join(', ')}"
-              )
+        raise Transfers::ProcessingError,
+              "'from' must be an #{Transfer::PROCESSABLE_TYPES.join(', ')}"
       end
 
       if from.is_a?(Counterparty) && from.paysomeone?
         transfer.cancel!(error_message: 'invalid from context', by_user: false)
         notify_user_of_cancellation
         @errors << { 'from_type' => 'invalid context' }
-        raise Transfers::ProcessingError.new(
-                "'from' cannot be a paysomeone object"
-              )
+        raise Transfers::ProcessingError, "'from' cannot be a paysomeone object"
       end
 
-      unless to.class.to_s.in?(Transfer::PROCESSABLE_TYPES)
-        transfer.cancel!(error_message: 'invalid to_type', by_user: false)
-        notify_user_of_cancellation
-        @errors << { 'to_type' => 'invalid' }
-        raise Transfers::ProcessingError.new(
-                "'to' must be an #{Transfer::PROCESSABLE_TYPES.join(', ')}"
-              )
-      end
+      return if to.class.to_s.in?(Transfer::PROCESSABLE_TYPES)
+
+      transfer.cancel!(error_message: 'invalid to_type', by_user: false)
+      notify_user_of_cancellation
+      @errors << { 'to_type' => 'invalid' }
+      raise Transfers::ProcessingError,
+            "'to' must be an #{Transfer::PROCESSABLE_TYPES.join(', ')}"
     end
 
     # only use during pre-processing cancelations. during processing in all the handlers
     # notifications are handled by the handler objects.
     def notify_user_of_cancellation
-      if transfer.creator.is_a?(User) && !transfer.skip_notifications
-        ActivityEvent.create(
-          user: transfer.creator,
-          event: Activity::Transfers::Canceled::EVENT,
-          meta: {
-            id: transfer.id
-          }
-        )
-      end
+      return unless transfer.creator.is_a?(User) && !transfer.skip_notifications
+
+      ActivityEvent.create(
+        user: transfer.creator,
+        event: Activity::Transfers::Canceled::EVENT,
+        meta: {
+          id: transfer.id
+        }
+      )
     end
 
     def handler
@@ -86,15 +84,13 @@ module Transfers
           Transfers::Handlers::Wire
         elsif transfer.astra?
           if transfer.astra_transfer_type ==
-               Transfer::ASTRA_CARD_TO_CARD_DEPOSIT_CODE
+             Transfer::ASTRA_CARD_TO_CARD_DEPOSIT_CODE
             Transfers::Handlers::AstraCardToCard
           else
             Transfers::Handlers::AstraAccountToCard
           end
         elsif [from.class, to.class].include?(Counterparty)
           Transfers::Handlers::Ach
-        else
-          nil
         end
     end
 
@@ -106,14 +102,24 @@ module Transfers
 
       if transfer.processed_at.present?
         @errors << { 'id' => 'has already been processed' }
-        if raise_errors
-          raise Transfers::AlreadyProcessedError.new(
-                  "#{transfer.id} has already been processed"
-                )
-        else
-          return false
-        end
+        return false unless raise_errors
+
+        raise Transfers::AlreadyProcessedError,
+              "#{transfer.id} has already been processed"
+
       end
+
+      # PREPROD-ONLY ERROR
+      if !IS_PRODUCTION && (transfer.amount_in_cents == 420_69)
+        transfer.cancel!(by_user: false,
+                         error_message: 'Transfer amount is far too dank')
+        @errors << { 'id' => 'Transfer amount is far too dank' }
+        return false unless raise_errors
+
+        raise Transfers::ProcessingError,
+              'Transfer amount is far too dank'
+      end
+      # /PREPROD-ONLY ERROR
 
       # ensure that every transfer (including instant books) have a process on
       transfer.update(process_on: Date.today) unless transfer.process_on
@@ -141,17 +147,17 @@ module Transfers
       transfer.update(status: 'submitting')
       begin
         unless handler
-          raise Transfers::ProcessingError.new(
-                  "#{transfer.id} does not have a handler"
-                )
+          raise Transfers::ProcessingError,
+                "#{transfer.id} does not have a handler"
         end
-        @handler_obj = handler.new(transfer: transfer)
+
+        @handler_obj = handler.new(transfer:)
         handler_obj.process
       rescue FailedTransferError, ProcessingError => e
         @errors << { 'id' => e.message }
         unless transfer.cancelation_code.in?(
-                 [Transfer::NSF_FAILED_CODE, Transfer::ACCOUNT_CLOSED_CODE]
-               )
+          [Transfer::NSF_FAILED_CODE, Transfer::ACCOUNT_CLOSED_CODE]
+        )
           ErrorLog.create(
             location: "#{handler&.name || self.class.name}#process",
             message: e.message,
@@ -167,7 +173,7 @@ module Transfers
         @errors << { 'id' => 'Already processed' }
         raise e if raise_errors
       rescue WillRetryProcessingError
-        @will_retry = ENV['SERVER_ENV'] == 'preprod' ? false : true
+        @will_retry = !(ENV['SERVER_ENV'] == 'preprod')
       ensure
         post_process
       end
@@ -187,10 +193,10 @@ module Transfers
       transfer.update(processed_at: Time.current) unless transfer.processed_at
 
       if transfer.external_deposit? && transfer.status.in?(%w[pending sent]) &&
-           transfer.tp_id.present? &&
-           transfer.amount_in_cents > Tran::MICRODEPOSIT_THRESHOLD
+         transfer.tp_id.present? &&
+         transfer.amount_in_cents > Tran::MICRODEPOSIT_THRESHOLD
         transfer.involved_account.mark_first_ach_deposit_processed(
-          transfer: transfer
+          transfer:
         )
       end
 
@@ -208,9 +214,9 @@ module Transfers
       end
 
       if transfer.creator.is_a?(User)
-        DigestAssigner.new(transfer: transfer).process
+        DigestAssigner.new(transfer:).process
         if transfer.context == PaySomeone::Query::CONTEXT &&
-             transfer.status.in?(%w[pending sent])
+           transfer.status.in?(%w[pending sent])
           ActivityEvent.create(
             event: Activity::PaySomeone::Sent::EVENT,
             user: transfer.creator,
@@ -227,31 +233,30 @@ module Transfers
         end
       end
 
-      if transfer.source.is_a?(BillPayment)
-        transfer.source.error! if transfer.status == Transfer::ERRORED_STATUS
+      if transfer.source.is_a?(BillPayment) && (transfer.status == Transfer::ERRORED_STATUS)
+        transfer.source.error!
       end
 
-      if transfer.status == Transfer::ERRORED_STATUS
-        # If we've already marked the nearest automation instance
-        # as errored, don't do anything.
-        unless transfer.spawned_automation_instances.first&.errored?
-          # Find the nearest automation instance for this transfer's recurring
-          # transfer that has not been processed and mark it as errored.
-          transfer
-            .spawned_automation_instances
-            .pending
-            .unprocessed
-            .each do |automation_instance|
-              automation_instance&.mark_errored(
-                error_message:
-                  (
-                    transfer.returned_error_object&.message ||
-                      Transfers::TransfersErrors::CANCELED_MESSAGE
-                  ).sub('transfer', 'automation')
-              )
-            end
+      return unless transfer.status == Transfer::ERRORED_STATUS
+      # If we've already marked the nearest automation instance
+      # as errored, don't do anything.
+      return if transfer.spawned_automation_instances.first&.errored?
+
+      # Find the nearest automation instance for this transfer's recurring
+      # transfer that has not been processed and mark it as errored.
+      transfer
+        .spawned_automation_instances
+        .pending
+        .unprocessed
+        .each do |automation_instance|
+          automation_instance&.mark_errored(
+            error_message:
+              (
+                transfer.returned_error_object&.message ||
+                  Transfers::TransfersErrors::CANCELED_MESSAGE
+              ).sub('transfer', 'automation')
+          )
         end
-      end
     end
   end
 end

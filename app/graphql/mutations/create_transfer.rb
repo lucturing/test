@@ -86,6 +86,7 @@ module Mutations
              description: 'Recipient User ID for Zeta Pay transfers'
 
     field :transfer, Types::TransferType, null: true
+    field :persisted, Boolean, null: true
     field :errors, [Types::ErrorType], null: true
 
     def resolve(
@@ -111,6 +112,7 @@ module Mutations
         return(
           OpenStruct.new(
             transfer: nil,
+            persisted: false,
             errors: [error_response('user', 'must be signed in')]
           )
         )
@@ -138,6 +140,7 @@ module Mutations
         return(
           OpenStruct.new(
             transfer: nil,
+            persisted: false,
             errors: [error_response('to_id',
                                     'Transfers to and from the same account are not allowed.')]
           )
@@ -155,6 +158,7 @@ module Mutations
           return(
             OpenStruct.new(
               transfer: nil,
+              persisted: false,
               errors: [
                 error_response(
                   'idempotency_key',
@@ -179,7 +183,11 @@ module Mutations
           }
         )
 
-        OpenStruct.new(transfer: xfer.reload, errors: [])
+        OpenStruct.new(
+          transfer: xfer.reload,
+          persisted: true,
+          errors: []
+        )
       else
         if xfer.persisted? && xfer.status != 'canceled'
           xfer.cancel!
@@ -206,10 +214,12 @@ module Mutations
 
         OpenStruct.new(
           transfer: xfer.persisted? ? xfer.reload : xfer,
+          persisted: xfer.persisted?,
           errors: errors.map { |e| error_response(e[:field], e[:error]) }
         )
       end
     rescue Transfers::ProcessingError => e
+      created_transfer = xfer || creator&.transfer
       log_event(
         name: 'transfer-processing-error',
         source: 'Mutations::CreateTransfer',
@@ -219,8 +229,13 @@ module Mutations
       )
 
       OpenStruct.new(
-        transfer: xfer&.persisted? ? xfer.reload : nil,
-        errors: [error_response('transfer', e.message)]
+        transfer: created_transfer&.persisted? ? created_transfer.reload : nil,
+        persisted: created_transfer&.persisted? || false,
+        errors: [error_response(
+          'transfer',
+          'Transfer canceled due to a processing error. ' \
+          'Try again or contact your Concierge'
+        )]
       )
     end
   end
