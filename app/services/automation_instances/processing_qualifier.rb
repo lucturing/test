@@ -25,38 +25,38 @@ module AutomationInstances
 
       @matching_instances, nsf_instances =
         AutomationInstance
-          .unprocessed
-          .where(
-            process_on: processable_range,
-            automation: matching_automations
-          )
-          .partition do |instance|
-            threshold =
-              if instance.automation.is_a?(Paycheck)
-                PAYCHECK_AMOUNT_THRESHOLD
-              else
-                PROCESSING_AMOUNT_THRESHOLD
-              end
-
-            minimum_amount =
-              case instance.automation.disbursement_strategy
-              when Automation::LUNCH_LADY
-                ::AutomationInstances::DisbursementStrategies::Lunchlady
-                  .new(
-                    automation_instance: instance,
-                    trigger_tx:
-                      OpenStruct.new(
-                        amount_in_cents: instance.automation.amount_in_cents
-                      )
-                  )
-                  .disbursement_amounts
-                  .sum { |da| da[:recommended_amount] } * threshold
-              else
-                instance.amount_in_cents * threshold
-              end
-
-            tx.amount_in_cents >= minimum_amount
+        .unprocessed
+        .where(
+          process_on: processable_range,
+          automation: matching_automations
+        )
+        .partition do |instance|
+        threshold =
+          if instance.automation.is_a?(Paycheck)
+            PAYCHECK_AMOUNT_THRESHOLD
+          else
+            PROCESSING_AMOUNT_THRESHOLD
           end
+
+        minimum_amount =
+          case instance.automation.disbursement_strategy
+          when Automation::LUNCH_LADY
+            ::AutomationInstances::DisbursementStrategies::Lunchlady
+          .new(
+            automation_instance: instance,
+            trigger_tx:
+              OpenStruct.new(
+                amount_in_cents: instance.automation.amount_in_cents
+              )
+          )
+          .disbursement_amounts
+          .sum { |da| da[:recommended_amount] } * threshold
+          else
+            instance.amount_in_cents * threshold
+          end
+
+        tx.amount_in_cents >= minimum_amount
+      end
 
       if nsf_instances.any?
         nsf_instances.each do |instance|
@@ -73,6 +73,14 @@ module AutomationInstances
     end
 
     private
+
+    def matching_paycheck_streams
+      if tx.incoming_ach_datum_id.present?
+        ::Automation.where(source: tx.incoming_ach_datum.paycheck_stream)
+      else
+        Automation.none
+      end
+    end
 
     def matching_item_streams
       # If the tx has a recurring item stream, we can just use that.
@@ -94,14 +102,14 @@ module AutomationInstances
       # to check for TXes that have the same name as the automation.
       @matching_tran_automations ||=
         ::RecurringDeposit
-          .where(account: tx.account)
-          .from_transaction
-          .joins(:tran)
-          .where(
-            'lower(trans.name) = ? OR lower(trans.processed_name) = ?',
-            tx.name.downcase,
-            tx.processed_name&.downcase
-          )
+        .where(account: tx.account)
+        .from_transaction
+        .joins(:tran)
+        .where(
+          'lower(trans.name) = ? OR lower(trans.processed_name) = ?',
+          tx.name.downcase,
+          tx.processed_name&.downcase
+        )
     end
 
     def matching_recurring_transfers
@@ -126,10 +134,10 @@ module AutomationInstances
           # find automations created on this account that have a source of an AutomationDisbursement
           child_automations =
             ::RecurringDeposit
-              .active
-              .not_deleted
-              .where(account: tx.account)
-              .from_automation_disbursement
+            .active
+            .not_deleted
+            .where(account: tx.account)
+            .from_automation_disbursement
 
           # Next, find the automation that is the source of this TX
           parent_automation = tx.transfer.source.automation
@@ -151,15 +159,16 @@ module AutomationInstances
       # of the transaction that was used to create the automation.
       @matching_automations ||=
         Automation
-          .where(recurring_item_stream: matching_item_streams)
-          .or(Automation.where(id: matching_tran_automations.select(:id)))
-          .or(Automation.where(id: matching_recurring_transfers.select(:id)))
-          .or(
-            Automation.where(id: matching_automation_disbursements.select(:id))
-          )
-          .active
-          .not_deleted
-          .where('automations.created_at < ?', tx.created_at) # We don't want to match automations that were created after the TX
+        .where(recurring_item_stream: matching_item_streams)
+        .or(Automation.where(id: matching_tran_automations.select(:id)))
+        .or(Automation.where(id: matching_recurring_transfers.select(:id)))
+        .or(
+          Automation.where(id: matching_automation_disbursements.select(:id))
+        )
+        .or(Automation.where(id: matching_paycheck_streams.select(:id)))
+        .active
+        .not_deleted
+        .where('automations.created_at < ?', tx.created_at) # We don't want to match automations that were created after the TX
     end
   end
 end
