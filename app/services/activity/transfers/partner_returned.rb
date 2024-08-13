@@ -26,18 +26,18 @@ module Activity
 
         alert =
           Alert.create(
-            user: user,
-            title: title,
+            user:,
+            title:,
             subtitle: body,
-            event: event,
+            event:,
             source: transfer,
             meta: meta.merge(grouping: 'transfers'),
             team: transfer.account.team
           )
         PushNotifications::Creator.new(
-          user: user,
-          title: title,
-          body: body,
+          user:,
+          title:,
+          body:,
           event: EVENT,
           no_rollup: true,
           meta:
@@ -56,11 +56,7 @@ module Activity
       private
 
       def transfer_frequency
-        if transfer.frequency == 'onetime'
-          'one-time'
-        else
-          transfer.frequency.humanize(capitalize: false)
-        end
+        transfer.humanized_frequency
       end
     end
   end

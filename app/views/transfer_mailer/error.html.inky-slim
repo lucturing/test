@@ -3,7 +3,7 @@ container
     columns
       = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/flashlight.png', title: "Your transfer didn't process" }
       p
-        ' #{@user.first_name}, your #{@transfer.frequency.humanize.downcase} #{@transfer.astra? ? 'instant' : ''} transfer#{@transfer.process_on ? " on #{@transfer.process_on.strftime('%b %d, %Y')}" : ""} was canceled because #{@reason}. 
+        ' #{@user.first_name}, your #{@transfer.humanized_frequency} #{@transfer.astra? ? 'instant' : ''} transfer#{@transfer.process_on ? " on #{@transfer.process_on.strftime('%b %d, %Y')}" : ""} was canceled because #{@reason}. 
         - if @transfer.cancelation_code == Transfer::PLAID_AUTO_VERIF_FAILED_CODE
           ' We'll try again tomorrow to process your #{cents_to_dollars_string(@transfer.amount_in_cents)} transfer.
         - elsif @transfer.cancelation_code == Transfer::PLAID_MANUAL_VERIF_FAILED_CODE

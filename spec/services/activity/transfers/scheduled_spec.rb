@@ -7,7 +7,7 @@ RSpec.describe Activity::Transfers::Scheduled do
   let!(:user) { account.users.first }
   let(:partner) { account.users.last }
   let!(:relationship) do
-    Relationship.create_couple(user: user, partner: partner)
+    Relationship.create_couple(user:, partner:)
   end
 
   let(:goal) do
@@ -35,7 +35,7 @@ RSpec.describe Activity::Transfers::Scheduled do
 
   let(:event) do
     build :activity_event,
-          user: user,
+          user:,
           event: 'new_scheduled_transfer',
           meta: {
             id: transfer.id
@@ -69,7 +69,7 @@ RSpec.describe Activity::Transfers::Scheduled do
         let(:body) do
           "#{
             partner.first_name
-          } setup a onetime $123.45 withdrawal to Yeah Boi."
+          } setup a one-time $123.45 withdrawal to Yeah Boi."
         end
         let(:meta) do
           event.meta.merge('id' => transfer.id, :grouping => 'transfers')
@@ -120,7 +120,7 @@ RSpec.describe Activity::Transfers::Scheduled do
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { "#{partner.first_name} set up a deposit" }
         let(:body) do
-          "#{partner.first_name} setup a onetime $123.45 deposit to #{partner.name}."
+          "#{partner.first_name} setup a one-time $123.45 deposit to #{partner.name}."
         end
         let(:meta) do
           event.meta.merge('id' => transfer.id, :grouping => 'transfers')
@@ -141,7 +141,7 @@ RSpec.describe Activity::Transfers::Scheduled do
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { "#{partner.first_name} set up a deposit" }
         let(:body) do
-          "#{partner.first_name} setup a onetime $123.45 deposit from Yeah Boi."
+          "#{partner.first_name} setup a one-time $123.45 deposit from Yeah Boi."
         end
         let(:meta) do
           event.meta.merge('id' => transfer.id, :grouping => 'transfers')

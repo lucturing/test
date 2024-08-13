@@ -1,6 +1,7 @@
 module Transactions
   class Via
     attr_reader :user, :tran
+
     delegate :transfer,
              :card,
              :bill_payment,
@@ -9,7 +10,7 @@ module Transactions
              allow_nil: true
 
     def self.for(tran:, user:)
-      new(user: user, tran: tran).present
+      new(user:, tran:).present
     end
 
     def initialize(user:, tran:)
@@ -35,6 +36,7 @@ module Transactions
         }
       when Tran::CARD_TYPE
         return unless card.present?
+
         if card.companion?
           {
             name:
@@ -54,6 +56,7 @@ module Transactions
         end
       when Tran::BILLPAY_TYPE
         return unless bill_payment.present? && transfer.present?
+
         payment_type =
           bill_payment.payable? ? " #{bill_payment.payment_method}" : ''
         {
@@ -65,6 +68,7 @@ module Transactions
         }
       when Tran::PAYDAY_TYPE
         return unless transfer.present? && transfer.from_automation_instance?
+
         {
           name: 'Paycheck Automation',
           id: transfer.source.id,
@@ -81,31 +85,29 @@ module Transactions
             user_has_access: source_xfer.account.users.include?(user)
           }
         end
-      else
-        nil
       end
     end
 
     def transfer_via_name(xfer = transfer)
-      if transfer.paysomeone?
-        if transfer.ach?
+      if xfer.paysomeone?
+        if xfer.ach?
           'See ACH payment'
-        elsif transfer.check?
+        elsif xfer.check?
           'See check payment'
         else
-          "See #{transfer.provider} payment"
+          "See #{xfer.provider} payment"
         end
-      elsif transfer.astra?
-        if transfer.recurring_transfer_id.present?
-          "See #{transfer.frequency.humanize(capitalize: false)} ⚡️ transfer"
+      elsif xfer.astra?
+        if xfer.recurring_transfer_id.present?
+          "See #{xfer.humanized_frequency} ⚡️ transfer"
         else
           # no recurring transfer means its an instant.
           'See one-time ⚡️ transfer'
         end
-      elsif transfer.zeta_pay?
+      elsif xfer.zeta_pay?
         'Zeta Pay'
       else
-        "See #{transfer.frequency.humanize(capitalize: false)} transfer"
+        "See #{xfer.humanized_frequency} transfer"
       end
     end
   end

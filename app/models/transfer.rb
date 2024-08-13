@@ -389,6 +389,14 @@ class Transfer < ApplicationRecord
     recurring_transfer ? recurring_transfer.frequency : 'onetime'
   end
 
+  def humanized_frequency
+    if frequency == 'onetime'
+      'one-time'
+    else
+      frequency.humanize(capitalize: false)
+    end
+  end
+
   def editable?
     processed_at.blank? && tp_id.blank? && !status.in?(FAILED_STATUSES)
   end
@@ -423,7 +431,7 @@ class Transfer < ApplicationRecord
 
     if error_message.to_s.include?('counterparty')
       'counterparty'
-    elsif error_message.to_s.include?('fund') ||
+    elsif /insuffici?ent funds/.match?(error_message.to_s) ||
           tp_error.to_s == 'non-sufficient funds'
       'funds'
     elsif error_message.to_s.include?('linked card')
@@ -504,7 +512,9 @@ class Transfer < ApplicationRecord
       cancelation_code:
     ).process
 
-    source.mark_errored(reason: error_message) if !by_user && source.is_a?(BillPayment)
+    if !by_user && source.is_a?(BillPayment)
+      source.mark_errored(reason: error_message)
+    end
     handle_funding_cancellation if for_account_fund?
     if !by_user && retry_on_cancel &&
        cancelation_code != Transfer::COUNTERPARTY_BLACKLISTED_CODE
@@ -513,7 +523,9 @@ class Transfer < ApplicationRecord
   end
 
   def ensure_disbursements
-    return false unless recurring_transfer && recurring_transfer.disbursements.present?
+    unless recurring_transfer && recurring_transfer.disbursements.present?
+      return false
+    end
     return false unless disbursements.none?
 
     recurring_transfer.disbursements.map do |disbursement|

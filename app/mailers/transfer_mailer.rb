@@ -159,18 +159,16 @@ class TransferMailer < ApplicationMailer
         else
           'Your deposit is on its way'
         end
+      elsif digest.transfers.length > 1
+        'Your transfers are on their way'
       else
-        if digest.transfers.length > 1
-          'Your transfers are on their way'
-        else
-          'Your transfer is on its way'
-        end
+        'Your transfer is on its way'
       end
 
     mail(
       to: @user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: subject
+      subject:
     )
   end
 
