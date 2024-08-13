@@ -91,6 +91,8 @@ class Types::QueryType < Types::BaseObject
   # End Automation
 
   field :pay_someone, resolver: Resolvers::PaySomeone, null: true
+  field :paginated_pay_someone, resolver: Resolvers::PaginatedPaySomeone,
+                                null: true
   field :paycheck_suggestions,
         resolver: Resolvers::RecurringDepositSuggestions,
         null: true
