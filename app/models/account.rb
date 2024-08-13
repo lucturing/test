@@ -275,7 +275,8 @@ class Account < ApplicationRecord
   #############
 
   def self.current_vip_apy
-    format('%.2f', (DD_TIER_INTEREST_RATE * 100))
+    format('%.2f',
+           (Account.new.convert_apr_to_apy(DD_TIER_INTEREST_RATE) * 100))
   end
 
   def self.eligible_for_1099_this_year
@@ -495,7 +496,7 @@ class Account < ApplicationRecord
   def max_earnable_apy
     return 0 unless interest_eligible
 
-    DD_TIER_INTEREST_RATE * 100
+    convert_apr_to_apy(DD_TIER_INTEREST_RATE) * 100
   end
 
   def is_vip?
