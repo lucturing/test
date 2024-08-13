@@ -46,13 +46,16 @@ module Types
       @object.returned_error_object&.location
     end
 
+    field :fee_adjustments, [Types::InternalAdjustmentType], null: true,
+                                                             description: 'Fees that were triggered by this transfer object'
+
     field :frequency, String, null: true
     def frequency
       if @object.from_bill_payment?
         return @object.source.frequency.presence || 'onetime'
-      else
-        @object.frequency
       end
+
+      @object.frequency
     end
     field :from_type, String, null: true
     field :from, Types::Union::TransferrableSource, null: true
@@ -106,6 +109,7 @@ module Types
     field :bill_payment, Types::BillPaymentType, null: true
     def bill_payment
       return unless @object.source_type == BillPayment.name
+
       @object.source
     end
 
@@ -119,6 +123,7 @@ module Types
     field :source, Types::Union::TransferSource, null: true
     def source
       return nil unless @object.source_type == AutomationInstance.name
+
       @object.source
     end
     field :source_type, String, null: true
