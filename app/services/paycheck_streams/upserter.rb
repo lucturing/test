@@ -1,0 +1,70 @@
+module PaycheckStreams
+  class Upserter
+    attr_reader :incoming_ach_datum, :errors
+
+    def initialize(incoming_ach_datum:, paycheck_detector: nil)
+      @incoming_ach_datum = incoming_ach_datum
+      @paycheck_detector = paycheck_detector
+      @errors = []
+    end
+
+    def process
+      unless paycheck_detector.detected?
+        @errors << { paycheck: 'not detected' }
+        return false
+      end
+
+      stream.tap do |s|
+        # log if frequency is changing
+        if s.frequency != paycheck_detector.detected_frequency
+          log_frequency_change
+        end
+        return s if s.update(**update_params)
+
+        @errors << s.errors.full_messages
+        return false
+      end
+    end
+
+    def stream
+      @stream ||= PaycheckStream.find_or_initialize_by(
+        account: incoming_ach_datum.account,
+        name: incoming_ach_datum.name,
+        company_external_id: incoming_ach_datum.company_external_id
+      )
+    end
+
+    def paycheck_detector
+      @paycheck_detector ||= ::IncomingAches::PaycheckDetector.new(
+        incoming_ach_datum:
+      )
+    end
+
+    def update_params
+      {
+        day_one: paycheck_detector.day_one,
+        day_two: paycheck_detector.day_two,
+        company_name: incoming_ach_datum.company_name,
+        company_desc: incoming_ach_datum.company_desc,
+        first_occurrence_at: paycheck_detector.earliest_date,
+        frequency: paycheck_detector.detected_frequency,
+        last_occurrence_at: paycheck_detector.latest_date,
+        incoming_ach_datum_ids: incoming_ach_datum
+          .self_and_similar_records.pluck(:id)
+      }
+    end
+
+    def log_frequency_change
+      SystemLog.create(
+        context: 'info',
+        event: 'paycheck_stream_frequency_change',
+        message: 'Paycheck stream frequency change detected',
+        source: stream,
+        data: {
+          old_frequency: stream.frequency,
+          new_frequency: paycheck_detector.detected_frequency
+        }
+      )
+    end
+  end
+end

@@ -18,13 +18,64 @@ RSpec.describe Automations::Creator do
       1,
       prediction_item: stream.prediction_item,
       generate_prediction_item: false,
-      account: account
+      account:
     )
   end
 
-  subject { described_class.new(data: data, creator: user) }
+  subject { described_class.new(data:, creator: user) }
 
   describe 'process' do
+    context 'for a paycheck stream' do
+      before { Timecop.freeze('2024-08-15') }
+      after { Timecop.return }
+
+      let!(:source) do
+        create(
+          :paycheck_stream,
+          :with_incoming_ach_datum,
+          account:,
+          name: 'Anna Banana',
+          company_desc: 'Some Paycheck Company',
+          company_name: 'Some Paycheck Company',
+          company_external_id: '12345',
+          frequency: 'semi_monthly',
+          day_one: 1,
+          day_two: 15,
+          first_occurrence_at: Date.today - 1.month,
+          last_occurrence_at: Date.today - 2.weeks
+        )
+      end
+      let(:data) do
+        {
+          name: 'Some Paycheck Company',
+          amount_in_cents: 100_000,
+          frequency: 'semi_monthly',
+          starts_on: Date.today,
+          owner_id: user.id,
+          day_one: 1,
+          day_two: 15,
+          account_id: account.id,
+          source_type: 'PaycheckStream',
+          source_id: source.id
+        }
+      end
+
+      context 'for valid params' do
+        it 'creates an automation' do
+          expect { subject.process }.to change(RecurringDeposit, :count).by(1)
+          expect(subject.automation).to have_attributes(data)
+        end
+
+        it 'promotes the paycheck stream' do
+          expect { subject.process }.to(
+            change do
+              source.reload.automations
+            end.from([]).to([subject.automation])
+          )
+        end
+      end
+    end
+
     context 'for an automation disbursement source' do
       let!(:source) do
         create(
@@ -63,7 +114,7 @@ RSpec.describe Automations::Creator do
       let(:source) do
         create(
           :tran,
-          account: account,
+          account:,
           name: 'Cats r Cool',
           amount_in_cents: 50_00,
           occurred_at: Date.today
@@ -97,7 +148,7 @@ RSpec.describe Automations::Creator do
       let(:source) do
         create(
           :recurring_transfer,
-          account: account,
+          account:,
           to: account,
           from: counterparty,
           frequency: 'monthly',
@@ -132,7 +183,7 @@ RSpec.describe Automations::Creator do
       let(:data) do
         {
           name: 'My Paycheck',
-          amount_in_cents: 1000_00,
+          amount_in_cents: 100_000,
           frequency: 'semi_monthly',
           starts_on: Date.today,
           owner_id: user.id,
@@ -174,9 +225,9 @@ RSpec.describe Automations::Creator do
         end
 
         it 'does not promote the stream' do
-          expect { subject.process }.not_to change {
+          expect { subject.process }.not_to(change do
             stream.reload.promoted_at?
-          }
+          end)
           expect(subject.errors).to include(
             field: 'recurring_stream_id',
             error:
@@ -189,7 +240,7 @@ RSpec.describe Automations::Creator do
         let(:data) do
           {
             name: 'My Paycheck',
-            amount_in_cents: 1000_00,
+            amount_in_cents: 100_000,
             frequency: 'semi_monthly',
             starts_on: Date.today,
             owner_id: user.id,
@@ -214,7 +265,7 @@ RSpec.describe Automations::Creator do
         let(:data) do
           {
             name: 'My Paycheck',
-            amount_in_cents: 1000_00,
+            amount_in_cents: 100_000,
             frequency: 'weekly',
             starts_on: today,
             owner_id: user.id,
@@ -228,7 +279,7 @@ RSpec.describe Automations::Creator do
           create(
             :automation,
             :with_rules,
-            account: account,
+            account:,
             name: 'Old Paycheck',
             recurring_item_stream: stream,
             source: stream
@@ -258,7 +309,7 @@ RSpec.describe Automations::Creator do
           let(:source) do
             create(
               :tran,
-              account: account,
+              account:,
               name: 'Cats r Cool',
               amount_in_cents: 50_00,
               occurred_at: Date.today
@@ -294,8 +345,8 @@ RSpec.describe Automations::Creator do
           it 'un-promotes the old stream' do
             expect { subject.process }.to(
               change do
-                  existing_paycheck.recurring_item_stream.reload.promoted?
-                end
+                existing_paycheck.recurring_item_stream.reload.promoted?
+              end
                 .from(true)
                 .to(false)
             )
@@ -346,7 +397,7 @@ RSpec.describe Automations::Creator do
           let(:recurring_transfer) do
             create(
               :recurring_transfer,
-              account: account,
+              account:,
               to: account,
               from: counterparty,
               frequency: 'monthly',
@@ -360,7 +411,7 @@ RSpec.describe Automations::Creator do
             create(
               :automation,
               :with_rules,
-              account: account,
+              account:,
               name: 'Old Paycheck',
               recurring_item_stream: nil,
               source: recurring_transfer
@@ -391,7 +442,7 @@ RSpec.describe Automations::Creator do
             let(:recurring_transfer) do
               create(
                 :recurring_transfer,
-                account: account,
+                account:,
                 to: account,
                 from: counterparty,
                 frequency: 'monthly',

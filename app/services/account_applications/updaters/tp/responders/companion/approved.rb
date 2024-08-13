@@ -65,6 +65,10 @@ module AccountApplications
                   }
                 )
               end
+
+              if account_application.original_status == Treasury::Utils::MANUAL_REVIEW
+                Companions::EnsurePhysicalCardIssuedJob.perform_later(companion_id: companion.id)
+              end
             end
           end
         end

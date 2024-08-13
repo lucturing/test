@@ -66,6 +66,7 @@ class RecurringItemStream < ApplicationRecord
 
   def archive!
     update(archived_at: Time.current) unless archived_at
+    prediction_item&.resolve
   end
 
   def unarchive!
@@ -73,7 +74,7 @@ class RecurringItemStream < ApplicationRecord
   end
 
   def promote!(result:, promoter: nil)
-    update(promoted_at: Time.current, result: result).tap do |success|
+    update(promoted_at: Time.current, result:).tap do |success|
       prediction_item&.resolve(resolver: promoter)
       possible_trans.not_expired.update_all(expired_at: Time.current) if success
     end
@@ -94,6 +95,7 @@ class RecurringItemStream < ApplicationRecord
 
   def next_predicted_date
     return if trans.empty?
+
     scheduler&.schedule&.find { |date| date > Date.current }
   end
 
@@ -104,6 +106,7 @@ class RecurringItemStream < ApplicationRecord
   def run_predictions
     return unless flow == RecurringItemStreams::Paychecks::FLOW
     return if archived? || promoted?
+
     Predictive::PaycheckCreator.new(stream: self).process
   end
 end

@@ -5,6 +5,7 @@ module Types
       description 'The type of object that spawned an automation suggestion'
 
       value AutomationDisbursement.name
+      value PaycheckStream.name
       value RecurringTransfer.name
       value RecurringItemStream.name
       value Tran.name

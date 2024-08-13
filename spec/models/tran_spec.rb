@@ -88,6 +88,7 @@
 #  index_trans_on_display_date_and_created_at  (display_date,created_at)
 #  index_trans_on_external_trace_id            (external_trace_id) UNIQUE
 #  index_trans_on_has_notes                    (has_notes)
+#  index_trans_on_incoming_ach_datum_id        (incoming_ach_datum_id)
 #  index_trans_on_interest                     (interest)
 #  index_trans_on_occurred_at                  (occurred_at)
 #  index_trans_on_owner_id_and_owner_type      (owner_id,owner_type)
@@ -120,7 +121,7 @@ RSpec.describe Tran, type: :model do
   end
 
   describe '#set_display_date' do
-    subject { build(:tran, account: account) }
+    subject { build(:tran, account:) }
     it 'is called on before_create' do
       expect(subject.display_date).to eq nil
       subject.save
@@ -154,7 +155,7 @@ RSpec.describe Tran, type: :model do
 
   describe '#update_tp_data' do
     it 'is called on create when interest changes to true' do
-      tx = build(:tran, account: account)
+      tx = build(:tran, account:)
       expect(tx).to receive(:update_tp_data)
       tx.save
     end
@@ -225,7 +226,7 @@ RSpec.describe Tran, type: :model do
       end
 
       it 'does not set the refund flag to true' do
-        expect { subject.save }.to_not change { subject.refund }
+        expect { subject.save }.to_not(change { subject.refund })
       end
     end
 
@@ -241,7 +242,7 @@ RSpec.describe Tran, type: :model do
       end
 
       it 'does not set the refund flag to true' do
-        expect { subject.save }.to_not change { subject.refund }
+        expect { subject.save }.to_not(change { subject.refund })
       end
     end
 
@@ -269,7 +270,7 @@ RSpec.describe Tran, type: :model do
       end
 
       it 'does not set the refund flag to true' do
-        expect { subject.map(&:save) }.to_not change { subject.map(&:refund) }
+        expect { subject.map(&:save) }.to_not(change { subject.map(&:refund) })
       end
     end
   end
@@ -289,7 +290,7 @@ RSpec.describe Tran, type: :model do
              creator: user
     end
 
-    subject { create(:tran, account: account, rules: [rule_1, rule_2]) }
+    subject { create(:tran, account:, rules: [rule_1, rule_2]) }
 
     it 'removes the rule from this transaction' do
       expect { subject.remove_rule(rule_1) }.to(

@@ -175,6 +175,8 @@ class Account < ApplicationRecord
   has_many :automations
   has_many :automation_rules, through: :automations
   has_many :recurring_item_streams, as: :source
+  has_many :incoming_ach_data
+  has_many :paycheck_streams
   has_many :companions
   has_many :invitations
 
@@ -273,7 +275,8 @@ class Account < ApplicationRecord
   #############
 
   def self.current_vip_apy
-    format('%.2f', (DD_TIER_INTEREST_RATE * 100))
+    format('%.2f',
+           (Account.new.convert_apr_to_apy(DD_TIER_INTEREST_RATE) * 100))
   end
 
   def self.eligible_for_1099_this_year
@@ -493,7 +496,7 @@ class Account < ApplicationRecord
   def max_earnable_apy
     return 0 unless interest_eligible
 
-    DD_TIER_INTEREST_RATE * 100
+    convert_apr_to_apy(DD_TIER_INTEREST_RATE) * 100
   end
 
   def is_vip?

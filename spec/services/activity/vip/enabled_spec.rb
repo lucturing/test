@@ -6,15 +6,15 @@ RSpec.describe Activity::Vip::Enabled do
   let!(:tx) do
     create(
       :tran,
-      account: account,
+      account:,
       direct_deposit: true,
-      amount_in_cents: 1200_00
+      amount_in_cents: 120_000
     )
   end
   let(:user) { account.users.first }
   let(:event) do
     ActivityEvent.new(
-      user: user,
+      user:,
       event: 'vip_enabled',
       meta: {
         tran_id: tx.id,
@@ -34,11 +34,11 @@ RSpec.describe Activity::Vip::Enabled do
 
   describe '#process' do
     it 'sends an email' do
-      mailer = AccountMailer.vip_enabled(user: user, account: account)
+      mailer = AccountMailer.vip_enabled(user:, account:)
       expect(mailer).to receive(:deliver)
       expect(AccountMailer).to receive(:vip_enabled).with(
-        user: user,
-        account: account
+        user:,
+        account:
       ).and_return mailer
       subject.process
     end
@@ -47,7 +47,7 @@ RSpec.describe Activity::Vip::Enabled do
       it_behaves_like 'an activity that creates an alert' do
         let(:title) { subject.title }
         let(:body) do
-          "Your Zeta VIP status comes with #{Account.current_vip_apy}% APY to help you get to your goals quicker. 💰"
+          'Your Zeta VIP status comes with 2.45% APY to help you get to your goals quicker. 💰'
         end
         let(:source) { tx }
         let(:meta) { event.meta.merge(grouping: 'transaction') }
@@ -58,14 +58,14 @@ RSpec.describe Activity::Vip::Enabled do
       it 'creates a push notification to the user' do
         creator =
           PushNotifications::Creator.new(
-            user: user,
+            user:,
             title: '',
             body: '',
             event: ''
           )
         expect(creator).to receive(:create)
         expect(PushNotifications::Creator).to receive(:new).with(
-          user: user,
+          user:,
           title:
             "Congratulations! Team #{account.team.name} has been upgraded.",
           body:
@@ -101,14 +101,14 @@ RSpec.describe Activity::Vip::Enabled do
     it 'creates a push notification to the user' do
       creator =
         PushNotifications::Creator.new(
-          user: user,
+          user:,
           title: '',
           body: '',
           event: ''
         )
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
-        user: user,
+        user:,
         title: 'Congratulations! Your personal account has been upgraded.',
         body:
           "Your Zeta VIP status comes with #{Account.current_vip_apy}% APY to help you get to your goals quicker. 💰",

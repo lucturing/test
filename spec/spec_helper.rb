@@ -58,7 +58,7 @@ end
 
 RSpec::Matchers.define :be_a_valid_uuid do
   match do |string|
-    string.match? /\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i
+    string.match?(/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i)
   end
 
   failure_message do |string|
@@ -85,10 +85,10 @@ RSpec::Matchers.define :contain_link do |expected|
   failure_message do |nokogiri_structure|
     links =
       nokogiri_structure
-        .search('a')
-        .map do |link|
-          "href: #{link.attributes['href']&.value || 'N/A'}, title: #{link.attributes['title']&.value || 'N/A'}"
-        end
+      .search('a')
+      .map do |link|
+        "href: #{link.attributes['href']&.value || 'N/A'}, title: #{link.attributes['title']&.value || 'N/A'}"
+      end
     "expected Nokogiri.HTML instance to contain a link with href ending in '#{expected[:path]}' and title '#{expected[:title]}'. Found: \n#{links.join("\n")}"
   end
 
@@ -106,4 +106,15 @@ def mock_basic_auth(username, password)
       username,
       password
     )
+end
+
+def mock_env_key(key, value)
+  allow(ENV).to receive(:fetch) do |k, default|
+    case k
+    when key
+      value
+    else
+      default
+    end
+  end
 end

@@ -1,0 +1,66 @@
+# == Schema Information
+#
+# Table name: paycheck_streams
+#
+#  id                  :bigint           not null, primary key
+#  archived_at         :datetime
+#  company_desc        :string           not null
+#  company_name        :string
+#  day_one             :integer          not null
+#  day_two             :integer
+#  first_occurrence_at :date             not null
+#  frequency           :string           not null
+#  last_occurrence_at  :date             not null
+#  name                :string           not null
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  account_id          :bigint           not null
+#  company_external_id :string           not null
+#  owner_id            :bigint
+#
+# Indexes
+#
+#  index_paycheck_streams_on_account_id                          (account_id)
+#  index_paycheck_streams_on_archived_at                         (archived_at)
+#  index_paycheck_streams_on_company_id_and_name_and_account_id  (company_external_id,name,account_id) UNIQUE
+#  index_paycheck_streams_on_owner_id                            (owner_id)
+#
+require 'rails_helper'
+
+RSpec.describe PaycheckStream, type: :model do
+  it { is_expected.to belong_to(:account) }
+  it { is_expected.to belong_to(:owner).class_name('User').optional }
+  it { is_expected.to have_many(:incoming_ach_data) }
+  it { is_expected.to have_many(:trans).through(:incoming_ach_data) }
+  it { is_expected.to have_many(:automations) }
+
+  describe 'scopes' do
+    describe '.not_promoted' do
+      let!(:paycheck_stream) do
+        create(:paycheck_stream)
+      end
+
+      it 'returns paycheck streams that have not been promoted' do
+        expect(described_class.not_promoted).to include(paycheck_stream)
+      end
+
+      context 'when the paycheck stream has been promoted' do
+        let!(:automation) { create(:automation, source: paycheck_stream) }
+
+        it 'does not return the paycheck stream' do
+          expect(described_class.not_promoted).not_to include(paycheck_stream)
+        end
+      end
+
+      context 'when the automation has been deleted' do
+        let!(:automation) do
+          create(:automation, source: paycheck_stream, deleted_at: Time.current)
+        end
+
+        it 'returns the paycheck stream' do
+          expect(described_class.not_promoted).to include(paycheck_stream)
+        end
+      end
+    end
+  end
+end
