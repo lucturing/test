@@ -117,9 +117,12 @@ module Transfers
 
     def non_automation_transfers
       ::Transfer
+        .where.not(source_type: InternalAdjustment.name)
         .where(recurring_transfer_id: nil)
         .or(
-          ::Transfer.where.not(
+          ::Transfer
+          .where.not(source_type: InternalAdjustment.name)
+          .where.not(
             recurring_transfer_id:
               account
                 .automations
