@@ -39,6 +39,7 @@ module Predictive
 
       return unless prediction_item.persisted? && scheduler
       return unless stream.trans.present?
+      return unless stream.automatable?
 
       next_date = stream.recurring_schedule.next_occurrence_at
 
