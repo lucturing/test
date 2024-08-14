@@ -36,9 +36,7 @@ module Mutations
     field :errors, [Types::ErrorType], null: false
 
     def resolve(
-      app_version: nil,
-      email:,
-      password:,
+      email:, password:, app_version: nil,
       platform: 'mobile',
       global_tracking_id: nil,
       duuid: nil,
@@ -47,19 +45,20 @@ module Mutations
       os_platform: nil
     )
       return unless email.present? && password.present?
+
       user = User.find_by_email(email)
 
       pending_invitation =
-        Invitation.new_account.unclaimed.find_by(email: email.downcase) ||
-          Invitation.additional.full_claim_eligible.find_by(
-            email: email.downcase
-          )
+        Invitation.new_account.unclaimed.not_expired.find_by(email: email.downcase) ||
+        Invitation.additional.not_expired.full_claim_eligible.find_by(
+          email: email.downcase
+        )
       unless user
         if pending_invitation
           ErrorLog.create(
             message: 'login_pending_invitation_found',
             data: {
-              email: email
+              email:
             },
             no_notify: true
           )
@@ -81,7 +80,7 @@ module Mutations
           ErrorLog.create(
             message: 'login_user_not_found',
             data: {
-              email: email,
+              email:,
               ip: context[:ip]
             },
             no_notify: true
@@ -113,7 +112,7 @@ module Mutations
           source: user,
           message: 'login_user_bad_login',
           data: {
-            email: email,
+            email:,
             ip: context[:ip]
           },
           no_notify: true
@@ -122,7 +121,7 @@ module Mutations
 
         ::ActivityEvent.create(
           event: Activity::Users::LoginFailed::EVENT,
-          user: user
+          user:
         )
 
         error =
@@ -162,7 +161,7 @@ module Mutations
           source: user,
           message: 'login_user_locked',
           data: {
-            email: email,
+            email:,
             ip: context[:ip]
           }
         )
@@ -187,10 +186,10 @@ module Mutations
       end
 
       recognized_device =
-        duuid.present? && user.device_registrations.exists?(duuid: duuid)
+        duuid.present? && user.device_registrations.exists?(duuid:)
 
       if recognized_device || user.account_applications.empty?
-        dr = user.device_registrations.find_or_create_by(duuid: duuid)
+        dr = user.device_registrations.find_or_create_by(duuid:)
         dr.update(
           platform: os_platform || dr.platform,
           device_name: device_name || dr.device_name
@@ -200,7 +199,7 @@ module Mutations
           source: user,
           message: 'login_unrecognized_device',
           data: {
-            email: email,
+            email:,
             ip: context[:ip]
           },
           no_notify: true
@@ -222,25 +221,21 @@ module Mutations
       end
 
       token = referrer_token || cookies&.fetch('ZJCReferrerToken', nil)
-      if token.present?
-        ::Referrals::Conversion.new(token: token, user: user).record
-      end
+      ::Referrals::Conversion.new(token:, user:).record if token.present?
 
       user.reset_login_failures
 
-      return(
-        OpenStruct.new(
-          user: user,
-          token: user.auth_token,
-          new_user: false,
-          pending_invitation_token: pending_invitation&.claim_token,
-          pending_invitation_type: pending_invitation&.invitation_type,
-          login_unlocks_at: user.login_unlocks_at,
-          requires_2fa: false,
-          errors: [],
-          remaining_login_attempts: user.remaining_login_attempts,
-          login_locked: user.login_locked?
-        )
+      OpenStruct.new(
+        user:,
+        token: user.auth_token,
+        new_user: false,
+        pending_invitation_token: pending_invitation&.claim_token,
+        pending_invitation_type: pending_invitation&.invitation_type,
+        login_unlocks_at: user.login_unlocks_at,
+        requires_2fa: false,
+        errors: [],
+        remaining_login_attempts: user.remaining_login_attempts,
+        login_locked: user.login_locked?
       )
     end
   end
