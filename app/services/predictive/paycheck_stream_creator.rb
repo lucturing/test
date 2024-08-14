@@ -60,10 +60,10 @@ module Predictive
               prediction_item:,
               occurred_at: next_date,
               expire_on: next_date + 1.day,
-              name: stream.merchant_name,
+              name: stream.company_name,
               amount_in_cents: stream.latest_amount_in_cents,
-              description: stream.description,
-              owner_id: nil,
+              description: stream.company_desc,
+              owner_id: stream.owner_id,
               zeta_ownership: false,
               category: 'paycheck'
             )
