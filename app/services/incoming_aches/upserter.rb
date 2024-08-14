@@ -53,10 +53,19 @@ module IncomingAches
       if is_new_record || record.saved_change_to_status?
         paycheck_detector = IncomingAches::PaycheckDetector.new(incoming_ach_datum: record)
         if paycheck_detector.detected?
-          PaycheckStreams::Upserter.new(
+          upserter = PaycheckStreams::Upserter.new(
             incoming_ach_datum: record,
             paycheck_detector:
-          ).process
+          )
+          upserter.process
+
+          if upserter.stream&.persisted? && is_new_record
+            # check to see if we need to update any automation instances
+            PaycheckStreams::AutomationUpdater.new(
+              incoming_ach_datum: record,
+              paycheck_stream: upserter.stream
+            ).process
+          end
         end
       end
       return if record.tran

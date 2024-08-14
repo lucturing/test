@@ -147,10 +147,12 @@ class Automation < ApplicationRecord
   end
 
   def derived_schedule_dates(force_include_today: false)
-    (force_include_today ? schedule_calc_including_today : schedule_calc).list(
-      limit: 2.years.from_now
-    ) # need to have a long enough range in case there are yearly bills and one gets skipped
-                                                                         .map { |d| d.to_date }
+    (force_include_today ? schedule_calc_including_today : schedule_calc)
+      .list(
+        # need to have a long enough range in case there are yearly bills and one gets skipped
+        limit: 2.years.from_now
+      )
+      .map { |d| d.to_date }
   end
 
   def derived_completion_dates
@@ -200,7 +202,9 @@ class Automation < ApplicationRecord
 
   def starts_on_adjusted_for_business_days
     return starts_on unless runs_on_business_days_only?
-    return source.next_occurrence_at if source.is_a?(PaycheckStream) && source.next_occurrence_at.present?
+    if source.is_a?(PaycheckStream) && source.next_occurrence_at.present?
+      return source.next_occurrence_at
+    end
 
     @starts_on_adjusted_for_business_days ||=
       begin
