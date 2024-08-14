@@ -62,18 +62,20 @@ module PaycheckStreams
         RecurringDeposits::ScheduleDeriver::MONTHLY
         paycheck_detector.detected_frequency
       else
-        ErrorLog.create(
-          source: incoming_ach_datum,
-          location: "#{self.class}#new_valid_frequency",
-          message: "Invalid frequency detected: #{paycheck_detector.detected_frequency}",
-          data: {
-            incoming_ach_datum_id: incoming_ach_datum.id,
-            paycheck_stream_id: stream.id,
-            account_id: incoming_ach_datum.account_id,
-            detected_frequency: paycheck_detector.detected_frequency,
-            original_frequency: stream.frequency
-          }
-        )
+        if stream.automations.active.not_deleted.exists?
+          ErrorLog.create(
+            source: incoming_ach_datum,
+            location: "#{self.class}#new_valid_frequency",
+            message: "Invalid frequency for automation detected: #{paycheck_detector.detected_frequency}",
+            data: {
+              incoming_ach_datum_id: incoming_ach_datum.id,
+              paycheck_stream_id: stream.id,
+              account_id: incoming_ach_datum.account_id,
+              detected_frequency: paycheck_detector.detected_frequency,
+              original_frequency: stream.frequency
+            }
+          )
+        end
 
         stream.frequency || 'monthly'
       end
