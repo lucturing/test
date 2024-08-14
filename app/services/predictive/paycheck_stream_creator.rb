@@ -37,13 +37,13 @@ module Predictive
 
       return if prediction_item.resolved?
 
-      return unless prediction_item.persisted? && scheduler
+      return unless prediction_item.persisted?
       return unless stream.trans.present?
       return unless stream.automatable?
 
       next_date = stream.recurring_schedule.next_occurrence_at
 
-      return unless next_date <= account.bill_reserve_window_end
+      return unless next_date&.before?(account.bill_reserve_window_end)
 
       pt =
         PossibleTran.find_by(
