@@ -35,6 +35,9 @@ module PaycheckStreams
                         .first
         next_instance.update(process_on: incoming_ach_datum.effective_date)
         next_instance.run_predictions
+        ::AutomationPlus::AutomationReminderJob.perform_later(
+          automation_instance_id: next_instance.id
+        )
       end
     end
 
