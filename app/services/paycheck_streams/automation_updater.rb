@@ -1,0 +1,99 @@
+module PaycheckStreams
+  class AutomationUpdater
+    attr_reader :incoming_ach_datum, :errors
+
+    def initialize(paycheck_stream:, incoming_ach_datum: nil)
+      @paycheck_stream = paycheck_stream
+      @incoming_ach_datum = incoming_ach_datum || paycheck_stream.latest_incoming_ach_datum
+      @errors = []
+    end
+
+    def process
+      unless paycheck_stream.automations.exists?
+        @errors << { paycheck_stream: 'PaycheckStream is not automated' }
+        return false
+      end
+      unless incoming_ach_datum.present?
+        @errors << { paycheck: 'not detected' }
+        return false
+      end
+
+      stream.tap do |s|
+        # log if frequency is changing
+        if s.frequency != paycheck_detector.detected_frequency
+          log_frequency_change
+        end
+        return s if s.update(**update_params)
+
+        @errors << s.errors.full_messages
+        return false
+      end
+    end
+
+    def stream
+      @stream ||= PaycheckStream.find_or_initialize_by(
+        account: incoming_ach_datum.account,
+        name: incoming_ach_datum.name,
+        company_external_id: incoming_ach_datum.company_external_id
+      )
+    end
+
+    def paycheck_detector
+      @paycheck_detector ||= ::IncomingAches::PaycheckDetector.new(
+        incoming_ach_datum:
+      )
+    end
+
+    def update_params
+      {
+        day_one: paycheck_detector.day_one,
+        day_two: paycheck_detector.day_two,
+        company_name: incoming_ach_datum.company_name,
+        company_desc: incoming_ach_datum.company_desc,
+        first_occurrence_at: paycheck_detector.earliest_date,
+        frequency: new_valid_frequency,
+        last_occurrence_at: paycheck_detector.latest_date,
+        incoming_ach_datum_ids: incoming_ach_datum
+          .self_and_similar_records.pluck(:id)
+      }
+    end
+
+    def new_valid_frequency
+      case paycheck_detector.detected_frequency
+      when RecurringDeposits::ScheduleDeriver::WEEKLY,
+        RecurringDeposits::ScheduleDeriver::EVERY_OTHER_WEEK,
+        RecurringDeposits::ScheduleDeriver::SEMI_MONTHLY,
+        RecurringDeposits::ScheduleDeriver::MONTHLY
+        paycheck_detector.detected_frequency
+      else
+        ErrorLog.create(
+          source: incoming_ach_datum,
+          location: "#{self.class}#new_valid_frequency",
+          message: "Invalid frequency detected: #{paycheck_detector.detected_frequency}",
+          data: {
+            incoming_ach_datum_id: incoming_ach_datum.id,
+            paycheck_stream_id: stream.id,
+            account_id: incoming_ach_datum.account_id,
+            detected_frequency: paycheck_detector.detected_frequency,
+            original_frequency: stream.frequency
+          }
+        )
+
+        stream.frequency || 'monthly'
+      end
+    end
+
+    def log_frequency_change
+      SystemLog.create(
+        context: 'info',
+        event: 'paycheck_stream_frequency_change',
+        message: 'Paycheck stream frequency change detected',
+        source: stream,
+        data: {
+          old_frequency: stream.frequency,
+          new_frequency: paycheck_detector.detected_frequency
+        }
+      )
+    end
+  end
+end
