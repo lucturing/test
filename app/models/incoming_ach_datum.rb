@@ -87,8 +87,12 @@ class IncomingAchDatum < ApplicationRecord
   def upstream_data
     return unless external_id
 
-    account.vault_client.incoming_ach_api.get(
-      id: external_id
-    )
+    if HiddenTemple::Client.online?
+      HiddenTemple::IncomingAch.new.get(id: external_id)
+    else
+      account.vault_client.incoming_ach_api.get(
+        id: external_id
+      )
+    end
   end
 end
