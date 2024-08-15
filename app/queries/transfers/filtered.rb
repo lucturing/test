@@ -60,7 +60,7 @@ module Transfers
             .where(
               creator_id: user_ids,
               account:,
-              status: %w[sent cleared]
+              status: %w[pending sent cleared]
             )
             .where.not(transaction_appeared_at: nil)
         )
