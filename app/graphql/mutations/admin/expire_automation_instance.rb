@@ -21,19 +21,7 @@ module Mutations
           )
         end
 
-        if ENV.fetch('SERVER_ENV', 'production') == 'production'
-          return(
-            OpenStruct.new(
-              payday_instance: nil,
-              automation_instance: nil,
-              errors: [
-                error_response('id', 'THIS IS NOT AVAILABLE IN PRODUCTION')
-              ]
-            )
-          )
-        end
-
-        pi = AutomationInstance.find_by(id: id)
+        pi = AutomationInstance.find_by(id:)
 
         unless pi.present?
           return(
@@ -48,12 +36,10 @@ module Mutations
         processor = AutomationInstances::Expirer.new(automation_instance: pi)
         processor.process
 
-        return(
-          OpenStruct.new(
-            payday_instance: pi.reload,
-            automation_instance: pi.reload,
-            errors: []
-          )
+        OpenStruct.new(
+          payday_instance: pi.reload,
+          automation_instance: pi.reload,
+          errors: []
         )
       end
     end
