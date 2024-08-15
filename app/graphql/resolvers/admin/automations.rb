@@ -10,7 +10,7 @@ module Resolvers
 
         account = ::Account.find_by(id: account_id)
 
-        ::Automation.none unless account
+        return ::Automation.none unless account
 
         AdminLog.create(
           action: 'Resolvers::Admin::Automations',
@@ -23,7 +23,7 @@ module Resolvers
           conversation_id: context.dig(:log_params, :conversation_id)
         )
 
-        ::Automation.where(account: account)
+        ::Automation.where(account:)
       end
     end
   end

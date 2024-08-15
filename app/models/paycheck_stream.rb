@@ -26,6 +26,12 @@
 #  index_paycheck_streams_on_owner_id                            (owner_id)
 #
 class PaycheckStream < ApplicationRecord
+  AUTOMATABLE_FREQUENCIES = [
+    RecurringDeposits::ScheduleDeriver::WEEKLY,
+    RecurringDeposits::ScheduleDeriver::EVERY_OTHER_WEEK,
+    RecurringDeposits::ScheduleDeriver::SEMI_MONTHLY,
+    RecurringDeposits::ScheduleDeriver::MONTHLY
+  ].freeze
   belongs_to :account
   belongs_to :owner, class_name: 'User', optional: true
 
@@ -43,12 +49,7 @@ class PaycheckStream < ApplicationRecord
   scope :with_automatable_frequency,
         lambda {
           where(
-            frequency: [
-              RecurringDeposits::ScheduleDeriver::WEEKLY,
-              RecurringDeposits::ScheduleDeriver::EVERY_OTHER_WEEK,
-              RecurringDeposits::ScheduleDeriver::SEMI_MONTHLY,
-              RecurringDeposits::ScheduleDeriver::MONTHLY
-            ]
+            frequency: AUTOMATABLE_FREQUENCIES
           )
         }
 
@@ -56,6 +57,10 @@ class PaycheckStream < ApplicationRecord
   # latest amount in cents
   # average_amount_in_cents
   # archiver type & id
+
+  def automatable?
+    AUTOMATABLE_FREQUENCIES.include?(frequency)
+  end
 
   def average_amount_in_cents
     incoming_ach_data.average(:amount_in_cents).to_i
