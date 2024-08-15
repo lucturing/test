@@ -105,6 +105,7 @@ module AutomationInstances
         .where(account: tx.account)
         .from_transaction
         .joins(:tran)
+        .where(tran: { incoming_ach_datum_id: nil })
         .where(
           'lower(trans.name) = ? OR lower(trans.processed_name) = ?',
           tx.name.downcase,
