@@ -71,6 +71,7 @@ FactoryBot.define do
     end
 
     trait :with_stream do
+      type { 'Paycheck' }
       recurring_item_stream { create(:recurring_item_stream) }
     end
 
