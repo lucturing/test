@@ -38,6 +38,7 @@ module Transactions
       handle_local_modifications
       enrich_from_bureau
       flag_direct_deposits
+      sync_incoming_aches
       assign_card_events
       apply_rules
       process_payday_rules
@@ -108,9 +109,19 @@ module Transactions
         .uniq
         .map { |a| Tiers::Vip.new(account: a).enable_if_qualifies }
 
+      return if ::PaycheckStream.paychecks_enabled?
+
       account.sync_recurring_item_streams(
         flow: RecurringItemStreams::Paychecks::FLOW
       )
+    end
+
+    def sync_incoming_aches
+      # Ensure that we have the most up-to-date data for incoming ACHs once
+      # their transactions show up in the system
+      transactions.select { |tx| tx.incoming_ach_datum_id.present? }.map do |tx|
+        ::IncomingAches::SyncJob.perform_later(id: tx.incoming_ach_datum_id)
+      end
     end
 
     def process_payday_rules

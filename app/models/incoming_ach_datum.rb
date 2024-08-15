@@ -76,4 +76,19 @@ class IncomingAchDatum < ApplicationRecord
   def similar_records
     self_and_similar_records.where.not(id:)
   end
+
+  def update_from_upstream
+    IncomingAches::Upserter.new(
+      data: upstream_data,
+      account:
+    ).process
+  end
+
+  def upstream_data
+    return unless external_id
+
+    account.vault_client.incoming_ach_api.get(
+      id: external_id
+    )
+  end
 end

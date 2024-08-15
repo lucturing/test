@@ -42,15 +42,17 @@ class PredictionItem < ApplicationRecord
 
   def run_predict(now: true)
     unless source_type.in?(
-             %w[CheckDeposit Transfer BillPayment RecurringItemStream]
-           )
+      %w[CheckDeposit Transfer BillPayment RecurringItemStream
+         PaycheckStream]
+    )
       return
     end
+
     now ? Predictive::TransDeriver.new(item: self).process : async_predict
   end
 
   def async_predict
-    Predictive::TransDeriverJob.perform_later(id: id)
+    Predictive::TransDeriverJob.perform_later(id:)
   end
 
   def resolved?
@@ -61,8 +63,8 @@ class PredictionItem < ApplicationRecord
     possible_trans.where(expired_at: nil).update_all(expired_at: Time.current)
     update(
       resolved_at: Time.current,
-      resolver: resolver,
-      resolution: resolution
+      resolver:,
+      resolution:
     )
   end
 

@@ -53,6 +53,12 @@ class PaycheckStream < ApplicationRecord
           )
         }
 
+  def self.paychecks_enabled?
+    ENV.fetch(
+      'PAYCHECK_STREAMS_ENABLED', 'false'
+    ) == 'true'
+  end
+
   # TODO: store in DB
   # latest amount in cents
   # average_amount_in_cents
