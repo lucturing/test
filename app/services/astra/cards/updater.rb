@@ -18,14 +18,14 @@ module Astra
 
       def process
         d =
-          unless card_data && card_data.keys.present?
+          if card_data && card_data.keys.present?
+            card_data
+          else
             ensure_authorization
             return false if errors.any?
             return false unless response&.success?
 
             response.data
-          else
-            card_data
           end
 
         # This has been deleted on astra side.
@@ -39,13 +39,13 @@ module Astra
           end
 
         if counterparty.astra_status != Astra::Utils::FLAGGED_CARD_STATUS &&
-             status == Astra::Utils::FLAGGED_CARD_STATUS
+           status == Astra::Utils::FLAGGED_CARD_STATUS
           # going from unflagged to flagged
 
           Canary::Escalations::Cx.notify(
             summary: 'Astra Card marked as Flagged',
             data: {
-              counterparty_id: creator.counterparty&.id,
+              counterparty_id: counterparty&.id,
               mask: d.last_four_digits,
               owner: "#{d.first_name} #{d.last_name}"
             }
@@ -83,12 +83,12 @@ module Astra
           astra_removed: d.removed
         )
 
-        if run_deletion
-          Counterparties::Destroyer.new(
-            counterparty: counterparty,
-            user: counterparty.creator
-          ).process
-        end
+        return unless run_deletion
+
+        Counterparties::Destroyer.new(
+          counterparty:,
+          user: counterparty.creator
+        ).process
       end
 
       def response
@@ -104,4 +104,4 @@ end
 
 # Example response:
 
-#<OpenStruct address_verified=true, card_company="Visa", card_type="debit", city="Nokesville", created="2024-01-12T22:34:42.125625+00:00", expiration_date="10/24", first_name="Kevin", first_six_digits="400005", id="d8002fee-173a-4a0b-bdd0-718b16869136", interchange_category="", last_four_digits="5556", last_name="Hopkins", pull_enabled=true, push_enabled=true, removed=false, review_status="approved", state="VA", status="approved", street_line_1="10 Something Rd", street_line_2=nil, user_id="7bd64b984fc941ad900823b069afc3df", zip_code="22963">
+# <OpenStruct address_verified=true, card_company="Visa", card_type="debit", city="Nokesville", created="2024-01-12T22:34:42.125625+00:00", expiration_date="10/24", first_name="Kevin", first_six_digits="400005", id="d8002fee-173a-4a0b-bdd0-718b16869136", interchange_category="", last_four_digits="5556", last_name="Hopkins", pull_enabled=true, push_enabled=true, removed=false, review_status="approved", state="VA", status="approved", street_line_1="10 Something Rd", street_line_2=nil, user_id="7bd64b984fc941ad900823b069afc3df", zip_code="22963">
