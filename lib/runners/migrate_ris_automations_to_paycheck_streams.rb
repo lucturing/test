@@ -12,6 +12,7 @@ def migrate(automation, dry_run: true)
         ris.id,
         paycheck_stream.id,
         nil,
+        nil,
         'Paycheck stream already has an active automation'
       ]
     else
@@ -21,26 +22,42 @@ def migrate(automation, dry_run: true)
         ris.id,
         paycheck_stream.id,
         nil,
+        nil,
         'Paycheck stream found and automation updated'
       ]
     end
   else
-    puts "No paycheck stream found for automation #{automation.id}, using transaction instead."
-    tx = ris.trans.order(occurred_at: :desc).first
-    automation.update(source: tx) unless dry_run
-    [
-      automation.id,
-      ris.id,
-      nil,
-      tx.id,
-      'No paycheck stream found, using transaction instead'
-    ]
-
+    incoming_ach_datum = IncomingAchDatum.joins(:tran).find_by(
+      tran: ris.trans
+    )
+    if incoming_ach_datum.present?
+      paycheck_stream = incoming_ach_datum.paycheck_stream
+      if paycheck_stream.blank?
+        [
+          automation.id,
+          ris.id,
+          nil,
+          incoming_ach_datum.id,
+          nil,
+          'No paycheck stream found, but incoming ACH exists'
+        ]
+      end
+    else
+      tx = ris.trans.order(occurred_at: :desc).first
+      automation.update(source: tx) unless dry_run
+      [
+        automation.id,
+        ris.id,
+        nil,
+        tx.id,
+        'No paycheck stream found, using transaction instead'
+      ]
+    end
   end
 end
 
 report = CSV.generate(headers: true) do |csv|
-  csv << %w[automation_id ris_id paycheck_stream_id tx_id notes]
+  csv << %w[automation_id ris_id paycheck_stream_id incoming_ach_id tx_id notes]
   Automation
     .not_deleted
     .active
