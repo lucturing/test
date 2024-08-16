@@ -61,6 +61,6 @@ module Subscriptions
       subscription
         .subscription_invoices
         .where(status: SubscriptionInvoice::BILLING_ERROR_KEY).map { |si| si.update(status: SubscriptionInvoice::DEAD_KEY) }
-    end1
+    end
   end
 end
