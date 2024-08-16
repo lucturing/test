@@ -23,6 +23,18 @@ module Types
 
     field :owner, Types::AdminUserType, null: true
     field :incoming_ach_data, [Types::AdminIncomingAchDatumType], null: true
+    def incoming_ach_data
+      object.incoming_ach_data.order(effective_date: :desc)
+    end
     field :automations, [Types::AdminAutomationType], null: true
+    def automations
+      object.automations.order(created_at: :desc)
+    end
+    field :possible_trans, [Types::TransactionType], null: true
+    def possible_trans
+      object.possible_trans
+      .not_expired
+      .order(:display_date)
+    end
   end
 end
