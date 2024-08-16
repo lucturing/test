@@ -74,6 +74,14 @@ module Automations
             replacement_automation: automation
           ).process
 
+          # Ensure new automation has an automation instance for today
+          # if both old & new autos were due to run today and hasn't yet
+          if should_create_todays_instance?
+            AutomationInstances::Upserter.new(automation:).upsert(
+              date: Date.current
+            )
+          end
+
           source_has_been_replaced =
             automation.source.present? &&
             automation.source != old_automation.source
@@ -123,14 +131,26 @@ module Automations
         account.automations.find_by(id: data.automation_id_to_replace)
     end
 
+    def should_create_todays_instance?
+      return false unless replacing_automation?
+      # If old automation was due to run today and hasn't yet
+      return if old_automation_last_processed_on&.today?
+
+      # If both old & new autos are due to run today
+      old_automation.schedule_calc_including_today.next_date == Date.current &&
+        automation.schedule_calc_including_today.next_date == Date.current
+    end
+
+    def old_automation_last_processed_on
+      old_automation.automation_instances.sent.maximum(:process_on)
+    end
+
     def old_automation_buffer_date
       return nil unless old_automation.present?
 
-      processed_on =
-        old_automation.automation_instances.sent.maximum(:process_on)
-      return unless processed_on.present?
+      return unless old_automation_last_processed_on.present?
 
-      processed_on +
+      old_automation_last_processed_on +
         AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
     end
 
