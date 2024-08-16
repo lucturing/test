@@ -16,6 +16,7 @@ module Transactions
 
     def apply(allow_credit: false, bypass_association_check: false)
       RedisMutex.with_lock("SubaccountAdjuster.apply.#{subaccount.id}") do
+        @subaccount = subaccount.reload
         unless valid?
           @errors << {
             subaccount.type.underscore.to_sym =>
@@ -24,24 +25,20 @@ module Transactions
           return false
         end
 
-        unless bypass_association_check
-          if tx.subaccount_id && tx.subaccount&.active?
-            @errors << {
-              tx:
-                "already belongs to a #{tx.subaccount.type.for_user_messaging}"
-            }
-            return false
-          end
+        if !bypass_association_check && (tx.subaccount_id && tx.subaccount&.active?)
+          @errors << {
+            tx:
+              "already belongs to a #{tx.subaccount.type.for_user_messaging}"
+          }
+          return false
         end
 
-        unless allow_credit
-          if tx.credit?
-            @errors << {
-              tx:
-                "Credit transactions can't be applied to #{subaccount_type.pluralize}. Please transfer funds instead"
-            }
-            return false
-          end
+        if !allow_credit && tx.credit?
+          @errors << {
+            tx:
+              "Credit transactions can't be applied to #{subaccount_type.pluralize}. Please transfer funds instead"
+          }
+          return false
         end
 
         if tx.chargeback_type.present?
@@ -83,7 +80,7 @@ module Transactions
         subaccount:
           'Unable to process at this time. Please try again in a few minutes'
       }
-      return false
+      false
     end
 
     # when reverting, dont trust the amount on the transaction, it mutates
@@ -95,6 +92,7 @@ module Transactions
           @errors << { tx: "doesnt have a #{subaccount_type} to unassociate" }
           return false
         end
+        @subaccount = subaccount.reload
 
         finder_count = 0
 
@@ -105,10 +103,10 @@ module Transactions
         while !li_to_revert && finder_count < 5
           li_to_revert =
             LedgerItem
-              .where(subaccount: subaccount, source: tx)
-              .where.not(debit_amount_in_cents: 0, credit_amount_in_cents: 0)
-              .order(:created_at)
-              .last
+            .where(subaccount:, source: tx)
+            .where.not(debit_amount_in_cents: 0, credit_amount_in_cents: 0)
+            .order(:created_at)
+            .last
 
           # wait a few just to see if there is a persistence delay
           sleep(1) unless li_to_revert
@@ -169,7 +167,7 @@ module Transactions
         subaccount:
           'Unable to process at this time. Please try again in a few minutes'
       }
-      return false
+      false
     end
 
     def apply_credit

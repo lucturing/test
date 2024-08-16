@@ -23,7 +23,7 @@ module Transfers
           )
         handle_response(@response)
 
-        ht = HiddenTemple::Ach.new(transfer: transfer)
+        ht = HiddenTemple::Ach.new(transfer:)
         if ht.online?
           ht.create
           transfer.update(status: 'sent')
@@ -43,12 +43,13 @@ module Transfers
            ].present?
           return
         end
+
         if Transfer.where(
-             account_id: transfer.account_id,
-             from_type: 'Counterparty',
-             recurring_transfer_id: nil,
-             status: 'sent'
-           ).count == 4
+          account_id: transfer.account_id,
+          from_type: 'Counterparty',
+          recurring_transfer_id: nil,
+          status: 'sent'
+        ).count == 4
           transfer.account.notification_meta[
             'direct_deposit_reminder_journey_pt2'
           ] =
@@ -61,7 +62,7 @@ module Transfers
             .owners
             .each do |user|
               Mailchimp::Journeys.new(
-                user: user,
+                user:,
                 journey_name: 'direct_deposit_reminder_journey_pt2'
               ).process
             end
@@ -78,13 +79,13 @@ module Transfers
         end
 
         if Transfer
-             .where(
-               account_id: transfer.account_id,
-               from_type: 'Counterparty',
-               status: 'sent'
-             )
-             .where.not(recurring_transfer_id: nil)
-             .count == 2
+           .where(
+             account_id: transfer.account_id,
+             from_type: 'Counterparty',
+             status: 'sent'
+           )
+           .where.not(recurring_transfer_id: nil)
+           .count == 2
           transfer.account.notification_meta[
             'direct_deposit_reminder_journey_pt3'
           ] =
@@ -97,7 +98,7 @@ module Transfers
             .owners
             .each do |user|
               Mailchimp::Journeys.new(
-                user: user,
+                user:,
                 journey_name: 'direct_deposit_reminder_journey_pt3'
               ).process
             end
@@ -114,68 +115,65 @@ module Transfers
             processed_at: Time.current
           )
           handle_post
-        else
-          if response.status == 202
-            Canary::Escalations::Sre.notify(
-              'Transfer received duplicate idempotency in processing. Please reconcile.',
-              { transfer_id: transfer.id }
-            )
-          elsif response.status == 429
-            # we're getting rate limited
-            raise Transfers::WillRetryProcessingError.new('enqueue for retry')
-          elsif response.status == 500
-            if response.data&.error&.downcase&.include?('internal error')
-              # in this case, TP is having troubles keeping up with load. retry
-              # until it completes.
-              ErrorLog.create(
-                location: 'Transfers::Handlers::Ach#handle_response',
-                message: 'ACH could not be submitted - retrying',
-                data: response,
-                source: transfer
-              )
-              raise Transfers::WillRetryProcessingError.new('enqueue for retry')
-            else
-              ErrorLog.create(
-                location: 'Transfers::Handlers::Ach#handle_response',
-                message: 'ACH could not be submitted',
-                data: response,
-                source: transfer
-              )
-              raise Transfers::ProcessingError.new(
-                      "ACH could not be submitted - #{response.to_h}"
-                    )
-            end
-          elsif response.status == 400 &&
-                response.data&.error&.match?(
-                  /amount must not exceed.+available balance/
-                )
-            cancel!(msg: 'insufficient funds', nsf: true)
-            raise(
-              Transfers::ProcessingError,
-              "Cannot send Transfer #{transfer.id}; due to insufficient funds"
-            )
-          elsif response.status == 400 &&
-                (
-                  response.data&.error&.downcase&.include?(
-                    'ach matches the counterparty'
-                  ) ||
-                    response.data&.error&.downcase&.include?(
-                      'originating account identical to counterparty'
-                    )
-                )
-            cancel!(msg: "Transfers can't be from and to the same account")
-            raise Transfers::ProcessingError.new('ACH could not be submitted')
-          else
+        elsif response.status == 202
+          Canary::Escalations::Sre.notify(
+            'Transfer received duplicate idempotency in processing. Please reconcile.',
+            { transfer_id: transfer.id }
+          )
+        elsif response.status == 429
+          # we're getting rate limited
+          raise Transfers::WillRetryProcessingError, 'enqueue for retry'
+        elsif response.status == 500
+          if response.data&.error&.downcase&.include?('internal error')
+            # in this case, TP is having troubles keeping up with load. retry
+            # until it completes.
             ErrorLog.create(
               location: 'Transfers::Handlers::Ach#handle_response',
-              message: 'ACH could not be submitted - will retry',
+              message: 'ACH could not be submitted - retrying',
               data: response,
               source: transfer
             )
-
-            # re-enqueue b/c of a potential timeout
-            raise Transfers::WillRetryProcessingError.new('enqueue for retry')
+            raise Transfers::WillRetryProcessingError, 'enqueue for retry'
+          else
+            ErrorLog.create(
+              location: 'Transfers::Handlers::Ach#handle_response',
+              message: 'ACH could not be submitted',
+              data: response,
+              source: transfer
+            )
+            raise Transfers::ProcessingError,
+                  "ACH could not be submitted - #{response.to_h}"
           end
+        elsif response.status == 400 &&
+              response.data&.error&.match?(
+                /amount must not exceed.+available balance/
+              )
+          cancel!(msg: 'insufficient funds', nsf: true)
+          raise(
+            Transfers::ProcessingError,
+            "Cannot send Transfer #{transfer.id}; due to insufficient funds"
+          )
+        elsif response.status == 400 &&
+              (
+                response.data&.error&.downcase&.include?(
+                  'ach matches the counterparty'
+                ) ||
+                  response.data&.error&.downcase&.include?(
+                    'originating account identical to counterparty'
+                  )
+              )
+          cancel!(msg: "Transfers can't be from and to the same account")
+          raise Transfers::ProcessingError, 'ACH could not be submitted'
+        else
+          ErrorLog.create(
+            location: 'Transfers::Handlers::Ach#handle_response',
+            message: 'ACH could not be submitted - will retry',
+            data: response,
+            source: transfer
+          )
+
+          # re-enqueue b/c of a potential timeout
+          raise Transfers::WillRetryProcessingError, 'enqueue for retry'
         end
       end
 
@@ -196,26 +194,27 @@ module Transfers
             if ENV['SERVER_ENV'] == 'production'
               nil
             else
-              { manual: true, scheduled_settlement: 0 }
+              { manual: true,
+                scheduled_settlement: transfer.amount_in_cents == 420 ? 10 : 0 }
             end
         }.compact
       end
 
       def validate_counterparty_blacklist
-        if counterparty.blacklisted?
-          cancel!(
-            msg: 'There was a problem with your linked account',
-            cancelation_code: Transfer::COUNTERPARTY_BLACKLISTED_CODE
-          )
-          raise Transfers::ProcessingError.new('Counterparty Blacklisted')
-        end
+        return unless counterparty.blacklisted?
+
+        cancel!(
+          msg: 'There was a problem with your linked account',
+          cancelation_code: Transfer::COUNTERPARTY_BLACKLISTED_CODE
+        )
+        raise Transfers::ProcessingError, 'Counterparty Blacklisted'
       end
 
       private
 
       def handle_post
         if transfer.is_account_funding_transfer &&
-             transfer.from.is_a?(Counterparty)
+           transfer.from.is_a?(Counterparty)
           ActivityEvent.create(
             event: Activity::Transfers::FundingAchProcessed::EVENT,
             user: transfer.creator,
