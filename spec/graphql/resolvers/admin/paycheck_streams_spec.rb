@@ -32,6 +32,10 @@ describe Resolvers::Admin::PaycheckStreams do
             id
             status
           }
+          possibleTrans {
+            id
+            name
+          }
         }
       }
     GRAPHQL
@@ -55,7 +59,8 @@ describe Resolvers::Admin::PaycheckStreams do
                   'id' => paycheck_stream.incoming_ach_data.first.id.to_s,
                   'status' => paycheck_stream.incoming_ach_data.first.status
                 }
-              ]
+              ],
+              'possibleTrans' => []
             }
           ]
         )

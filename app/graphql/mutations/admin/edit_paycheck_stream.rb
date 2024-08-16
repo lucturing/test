@@ -54,7 +54,6 @@ module Mutations
           archived_at: archived ? Time.current : nil
         )
 
-        # do stuff
         OpenStruct.new(
           ok: true,
           paycheck_stream:,
