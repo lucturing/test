@@ -33,6 +33,13 @@ module AutomationRules
       validate_limits
       return false if errors.any?
 
+      if should_create_todays_instance?
+        # Avoid creating a future instance if we need to
+        # create one for today - keeps transfer scheduled
+        # section clean
+        automation_rule.skip_automation_instance_creation = true
+      end
+
       unless automation_rule.save
         automation_rule
           .errors
