@@ -204,7 +204,7 @@ module RecurringDeposits
             frequency: paycheck_stream.frequency,
             first_date: paycheck_stream.first_occurrence_at,
             next_predicted_date: paycheck_stream.next_occurrence_at,
-            date_editable: false,
+            date_editable: true,
             tx_count: paycheck_stream.trans.count
           )
         end
