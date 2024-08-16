@@ -2,26 +2,31 @@
 #
 # Table name: paycheck_streams
 #
-#  id                  :bigint           not null, primary key
-#  archived_at         :datetime
-#  company_desc        :string           not null
-#  company_name        :string
-#  day_one             :integer          not null
-#  day_two             :integer
-#  first_occurrence_at :date             not null
-#  frequency           :string           not null
-#  last_occurrence_at  :date             not null
-#  name                :string           not null
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  account_id          :bigint           not null
-#  company_external_id :string           not null
-#  owner_id            :bigint
+#  id                      :bigint           not null, primary key
+#  archived_at             :datetime
+#  archiver_type           :string
+#  average_amount_in_cents :integer
+#  company_desc            :string           not null
+#  company_name            :string
+#  day_one                 :integer          not null
+#  day_two                 :integer
+#  first_occurrence_at     :date             not null
+#  frequency               :string           not null
+#  last_occurrence_at      :date             not null
+#  latest_amount_in_cents  :integer
+#  name                    :string           not null
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  account_id              :bigint           not null
+#  archiver_id             :bigint
+#  company_external_id     :string           not null
+#  owner_id                :bigint
 #
 # Indexes
 #
 #  index_paycheck_streams_on_account_id                          (account_id)
 #  index_paycheck_streams_on_archived_at                         (archived_at)
+#  index_paycheck_streams_on_archiver                            (archiver_type,archiver_id)
 #  index_paycheck_streams_on_company_id_and_name_and_account_id  (company_external_id,name,account_id) UNIQUE
 #  index_paycheck_streams_on_owner_id                            (owner_id)
 #
@@ -69,25 +74,12 @@ class PaycheckStream < ApplicationRecord
     ) == 'true'
   end
 
-  # TODO: store in DB
-  # latest amount in cents
-  # average_amount_in_cents
-  # archiver type & id
-
   def automatable?
     AUTOMATABLE_FREQUENCIES.include?(frequency)
   end
 
   def archived?
     archived_at.present?
-  end
-
-  def average_amount_in_cents
-    incoming_ach_data.average(:amount_in_cents).to_i
-  end
-
-  def latest_amount_in_cents
-    latest_incoming_ach_datum&.amount_in_cents
   end
 
   def latest_incoming_ach_datum
@@ -121,7 +113,9 @@ class PaycheckStream < ApplicationRecord
   end
 
   def run_predictions
+    return unless self.class.paychecks_enabled?
     return if archived? || latest_amount_in_cents.blank?
+    return unless automatable?
 
     Predictive::PaycheckStreamCreator.new(stream: self).process
   end

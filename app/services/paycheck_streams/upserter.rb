@@ -49,9 +49,14 @@ module PaycheckStreams
         first_occurrence_at: paycheck_detector.earliest_date,
         frequency: new_valid_frequency,
         last_occurrence_at: paycheck_detector.latest_date,
-        incoming_ach_datum_ids: incoming_ach_datum
-          .self_and_similar_records.pluck(:id)
+        latest_amount_in_cents: incoming_ach_datum.amount_in_cents,
+        average_amount_in_cents: incoming_ach_data.average(:amount_in_cents),
+        incoming_ach_datum_ids: incoming_ach_data.pluck(:id)
       }
+    end
+
+    def incoming_ach_data
+      @incoming_ach_data ||= incoming_ach_datum.self_and_similar_records
     end
 
     def new_valid_frequency

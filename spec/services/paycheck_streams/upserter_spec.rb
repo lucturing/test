@@ -52,6 +52,10 @@ RSpec.describe PaycheckStreams::Upserter do
           company_external_id: incoming_ach_datum.company_external_id,
           day_one: incoming_ach_datum.effective_date.day,
           first_occurrence_at: other_record.effective_date,
+          latest_amount_in_cents: incoming_ach_datum.amount_in_cents,
+          average_amount_in_cents: (
+            incoming_ach_datum.amount_in_cents + other_record.amount_in_cents
+          ).div(2.0).round,
           frequency: 'monthly',
           last_occurrence_at: incoming_ach_datum.effective_date
         )

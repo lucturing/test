@@ -2,26 +2,31 @@
 #
 # Table name: paycheck_streams
 #
-#  id                  :bigint           not null, primary key
-#  archived_at         :datetime
-#  company_desc        :string           not null
-#  company_name        :string
-#  day_one             :integer          not null
-#  day_two             :integer
-#  first_occurrence_at :date             not null
-#  frequency           :string           not null
-#  last_occurrence_at  :date             not null
-#  name                :string           not null
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  account_id          :bigint           not null
-#  company_external_id :string           not null
-#  owner_id            :bigint
+#  id                      :bigint           not null, primary key
+#  archived_at             :datetime
+#  archiver_type           :string
+#  average_amount_in_cents :integer
+#  company_desc            :string           not null
+#  company_name            :string
+#  day_one                 :integer          not null
+#  day_two                 :integer
+#  first_occurrence_at     :date             not null
+#  frequency               :string           not null
+#  last_occurrence_at      :date             not null
+#  latest_amount_in_cents  :integer
+#  name                    :string           not null
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  account_id              :bigint           not null
+#  archiver_id             :bigint
+#  company_external_id     :string           not null
+#  owner_id                :bigint
 #
 # Indexes
 #
 #  index_paycheck_streams_on_account_id                          (account_id)
 #  index_paycheck_streams_on_archived_at                         (archived_at)
+#  index_paycheck_streams_on_archiver                            (archiver_type,archiver_id)
 #  index_paycheck_streams_on_company_id_and_name_and_account_id  (company_external_id,name,account_id) UNIQUE
 #  index_paycheck_streams_on_owner_id                            (owner_id)
 #
@@ -35,14 +40,27 @@ FactoryBot.define do
     first_occurrence_at { Date.current }
     frequency { 'every_other_week' }
     last_occurrence_at { Date.current }
-    name { account.users.first.name }
+    name { account&.users&.first&.name || Faker::Name.name }
     company_external_id { SecureRandom.uuid }
 
     trait :with_incoming_ach_datum do
-      after(:create) do |paycheck_stream|
+      before(:create) do |paycheck_stream|
         create(:incoming_ach_datum,
-               paycheck_stream:,
+               name: paycheck_stream.name,
+               company_desc: paycheck_stream.company_desc,
+               company_name: paycheck_stream.company_name,
+               company_external_id: paycheck_stream.company_external_id,
                account: paycheck_stream.account)
+      end
+
+      after(:create) do |paycheck_stream|
+        ::IncomingAchDatum.where(
+          name: paycheck_stream.name,
+          company_desc: paycheck_stream.company_desc,
+          company_name: paycheck_stream.company_name,
+          company_external_id: paycheck_stream.company_external_id,
+          account: paycheck_stream.account
+        ).map { |incoming_ach_datum| incoming_ach_datum.update(paycheck_stream:) }
       end
     end
   end

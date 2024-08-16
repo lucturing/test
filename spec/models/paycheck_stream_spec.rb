@@ -2,26 +2,31 @@
 #
 # Table name: paycheck_streams
 #
-#  id                  :bigint           not null, primary key
-#  archived_at         :datetime
-#  company_desc        :string           not null
-#  company_name        :string
-#  day_one             :integer          not null
-#  day_two             :integer
-#  first_occurrence_at :date             not null
-#  frequency           :string           not null
-#  last_occurrence_at  :date             not null
-#  name                :string           not null
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  account_id          :bigint           not null
-#  company_external_id :string           not null
-#  owner_id            :bigint
+#  id                      :bigint           not null, primary key
+#  archived_at             :datetime
+#  archiver_type           :string
+#  average_amount_in_cents :integer
+#  company_desc            :string           not null
+#  company_name            :string
+#  day_one                 :integer          not null
+#  day_two                 :integer
+#  first_occurrence_at     :date             not null
+#  frequency               :string           not null
+#  last_occurrence_at      :date             not null
+#  latest_amount_in_cents  :integer
+#  name                    :string           not null
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  account_id              :bigint           not null
+#  archiver_id             :bigint
+#  company_external_id     :string           not null
+#  owner_id                :bigint
 #
 # Indexes
 #
 #  index_paycheck_streams_on_account_id                          (account_id)
 #  index_paycheck_streams_on_archived_at                         (archived_at)
+#  index_paycheck_streams_on_archiver                            (archiver_type,archiver_id)
 #  index_paycheck_streams_on_company_id_and_name_and_account_id  (company_external_id,name,account_id) UNIQUE
 #  index_paycheck_streams_on_owner_id                            (owner_id)
 #
@@ -33,6 +38,34 @@ RSpec.describe PaycheckStream, type: :model do
   it { is_expected.to have_many(:incoming_ach_data) }
   it { is_expected.to have_many(:trans).through(:incoming_ach_data) }
   it { is_expected.to have_many(:automations) }
+
+  describe 'predictive items' do
+    context 'when paychecks are enabled' do
+      let(:paycheck_stream) do
+        build(:paycheck_stream,
+              :with_incoming_ach_datum,
+              latest_amount_in_cents: 1000)
+      end
+
+      before { mock_env_key('PAYCHECK_STREAMS_ENABLED', 'true') }
+
+      it 'predicts paychecks' do
+        expect { paycheck_stream.save }.to change(PredictionItem, :count).by(1)
+      end
+    end
+
+    context 'when paychecks are not enabled' do
+      let(:paycheck_stream) do
+        build(:paycheck_stream, :with_incoming_ach_datum)
+      end
+
+      before { mock_env_key('PAYCHECK_STREAMS_ENABLED', 'false') }
+
+      it 'does not predict paychecks' do
+        expect { paycheck_stream.save }.not_to change(PredictionItem, :count)
+      end
+    end
+  end
 
   describe 'scopes' do
     describe '.not_promoted' do
