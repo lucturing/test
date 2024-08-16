@@ -10,11 +10,11 @@ module Users
     def account_owner_ids
       @account_owner_ids ||=
         account
-          .vault_client
-          .account_api
-          .get(account: account)
-          &.data
-          &.person_ids || []
+        .vault_client
+        .account_api
+        .get(account:)
+        &.data
+        &.person_ids || []
     end
 
     def reenqueue
@@ -25,6 +25,7 @@ module Users
 
     def process
       return true if user.owner_id_for_account(account).present?
+
       unless account_owner_ids.present?
         reenqueue
         return false
@@ -33,25 +34,23 @@ module Users
       # find normal person applications from originating account application
       person_app_id =
         account
-          .account_application
-          .person_applications
-          .find_by(user: user)
-          &.external_id
+        .account_application
+        .person_applications
+        .find_by(user:)
+        &.external_id
 
       # find additional owner applications
-      unless person_app_id
-        person_app_id =
-          AccountApplication
-            .additional
-            .where(account_id: account.id)
-            .map(&:person_applications)
-            .flatten
-            .select { |pa| pa.user_type == User.name && pa.user_id == user.id }
-            .last
-            &.external_id
-      end
+      person_app_id ||= AccountApplication
+                        .additional
+                        .where(account_id: account.id)
+                        .map(&:person_applications)
+                        .flatten
+                        .select { |pa| pa.user_type == User.name && pa.user_id == user.id }
+                        .last
+                        &.external_id
 
       return false unless person_app_id
+
       person_app =
         account.vault_client.person_application_api.get(id: person_app_id)&.data
 
