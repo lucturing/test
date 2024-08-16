@@ -4,8 +4,10 @@ module RecurringItemStreams
     LIMITED_CATEGORIES = ['other income', 'paycheck']
 
     def items
+      return [] if PaycheckStream.paychecks_enabled?
       return @items if @items.present?
-      clean_name_distribution.map { |key, v| decision(v[:transactions]) }
+
+      clean_name_distribution.map { |_key, v| decision(v[:transactions]) }
 
       @items
     end
@@ -13,36 +15,36 @@ module RecurringItemStreams
     def transactions
       @transactions ||=
         account
-          .trans
-          .real
-          .not_hold
-          .not_archived
-          .credit
-          .not_microdeposit
-          .where(
-            transfer_id: nil,
-            check_deposit_id: nil,
-            bill_payment_id: nil,
-            direct_deposit: true,
-            occurred_at: 3.months.ago.beginning_of_month..Time.current
-          )
-          .where('trans.amount_in_cents <= ?', 10_000_00)
-          .where('trans.processed_name not ilike ?', '%Jpmorgan Chase%')
-          .where('trans.processed_name not ilike ?', '%Irs Treas%')
-          .where('trans.processed_name not ilike ?', '%Tcs Treas%')
-          .joins(:category)
-          .where(category: { name: LIMITED_CATEGORIES })
-          .order(:occurred_at)
+        .trans
+        .real
+        .not_hold
+        .not_archived
+        .credit
+        .not_microdeposit
+        .where(
+          transfer_id: nil,
+          check_deposit_id: nil,
+          bill_payment_id: nil,
+          direct_deposit: true,
+          occurred_at: 3.months.ago.beginning_of_month..Time.current
+        )
+        .where('trans.amount_in_cents <= ?', 10_000_00)
+        .where('trans.processed_name not ilike ?', '%Jpmorgan Chase%')
+        .where('trans.processed_name not ilike ?', '%Irs Treas%')
+        .where('trans.processed_name not ilike ?', '%Tcs Treas%')
+        .joins(:category)
+        .where(category: { name: LIMITED_CATEGORIES })
+        .order(:occurred_at)
     end
 
     def qualifiers_for(trans)
       {
-        'monthly' => PaycheckQualifiers::Monthly.new(trans: trans).qualifies?,
+        'monthly' => PaycheckQualifiers::Monthly.new(trans:).qualifies?,
         'semi_monthly' =>
-          PaycheckQualifiers::SemiMonthly.new(trans: trans).qualifies?,
+          PaycheckQualifiers::SemiMonthly.new(trans:).qualifies?,
         'every_other_week' =>
-          PaycheckQualifiers::EveryOtherWeek.new(trans: trans).qualifies?,
-        'weekly' => PaycheckQualifiers::Weekly.new(trans: trans).qualifies?
+          PaycheckQualifiers::EveryOtherWeek.new(trans:).qualifies?,
+        'weekly' => PaycheckQualifiers::Weekly.new(trans:).qualifies?
       }
     end
 

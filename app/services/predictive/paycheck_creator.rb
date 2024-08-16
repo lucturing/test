@@ -10,6 +10,8 @@ module Predictive
     end
 
     def process
+      return if PaycheckStream.paychecks_enabled?
+
       if prediction_item
         prediction_item.update(amount_in_cents: stream.last_amount_in_cents)
       else
@@ -45,7 +47,7 @@ module Predictive
           pt =
             PossibleTran.find_by(
               account: prediction_item.account,
-              prediction_item: prediction_item,
+              prediction_item:,
               occurred_at: expected_date
             )
           if pt
@@ -57,7 +59,7 @@ module Predictive
               pt =
                 PossibleTran.create(
                   account: prediction_item.account,
-                  prediction_item: prediction_item,
+                  prediction_item:,
                   occurred_at: expected_date,
                   expire_on: expected_date + 1.day,
                   name: stream.merchant_name,
@@ -71,13 +73,14 @@ module Predictive
               pt =
                 PossibleTran.find_by(
                   account: prediction_item.account,
-                  prediction_item: prediction_item,
+                  prediction_item:,
                   occurred_at: expected_date
                 )
             end
           end
 
           return nil unless pt
+
           unless pt.persisted?
             @errors << pt.errors.full_messages
             return nil
