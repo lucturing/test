@@ -74,14 +74,6 @@ module Automations
             replacement_automation: automation
           ).process
 
-          # Ensure new automation has an automation instance for today
-          # if both old & new autos were due to run today and hasn't yet
-          if should_create_todays_instance?
-            AutomationInstances::Upserter.new(automation:).upsert(
-              date: Date.current
-            )
-          end
-
           source_has_been_replaced =
             automation.source.present? &&
             automation.source != old_automation.source
