@@ -50,9 +50,7 @@ module Mutations
           )
         end
 
-        paycheck_stream.update(
-          archived_at: archived ? Time.current : nil
-        )
+        archived ? paycheck_stream.archive! : paycheck_stream.unarchive!
 
         OpenStruct.new(
           ok: true,
