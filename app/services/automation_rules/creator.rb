@@ -62,7 +62,9 @@ module AutomationRules
 
       update_dependent_automations if old_automation.present?
 
-      automation_rule.persisted?.tap do |_success|
+      automation_rule.persisted?.tap do |success|
+        next unless success
+
         # Ensure new automation has an automation instance for today
         # if both old & new autos were due to run today and hasn't yet
         if should_create_todays_instance?
