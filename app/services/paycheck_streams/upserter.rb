@@ -19,7 +19,11 @@ module PaycheckStreams
         if s.frequency != paycheck_detector.detected_frequency
           log_frequency_change
         end
-        return s if s.update(**update_params)
+        run_predictions = !s.new_record?
+        if s.update(**update_params)
+          s.run_predictions if run_predictions
+          return s
+        end
 
         @errors << s.errors.full_messages
         return false

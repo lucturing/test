@@ -78,8 +78,22 @@ class PaycheckStream < ApplicationRecord
     AUTOMATABLE_FREQUENCIES.include?(frequency)
   end
 
+  def automated?
+    automations.active.not_deleted.exists?
+  end
+
   def archived?
     archived_at.present?
+  end
+
+  def archive!
+    update(archived_at: Time.current) unless archived_at
+    prediction_item&.resolve
+  end
+
+  def unarchive!
+    update(archived_at: nil)
+    prediction_item&.unresolve!
   end
 
   def latest_incoming_ach_datum
@@ -114,7 +128,7 @@ class PaycheckStream < ApplicationRecord
 
   def run_predictions
     return unless self.class.paychecks_enabled?
-    return if archived? || latest_amount_in_cents.blank?
+    return if archived? || latest_amount_in_cents.blank? || automated?
     return unless automatable?
 
     Predictive::PaycheckStreamCreator.new(stream: self).process
