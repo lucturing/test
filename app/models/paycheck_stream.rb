@@ -96,14 +96,6 @@ class PaycheckStream < ApplicationRecord
     prediction_item&.unresolve!
   end
 
-  def average_amount_in_cents
-    incoming_ach_data.average(:amount_in_cents).to_i
-  end
-
-  def latest_amount_in_cents
-    latest_incoming_ach_datum&.amount_in_cents
-  end
-
   def latest_incoming_ach_datum
     incoming_ach_data.order(effective_date: :desc).first
   end
