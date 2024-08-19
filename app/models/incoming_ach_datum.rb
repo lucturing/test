@@ -92,7 +92,7 @@ class IncomingAchDatum < ApplicationRecord
     else
       account.vault_client.incoming_ach_api.get(
         id: external_id
-      )
+      )&.data
     end
   end
 end
