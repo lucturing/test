@@ -2,7 +2,7 @@ module Subscriptions
   class Canceler
     attr_reader :subscription, :code, :canceler
 
-    def initialize(subscription:, code: nil, canceler:)
+    def initialize(subscription:, canceler:, code: nil)
       @subscription = subscription
       @code = code
       @canceler = canceler
@@ -29,28 +29,28 @@ module Subscriptions
       subscription.refunder&.process
       cancel_subscription
 
-      unless skip_feature_disablement
-        subscription.update(
-          deactivate_features_on:
-            if revoke_features_immediately
-              Date.today
-            else
-              features_should_disable_on
-            end
-        )
+      return if skip_feature_disablement
 
-        if subscription.deactivate_features_on == Date.today
-          Subscriptions::ZetaPlusFeatureManager.new(subscription: subscription)
-            .disable
-        end
-      end
+      subscription.update(
+        deactivate_features_on:
+          if revoke_features_immediately
+            Date.today
+          else
+            features_should_disable_on
+          end
+      )
+
+      return unless subscription.deactivate_features_on == Date.today
+
+      Subscriptions::ZetaPlusFeatureManager.new(subscription:)
+                                           .disable
     end
 
     def cancel_subscription
       subscription.update(
         cancelation_code: code || Subscription::GENERAL_CANCEL_CODE,
         canceled_at: Time.current,
-        canceler: canceler,
+        canceler:,
         status: Subscription::CANCELED_KEY
       )
       subscription.subscription_invoices.unprocessed.update_all(
@@ -60,8 +60,7 @@ module Subscriptions
       )
       subscription
         .subscription_invoices
-        .where(status: SubscriptionInvoice::BILLING_ERROR_KEY)
-        .update_all(status: SubscriptionInvoice::DEAD_KEY)
+        .where(status: SubscriptionInvoice::BILLING_ERROR_KEY).map { |si| si.update(status: SubscriptionInvoice::DEAD_KEY) }
     end
   end
 end

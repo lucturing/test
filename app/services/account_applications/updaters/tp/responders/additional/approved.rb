@@ -31,7 +31,9 @@ module AccountApplications
               end
 
               account_application.invitations.map do |invite|
-                invite.update(full_claimed_at: Time.current) unless invite.full_claimed_at
+                unless invite.full_claimed_at
+                  invite.update(full_claimed_at: Time.current)
+                end
               end
 
               # Enroll in OFAC monitoring
@@ -51,12 +53,23 @@ module AccountApplications
 
               account.reload # ensure account object is updated
               account.household.assign_roles_to_team_members # ensure user is added to household
-              Cards::VirtualIssuer.new(user:, account:).process
 
               account_application.update(
                 status: Treasury::Utils::APPROVED_STATUS,
                 final_decisioned_at: Time.current,
                 account_id: account.id
+              )
+
+              # spin off async process to issue virtual card once owner ID syncs
+              Users::OwnerSyncJob.perform_later(
+                account_id: account.id,
+                user_id: user.id
+              )
+              Users::EnsureVirtualCardIssuedJob.set(
+                wait_until: 30.seconds.from_now
+              ).perform_later(
+                account_id: account.id,
+                user_id: user.id
               )
 
               unless account_application.skip_notifications?

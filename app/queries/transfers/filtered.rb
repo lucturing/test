@@ -60,7 +60,7 @@ module Transfers
             .where(
               creator_id: user_ids,
               account:,
-              status: %w[sent cleared]
+              status: %w[pending sent cleared]
             )
             .where.not(transaction_appeared_at: nil)
         )
@@ -78,8 +78,9 @@ module Transfers
             creator_id: user_ids,
             account:,
             provider: Transfer::ASTRA_KEY,
-            status: Transfer::SENT_STATUS
+            status: [Transfer::SENT_STATUS, Transfer::PENDING_STATUS]
           )
+          .where.not(processed_at: nil)
         )
         .or(
           # include errored-out astra transfers
@@ -117,9 +118,14 @@ module Transfers
 
     def non_automation_transfers
       ::Transfer
+        .where.not(from_type: InternalAccount.name)
+        .where.not(to_type: InternalAccount.name)
         .where(recurring_transfer_id: nil)
         .or(
-          ::Transfer.where.not(
+          ::Transfer
+          .where.not(from_type: InternalAccount.name)
+          .where.not(to_type: InternalAccount.name)
+          .where.not(
             recurring_transfer_id:
               account
                 .automations

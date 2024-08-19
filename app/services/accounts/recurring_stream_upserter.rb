@@ -11,12 +11,16 @@ module Accounts
       @item ||=
         RecurringItemStream.find_or_initialize_by(
           source: account,
-          stream_id: stream_id
+          stream_id:
         )
     end
 
     def process
       return nil if data.category == 'credit card payment'
+      if data.flow == RecurringItemStreams::Paychecks::FLOW && PaycheckStream.paychecks_enabled?
+        return nil
+      end
+
       RedisMutex.with_lock("account.recurring_stream_upserter.#{account.id}") do
         already_exists = item.persisted?
         begin
@@ -25,7 +29,7 @@ module Accounts
           @item =
             RecurringItemStream.find_or_initialize_by(
               source: account,
-              stream_id: stream_id
+              stream_id:
             )
           already_exists = true
           item.update(params)
@@ -44,7 +48,7 @@ module Accounts
         item.reload.run_predictions
       end
     rescue RedisMutex::LockError
-      return nil
+      nil
     end
 
     # right now this limits to 1 stream per vendor per account.

@@ -250,6 +250,8 @@ class Types::MutationType < Types::BaseObject
   field :admin_edit_limit_restriction,
         mutation: Mutations::Admin::AdminEditLimitRestriction
   field :admin_edit_partner_offer, mutation: Mutations::Admin::EditPartnerOffer
+  field :admin_edit_paycheck_stream,
+        mutation: Mutations::Admin::EditPaycheckStream
   field :admin_edit_transaction,
         mutation: Mutations::Admin::AdminEditTransaction
   field :admin_edit_transfer, mutation: Mutations::Admin::AdminEditTransfer

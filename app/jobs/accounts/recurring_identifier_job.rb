@@ -7,13 +7,15 @@ module Accounts
     def perform(id: nil, flow: nil)
       @id = id
       handle_bills if !flow || flow == RecurringItemStreams::Bills::FLOW
+      return if PaycheckStream.paychecks_enabled?
+
       handle_paychecks if !flow || flow == RecurringItemStreams::Paychecks::FLOW
     end
 
     def handle_bills
       if id
         Account
-          .find_by(id: id)
+          .find_by(id:)
           .sync_recurring_item_streams(flow: RecurringItemStreams::Bills::FLOW)
       else
         Tran
@@ -39,7 +41,7 @@ module Accounts
     def handle_paychecks
       if id
         Account
-          .find_by(id: id)
+          .find_by(id:)
           .sync_recurring_item_streams(
             flow: RecurringItemStreams::Paychecks::FLOW
           )

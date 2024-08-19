@@ -192,6 +192,7 @@ class Types::QueryType < Types::BaseObject
 
   field :admin_paycheck, resolver: Resolvers::Admin::Automation # deprecated
   field :admin_automation, resolver: Resolvers::Admin::Automation
+  field :admin_paycheck_streams, resolver: Resolvers::Admin::PaycheckStreams
 
   field :admin_payday_instances, resolver: Resolvers::Admin::AutomationInstances # deprecated
   field :admin_automation_instances,

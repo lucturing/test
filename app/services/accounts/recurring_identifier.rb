@@ -9,15 +9,17 @@ module Accounts
 
     def items
       if flow == RecurringItemStreams::Bills::FLOW
-        RecurringItemStreams::Bills.new(account: account).items
+        return if PaycheckStream.paychecks_enabled?
+
+        RecurringItemStreams::Bills.new(account:).items
       elsif flow == RecurringItemStreams::Paychecks::FLOW
-        RecurringItemStreams::Paychecks.new(account: account).items
+        RecurringItemStreams::Paychecks.new(account:).items
       end
     end
 
     def process
       items.map do |item|
-        RecurringStreamUpserter.new(account: account, data: item).process
+        RecurringStreamUpserter.new(account:, data: item).process
       end
     end
   end

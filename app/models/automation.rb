@@ -180,7 +180,7 @@ class Automation < ApplicationRecord
           day_two:,
           starts_on: starts_on_adjusted_for_business_days
         ),
-      exclude_today: schedule_editable? && !source.is_a?(PaycheckStream),
+      exclude_today: schedule_editable?,
       use_prior_business_day: schedule_editable?
     )
   end
@@ -202,9 +202,6 @@ class Automation < ApplicationRecord
 
   def starts_on_adjusted_for_business_days
     return starts_on unless runs_on_business_days_only?
-    if source.is_a?(PaycheckStream) && source.next_occurrence_at.present?
-      return source.next_occurrence_at
-    end
 
     @starts_on_adjusted_for_business_days ||=
       begin

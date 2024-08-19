@@ -3,15 +3,15 @@ require 'rails_helper'
 RSpec.describe Transfers::Filtered do
   let!(:user) { create :user, :with_partner }
   let(:account) do
-    create(:account, :miser, owners: [user, user.onboarding_partner])
+    create(:account, owners: [user, user.onboarding_partner])
   end
   let(:filter) { 'current_and_future' }
 
-  subject { described_class.new(user: user, filter: filter, account: account) }
+  subject { described_class.new(user:, filter:, account:) }
 
   describe '#transfers' do
     let(:rt) do
-      create :recurring_transfer, frequency: 'weekly', account: account
+      create :recurring_transfer, frequency: 'weekly', account:
     end
     context 'with no data' do
       let(:xfer) { nil }
@@ -22,13 +22,23 @@ RSpec.describe Transfers::Filtered do
     end
 
     context 'with a variety of paysomeone and other transfers' do
-      let!(:automation) { create :automation, account: account, source: rt }
+      let!(:automation) { create :automation, account:, source: rt }
+
+      let!(:fee_transfer) do
+        create :transfer,
+               :fee,
+               creator: user,
+               account:,
+               status: 'sent',
+               processed_at: 1.day.ago,
+               transaction_appeared_at: 1.day.ago
+      end
 
       let!(:transfer_for_automation) do
         create :transfer,
                :ach_debit,
                creator: user,
-               account: account,
+               account:,
                recurring_transfer: rt,
                process_on: 2.days.from_now,
                status: 'hold'
@@ -37,7 +47,7 @@ RSpec.describe Transfers::Filtered do
         create :transfer,
                :astra,
                creator: user,
-               account: account,
+               account:,
                status: 'pending'
       end
 
@@ -45,8 +55,9 @@ RSpec.describe Transfers::Filtered do
         create :transfer,
                :astra,
                creator: user,
-               account: account,
+               account:,
                status: 'pending',
+               processed_at: Time.current,
                transaction_appeared_at: Time.current
       end
 
@@ -54,7 +65,7 @@ RSpec.describe Transfers::Filtered do
         create :transfer,
                :astra,
                creator: user,
-               account: account,
+               account:,
                status: 'sent',
                transaction_appeared_at: Time.current
       end
@@ -64,25 +75,26 @@ RSpec.describe Transfers::Filtered do
                :check,
                :paysomeone,
                creator: user,
-               account: account,
+               account:,
                process_on: 2.days.from_now,
                status: 'hold'
       end
       let!(:unsent_check) do
         create :transfer,
-               :check,
                :paysomeone,
+               :check,
                creator: user,
-               account: account,
+               account:,
                status: 'pending'
       end
 
       let!(:sent_but_pending_tx_check) do
         create :transfer,
-               :check,
                :paysomeone,
+               :check,
                creator: user,
-               account: account,
+               account:,
+               processed_at: Time.current,
                status: 'sent'
       end
 
@@ -92,7 +104,7 @@ RSpec.describe Transfers::Filtered do
                :check,
                :with_tx,
                creator: user,
-               account: account,
+               account:,
                processed_at: Time.current,
                completion_estimate: 2.days.from_now,
                status: 'sent'
@@ -103,7 +115,7 @@ RSpec.describe Transfers::Filtered do
                :check,
                :with_tx,
                creator: user,
-               account: account,
+               account:,
                processed_at: 1.day.ago,
                completion_estimate: Date.current,
                status: 'cleared'
@@ -115,7 +127,7 @@ RSpec.describe Transfers::Filtered do
                :with_tx,
                processed_at: 30.days.ago,
                creator: user,
-               account: account,
+               account:,
                status: 'expired'
       end
 
@@ -133,12 +145,12 @@ RSpec.describe Transfers::Filtered do
         let(:filter) { 'history' }
 
         it 'includes processed or errored transfers' do
-          expect(subject.transfers).to contain_exactly(
-            sent_check,
-            bad_check,
-            cleared_check,
-            processed_astra_transfer,
-            processed_and_sent_astra_transfer
+          expect(subject.transfers.map(&:id)).to contain_exactly(
+            sent_check.id,
+            bad_check.id,
+            cleared_check.id,
+            processed_astra_transfer.id,
+            processed_and_sent_astra_transfer.id
           )
         end
       end
@@ -147,8 +159,8 @@ RSpec.describe Transfers::Filtered do
         let(:filter) { 'pending' }
 
         it 'includes processed transfers with no transaction' do
-          expect(subject.transfers).to contain_exactly(
-            sent_but_pending_tx_check
+          expect(subject.transfers.map(&:id)).to contain_exactly(
+            sent_but_pending_tx_check.id
           )
         end
       end

@@ -1,6 +1,7 @@
 module ApplicationHelper
   def admin_time(time, no_conversion: false)
     return '' unless time
+
     f = '%m/%d/%Y %I:%M%P %Z'
     if current_admin && !no_conversion
       time
@@ -26,7 +27,7 @@ module ApplicationHelper
 
   def route_to_askzeta(path)
     host_url = ENV.fetch('ASKZETA_URL', 'https://askzeta.com')
-    "#{host_url}/#{path}".gsub(%r{(https?:\/\/[\w\.]+)\/\/(.+)}, '\1/\2')
+    "#{host_url}/#{path}".gsub(%r{(https?://[\w.]+)//(.+)}, '\1/\2')
   end
 
   def route_to_content_hub(path)
@@ -35,20 +36,20 @@ module ApplicationHelper
         'CONTENT_HUB_URL',
         ENV.fetch('ASKZETA_URL', 'https://askzeta.com')
       )
-    "#{host_url}/#{path}".gsub(%r{(https?:\/\/[\w\.]+)\/\/(.+)}, '\1/\2')
+    "#{host_url}/#{path}".gsub(%r{(https?://[\w.]+)//(.+)}, '\1/\2')
   end
 
   def deeplink_to_app(path)
     host = ENV.fetch('WEB_HOST', 'card.askzeta.com')
-    "https://#{host}/#{path}".gsub(%r{(https?:\/\/[\w\.]+)\/\/(.+)}, '\1/\2')
+    "https://#{host}/#{path}".gsub(%r{(https?://[\w.]+)//(.+)}, '\1/\2')
   end
 
   def cents_to_dollars(amt = 0, no_commas: false)
     amt =
-      ('%.2f' % (amt.to_i.to_f / 100))
-        .reverse
-        .gsub(/(\d{3})(?=\d)/, '\\1,')
-        .reverse
+      format('%.2f', (amt.to_i.to_f / 100))
+      .reverse
+      .gsub(/(\d{3})(?=\d)/, '\\1,')
+      .reverse
     no_commas ? amt.gsub(',', '') : amt
   end
 
@@ -77,11 +78,14 @@ module ApplicationHelper
   end
 
   def dollars_to_cents_int(amt)
+    return if amt.blank?
+
     (BigDecimal(amt) * 100).to_i
   end
 
   def convert_apr_to_apy(rate)
     return 0 unless rate
+
     ((1 + (rate / 12))**12 - 1).floor(4)
   end
 end

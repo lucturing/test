@@ -61,9 +61,10 @@ RSpec.describe Automations::Creator do
       end
 
       context 'for valid params' do
-        it 'creates an automation' do
-          expect { subject.process }.to change(RecurringDeposit, :count).by(1)
+        it 'creates an automation', :aggregate_failures do
+          expect { subject.process }.to change(Paycheck, :count).by(1)
           expect(subject.automation).to have_attributes(data)
+          expect(subject.errors).to be_empty
         end
 
         it 'promotes the paycheck stream' do
@@ -190,12 +191,14 @@ RSpec.describe Automations::Creator do
           day_one: 1,
           day_two: 15,
           account_id: account.id,
-          recurring_stream_id: stream.id
+          recurring_stream_id: stream.id,
+          source_type: RecurringItemStream.name,
+          source_id: stream.id
         }
       end
 
       context 'for valid params' do
-        it 'creates an automation' do
+        it 'creates an automation', :aggregate_failures do
           expect { subject.process }.to change(Paycheck, :count).by(1)
           expect(subject.automation).to have_attributes(
             data.except(:recurring_stream_id)
@@ -278,6 +281,7 @@ RSpec.describe Automations::Creator do
         let!(:existing_paycheck) do
           create(
             :automation,
+            :with_stream,
             :with_rules,
             account:,
             name: 'Old Paycheck',
@@ -288,7 +292,8 @@ RSpec.describe Automations::Creator do
 
         before { stream.promote!(result: existing_paycheck, promoter: user) }
 
-        it 'creates a new paycheck and deletes the old one' do
+        it 'creates a new paycheck and deletes the old one',
+           :aggregate_failures do
           expect { subject.process }.to change(Paycheck, :count).by(1)
           new_paycheck = subject.automation
           expect(new_paycheck.name).to eq('My Paycheck')
@@ -364,7 +369,8 @@ RSpec.describe Automations::Creator do
             )
           end
 
-          it 'creates a new paycheck and deletes the old one' do
+          it 'creates a new paycheck and deletes the old one',
+             :aggregate_failures do
             expect { subject.process }.to change(Paycheck, :count).by(1)
             new_paycheck = subject.automation
             expect(new_paycheck.name).to eq('My Paycheck')

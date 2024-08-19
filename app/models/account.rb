@@ -918,6 +918,10 @@ class Account < ApplicationRecord
   end
 
   def sync_recurring_item_streams(flow:)
+    if ::PaycheckStream.paychecks_enabled? && flow == RecurringItemStreams::Paychecks::FLOW
+      return
+    end
+
     Accounts::RecurringIdentifier.new(account: self, flow:).process
   end
 

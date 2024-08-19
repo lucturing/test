@@ -170,9 +170,9 @@ module Automations
 
     def type
       return data.automation_type if data.automation_type.present?
+      return old_automation&.type if replacing_automation?
 
       case data.source_type
-
       when RecurringItemStream.name, PaycheckStream.name
         Paycheck.name
       else
