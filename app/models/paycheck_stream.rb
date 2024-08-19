@@ -105,7 +105,9 @@ class PaycheckStream < ApplicationRecord
       return latest_incoming_ach_datum.effective_date
     end
 
-    recurring_schedule.date_after(date: last_occurrence_at)
+    recurring_schedule.date_after(
+      date: last_occurrence_at + AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
+    )
   end
 
   def suggested_automation_name

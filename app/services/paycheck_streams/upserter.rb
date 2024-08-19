@@ -50,9 +50,9 @@ module PaycheckStreams
         day_two: paycheck_detector.day_two,
         company_name: incoming_ach_datum.company_name,
         company_desc: incoming_ach_datum.company_desc,
-        first_occurrence_at: paycheck_detector.earliest_date,
+        first_occurrence_at: incoming_ach_data.minimum(:effective_date),
         frequency: new_valid_frequency,
-        last_occurrence_at: paycheck_detector.latest_date,
+        last_occurrence_at: incoming_ach_data.maximum(:effective_date),
         latest_amount_in_cents: incoming_ach_datum.amount_in_cents,
         average_amount_in_cents: incoming_ach_data.average(:amount_in_cents),
         incoming_ach_datum_ids: incoming_ach_data.pluck(:id)
