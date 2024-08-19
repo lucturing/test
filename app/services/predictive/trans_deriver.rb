@@ -20,6 +20,8 @@ module Predictive
 
       if source.is_a?(RecurringItemStream) && code == 'paycheck'
         return PaycheckCreator.new(stream: source).process
+      elsif source.is_a?(PaycheckStream)
+        return PaycheckStreamCreator.new(stream: source).process
       end
 
       # whats below only has 1 possible tran per item
@@ -31,21 +33,20 @@ module Predictive
         spawn_transfer
       elsif source.is_a?(BillPayment)
         spawn_bill_payment
-      else
-        return nil
       end
     end
 
     def spawn_check_deposit
       return false if item.possible_trans.present?
+
       PossibleTran.create(
-        account: account,
+        account:,
         occurred_at: source.completion_estimate || 1.day.from_now,
-        name: Namers::CheckDeposit.new(source: source).predictive_name,
+        name: Namers::CheckDeposit.new(source:).predictive_name,
         description: 'Deposited Check',
         check_deposit_id: source.id,
         prediction_item: item,
-        amount_in_cents: amount_in_cents,
+        amount_in_cents:,
         owner_id: source.creator_id,
         expire_on: source.completion_estimate || 1.day.from_now
       )
@@ -59,17 +60,15 @@ module Predictive
           source.to
         elsif source.from.is_a?(Subaccount)
           source.from
-        else
-          nil
         end
 
-      namer = Namers::Transfer.new(source: source)
+      namer = Namers::Transfer.new(source:)
 
       # used for sign reversal for credit vs debit
       amount_multiplier = source.to.is_a?(Counterparty) ? -1 : 1
 
       PossibleTran.create(
-        account: account,
+        account:,
         occurred_at: source.completion_estimate,
         expire_on: source.completion_estimate,
         transfer_id: source.id,
@@ -85,9 +84,9 @@ module Predictive
     end
 
     def spawn_bill_payment
-      namer = Namers::BillPayment.new(source: source)
+      namer = Namers::BillPayment.new(source:)
       PossibleTran.create(
-        account: account,
+        account:,
         occurred_at: source.due_date,
         expire_on: source.due_date,
         name: namer.predictive_name,

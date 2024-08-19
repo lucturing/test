@@ -11,6 +11,10 @@ RSpec.describe PaycheckStreams::Upserter do
   end
   subject { described_class.new(incoming_ach_datum:) }
 
+  before do
+    mock_env_key('PAYCHECK_STREAMS_ENABLED', 'true')
+  end
+
   describe '#process' do
     context 'when the paycheck detector does not detect a paycheck' do
       let!(:incoming_ach_datum) do
@@ -52,6 +56,10 @@ RSpec.describe PaycheckStreams::Upserter do
           company_external_id: incoming_ach_datum.company_external_id,
           day_one: incoming_ach_datum.effective_date.day,
           first_occurrence_at: other_record.effective_date,
+          latest_amount_in_cents: incoming_ach_datum.amount_in_cents,
+          average_amount_in_cents: (
+            incoming_ach_datum.amount_in_cents + other_record.amount_in_cents
+          ).div(2.0).round,
           frequency: 'monthly',
           last_occurrence_at: incoming_ach_datum.effective_date
         )
@@ -84,6 +92,23 @@ RSpec.describe PaycheckStreams::Upserter do
              other_record.effective_date,
              'monthly',
              incoming_ach_datum.effective_date]
+          )
+        end
+
+        it 'runs predictions on the paycheck stream' do
+          expect { subject.process }.to change {
+            existing_stream.reload.possible_trans.count
+          }.from(0).to(1)
+          expect(existing_stream.reload.possible_trans.first).to have_attributes(
+            account:,
+            amount_in_cents: incoming_ach_datum.amount_in_cents,
+            occurred_at: existing_stream.next_occurrence_at,
+            expire_on: existing_stream.next_occurrence_at + 1.day,
+            name: incoming_ach_datum.company_name,
+            description: incoming_ach_datum.company_desc,
+            owner_id: existing_stream.owner_id,
+            zeta_ownership: false,
+            category: an_instance_of(Category)
           )
         end
       end
