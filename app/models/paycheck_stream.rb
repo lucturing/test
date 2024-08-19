@@ -93,6 +93,8 @@ class PaycheckStream < ApplicationRecord
 
   def unarchive!
     update(archived_at: nil)
+    return if automated?
+
     prediction_item&.unresolve!
   end
 
