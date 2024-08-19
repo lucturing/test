@@ -90,6 +90,8 @@ module IncomingAches
       @schedule_deriver ||= RecurringDeposits::ScheduleDeriver.new(
         dates: incoming_ach_datum
           .self_and_similar_records
+          .not_failed
+          .credit
           .where(effective_date: 3.months.ago..Date.current)
           .pluck(:effective_date)
       )
