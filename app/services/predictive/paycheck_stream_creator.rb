@@ -29,11 +29,9 @@ module Predictive
           )
       end
 
-      if stream.trans.present?
-        prediction_item.possible_trans.not_expired.update_all(
-          expired_at: Time.current
-        )
-      end
+      prediction_item.possible_trans.not_expired.update_all(
+        expired_at: Time.current
+      )
 
       return if prediction_item.resolved?
 
