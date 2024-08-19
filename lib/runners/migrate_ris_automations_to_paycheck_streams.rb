@@ -1,3 +1,19 @@
+# - [ ] Update paycheck streams to have a `latest_amount_in_cents` column
+# - [ ] Flip feature flag enabling paycheck streams to on
+# - [ ] Migrate recurring item streams automations to paycheck streams
+# - [ ] Archive recurring item streams
+
+PaycheckStream.where(
+  latest_amount_in_cents: nil
+).find_each do |ps|
+  PaycheckStreams::Upserter.new(
+    incoming_ach_datum: ps
+      .incoming_ach_data
+      .order(effective_date: :desc)
+      .first
+  ).process
+end
+
 dry_run = true
 def migrate(automation, dry_run: true)
   ris = automation.source

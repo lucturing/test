@@ -36,6 +36,11 @@ RSpec.describe Activity::AutomationPlus::AutomationReminder do
 
   describe '#process' do
     context 'when the automation instance is for tomorrow' do
+      let(:automation_instance) do
+        automation_rule.automation_instances.first.tap do |ai|
+          ai.update(process_on: 1.day.from_now)
+        end
+      end
       it_behaves_like 'an activity that creates a push notification' do
         let(:title) { '💸 Get ready!' }
         let(:body) do
