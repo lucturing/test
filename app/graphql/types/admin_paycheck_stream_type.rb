@@ -24,5 +24,6 @@ module Types
     field :owner, Types::AdminUserType, null: true
     field :incoming_ach_data, [Types::AdminIncomingAchDatumType], null: true
     field :automations, [Types::AdminAutomationType], null: true
+    field :possible_trans, [Types::TransactionType], null: true
   end
 end

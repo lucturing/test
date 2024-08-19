@@ -32,9 +32,16 @@ class PaycheckStream < ApplicationRecord
     RecurringDeposits::ScheduleDeriver::SEMI_MONTHLY,
     RecurringDeposits::ScheduleDeriver::MONTHLY
   ].freeze
+  validates_presence_of :account_id,
+                        :name,
+                        :company_desc,
+                        :frequency,
+                        :day_one,
+                        :first_occurrence_at,
+                        :last_occurrence_at
+
   belongs_to :account
   belongs_to :owner, class_name: 'User', optional: true
-
   has_many :incoming_ach_data
   has_many :trans, through: :incoming_ach_data
   has_many :automations, as: :source
@@ -59,13 +66,24 @@ class PaycheckStream < ApplicationRecord
     ) == 'true'
   end
 
-  # TODO: store in DB
-  # latest amount in cents
-  # average_amount_in_cents
-  # archiver type & id
-
   def automatable?
     AUTOMATABLE_FREQUENCIES.include?(frequency)
+  end
+
+  def automated?
+    automations.active.not_deleted.exists?
+  end
+
+  def archived?
+    archived_at.present?
+  end
+
+  def archive!
+    update(archived_at: Time.current) unless archived_at
+  end
+
+  def unarchive!
+    update(archived_at: nil)
   end
 
   def average_amount_in_cents
@@ -105,12 +123,4 @@ class PaycheckStream < ApplicationRecord
       use_prior_business_day: false
     )
   end
-
-  validates_presence_of :account_id,
-                        :name,
-                        :company_desc,
-                        :frequency,
-                        :day_one,
-                        :first_occurrence_at,
-                        :last_occurrence_at
 end
