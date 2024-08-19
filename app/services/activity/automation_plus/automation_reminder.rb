@@ -21,11 +21,18 @@ module Activity
             automation_instance_id: automation_instance.id,
             payday_id: automation_instance.id
           ) # remove payday id sometime
-
+        instance_run_date = case automation_instance.process_on
+                            when Date.current
+                              'today'
+                            when Date.current + 1.day
+                              'tomorrow'
+                            else
+                              automation_instance.process_on.strftime('%A, %B %-d')
+                            end
         PushNotifications::Creator.new(
-          user: user,
+          user:,
           title: '💸 Get ready!',
-          body: "Your #{automation.name} Automation is scheduled for tomorrow.",
+          body: "Your #{automation.name} Automation is scheduled for #{instance_run_date}.",
           event: EVENT,
           no_rollup: true,
           priority: 'high',

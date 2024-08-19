@@ -50,9 +50,9 @@ module PaycheckStreams
         day_two: paycheck_detector.day_two,
         company_name: incoming_ach_datum.company_name,
         company_desc: incoming_ach_datum.company_desc,
-        first_occurrence_at: paycheck_detector.earliest_date,
+        first_occurrence_at: incoming_ach_data.minimum(:effective_date),
         frequency: new_valid_frequency,
-        last_occurrence_at: paycheck_detector.latest_date,
+        last_occurrence_at: incoming_ach_data.maximum(:effective_date),
         latest_amount_in_cents: incoming_ach_datum.amount_in_cents,
         average_amount_in_cents: incoming_ach_data.average(:amount_in_cents),
         incoming_ach_datum_ids: incoming_ach_data.pluck(:id)
@@ -71,18 +71,20 @@ module PaycheckStreams
         RecurringDeposits::ScheduleDeriver::MONTHLY
         paycheck_detector.detected_frequency
       else
-        ErrorLog.create(
-          source: incoming_ach_datum,
-          location: "#{self.class}#new_valid_frequency",
-          message: "Invalid frequency detected: #{paycheck_detector.detected_frequency}",
-          data: {
-            incoming_ach_datum_id: incoming_ach_datum.id,
-            paycheck_stream_id: stream.id,
-            account_id: incoming_ach_datum.account_id,
-            detected_frequency: paycheck_detector.detected_frequency,
-            original_frequency: stream.frequency
-          }
-        )
+        if stream.automations.active.not_deleted.exists?
+          ErrorLog.create(
+            source: incoming_ach_datum,
+            location: "#{self.class}#new_valid_frequency",
+            message: "Invalid frequency for automation detected: #{paycheck_detector.detected_frequency}",
+            data: {
+              incoming_ach_datum_id: incoming_ach_datum.id,
+              paycheck_stream_id: stream.id,
+              account_id: incoming_ach_datum.account_id,
+              detected_frequency: paycheck_detector.detected_frequency,
+              original_frequency: stream.frequency
+            }
+          )
+        end
 
         stream.frequency || 'monthly'
       end

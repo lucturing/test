@@ -8,6 +8,7 @@
 #  error_message            :string
 #  manual_processor_type    :string
 #  matched_nsf_tran_ids     :text             default([]), not null, is an Array
+#  notifications_sent_at    :datetime
 #  process_on               :date
 #  processed_at             :datetime
 #  status                   :string           default("pending"), not null
@@ -60,14 +61,15 @@ class AutomationInstance < ApplicationRecord
   scope :not_canceled, -> { where.not(status: CANCELED) }
   scope :not_expired, -> { where.not(status: EXPIRED) }
   scope :not_errored, -> { where.not(status: ERRORED) }
+  scope :not_notified, -> { where(notifications_sent_at: nil) }
 
   enum status: {
-         pending: PENDING,
-         canceled: CANCELED,
-         expired: EXPIRED,
-         errored: ERRORED,
-         sent: SENT
-       }
+    pending: PENDING,
+    canceled: CANCELED,
+    expired: EXPIRED,
+    errored: ERRORED,
+    sent: SENT
+  }
 
   delegate :frequency, to: :automation
 
@@ -89,14 +91,14 @@ class AutomationInstance < ApplicationRecord
     end
 
     if async
-      AutomationInstances::ProcessorJob.perform_later(id: id)
+      AutomationInstances::ProcessorJob.perform_later(id:)
     else
       AutomationInstances::Processor.new(automation_instance: self).process
     end
   end
 
   def mark_errored(error_message: nil)
-    self.update(status: 'errored', error_message: error_message)
+    update(status: 'errored', error_message:)
   end
 
   def capture_disbursements
@@ -229,7 +231,7 @@ class AutomationInstance < ApplicationRecord
 
         icon_url =
           if d.fulfillment_status == AutomationDisbursement::ERROR ||
-               !transfer || transfer.status.in?(Transfer::FAILED_STATUSES)
+             !transfer || transfer.status.in?(Transfer::FAILED_STATUSES)
             'https://d142whjg6dsdg2.cloudfront.net/emoji/checkmark-error-circle.png'
           elsif d.fulfillment_status ==
                 AutomationDisbursement::PARTIALLY_FULFILLED
@@ -245,9 +247,9 @@ class AutomationInstance < ApplicationRecord
           amount_in_cents: d.amount_in_cents,
           to: d.target,
           to_type: d.target_type,
-          transfer: transfer,
-          name: name,
-          icon_url: icon_url,
+          transfer:,
+          name:,
+          icon_url:,
           expected_or_processed_amount_in_cents:
             d.expected_or_processed_amount_in_cents
         )
