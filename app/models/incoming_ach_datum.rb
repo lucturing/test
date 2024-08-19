@@ -56,6 +56,10 @@ class IncomingAchDatum < ApplicationRecord
   FAILED_STATUS = 'failed'.freeze
   RETURNED_STATUS = 'returned'.freeze
 
+  scope :failed, -> { where(status: [FAILED_STATUS, RETURNED_STATUS]) }
+  scope :not_failed, -> { where.not(status: [FAILED_STATUS, RETURNED_STATUS]) }
+  scope :credit, -> { where(direction: INCOMING_DIRECTION) }
+
   def credit?
     direction == INCOMING_DIRECTION
   end
