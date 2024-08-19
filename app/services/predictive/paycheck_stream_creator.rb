@@ -42,6 +42,8 @@ module Predictive
 
       next_date = stream.next_occurrence_at
 
+      # No need to create a possible transaction if the next date is in the past
+      return if next_date&.before?(Date.current)
       return unless next_date&.before?(account.bill_reserve_window_end)
 
       pt =
