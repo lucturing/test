@@ -10,7 +10,8 @@ module Types
                      Types::SubscriptionInvoiceType,
                      Types::CardIssueRecordType,
                      Types::InternalAdjustmentType,
-                     Types::AdminTraceType
+                     Types::AdminTraceType,
+                     Types::BillingSubscriptionType
 
       def self.resolve_type(object, _context)
         case object
@@ -32,6 +33,8 @@ module Types
           Types::AdminTraceType
         when InternalAdjustment
           Types::InternalAdjustmentType
+        when Subscription
+          Types::BillingSubscriptionType
         end
       end
     end

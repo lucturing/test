@@ -9,10 +9,10 @@ module Accounts
 
     def items
       if flow == RecurringItemStreams::Bills::FLOW
-        return if PaycheckStream.paychecks_enabled?
-
         RecurringItemStreams::Bills.new(account:).items
       elsif flow == RecurringItemStreams::Paychecks::FLOW
+        return [] if PaycheckStream.paychecks_enabled?
+
         RecurringItemStreams::Paychecks.new(account:).items
       end
     end
