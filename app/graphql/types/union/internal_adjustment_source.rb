@@ -11,7 +11,8 @@ module Types
                      Types::CardIssueRecordType,
                      Types::InternalAdjustmentType,
                      Types::AdminTraceType,
-                     Types::BillingSubscriptionType
+                     Types::BillingSubscriptionType,
+                     Types::TaxFilingType
 
       def self.resolve_type(object, _context)
         case object
@@ -35,6 +36,8 @@ module Types
           Types::InternalAdjustmentType
         when Subscription
           Types::BillingSubscriptionType
+        when TaxFiling
+          Types::TaxFilingType
         end
       end
     end
