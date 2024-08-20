@@ -4,14 +4,16 @@ module Subscriptions
 
     def perform(id: nil)
       if id
+        subscription = Subscription.find(id)
         Subscriptions::ZetaPlusFeatureManager.new(
-          subscription: Subscription.find(id)
+          subscription:
         ).disable
+        subscription.update(deactivated_features_at: Time.current)
       else
         Subscription
           .where(deactivate_features_on: Date.today)
           .pluck(:id)
-          .map { |id| FeatureDisablementJob.perform_later(id: id) }
+          .map { |id| FeatureDisablementJob.perform_later(id:) }
       end
     end
   end
