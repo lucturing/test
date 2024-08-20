@@ -171,6 +171,10 @@ class Automation < ApplicationRecord
       schedule_calc.next_date
   end
 
+  def last_uncanceled_process_date
+    automation_instances.not_canceled.maximum(:process_on)
+  end
+
   def schedule_calc
     RecurringSchedule.new(
       obj:
