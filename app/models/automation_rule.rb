@@ -29,13 +29,13 @@ class AutomationRule < ApplicationRecord
   has_many :automation_disbursements, as: :source
 
   scope :not_deleted,
-        -> {
+        lambda {
           joins(:automation)
             .where(deleted_at: nil)
             .merge(Automation.not_deleted)
         }
   scope :active,
-        -> {
+        lambda {
           joins(:automation).where(deleted_at: nil).merge(Automation.active)
         }
 
@@ -51,19 +51,19 @@ class AutomationRule < ApplicationRecord
   # this exists just to proxy to automation until we take on specific
   # schedule management of a/b cycles
   def next_schedule_date
-    automation.schedule_calc.next_date
+    automation.next_predicted_date
   end
 
   def next_instance
     @next_instance ||=
       automation_instances
-        .unprocessed
-        .where(
-          'process_on >= ?',
-          Date.today -
-            AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
-        )
-        .first
+      .unprocessed
+      .where(
+        'process_on >= ?',
+        Date.today -
+          AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
+      )
+      .first
   end
 
   def schedule
@@ -71,9 +71,9 @@ class AutomationRule < ApplicationRecord
   end
 
   def create_automation_instances
-    if automation.active?
-      AutomationInstances::Upserter.new(automation_rule: self).process
-    end
+    return unless automation.active?
+
+    AutomationInstances::Upserter.new(automation_rule: self).process
   end
 
   def should_run_predictions?
@@ -105,7 +105,7 @@ class AutomationRule < ApplicationRecord
       ll_matcher = set.select { |s| s[:disbursement].id == ad.id }.first
       OpenStruct.new(
         amount_in_cents:
-          ad.expected_or_processed_amount_in_cents(for_instance: for_instance),
+          ad.expected_or_processed_amount_in_cents(for_instance:),
         lunchlady_amount_in_cents:
           if ll_matcher
             ll_matcher[:recommended_amount]

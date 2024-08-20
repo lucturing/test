@@ -97,7 +97,7 @@ module Mutations
       # only use automation_id_to_replace now.
       creator_args = args.dup
       if creator_args[:paycheck_id_to_replace].present? &&
-           !creator_args[:automation_id_to_replace].present?
+         !creator_args[:automation_id_to_replace].present?
         creator_args[:automation_id_to_replace] =
           creator_args[:paycheck_id_to_replace]
       end
@@ -128,7 +128,7 @@ module Mutations
       rule_creator.process
 
       unless rule_creator.errors.empty? &&
-               rule_creator.automation_rule.persisted?
+             rule_creator.automation_rule.persisted?
         creator.automation.destroy
 
         return(
