@@ -147,11 +147,23 @@ module Automations
     end
 
     def new_starts_on
-      if replacing_automation?
-        [old_automation_buffer_date, data.starts_on].compact.max
-      else
-        data.starts_on
+      @new_starts_on ||= begin
+        min_starts_on = if replacing_automation?
+                          [old_automation_buffer_date,
+                           data.starts_on].compact.max
+                        else
+                          data.starts_on
+                        end
+        if min_starts_on.after?(data.starts_on)
+          data.starts_on + frequency_modifier
+        else
+          min_starts_on
+        end
       end
+    end
+
+    def frequency_modifier
+      RecurringSchedule.modifier_for_frequency(data.frequency)
     end
 
     def automation

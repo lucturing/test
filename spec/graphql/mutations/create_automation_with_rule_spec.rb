@@ -176,7 +176,7 @@ describe Mutations::CreateAutomationWithRule do
       before { Timecop.freeze(today) }
       after { Timecop.return }
       # A thursday
-      let(:today) { Date.parse('2024-08-15') }
+      let(:today) { Time.parse("2024-08-15 #{time} UTC") }
       let!(:paycheck_stream) do
         create(
           :paycheck_stream,
@@ -198,6 +198,7 @@ describe Mutations::CreateAutomationWithRule do
           create(
             :automation,
             :with_paycheck_stream,
+            :with_rules,
             amount_in_cents: 100_100,
             source: paycheck_stream,
             starts_on: today - 2.weeks,
@@ -226,16 +227,42 @@ describe Mutations::CreateAutomationWithRule do
           }
         end
         context "when it hasn\'t run yet and it's before midnight UTC" do
-          it 'sets the starts_on' do
+          let(:time) { '23:59:00' }
+          it 'sets the starts_on to today', :aggregate_failures do
             resp = subject.resolve(**params)
+            expect(resp.errors).to be_empty
             expect(resp.automation.automation_instances.pending.map(&:process_on)).to(
               eq [
-                today
+                today.to_date
               ]
             )
           end
         end
-        context "when it has already run and it's before midnight UTC"
+
+        context "when it has already run and it's before midnight UTC" do
+          let(:time) { '23:59:00' }
+          let!(:instance) do
+            create(
+              :automation_instance,
+              :historical,
+              automation_rule: original_auto.automation_rules.first,
+              process_on: today,
+              processed_at: today
+            )
+          end
+
+          it 'sets the starts_on to two weeks from today',
+             :aggregate_failures do
+            resp = subject.resolve(**params)
+            expect(resp.errors).to be_empty
+            expect(resp.automation.automation_instances.pending.map(&:process_on)).to(
+              eq [
+                (today + 2.weeks).to_date
+              ]
+            )
+          end
+        end
+
         context "when it hasn\'t run yet and it's after midnight UTC"
         context "when it has already run and it's after midnight UTC"
       end

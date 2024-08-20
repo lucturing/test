@@ -74,7 +74,7 @@ class AutomationInstance < ApplicationRecord
   delegate :frequency, to: :automation
 
   def store_automation_ref
-    self.automation = automation_rule.automation unless automation
+    self.automation = automation_rule&.automation unless automation
   end
 
   def partially_processed?
