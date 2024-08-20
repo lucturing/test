@@ -4,14 +4,14 @@ include GraphQL::TestHelpers
 describe Mutations::CreateAutomationWithRule do
   let(:user) { create(:user, :with_partner, :with_account) }
   let(:account) { user.accounts.first }
-  let!(:goal) { create(:goal, account: account, balance_in_cents: 101_00) }
-  let(:tx) { create(:tran, account: account) }
+  let!(:goal) { create(:goal, account:, balance_in_cents: 101_00) }
+  let(:tx) { create(:tran, account:) }
   let(:ctx) { { current_user: user } }
   let(:params) do
     {
       account_id: account.id,
       name: 'Cache Money',
-      amount_in_cents: 1000_00,
+      amount_in_cents: 100_000,
       starts_on: Date.current.iso8601,
       frequency: 'every_other_week',
       day_one: 1,
@@ -42,7 +42,7 @@ describe Mutations::CreateAutomationWithRule do
         {
           account_id: account.id,
           name: 'Cache Money',
-          amount_in_cents: 1000_00,
+          amount_in_cents: 100_000,
           starts_on: Date.current.iso8601,
           frequency: 'every_other_week',
           day_one: 1,
@@ -73,7 +73,7 @@ describe Mutations::CreateAutomationWithRule do
           {
             account_id: account.id,
             name: 'Cache Money',
-            amount_in_cents: 1000_00,
+            amount_in_cents: 100_000,
             starts_on: Date.current.iso8601,
             frequency: 'every_other_week',
             day_one: 1,
@@ -136,7 +136,7 @@ describe Mutations::CreateAutomationWithRule do
         {
           account_id: account.id,
           name: 'Cache Money',
-          amount_in_cents: 1000_00,
+          amount_in_cents: 100_000,
           starts_on: Date.current.iso8601,
           frequency: 'every_other_week',
           day_one: 1,
@@ -155,20 +155,89 @@ describe Mutations::CreateAutomationWithRule do
 
       context 'replacing an existing paycheck' do
         let!(:existing_paycheck) do
-          create(:automation, account: account, name: 'Old Paycheck')
+          create(:automation, account:, name: 'Old Paycheck')
         end
 
         it 'creates a new paycheck and deletes the old one' do
-          expect {
+          expect do
             subject.resolve(
               **params,
               paycheck_id_to_replace: existing_paycheck.id
             )
-          }.to change(Paycheck, :count).by(1)
+          end.to change(Paycheck, :count).by(1)
           expect(Paycheck.last.name).to eq('Cache Money')
           expect(Paycheck.last.deleted_at).to be_nil
           expect(existing_paycheck.reload.deleted_at).not_to be_nil
         end
+      end
+    end
+
+    describe 'date and time cases' do
+      before { Timecop.freeze(today) }
+      after { Timecop.return }
+      # A thursday
+      let(:today) { Date.parse('2024-08-15') }
+      let!(:paycheck_stream) do
+        create(
+          :paycheck_stream,
+          :with_incoming_ach_datum,
+          account:,
+          name: 'Smeagol Precious',
+          company_desc: 'The One Ring Payroll',
+          company_external_id: '1RING',
+          frequency: 'every_other_week',
+          day_one: 5, # a thursday
+          first_occurrence_at: today - 2.weeks,
+          last_occurrence_at:
+        )
+      end
+
+      context 'when replacing an every-other-week automation on the day it runs' do
+        let(:last_occurrence_at) { today - 1.week }
+        let(:original_auto) do
+          create(
+            :automation,
+            :with_paycheck_stream,
+            amount_in_cents: 100_100,
+            source: paycheck_stream,
+            starts_on: today - 2.weeks,
+            frequency: 'every_other_week',
+            day_one: 5, # a thursday
+            account:,
+            creator: user
+          )
+        end
+        let(:params) do
+          {
+            account_id: account.id,
+            active: true,
+            name: 'Smeagol Precious',
+            amount_in_cents: 100_000,
+            frequency: 'every_other_week',
+            starts_on: today,
+            day_one: 5,
+            source_type: 'PaycheckStream',
+            source_id: paycheck_stream.id,
+            automation_id_to_replace: original_auto.id,
+            disbursements: [
+              { to_id: goal.id, to_type: 'Goal', amount_in_cents: 10_00,
+                priority: 1 }
+            ]
+          }
+        end
+        context "when it hasn\'t run yet and it's before midnight UTC" do
+          it 'sets the starts_on' do
+            resp = subject.resolve(**params)
+            expect(resp.automation.automation_instances.pending.map(&:process_on)).to(
+              eq [
+                today
+              ]
+            )
+          end
+        end
+        context "when it has already run and it's before midnight UTC"
+        context "when it hasn\'t run yet and it's after midnight UTC"
+        context "when it has already run and it's after midnight UTC"
       end
     end
   end
@@ -199,7 +268,7 @@ describe Mutations::CreateAutomationWithRule do
               }
             }
           }
-          errors { 
+          errors {#{' '}
             path
             message
           }
@@ -217,7 +286,7 @@ describe Mutations::CreateAutomationWithRule do
           'id' => Automation.last.id.to_s,
           'name' => 'Cache Money',
           'startsOn' => Automation.last.next_predicted_date.iso8601,
-          'amountInCents' => 1000_00,
+          'amountInCents' => 100_000,
           'frequency' => 'every_other_week',
           'dayOne' => 1,
           'dayTwo' => nil,
