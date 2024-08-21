@@ -28,6 +28,7 @@ module Automations
       end
 
       validate_schedule
+
       if !replacing_automation? && recurring_item_stream&.promoted?
         promoter = recurring_item_stream.result&.creator
         @errors << {

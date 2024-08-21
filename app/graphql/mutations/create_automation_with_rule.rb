@@ -143,9 +143,38 @@ module Mutations
         )
       end
 
+      # log if paycheck and automation are not the same schedule
+      if creator.automation.reload.source.is_a?(Paycheck) &&
+         (
+           creator.automation.frequency != creator.automation.source.frequency ||
+           creator.automation.day_one != creator.automation.source.day_one ||
+           creator.automation.day_two != creator.automation.source.day_two
+         )
+        changed_field = if creator.automation.frequency != creator.automation.source.frequency
+                          'frequency'
+                        elsif creator.automation.day_one != creator.automation.source.day_one
+                          'day_one'
+                        elsif creator.automation.day_two != creator.automation.source.day_two
+                          'day_two'
+                        end
+        AnalyticsEvent.create(
+          name: 'paycheck-stream-updated',
+          user: current_user,
+          data: {
+            field: changed_field,
+            automation_frequency: creator.automation.frequency,
+            automation_day_one: creator.automation.day_one,
+            automation_day_two: creator.automation.day_two,
+            paycheck_frequency: creator.automation.source.frequency,
+            paycheck_day_one: creator.automation.source.day_one,
+            paycheck_day_two: creator.automation.source.day_two
+          }
+        )
+      end
+
       OpenStruct.new(
-        paycheck: creator.automation.reload,
-        automation: creator.automation.reload,
+        paycheck: creator.automation,
+        automation: creator.automation,
         errors: []
       )
     end
