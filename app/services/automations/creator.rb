@@ -125,6 +125,9 @@ module Automations
 
     def should_create_todays_instance?
       return false unless replacing_automation?
+      # If we should create "yesterday" due to time zone differences
+      return true if time_zone_aware_starts_on.before?(Date.current)
+
       # If old automation was due to run today and hasn't yet
       return if old_automation_last_processed_on&.today?
 
@@ -150,15 +153,28 @@ module Automations
       @new_starts_on ||= begin
         min_starts_on = if replacing_automation?
                           [old_automation_buffer_date,
-                           data.starts_on].compact.max
+                           time_zone_aware_starts_on].compact.max
                         else
-                          data.starts_on
+                          time_zone_aware_starts_on
                         end
-        if min_starts_on.after?(data.starts_on)
-          data.starts_on + frequency_modifier
+        if min_starts_on.after?(time_zone_aware_starts_on)
+          time_zone_aware_starts_on + frequency_modifier
         else
           min_starts_on
         end
+      end
+    end
+
+    def time_zone_aware_starts_on
+      @time_zone_aware_starts_on ||= begin
+        date_in_user_tz = data.starts_on.in_time_zone(
+          creator.timezone || User::DEFAULT_TIMEZONE
+        )
+        Date.new(
+          date_in_user_tz.year,
+          date_in_user_tz.month,
+          date_in_user_tz.day
+        )
       end
     end
 
@@ -251,7 +267,7 @@ module Automations
       @recurring_item_stream =
         RecurringItemStream.create(
           flow: RecurringItemStreams::Paychecks::FLOW,
-          last_date: data.starts_on,
+          last_date: time_zone_aware_starts_on,
           last_amount_in_cents: data.amount_in_cents,
           merchant_name: data.name,
           status: 'ACTIVE',

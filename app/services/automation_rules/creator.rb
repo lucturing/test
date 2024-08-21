@@ -33,7 +33,7 @@ module AutomationRules
       validate_limits
       return false if errors.any?
 
-      if should_create_todays_instance?
+      if should_create_first_instance?
         # Avoid creating a future instance if we need to
         # create one for today - keeps transfer scheduled
         # section clean
@@ -67,9 +67,9 @@ module AutomationRules
 
         # Ensure new automation has an automation instance for today
         # if both old & new autos were due to run today and hasn't yet
-        if should_create_todays_instance?
+        if should_create_first_instance?
           AutomationInstances::Upserter.new(automation_rule:).upsert(
-            date: Date.current
+            date: automation.schedule_calc_including_today.date_one
           )
         end
       end
@@ -89,7 +89,10 @@ module AutomationRules
       @old_automation ||= Automation.find_by(id: automation_id_to_replace)
     end
 
-    def should_create_todays_instance?
+    def should_create_first_instance?
+      if after_utc_midnight? && automation.starts_on.before?(Date.current)
+        return true
+      end
       return false unless old_automation.present?
       # If old automation was due to run today and hasn't yet
       return if old_automation_last_processed_on&.today?
@@ -97,6 +100,10 @@ module AutomationRules
       # If both old & new autos are due to run today
       old_automation.schedule_calc_including_today.next_date == Date.current &&
         automation.schedule_calc_including_today.next_date == Date.current
+    end
+
+    def after_utc_midnight?
+      Time.current.utc.hour.between?(0, 4)
     end
 
     def old_automation_last_processed_on

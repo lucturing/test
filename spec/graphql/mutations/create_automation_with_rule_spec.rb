@@ -43,7 +43,7 @@ describe Mutations::CreateAutomationWithRule do
           account_id: account.id,
           name: 'Cache Money',
           amount_in_cents: 100_000,
-          starts_on: Date.current.iso8601,
+          starts_on: Date.current,
           frequency: 'every_other_week',
           day_one: 1,
           source_id: tx.id,
@@ -74,7 +74,7 @@ describe Mutations::CreateAutomationWithRule do
             account_id: account.id,
             name: 'Cache Money',
             amount_in_cents: 100_000,
-            starts_on: Date.current.iso8601,
+            starts_on: Date.current,
             frequency: 'every_other_week',
             day_one: 1,
             source_id: tx.id,
@@ -137,7 +137,7 @@ describe Mutations::CreateAutomationWithRule do
           account_id: account.id,
           name: 'Cache Money',
           amount_in_cents: 100_000,
-          starts_on: Date.current.iso8601,
+          starts_on: Date.current,
           frequency: 'every_other_week',
           day_one: 1,
           recurring_stream_id: nil,
@@ -176,7 +176,7 @@ describe Mutations::CreateAutomationWithRule do
       before { Timecop.freeze(today) }
       after { Timecop.return }
       # A thursday
-      let(:today) { Time.parse("2024-08-15 #{time} UTC") }
+      let(:today) { Time.parse('2024-08-15 00:00:00 UTC') }
       let!(:paycheck_stream) do
         create(
           :paycheck_stream,
@@ -227,7 +227,7 @@ describe Mutations::CreateAutomationWithRule do
           }
         end
         context "when it hasn\'t run yet and it's before midnight UTC" do
-          let(:time) { '23:59:00' }
+          let(:today) { Time.parse('2024-08-15 23:59:00 UTC') }
           it 'sets the starts_on to today', :aggregate_failures do
             resp = subject.resolve(**params)
             expect(resp.errors).to be_empty
@@ -240,7 +240,7 @@ describe Mutations::CreateAutomationWithRule do
         end
 
         context "when it has already run and it's before midnight UTC" do
-          let(:time) { '23:59:00' }
+          let(:today) { Time.parse('2024-08-15 23:59:00 UTC') }
           let!(:instance) do
             create(
               :automation_instance,
@@ -263,8 +263,44 @@ describe Mutations::CreateAutomationWithRule do
           end
         end
 
-        context "when it hasn\'t run yet and it's after midnight UTC"
-        context "when it has already run and it's after midnight UTC"
+        context "when it hasn't run yet and it's after midnight UTC, but before midnight user timezone" do
+          let(:today) { Time.parse('2024-08-16 00:01:00 UTC') }
+
+          it 'sets the starts_on to today in the users timezone',
+             :aggregate_failures do
+            resp = subject.resolve(**params)
+            expect(resp.errors).to be_empty
+            expect(resp.automation.automation_instances.pending.map(&:process_on)).to(
+              eq [
+                (today - 1.day).to_date
+              ]
+            )
+          end
+        end
+
+        context "when it has already run and it's after midnight UTC, but before midnight user timezone" do
+          let(:today) { Time.parse('2024-08-16 00:01:00 UTC') }
+          let!(:instance) do
+            create(
+              :automation_instance,
+              :historical,
+              automation_rule: original_auto.automation_rules.first,
+              process_on: today,
+              processed_at: today
+            )
+          end
+
+          it 'sets the starts_on to two weeks from today',
+             :aggregate_failures do
+            resp = subject.resolve(**params)
+            expect(resp.errors).to be_empty
+            expect(resp.automation.automation_instances.pending.map(&:process_on)).to(
+              eq [
+                (today - 1.day + 2.weeks).to_date
+              ]
+            )
+          end
+        end
       end
     end
   end
