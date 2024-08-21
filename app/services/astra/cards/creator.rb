@@ -9,7 +9,6 @@ module Astra
       attr_reader :user,
                   :internal,
                   :card_data,
-                  :use_proxy,
                   :counterparty,
                   :errors,
                   :response
@@ -18,9 +17,6 @@ module Astra
         @user = user
         @internal = internal
 
-        card_number = args[:tokenized_card_number] || args[:card_number]
-        card_security_code =
-          args[:tokenized_card_security_code] || args[:card_security_code]
         @card_data =
           OpenStruct.new(
             card_number:
@@ -29,9 +25,9 @@ module Astra
                 # https://docs.astra.finance/docs/testing-in-the-sandbox-environment#issuing-test-debit-cards
                 PREPROD_ASTRA_PAN
               else
-                card_number
+                args[:tokenized_card_number]
               end,
-            card_security_code:,
+            card_security_code: args[:tokenized_card_security_code],
             expiration_date:
               Date.parse(args[:expiration_date].to_s).strftime('%m/%y'),
             first_name: args[:first_name],
@@ -44,9 +40,6 @@ module Astra
             added_by_user:
               args.key?(:added_by_user) ? args[:added_by_user] : true
           )
-        @use_proxy =
-          args.key?(:tokenized_card_number) ||
-          args.key?(:tokenized_card_security_code)
         @errors = []
         validate
       end
@@ -88,10 +81,8 @@ module Astra
               context: internal ? 'internal' : 'astra',
               payment_method: 'card',
               astra_id: d.id,
-              # If use_proxy is true, the card number & CVV are not tokenized and so should not be stored
-              tokenized_card_number: use_proxy ? card_data.card_number : nil,
-              tokenized_card_security_code:
-                use_proxy ? card_data.card_security_code : nil,
+              tokenized_card_number: card_data.card_number,
+              tokenized_card_security_code: card_data.card_security_code,
               name: "#{d.card_company} #{d.last_four_digits}",
               mask: d.last_four_digits,
               account_type: d.card_type,
@@ -141,7 +132,7 @@ module Astra
           .create(
             access_token: user.astra_access_token,
             data: card_data.to_h,
-            proxy: use_proxy
+            proxy: true
           )
           .tap do |r|
             unless r.success?

@@ -1,6 +1,7 @@
 module Cards
   class RegisterInAstra
     attr_reader :card, :errors
+
     delegate :user, to: :card
     delegate :profile, to: :user
 
@@ -33,10 +34,10 @@ module Cards
     def astra_creator
       @astra_creator ||=
         Astra::Cards::Creator.new(
-          user: user,
+          user:,
           internal: true,
-          card_number: card.pan,
-          card_security_code: card.cvv,
+          tokenized_card_number: card.tokenized_card_data.pan,
+          tokenized_card_security_code: card.tokenized_card_data.cvv,
           expiration_date: card.expiry_date,
           first_name: user.first_name,
           last_name: user.last_name,

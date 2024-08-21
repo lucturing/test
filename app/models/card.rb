@@ -194,6 +194,10 @@ class Card < ApplicationRecord
     Date.parse("#{expiration.slice(2..3)}-#{expiration.slice(0..1)}-01")
   end
 
+  def tokenized_card_data
+    @tokenized_card_data ||= PlasticClient.new.tokenize(id:)
+  end
+
   def raw_card_data
     return @raw_card_data if @raw_card_data
 
