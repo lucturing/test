@@ -123,19 +123,6 @@ module Automations
         account.automations.find_by(id: data.automation_id_to_replace)
     end
 
-    def should_create_todays_instance?
-      return false unless replacing_automation?
-      # If we should create "yesterday" due to time zone differences
-      return true if time_zone_aware_starts_on.before?(Date.current)
-
-      # If old automation was due to run today and hasn't yet
-      return if old_automation_last_processed_on&.today?
-
-      # If both old & new autos are due to run today
-      old_automation.schedule_calc_including_today.next_date == Date.current &&
-        automation.schedule_calc_including_today.next_date == Date.current
-    end
-
     def old_automation_last_processed_on
       old_automation.automation_instances.sent.maximum(:process_on)
     end

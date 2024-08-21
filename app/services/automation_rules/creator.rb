@@ -90,7 +90,7 @@ module AutomationRules
     end
 
     def should_create_first_instance?
-      if after_utc_midnight? && automation.starts_on.before?(Date.current)
+      if in_utc_grey_zone? && automation.starts_on.before?(Date.current)
         return true
       end
       return false unless old_automation.present?
@@ -102,8 +102,9 @@ module AutomationRules
         automation.schedule_calc_including_today.next_date == Date.current
     end
 
-    def after_utc_midnight?
-      Time.current.utc.hour.between?(0, 4)
+    def in_utc_grey_zone?
+      nowish = creator&.now_in_timezone || Time.current
+      nowish.day != Time.current.day
     end
 
     def old_automation_last_processed_on
