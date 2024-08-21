@@ -144,7 +144,7 @@ module Mutations
       end
 
       # log if paycheck and automation are not the same schedule
-      if creator.automation.reload.source.is_a?(Paycheck) &&
+      if creator.automation.reload.source.is_a?(PaycheckStream) &&
          (
            creator.automation.frequency != creator.automation.source.frequency ||
            creator.automation.day_one != creator.automation.source.day_one ||
