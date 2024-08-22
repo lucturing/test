@@ -15,24 +15,23 @@ RSpec.describe Automations::Destroyer do
       :automation,
       :active,
       recurring_item_stream: stream,
-      account: account
+      account:
     )
   end
   let(:user) { automation.creator }
 
-  subject { described_class.new(automation: automation, editor: user) }
+  subject { described_class.new(automation:, editor: user) }
 
   describe 'process' do
     context 'for paycheck with no rules' do
       it 'archives it' do
         expect { subject.process }.to change(automation, :deleted_at)
         expect(subject.automation.deleter).to eq user
-        expect(subject.automation.recurring_item_stream.archived?).to eq false
       end
     end
 
     context 'for a automation with rules' do
-      let!(:rule) { create(:automation_rule, automation: automation) }
+      let!(:rule) { create(:automation_rule, automation:) }
 
       it 'archives automation rules' do
         destroyer =
@@ -44,10 +43,31 @@ RSpec.describe Automations::Destroyer do
         ).and_return destroyer
         subject.process
       end
+
+      context 'a paycheck stream' do
+        let(:automation) do
+          create(
+            :automation,
+            :with_paycheck_stream,
+            :active,
+            account:
+          )
+        end
+
+        before do
+          automation.source.archive!
+        end
+
+        it 'unarchives the paycheck stream' do
+          expect { subject.process }.to change {
+            automation.source.reload.archived_at
+          }.to nil
+        end
+      end
     end
 
     context 'for an automation with child automation(s)' do
-      let!(:rule) { create(:automation_rule, automation: automation) }
+      let!(:rule) { create(:automation_rule, automation:) }
       let!(:other_account) { create(:account) }
       let!(:original_disbursement) do
         create(
@@ -75,9 +95,9 @@ RSpec.describe Automations::Destroyer do
       context 'when a replacement automation is provided' do
         subject do
           described_class.new(
-            automation: automation,
+            automation:,
             editor: user,
-            replacement_automation: replacement_automation
+            replacement_automation:
           )
         end
         let(:replacement_automation) do
@@ -85,7 +105,7 @@ RSpec.describe Automations::Destroyer do
             :automation,
             :with_rules,
             recurring_item_stream: stream,
-            account: account
+            account:
           )
         end
         let!(:replacement_disbursement) do
