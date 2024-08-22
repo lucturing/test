@@ -93,20 +93,9 @@ class RecurringItemStream < ApplicationRecord
     promoted_at.present?
   end
 
-  def next_predicted_date
-    return if trans.empty?
+  def next_predicted_date; end
 
-    scheduler&.schedule&.find { |date| date > Date.current }
-  end
+  def scheduler; end
 
-  def scheduler
-    @scheduler = Predictive::PaycheckCreator.new(stream: self).scheduler
-  end
-
-  def run_predictions
-    return unless flow == RecurringItemStreams::Paychecks::FLOW
-    return if archived? || promoted?
-
-    Predictive::PaycheckCreator.new(stream: self).process
-  end
+  def run_predictions; end
 end

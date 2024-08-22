@@ -36,17 +36,17 @@ require 'rails_helper'
 
 RSpec.describe AutomationInstance, type: :model do
   let(:account) { create(:account) }
-  let(:goal) { create(:goal, account: account) }
-  let(:automation) { create(:automation, :with_stream, account: account) }
+  let(:goal) { create(:goal, account:) }
+  let(:automation) { create(:automation, account:) }
   let(:rule) do
-    create(:automation_rule, :skip_payday_generation, automation: automation)
+    create(:automation_rule, :skip_payday_generation, automation:)
   end
   let(:automation_instance) do
     create(
       :automation_instance,
       process_on: Date.current,
       automation_rule: rule,
-      automation: automation
+      automation:
     ).tap do |pi|
       pi.automation_disbursements.create(target: goal, amount_in_cents: 100)
     end
@@ -83,7 +83,7 @@ RSpec.describe AutomationInstance, type: :model do
 
   context 'when parent payday status transitions to deleted' do
     it 'updates instance status' do
-      expect { Automations::Destroyer.new(automation: automation).process }.to(
+      expect { Automations::Destroyer.new(automation:).process }.to(
         change { automation_instance.reload.status }
           .from(AutomationInstance::PENDING)
           .to(AutomationInstance::CANCELED)
@@ -91,7 +91,7 @@ RSpec.describe AutomationInstance, type: :model do
     end
 
     it 'expires all future payday instance possible trans' do
-      expect { Automations::Destroyer.new(automation: automation).process }.to(
+      expect { Automations::Destroyer.new(automation:).process }.to(
         change { automation_instance.possible_trans.not_expired.reload.count }
           .from(1)
           .to(0)
@@ -99,7 +99,7 @@ RSpec.describe AutomationInstance, type: :model do
     end
 
     it 'resolves the related prediction item' do
-      expect { Automations::Destroyer.new(automation: automation).process }.to(
+      expect { Automations::Destroyer.new(automation:).process }.to(
         change { automation_instance.prediction_item.reload.resolved? }
           .from(false)
           .to(true)

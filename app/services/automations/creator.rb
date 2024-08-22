@@ -29,17 +29,12 @@ module Automations
 
       validate_schedule
 
-      if !replacing_automation? && recurring_item_stream&.promoted?
-        promoter = recurring_item_stream.result&.creator
-        @errors << {
-          field: 'recurring_stream_id',
-          error:
-            if promoter
-              "#{promoter.first_name} already automated this vendor. Select a different vendor to continue."
-            else
-              'This vendor has already been automated. Select a different vendor to continue.'
-            end
-        }
+      unless replacing_automation?
+        # need a way to check if the vendor is already automated w/o recurring item streams
+        # @errors << {
+        #   field: 'recurring_stream_id',
+        #   error: 'This vendor has already been automated. Select a different vendor to continue.'
+        # }
       end
 
       return false if errors.present?
@@ -55,7 +50,7 @@ module Automations
 
       if errors.empty? && automation.persisted?
         if !replacing_automation?
-          recurring_item_stream&.promote!(result: automation, promoter: creator)
+          # recurring_item_stream&.promote!(result: automation, promoter: creator)
         elsif old_automation.blank?
           ErrorLog.create(
             message: 'Could not find automation to replace',
@@ -80,10 +75,10 @@ module Automations
             automation.source != old_automation.source
           if source_has_been_replaced
             # just do some cleanup
-            case old_automation.source
-            when RecurringItemStream
-              old_automation.source.unpromote!
-            end
+            # case old_automation.source
+            # when RecurringItemStream
+            #   old_automation.source.unpromote!
+            # end
           else
             # Ensure new automation has either a replacement source
             # (ex: Recurring Transfer) or the automation's original source
@@ -91,21 +86,12 @@ module Automations
             case old_automation.source
             when RecurringTransfer
               automation.update(source: replacement_recurring_xfer_source)
-            when RecurringItemStream
-              automation.update(
-                source: old_automation.source,
-                recurring_item_stream: old_automation.source
-              )
             when Tran, PaycheckStream
               automation.update(source: old_automation.source)
             when AutomationDisbursement
               # Do nothing - Chained automations are handled separately
               # in AutomationRules::Creator#update_dependent_automations
             end
-          end
-
-          if automation.source.is_a?(RecurringItemStream)
-            automation.source.promote!(result: automation, promoter: creator)
           end
         end
 
@@ -180,7 +166,6 @@ module Automations
           account:,
           activated_at: data.active ? Time.current : nil,
           source:,
-          recurring_item_stream:,
           disbursement_strategy:
             data.disbursement_strategy || old_automation&.disbursement_strategy,
           name: data.name,
@@ -203,7 +188,7 @@ module Automations
       return old_automation&.type if replacing_automation?
 
       case data.source_type
-      when RecurringItemStream.name, PaycheckStream.name
+      when PaycheckStream.name
         Paycheck.name
       else
         RecurringDeposit.name
@@ -219,58 +204,9 @@ module Automations
           RecurringTransfer.find_by(id: data.source_id)
         when 'Tran'
           Tran.find_by(id: data.source_id)
-        when 'RecurringItemStream'
-          RecurringItemStream.find_by(id: data.source_id)
         when 'AutomationDisbursement'
           AutomationDisbursement.find_by(id: data.source_id)
-        else
-          if data.recurring_stream_id
-            RecurringItemStream.find_by(id: data.recurring_stream_id)
-          end
         end
-    end
-
-    def recurring_item_stream
-      # Only retain this for backwards compatibility
-      if data.source_type.in? [
-        AutomationDisbursement.name,
-        RecurringTransfer.name,
-        Tran.name,
-        PaycheckStream.name
-      ]
-        return
-      end
-
-      return @recurring_item_stream if @recurring_item_stream
-
-      if data.recurring_stream_id
-        @recurring_item_stream =
-          account.recurring_item_streams.find_by(id: data.recurring_stream_id)
-      elsif replacing_automation?
-        @recurring_item_stream = old_automation.recurring_item_stream
-      end
-
-      # TODO: Re-evaluate this logic now that we don't require
-      # recurring_item_stream_id for automations
-      return @recurring_item_stream if @recurring_item_stream
-
-      @recurring_item_stream =
-        RecurringItemStream.create(
-          flow: RecurringItemStreams::Paychecks::FLOW,
-          last_date: time_zone_aware_starts_on,
-          last_amount_in_cents: data.amount_in_cents,
-          merchant_name: data.name,
-          status: 'ACTIVE',
-          category: 'paycheck',
-          description: data.name,
-          source: account,
-          average_amount_in_cents: data.amount_in_cents,
-          is_active: true,
-          archived_at: Time.current,
-          stream_id:
-            "#{account.id}-#{data.name.parameterize}-manual-#{Time.current.to_i}"
-        )
-      @recurring_item_stream
     end
 
     def replacement_recurring_xfer_source

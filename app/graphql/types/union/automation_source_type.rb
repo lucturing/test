@@ -3,7 +3,7 @@ class Types::Union::AutomationSourceType < Types::Union::Base
 
   possible_types Types::DisbursementEffectType,
                  Types::RecurringTransferType,
-                 Types::RecurringItemStreamType,
+                 Types::RecurringItemStreamType, # DEPRECATED
                  Types::TransactionType,
                  Types::PaycheckStreamType
 

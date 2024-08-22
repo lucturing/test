@@ -5,12 +5,19 @@ RSpec.describe Automations::Creator do
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
   let(:stream) do
-    create(
-      :recurring_item_stream,
-      source: account,
-      flow: RecurringItemStreams::Paychecks::FLOW,
-      prediction_item: create(:prediction_item)
-    )
+    create(:paycheck_stream,
+           :with_incoming_ach_datum,
+           account:,
+           prediction_item: create(:prediction_item),
+           name: 'Anna Split Banana',
+           company_desc: 'Some Paycheck Company',
+           company_name: 'Some Paycheck Company',
+           company_external_id: '12345',
+           frequency: 'semi_monthly',
+           day_one: 1,
+           day_two: 15,
+           first_occurrence_at: Date.today - 1.month,
+           last_occurrence_at: Date.today - 2.weeks)
   end
   let!(:possible_trans) do
     create_list(
@@ -186,7 +193,7 @@ RSpec.describe Automations::Creator do
       end
     end
 
-    context 'for a paycheck (backwards compatibility)' do
+    context 'for a paycheck' do
       let(:data) do
         {
           name: 'My Paycheck',
@@ -197,8 +204,7 @@ RSpec.describe Automations::Creator do
           day_one: 1,
           day_two: 15,
           account_id: account.id,
-          recurring_stream_id: stream.id,
-          source_type: RecurringItemStream.name,
+          source_type: PaycheckStream.name,
           source_id: stream.id
         }
       end
@@ -206,63 +212,8 @@ RSpec.describe Automations::Creator do
       context 'for valid params' do
         it 'creates an automation', :aggregate_failures do
           expect { subject.process }.to change(Paycheck, :count).by(1)
-          expect(subject.automation).to have_attributes(
-            data.except(:recurring_stream_id)
-          )
-          expect(subject.automation.recurring_item_stream).to eq(stream)
-        end
-
-        it 'promotes the recurring stream' do
-          expect(stream.prediction_item.possible_trans.not_expired.count).to eq(
-            1
-          )
-          expect { subject.process }.to change { stream.reload.promoted_at? }
-            .from(false)
-            .to(true)
-          expect(stream.prediction_item.possible_trans.not_expired.count).to eq(
-            0
-          )
-        end
-      end
-
-      context 'with an already-promoted stream' do
-        before do
-          stream.promote!(
-            result: create(:automation, creator: user),
-            promoter: user
-          )
-        end
-
-        it 'does not promote the stream' do
-          expect { subject.process }.not_to(change do
-            stream.reload.promoted_at?
-          end)
-          expect(subject.errors).to include(
-            field: 'recurring_stream_id',
-            error:
-              "#{user.first_name} already automated this vendor. Select a different vendor to continue."
-          )
-        end
-      end
-
-      context 'with no recurring stream provided' do
-        let(:data) do
-          {
-            name: 'My Paycheck',
-            amount_in_cents: 100_000,
-            frequency: 'semi_monthly',
-            starts_on: Date.today,
-            owner_id: user.id,
-            day_one: 1,
-            day_two: 15,
-            account_id: account.id
-          }
-        end
-        it 'creates a paycheck with a new stream' do
-          expect { subject.process }.to change(RecurringItemStream, :count).by(
-            1
-          )
-          expect(subject.automation.recurring_item_stream).to be_present
+          expect(subject.automation).to have_attributes(data)
+          expect(subject.automation.source).to eq(stream)
         end
       end
 
@@ -287,16 +238,13 @@ RSpec.describe Automations::Creator do
         let!(:existing_paycheck) do
           create(
             :automation,
-            :with_stream,
+            :with_paycheck_stream,
             :with_rules,
             account:,
             name: 'Old Paycheck',
-            recurring_item_stream: stream,
             source: stream
           )
         end
-
-        before { stream.promote!(result: existing_paycheck, promoter: user) }
 
         it 'creates a new paycheck and deletes the old one',
            :aggregate_failures do
@@ -304,9 +252,7 @@ RSpec.describe Automations::Creator do
           new_paycheck = subject.automation
           expect(new_paycheck.name).to eq('My Paycheck')
           expect(new_paycheck.deleted_at).to be_nil
-          expect(new_paycheck.recurring_item_stream).to eq stream
           expect(new_paycheck.source).to eq stream
-          expect(existing_paycheck.recurring_item_stream).to eq stream
           expect(existing_paycheck.reload.deleted_at).not_to be_nil
         end
 
@@ -349,18 +295,8 @@ RSpec.describe Automations::Creator do
             expect(new_paycheck.deleted_at).to be_nil
             expect(new_paycheck.recurring_item_stream).to be_nil
             expect(new_paycheck.source).to eq source
-            expect(existing_paycheck.recurring_item_stream).to eq stream
+            expect(existing_paycheck.recurring_item_stream).to be_nil
             expect(existing_paycheck.reload.deleted_at).not_to be_nil
-          end
-
-          it 'un-promotes the old stream' do
-            expect { subject.process }.to(
-              change do
-                existing_paycheck.recurring_item_stream.reload.promoted?
-              end
-                .from(true)
-                .to(false)
-            )
           end
         end
 
@@ -381,8 +317,7 @@ RSpec.describe Automations::Creator do
             new_paycheck = subject.automation
             expect(new_paycheck.name).to eq('My Paycheck')
             expect(new_paycheck.deleted_at).to be_nil
-            expect(existing_paycheck.recurring_item_stream).to eq stream
-
+            expect(existing_paycheck.recurring_item_stream).to be_nil
             expect(existing_paycheck.reload.deleted_at).not_to be_nil
           end
 
@@ -425,7 +360,6 @@ RSpec.describe Automations::Creator do
               :with_rules,
               account:,
               name: 'Old Paycheck',
-              recurring_item_stream: nil,
               source: recurring_transfer
             )
           end
@@ -438,7 +372,6 @@ RSpec.describe Automations::Creator do
             expect(new_paycheck.name).to eq('My Paycheck')
             expect(new_paycheck.deleted_at).to be_nil
             expect(new_paycheck.source).to_not eq recurring_transfer
-            expect(existing_paycheck.recurring_item_stream).to be_nil
             expect(existing_paycheck.reload.deleted_at).not_to be_nil
           end
 
