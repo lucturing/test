@@ -74,6 +74,12 @@ RSpec.describe Automations::Creator do
             end.from([]).to([subject.automation])
           )
         end
+
+        it 'archives the paycheck stream' do
+          expect { subject.process }.to change {
+            source.reload.archived_at
+          }.from(nil).to be_present
+        end
       end
     end
 

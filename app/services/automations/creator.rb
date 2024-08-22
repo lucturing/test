@@ -108,6 +108,8 @@ module Automations
             automation.source.promote!(result: automation, promoter: creator)
           end
         end
+
+        source.archive! if source.is_a?(PaycheckStream)
       end
 
       automation.persisted?
