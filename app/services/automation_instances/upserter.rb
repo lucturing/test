@@ -57,6 +57,10 @@ module AutomationInstances
     end
 
     def upsert(date:)
+      if date.nil?
+        raise ArgumentError, 'AutomationInstance process_on date cannot be nil'
+      end
+
       @automation_instance =
         AutomationInstance.find_or_initialize_by(
           automation_rule:,
