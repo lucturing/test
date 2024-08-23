@@ -90,9 +90,7 @@ module AutomationRules
     end
 
     def should_create_first_instance?
-      if in_utc_grey_zone? && automation.starts_on.before?(Date.current)
-        return true
-      end
+      return true if in_utc_grey_zone? && automation.starts_on <= Date.current
       return false unless old_automation.present?
       # If old automation was due to run today and hasn't yet
       return if old_automation_last_processed_on&.today?
