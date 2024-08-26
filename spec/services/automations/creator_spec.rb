@@ -323,7 +323,7 @@ RSpec.describe Automations::Creator do
               account:,
               name: 'Cats r Cool',
               amount_in_cents: 50_00,
-              occurred_at: Date.today
+              occurred_at: Date.current
             )
           end
           let(:data) do
@@ -389,10 +389,10 @@ RSpec.describe Automations::Creator do
           it 'schedules the next date a safe distance away from the last processed date' do
             subject.process
             expect(subject.automation.starts_on).to eq(
-              existing.process_on + 5.days
+              today + 1.week
             )
             expect(subject.automation.next_predicted_date).to eq(
-              1.week.from_now.to_date + 1.day
+              today + 1.week + 1.day
             )
           end
         end

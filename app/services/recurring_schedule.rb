@@ -1,6 +1,29 @@
 class RecurringSchedule
   attr_reader :obj, :exclude_today, :use_prior_business_day
 
+  def self.modifier_for_frequency(freq)
+    case freq
+    when 'weekly'
+      1.week
+    when 'daily'
+      1.day
+    when 'every_other_week'
+      2.weeks
+    when 'semi_monthly'
+      1.month
+    when 'monthly'
+      1.month
+    when 'every_other_month'
+      2.months
+    when 'quarterly'
+      3.months
+    when 'semi_yearly'
+      1.year
+    when 'yearly'
+      1.year
+    end
+  end
+
   delegate :frequency,
            :day_one,
            :day_two,
@@ -16,29 +39,7 @@ class RecurringSchedule
   end
 
   def modifier
-    @modifier ||=
-      case frequency
-      when 'weekly'
-        1.week
-      when 'daily'
-        1.day
-      when 'every_other_week'
-        2.weeks
-      when 'semi_monthly'
-        1.month
-      when 'monthly'
-        1.month
-      when 'every_other_month'
-        2.months
-      when 'quarterly'
-        3.months
-      when 'semi_yearly'
-        1.year
-      when 'yearly'
-        1.year
-      else
-        nil
-      end
+    @modifier ||= self.class.modifier_for_frequency(frequency)
   end
 
   def starts_on_base
@@ -57,26 +58,28 @@ class RecurringSchedule
     d = starts_on_base
 
     return d if frequency.in?(%w[onetime daily])
+
     last_day_of_month = d.end_of_month.day
     if frequency.in? %w[weekly every_other_week]
       # day one is 1-7. wday is 0-6. This ternary protects against an
       # infinite loop in the case where day_one gets manually set to 0
       wday = day_one - 1 < 0 ? 6 : day_one - 1
-      raise Exception.new('wday is out of range') unless wday.between?(0, 6)
+      raise Exception, 'wday is out of range' unless wday.between?(0, 6)
+
       d += 1.day while d.wday != wday
     elsif frequency.in?(%w[monthly semi_monthly])
       return nil unless day_one
+
       if d.month == 2 && day_one > last_day_of_month
         d += 1.day while d.day != last_day_of_month
+      elsif day_one > last_day_of_month
+        d = d.end_of_month
       else
-        if day_one > last_day_of_month
-          d = d.end_of_month
-        else
-          d += 1.day while d.day != day_one
-        end
+        d += 1.day while d.day != day_one
       end
     else
       return nil unless month_one && day_one
+
       d =
         begin
           Date.parse("#{d.year}-#{month_one}-#{day_one}")
@@ -95,31 +98,30 @@ class RecurringSchedule
   def date_two
     return nil unless frequency.in? %w[semi_monthly semi_yearly]
     return nil unless day_two
+
     d = starts_on_base
     last_day_of_month = d.end_of_month.day
-    d =
-      if frequency.in?(%w[semi_monthly])
-        begin
-          Date.parse("#{d.year}-#{d.month}-#{day_two}")
-        rescue ArgumentError
-          if d.month == 2 && day_two >= last_day_of_month
-            Date.parse("#{d.year}-#{d.month}-#{last_day_of_month}")
-          else
-            Date.parse("#{d.year}-#{d.month}-#{day_two - 1}")
-          end
-        end
-      else
-        begin
-          Date.parse("#{d.year}-#{month_two}-#{day_two}")
-        rescue ArgumentError
-          if d.month == 2 && day_two >= last_day_of_month
-            Date.parse("#{d.year}-#{d.month}-#{last_day_of_month}")
-          else
-            Date.parse("#{d.year}-#{d.month}-#{day_two - 1}")
-          end
+    if frequency.in?(%w[semi_monthly])
+      begin
+        Date.parse("#{d.year}-#{d.month}-#{day_two}")
+      rescue ArgumentError
+        if d.month == 2 && day_two >= last_day_of_month
+          Date.parse("#{d.year}-#{d.month}-#{last_day_of_month}")
+        else
+          Date.parse("#{d.year}-#{d.month}-#{day_two - 1}")
         end
       end
-    d
+    else
+      begin
+        Date.parse("#{d.year}-#{month_two}-#{day_two}")
+      rescue ArgumentError
+        if d.month == 2 && day_two >= last_day_of_month
+          Date.parse("#{d.year}-#{d.month}-#{last_day_of_month}")
+        else
+          Date.parse("#{d.year}-#{d.month}-#{day_two - 1}")
+        end
+      end
+    end
   end
 
   def next_date
@@ -153,7 +155,7 @@ class RecurringSchedule
   end
 
   def list(limit: nil)
-    full_list(limit: limit)
+    full_list(limit:)
       .reject { |d| exclude_today ? d <= Date.current : d < Date.current }
       .sort
   end
@@ -184,13 +186,13 @@ class RecurringSchedule
         d += modifier
 
         while day_one >= d.end_of_month.day && day_one > d.day &&
-                d.day != d.end_of_month.day
+              d.day != d.end_of_month.day
           d += 1.day
         end
         dates << d2 if d2 <= adjusted_limit
         d2 += modifier
         while day_two >= d.end_of_month.day && day_two > d2.day &&
-                d2.day != d2.end_of_month.day
+              d2.day != d2.end_of_month.day
           d2 += 1.day
         end
       end
@@ -208,7 +210,7 @@ class RecurringSchedule
         dates << d
         d += modifier
         while day_one >= d.end_of_month.day && day_one > d.day &&
-                d.day != d.end_of_month.day
+              d.day != d.end_of_month.day
           d += 1.day
         end
       end
@@ -223,6 +225,7 @@ class RecurringSchedule
   def adjust_for_banking_days(date)
     d = date
     return d unless d
+
     d -= 1.day while d.on_weekend? || d.bank_holiday?
     d
   end

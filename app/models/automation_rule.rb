@@ -22,6 +22,7 @@
 #
 class AutomationRule < ApplicationRecord
   DEFAULT_AUTOMATION_CYCLE = 'a'
+  attr_accessor :skip_automation_instance_creation
 
   belongs_to :automation
   belongs_to :deleter, polymorphic: true, optional: true
@@ -71,7 +72,7 @@ class AutomationRule < ApplicationRecord
   end
 
   def create_automation_instances
-    return unless automation.active?
+    return unless automation.active? && !skip_automation_instance_creation
 
     AutomationInstances::Upserter.new(automation_rule: self).process
   end
