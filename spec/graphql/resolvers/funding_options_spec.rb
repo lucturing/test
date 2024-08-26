@@ -7,7 +7,7 @@ describe Resolvers::FundingOptions do
   let!(:user) { account.users.first }
   let!(:team) { account.team }
   let!(:goal) do
-    create(:goal, account: account, creator: user, user_ids: account.user_ids)
+    create(:goal, account:, creator: user, user_ids: account.user_ids)
   end
   let!(:other_goal) do
     create(
@@ -30,12 +30,13 @@ describe Resolvers::FundingOptions do
 
     it 'returns an error response' do
       expect(subject.resolve).to eq OpenStruct.new(
-           accounts: [],
-           counterparties: [],
-           goals: [],
-           teams: [],
-           errors: [{ path: %w[attributes user], message: 'must be signed in' }]
-         )
+        accounts: [],
+        astra_counterparties: [],
+        counterparties: [],
+        goals: [],
+        teams: [],
+        errors: [{ path: %w[attributes user], message: 'must be signed in' }]
+      )
     end
   end
 
@@ -43,24 +44,26 @@ describe Resolvers::FundingOptions do
     it 'returns all counterparties for the current user' do
       result = subject.resolve(account_id: account.id)
       expect(result).to eq OpenStruct.new(
-           accounts: [account],
-           counterparties: [counterparty, other_counterparty],
-           goals: [goal],
-           teams: [team],
-           errors: []
-         )
+        accounts: [account],
+        astra_counterparties: [],
+        counterparties: [counterparty, other_counterparty],
+        goals: [goal],
+        teams: [team],
+        errors: []
+      )
     end
 
     it 'returns only active counterparties for the current user' do
       other_counterparty.update(deleted_at: Time.current)
       result = subject.resolve
       expect(result).to eq OpenStruct.new(
-           accounts: [account],
-           counterparties: [counterparty],
-           goals: [goal],
-           teams: [team],
-           errors: []
-         )
+        accounts: [account],
+        astra_counterparties: [],
+        counterparties: [counterparty],
+        goals: [goal],
+        teams: [team],
+        errors: []
+      )
     end
   end
 
@@ -85,7 +88,7 @@ describe Resolvers::FundingOptions do
             }
           }
         }
-      GRAPHQL
+    GRAPHQL
 
     context 'conversation type' do
       let(:response) { query(query_string, variables: {}, context: ctx) }

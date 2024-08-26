@@ -26,7 +26,7 @@ module Resolvers
 
         base = RecurringItemStream.where(source: account)
         if filter == 'paychecks'
-          return base.paycheck_suggestions
+          base.paycheck_suggestions
         elsif filter == 'bills'
           base.bill_suggestions
         else

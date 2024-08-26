@@ -144,7 +144,7 @@ module AutomationInstances
       # of the transaction that was used to create the automation.
       @matching_automations ||=
         Automation
-        .where(Automation.where(id: matching_tran_automations.select(:id)))
+        .where(id: matching_tran_automations.select(:id))
         .or(Automation.where(id: matching_recurring_transfers.select(:id)))
         .or(
           Automation.where(id: matching_automation_disbursements.select(:id))
