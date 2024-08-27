@@ -98,6 +98,7 @@ class BillPayment < ApplicationRecord
 
   has_one :transfer, as: :source
   has_one :creator, through: :bill
+  has_one :bill_reserve, through: :bill
 
   validates_presence_of :amount_in_cents, :account_id
 
@@ -113,7 +114,7 @@ class BillPayment < ApplicationRecord
         -> { left_joins(:transfer).where(transfer: { tp_id: nil }) }
 
   scope :paid_but_not_past_due,
-        ->(timezone: nil) {
+        lambda { |timezone: nil|
           paid.where(
             'due_date >= ?',
             Time
@@ -123,7 +124,7 @@ class BillPayment < ApplicationRecord
           )
         }
   scope :eligible_for_transaction_association,
-        ->(include_paid: false, timezone: nil) {
+        lambda { |include_paid: false, timezone: nil|
           if include_paid
             paid_but_not_past_due(timezone: timezone || User::DEFAULT_TIMEZONE)
               .or(unpaid)
@@ -144,7 +145,7 @@ class BillPayment < ApplicationRecord
   scope :tracked, -> { where(payable: false) }
   scope :incomplete, -> { where(status: [PENDING_STATUS, PROCESSED_STATUS]) }
   scope :all_complete_statuses,
-        -> {
+        lambda {
           not_canceled.where.not(status: [PENDING_STATUS, PROCESSED_STATUS])
         }
   scope :manual_reserve,
@@ -155,16 +156,16 @@ class BillPayment < ApplicationRecord
   # All Bill payments, regardless of paid/unpaid/errored/canceled
   #  status in the parent account's bill reserve window.
   scope :in_reserve_window,
-        ->(timezone: nil) {
+        lambda { |timezone: nil|
           joins(:account).where(
             <<~SQL,
-            due_date BETWEEN 
-             ?::DATE - '? days'::INTERVAL 
-              AND (
-                ?::DATE 
-                + (accounts.bill_reserve_window_days - 1 || ' days')::INTERVAL
-              )
-          SQL
+              due_date BETWEEN#{' '}
+               ?::DATE - '? days'::INTERVAL#{' '}
+                AND (
+                  ?::DATE#{' '}
+                  + (accounts.bill_reserve_window_days - 1 || ' days')::INTERVAL
+                )
+            SQL
             Time
               .current
               .in_time_zone(timezone || User::DEFAULT_TIMEZONE)
@@ -184,7 +185,7 @@ class BillPayment < ApplicationRecord
   # TODO: Remove once we're ordering paginated bills by `position`
   # This scope retrieves only the earliest due bill payment per bill.
   scope :earliest,
-        ->(scope: nil) {
+        lambda { |scope: nil|
           # Preparing for an inner self join
           bps = BillPayment.arel_table
           earliest = BillPayment.arel_table.alias('earliest')
@@ -199,23 +200,23 @@ class BillPayment < ApplicationRecord
             Arel::Nodes::Case.new.when(complete).then(bps[:due_date]).else(nil)
           inc_case_stmt =
             Arel::Nodes::Case
-              .new
-              .when(incomplete)
-              .then(bps[:due_date])
-              .else(nil)
+            .new
+            .when(incomplete)
+            .then(bps[:due_date])
+            .else(nil)
 
           # use passed-in scope to narrow things down if provided
-          source = (scope&.arel || bps.project(bps[:id]))
+          source = scope&.arel || bps.project(bps[:id])
 
           # provided scope, ordered earliest due date first, distinct on bill ID
           subquery =
             source
-              .distinct_on(bps[:bill_id])
-              .order(
-                bps[:bill_id],
-                inc_case_stmt.asc,
-                comp_case_stmt.desc.nulls_last
-              )
+            .distinct_on(bps[:bill_id])
+            .order(
+              bps[:bill_id],
+              inc_case_stmt.asc,
+              comp_case_stmt.desc.nulls_last
+            )
 
           # self join bill payments to our scoped subquery (earliest due by bill ID)
           join =
@@ -230,7 +231,7 @@ class BillPayment < ApplicationRecord
   #  total $ target to satisfy all unpaid payments in
   #  their bill reserve window
   scope :for_reserve_target,
-        ->(timezone: nil) {
+        lambda { |timezone: nil|
           in_reserve_window(timezone: timezone || User::DEFAULT_TIMEZONE)
             .outstanding
         }
@@ -238,7 +239,7 @@ class BillPayment < ApplicationRecord
   # Bill payments that will be shown to users viewing their
   #  upcoming bill payments in their Bill Reserve
   scope :for_reserve_list,
-        ->(include_skipped: true, timezone: nil) {
+        lambda { |include_skipped: true, timezone: nil|
           in_reserve_window(timezone: timezone || User::DEFAULT_TIMEZONE)
             .not_canceled
             .unpaid
@@ -261,14 +262,14 @@ class BillPayment < ApplicationRecord
   after_save :instrument_save
 
   enum status: {
-         pending: PENDING_STATUS, # just created; default
-         processed: PROCESSED_STATUS, # post-creation processing completed
-         completed: COMPLETED_STATUS, # TX associated (payable) or due date passed (tracked)
-         canceled: CANCELED_STATUS, # system canceled for reissue or parent bill deletion
-         skipped: SKIPPED_STATUS, # user skipped this payment
-         error: ERROR_STATUS, # autopay transfer errored
-         expired: EXPIRED_STATUS # unpaid payments that get culled after X months
-       }
+    pending: PENDING_STATUS, # just created; default
+    processed: PROCESSED_STATUS, # post-creation processing completed
+    completed: COMPLETED_STATUS, # TX associated (payable) or due date passed (tracked)
+    canceled: CANCELED_STATUS, # system canceled for reissue or parent bill deletion
+    skipped: SKIPPED_STATUS, # user skipped this payment
+    error: ERROR_STATUS, # autopay transfer errored
+    expired: EXPIRED_STATUS # unpaid payments that get culled after X months
+  }
 
   class << self
     def cull_extended_unpaid
@@ -282,7 +283,7 @@ class BillPayment < ApplicationRecord
       payable
         .pending
         .pluck(:id)
-        .map { |id| BillPayments::ProcessorJob.perform_later(id: id) }
+        .map { |id| BillPayments::ProcessorJob.perform_later(id:) }
     end
   end
 
@@ -291,6 +292,7 @@ class BillPayment < ApplicationRecord
     return false if payable?
     return false if bill.smart? && transaction_appeared_at?
     return false if status.in?(UNTAGGABLE_STATUSES)
+
     true
   end
 
@@ -307,14 +309,15 @@ class BillPayment < ApplicationRecord
 
   def run_predictions
     return false if transfer.present? || payable? || transaction_appeared_at?
+
     PredictionItem.create(
       source: self,
-      amount_in_cents: amount_in_cents,
+      amount_in_cents:,
       amount_type: 'debit',
       code: 'BillPayment',
       status: 'active',
       confidence_score: 100,
-      account: account
+      account:
     )
   end
 
@@ -335,17 +338,17 @@ class BillPayment < ApplicationRecord
   def update_prediction_data
     return true unless prediction_items.present?
 
-    prediction_items.update(amount_in_cents: amount_in_cents)
+    prediction_items.update(amount_in_cents:)
     prediction_items.map do |pi|
-      if prediction_update_params.keys.present?
-        if saved_change_to_user_skipped_at? && !user_skipped_at?
-          pi.possible_trans.update(expired_at: nil)
-        end
-        pi
-          .possible_trans
-          .not_expired
-          .map { |pt| pt.update(prediction_update_params) }
+      next unless prediction_update_params.keys.present?
+
+      if saved_change_to_user_skipped_at? && !user_skipped_at?
+        pi.possible_trans.update(expired_at: nil)
       end
+      pi
+        .possible_trans
+        .not_expired
+        .map { |pt| pt.update(prediction_update_params) }
     end
   end
 
@@ -429,10 +432,11 @@ class BillPayment < ApplicationRecord
 
     if transfer.present?
       if transfer.status.in?(
-           [Transfer::CANCELED_STATUS, Transfer::ERRORED_STATUS]
-         ) || transfer.processed_at?
+        [Transfer::CANCELED_STATUS, Transfer::ERRORED_STATUS]
+      ) || transfer.processed_at?
         return false
       end
+
       transfer.process_on > Date.current && transfer.tp_id.nil?
     else
       true
@@ -462,26 +466,26 @@ class BillPayment < ApplicationRecord
         end
       end
 
-    self.assign_attributes(status: new_status) if new_status.present?
+    assign_attributes(status: new_status) if new_status.present?
   end
 
   def set_original_due_date
-    if original_due_date.blank?
-      self.assign_attributes(original_due_date: due_date)
-    end
+    return unless original_due_date.blank?
+
+    assign_attributes(original_due_date: due_date)
   end
 
   def mark_skipped(skipped_by: nil)
     return true if skipped?
 
     unless transfer&.status == Transfer::ERRORED_STATUS ||
-             cancel_related_transfer(canceler: skipped_by)
+           cancel_related_transfer(canceler: skipped_by)
       return false
     end
 
     update(
       user_skipped_at: Time.current,
-      skipped_by: skipped_by,
+      skipped_by:,
       status: SKIPPED_STATUS
     )
 
@@ -501,11 +505,11 @@ class BillPayment < ApplicationRecord
 
   def mark_canceled(canceler: nil)
     return true if canceled?
-    return false unless cancel_related_transfer(canceler: canceler)
+    return false unless cancel_related_transfer(canceler:)
 
     update(
       canceled_at: Time.current,
-      canceler: canceler,
+      canceler:,
       status: CANCELED_STATUS,
       bill_idempotency_key:
         bill_id ? "#{bill_idempotency_key}-canceled-#{Time.now.to_i}" : nil
@@ -566,18 +570,18 @@ class BillPayment < ApplicationRecord
     return false unless bill.manual_reserve? && bill.bill_reserve.present?
 
     ::AutomationInstances::DisbursementCalculators::CatchUp
-      .new(bill: bill, target_date: due_date)
+      .new(bill:, target_date: due_date)
       .amount_in_cents
       .positive?
   end
 
-  # Note: this amount is calculated for the _parent bill,_ not just this payment
+  # NOTE: this amount is calculated for the _parent bill,_ not just this payment
   def catch_up_amount_in_cents
     return if status.in?(COMPLETED_STATUSES)
     return unless bill.manual_reserve? && bill.bill_reserve.present?
 
     ::AutomationInstances::DisbursementCalculators::CatchUp.new(
-      bill: bill,
+      bill:,
       target_date: due_date
     ).amount_in_cents
   end
@@ -599,17 +603,17 @@ class BillPayment < ApplicationRecord
   def sibling_payments_in_reserve_window(timezone: User::DEFAULT_TIMEZONE)
     @sibling_payments_in_reserve_window ||=
       account
-        .bill_payments
-        .for_reserve_target(timezone: timezone)
-        .joins(:bill)
-        .where(bills: { reserve_mode: bill.reserve_mode })
-        .merge(Bill.active)
-        .where('due_date <= ?', due_date)
+      .bill_payments
+      .for_reserve_target(timezone:)
+      .joins(:bill)
+      .where(bills: { reserve_mode: bill.reserve_mode })
+      .merge(Bill.active)
+      .where('due_date <= ?', due_date)
   end
 
   def autopay_transfer_creation_params
     ::BillPayments::RelatedTransferCreator.new(bill_payment: self)
-      .creation_params
+                                          .creation_params
   end
 
   private
@@ -617,10 +621,11 @@ class BillPayment < ApplicationRecord
   def preceding_payment_amount
     @preceding_payment_amount ||=
       sibling_payments_in_reserve_window
-        .select do |bp|
-          next if bp&.bill&.manual_reserve? && bp.bill_id != bill_id
-          bp.id != id && (bp.due_date != due_date || bp.created_at < created_at)
-        end
+      .select do |bp|
+        next if bp&.bill&.manual_reserve? && bp.bill_id != bill_id
+
+        bp.id != id && (bp.due_date != due_date || bp.created_at < created_at)
+      end
         .sum(&:amount_in_cents) || 0
   end
 

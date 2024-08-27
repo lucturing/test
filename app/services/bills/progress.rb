@@ -21,85 +21,86 @@ module Bills
     # Consider alternative to in-memory ledger - the logic in the bill payment
     #   model might already handle most of this.
 
-    # def underfunded?
-    #   upcoming_payments_in_reserve_window?
-    # end
+    def underfunded?
+      bill_payments.outstanding.in_reserve_window.any? do |payment|
+      end
+    end
 
     # def upcoming_payments_in_reserve_window?
-    #   bill_payments.outstanding.in_reserve_window.exists?
+    #   .exists?
     # end
-    pr = Bills::Progress.new(Bill.find(34_088))
-    def projected_ledger
-      bal = 0
-      [
-        {
-          date: Time.current,
-          amount_in_cents: bill_reserve.balance_in_cents,
-          direction: 'credit',
-          source: bill_reserve
-        },
-        *[*upcoming_bill_payment_items, *incoming_automations,
-          *incoming_transfers].sort_by do |item|
-          item[:date]
-        end
-      ].map do |item|
-        bal += item[:amount_in_cents] * (item[:direction] == 'credit' ? 1 : -1)
-        {
-          source_type: item[:source]&.class&.name,
-          date: item[:date].to_date,
-          amount_in_cents: item[:amount_in_cents],
-          direction: item[:direction],
-          balance_in_cents: bal
-        }
-      end
-    end
+    # pr = Bills::Progress.new(Bill.find(34_088))
+    # def projected_ledger
+    #   bal = 0
+    #   [
+    #     {
+    #       date: Time.current,
+    #       amount_in_cents: bill_reserve.balance_in_cents,
+    #       direction: 'credit',
+    #       source: bill_reserve
+    #     },
+    #     *[*upcoming_bill_payment_items, *incoming_automations,
+    #       *incoming_transfers].sort_by do |item|
+    #       item[:date]
+    #     end
+    #   ].map do |item|
+    #     bal += item[:amount_in_cents] * (item[:direction] == 'credit' ? 1 : -1)
+    #     {
+    #       source_type: item[:source]&.class&.name,
+    #       date: item[:date].to_date,
+    #       amount_in_cents: item[:amount_in_cents],
+    #       direction: item[:direction],
+    #       balance_in_cents: bal
+    #     }
+    #   end
+    # end
 
-    def upcoming_bill_payment_items
-      bill_payments.outstanding.in_reserve_window.map do |payment|
-        {
-          date: payment.due_date,
-          amount_in_cents: payment.amount_in_cents,
-          direction: 'debit',
-          source: payment
-        }
-      end
-    end
+    # def upcoming_bill_payment_items
+    #   bill_payments.outstanding.in_reserve_window.map do |payment|
+    #     {
+    #       date: payment.due_date,
+    #       amount_in_cents: payment.amount_in_cents,
+    #       direction: 'debit',
+    #       source: payment
+    #     }
+    #   end
+    # end
 
-    def incoming_automations
-      AutomationInstance.includes(:automation).upcoming.where(
-        automation: Automation.active.not_deleted.targeting(bill_reserve)
-      ).map do |instance|
-        disbursement = instance.automation_rule.automation_disbursements.find do |d|
-          d.target == bill_reserve
-        end
-        amount_in_cents = disbursement.expected_or_processed_amount_in_cents
-        {
-          date: instance.process_on,
-          amount_in_cents:,
-          direction: 'credit',
-          source: instance
-        }
-      end
-    end
+    # def incoming_automations
+    #   AutomationInstance.includes(:automation).upcoming.where(
+    #     automation: Automation.active.not_deleted.targeting(bill_reserve)
+    #   ).map do |instance|
+    #     disbursement = instance.automation_rule.automation_disbursements.find do |d|
+    #       d.target == bill_reserve
+    #     end
+    #     amount_in_cents = disbursement.expected_or_processed_amount_in_cents
+    #     {
+    #       date: instance.process_on,
+    #       amount_in_cents:,
+    #       direction: 'credit',
+    #       source: instance
+    #     }
+    #   end
+    # end
 
-    def incoming_transfers
-      Transfer
-        .where(
-          to: bill_reserve
-        ).or(
-          Transfer.where(
-            from: bill_reserve
-          )
-        ).not_completed
-        .not_canceled
-        .not_errored.map do |transfer|
-          {
-            date: transfer.process_on,
-            amount_in_cents: transfer.amount_in_cents,
-            direction: transfer.to == bill_reserve ? 'credit' : 'debit',
-            source: transfer
-          }
-        end
-    end
+    # def incoming_transfers
+    #   Transfer
+    #     .where(
+    #       to: bill_reserve
+    #     ).or(
+    #       Transfer.where(
+    #         from: bill_reserve
+    #       )
+    #     ).not_completed
+    #     .not_canceled
+    #     .not_errored.map do |transfer|
+    #       {
+    #         date: transfer.process_on,
+    #         amount_in_cents: transfer.amount_in_cents,
+    #         direction: transfer.to == bill_reserve ? 'credit' : 'debit',
+    #         source: transfer
+    #       }
+    #     end
+    # end
   end
 end
