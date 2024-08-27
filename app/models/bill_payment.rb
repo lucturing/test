@@ -569,10 +569,11 @@ class BillPayment < ApplicationRecord
     return false if status.in?(COMPLETED_STATUSES)
     return false unless bill.manual_reserve? && bill.bill_reserve.present?
 
-    ::AutomationInstances::DisbursementCalculators::CatchUp
-      .new(bill:, target_date: due_date)
-      .amount_in_cents
-      .positive?
+    ::BillPayments::ProgressCalculator.new(self).underfunded?
+    # ::AutomationInstances::DisbursementCalculators::CatchUp
+    #   .new(bill:, target_date: due_date)
+    #   .amount_in_cents
+    #   .positive?
   end
 
   # NOTE: this amount is calculated for the _parent bill,_ not just this payment
