@@ -40,13 +40,16 @@ module BillPayments
     end
 
     def user_defined_automation_amount_before_due_date
-      AutomationInstance.includes(:automation).upcoming.where(
-        automation: Automation.user_defined.active.not_deleted.targeting(bill_reserve)
-      ).map do |instance|
+      AutomationInstance
+        .includes(:automation)
+        .where(process_on: Time.current..(bill_payment.due_date - 1.day))
+        .upcoming.where(
+          automation: Automation.user_defined.active.not_deleted.targeting(bill_reserve)
+        ).map do |instance|
         disbursement = instance.automation_rule.automation_disbursements.find do |d|
           d.target == bill_reserve
         end
-        disbursement.expected_or_processed_amount_in_cents
+        disbursement.expected_or_processed_amount_in_cents(for_instance: instance)
       end.sum
     end
 

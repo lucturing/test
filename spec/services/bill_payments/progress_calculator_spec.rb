@@ -109,6 +109,41 @@ RSpec.describe BillPayments::ProgressCalculator do
           expect(progress_calculator.underfunded?).to be true
         end
       end
+
+      context 'with both incoming and outgoing transfers, where bill payment will not be covered' do
+        let!(:outgoing_transfer) do
+          create(:transfer,
+                 from: bill_reserve,
+                 to: bill.account,
+                 amount_in_cents: 5_00,
+                 process_on: 1.day.from_now)
+        end
+
+        it 'returns true' do
+          expect(progress_calculator.underfunded?).to be true
+        end
+      end
+
+      context 'with both incoming and outgoing transfers, where bill payment will be covered' do
+        let!(:transfer) do
+          create(:transfer,
+                 from: bill.account,
+                 to: bill_reserve,
+                 amount_in_cents: 20_00,
+                 process_on: 1.day.from_now)
+        end
+        let!(:outgoing_transfer) do
+          create(:transfer,
+                 from: bill_reserve,
+                 to: bill.account,
+                 amount_in_cents: 10_00,
+                 process_on: 1.day.from_now)
+        end
+
+        it 'returns false' do
+          expect(progress_calculator.underfunded?).to be false
+        end
+      end
     end
 
     context 'when an incoming transfer will be completed after the due date' do
@@ -136,6 +171,53 @@ RSpec.describe BillPayments::ProgressCalculator do
 
       it 'returns true' do
         expect(progress_calculator.underfunded?).to be true
+      end
+    end
+
+    context 'when a user-defined automation will be completed before the due date' do
+      let!(:automation) do
+        create(:automation,
+               :user_defined,
+               :with_rules,
+               skip_payday_generation: true,
+               disbursements: [disbursement])
+      end
+      let!(:automation_instance) do
+        create(:automation_instance,
+               automation:,
+               automation_rule: automation.automation_rules.first,
+               process_on: 1.day.from_now)
+      end
+
+      it 'returns true if the amount will not cover the bill' do
+        bill_reserve.update(balance_in_cents: 0)
+        expect(progress_calculator.underfunded?).to be true
+      end
+
+      context 'when the amount will cover the bill' do
+        let(:disbursement) do
+          {
+            target: bill_payment.bill_reserve,
+            amount_in_cents: 1000
+          }
+        end
+
+        it 'returns false' do
+          expect(progress_calculator.underfunded?).to be false
+        end
+      end
+
+      context 'when the automation runs multiple times and covers payment' do
+        let!(:other_automation_instance) do
+          create(:automation_instance,
+                 automation:,
+                 automation_rule: automation.automation_rules.first,
+                 process_on: bill_payment.due_date - 1.day)
+        end
+
+        it 'returns false' do
+          expect(progress_calculator.underfunded?).to be false
+        end
       end
     end
   end
