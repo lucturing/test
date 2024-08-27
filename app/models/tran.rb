@@ -249,7 +249,7 @@ class Tran < ApplicationRecord
              if: :saved_change_to_recurring_item_stream_id?
 
   def associated_to_tran_stream?
-    paycheck_stream.present?
+    paycheck_stream&.eligible_for_automation?
   end
 
   def support_conversation

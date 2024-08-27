@@ -74,6 +74,10 @@ class PaycheckStream < ApplicationRecord
     ) == 'true'
   end
 
+  def eligible_for_automation?
+    !archived? && automatable? && !automated?
+  end
+
   def automatable?
     AUTOMATABLE_FREQUENCIES.include?(frequency)
   end
