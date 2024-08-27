@@ -83,7 +83,7 @@ class Bill < ApplicationRecord
   belongs_to :from, polymorphic: true, optional: true
   has_many :bill_payments do
     def next_in_window(timezone: User::DEFAULT_TIMEZONE)
-      for_reserve_target(timezone: timezone).order(due_date: :asc).first
+      for_reserve_target(timezone:).order(due_date: :asc).first
     end
   end
   has_one :bill_reserve
@@ -120,7 +120,7 @@ class Bill < ApplicationRecord
 
   # TODO: Remove once we're ordering paginated bills by `position`
   scope :with_next_outstanding_bill_payment,
-        ->(optional: false) {
+        lambda { |optional: false|
           if optional
             joins(:bill_payments).merge(BillPayment.earliest)
           else
@@ -142,7 +142,7 @@ class Bill < ApplicationRecord
   def update_feature_adoption_level
     account.update(has_had_bill: true) unless account.has_had_bill?
 
-    Teams::FeatureAdoptionLevel.update(team: team) if team
+    Teams::FeatureAdoptionLevel.update(team:) if team
   end
 
   def active?
@@ -162,8 +162,8 @@ class Bill < ApplicationRecord
     return if bill_reserve.present?
 
     create_bill_reserve(
-      creator: creator,
-      account: account,
+      creator:,
+      account:,
       purpose: BillReserve::PURPOSE,
       nickname: name
     )
@@ -322,6 +322,10 @@ class Bill < ApplicationRecord
       bill_payments.for_reserve_target.any?(&:underfunded?)
   end
 
+  def a_third_kind_of_underfunded?
+    ::Bills::Progress.new(self).underfunded?
+  end
+
   def underfunded_breadline?(target_date: nil)
     return false unless has_outstanding_payments_in_window?
     return unless manual_reserve? && bill_reserve.present?
@@ -361,7 +365,7 @@ class Bill < ApplicationRecord
       .map do |bp|
         BillPayments::Editor.new(
           bill_payment: bp,
-          amount_in_cents: amount_in_cents
+          amount_in_cents:
         ).process
       end
   end
@@ -381,14 +385,15 @@ class Bill < ApplicationRecord
 
   def reissue_upcoming_payments(user: nil, starting_from: nil)
     return false unless active?
+
     if linked_liability?
       Bills::CreditCardPaymentUpserter.new(bill: self).process
     else
-      cancel_upcoming_payments(user: user, starting_from: starting_from)
+      cancel_upcoming_payments(user:, starting_from:)
       Bills::PaymentCreator.new(
         bill: self,
         reissue: true,
-        starting_from: starting_from
+        starting_from:
       ).process
     end
   end
@@ -425,6 +430,6 @@ class Bill < ApplicationRecord
       .not_expired
       .joins(:prediction_item)
       .where(prediction_item: { source: bill_payments })
-      .update_all(name: name)
+      .update_all(name:)
   end
 end
