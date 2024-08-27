@@ -80,23 +80,27 @@ class PossibleTran < ApplicationRecord
   end
 
   def ensure_idempotency_key
-    if self.idempotency_key.blank?
-      to = prediction_item.source.try(:to)
-      self.idempotency_key =
-        if to.present?
-          [
-            prediction_item_id,
-            occurred_at.to_date.to_fs(:db),
-            account_id,
-            to.class.name,
-            to.id
-          ].join('.')
-        else
-          [prediction_item_id, occurred_at.to_date.to_fs(:db), account_id].join(
-            '.'
-          )
-        end
-    end
+    return unless idempotency_key.blank?
+
+    to = prediction_item.source.try(:to)
+    self.idempotency_key =
+      if to.present?
+        [
+          prediction_item_id,
+          occurred_at.to_date.to_fs(:db),
+          account_id,
+          to.class.name,
+          to.id
+        ].join('.')
+      else
+        [prediction_item_id, occurred_at.to_date.to_fs(:db), account_id].join(
+          '.'
+        )
+      end
+  end
+
+  def associated_to_tran_stream?
+    prediction_item.source.is_a?(PaycheckStream)
   end
 
   def primary_user
@@ -142,8 +146,6 @@ class PossibleTran < ApplicationRecord
       prediction_item.source.frequency
     elsif prediction_item.source.is_a?(AutomationInstance)
       prediction_item.source.automation&.frequency
-    else
-      nil
     end
   end
 

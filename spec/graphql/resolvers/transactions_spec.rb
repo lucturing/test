@@ -5,16 +5,16 @@ describe Resolvers::Transactions do
   let_it_be(:account, reload: true) { create(:account) }
   let_it_be(:user, reload: true) { account.users.first }
   let_it_be(:relationship) do
-    Relationship.create_couple(user: user, partner: account.users.last)
+    Relationship.create_couple(user:, partner: account.users.last)
   end
-  let_it_be(:card) { create(:card, user: user, account: account) }
+  let_it_be(:card) { create(:card, user:, account:) }
 
   let_it_be(:other_user_account) { create(:account) }
   let_it_be(:other_user) { other_user_account.users.first }
 
   let(:context) { { current_user: user } }
   let(:subject) do
-    described_class.new(object: nil, context: context, field: nil)
+    described_class.new(object: nil, context:, field: nil)
   end
 
   describe '#resolve' do
@@ -22,10 +22,10 @@ describe Resolvers::Transactions do
       let_it_be(:posted, reload: true) do
         create(
           :posted_tran,
-          account: account,
+          account:,
           owner: user,
           merchant_location: "Your Mom's House",
-          card: card
+          card:
         )
       end
 
@@ -33,7 +33,7 @@ describe Resolvers::Transactions do
         create(
           :bill,
           source: posted,
-          account: account,
+          account:,
           creator: user,
           day_one: Date.tomorrow.day,
           starts_on: Date.current
@@ -41,10 +41,10 @@ describe Resolvers::Transactions do
       end
 
       let_it_be(:pending, reload: true) do
-        create(:pending_tran, account: account)
+        create(:pending_tran, account:)
       end
       let_it_be(:goal) do
-        create(:goal, creator: user, account: account).tap do |obj|
+        create(:goal, creator: user, account:).tap do |obj|
           obj.ledger_items.create(
             source: posted,
             credit_amount_in_cents: 10_000,
@@ -53,7 +53,7 @@ describe Resolvers::Transactions do
         end
       end
       let_it_be(:goal_assigned_tx, reload: true) do
-        obj = create(:tran, account: account, amount_in_cents: -500)
+        obj = create(:tran, account:, amount_in_cents: -500)
         adj = Transactions::SubaccountAdjuster.new(tx: obj, subaccount: goal)
         adj.apply
         expect(adj.errors).to eq []
@@ -62,7 +62,7 @@ describe Resolvers::Transactions do
         obj
       end
       let_it_be(:bill_reserve) do
-        create(:bill_reserve, creator: user, account: account).tap do |obj|
+        create(:bill_reserve, creator: user, account:).tap do |obj|
           obj.ledger_items.create(
             source: pending,
             credit_amount_in_cents: 10_000,
@@ -71,7 +71,7 @@ describe Resolvers::Transactions do
         end
       end
       let_it_be(:bill_reserve_assigned_tx, reload: true) do
-        obj = create(:tran, account: account, amount_in_cents: -500)
+        obj = create(:tran, account:, amount_in_cents: -500)
         adj =
           Transactions::SubaccountAdjuster.new(
             tx: obj,
@@ -118,7 +118,7 @@ describe Resolvers::Transactions do
       let_it_be(:todays_txs, reload: true) do
         4.times.map do |n|
           create :posted_tran,
-                 account: account,
+                 account:,
                  display_date: Date.current,
                  created_at: n.days.ago
         end
@@ -126,7 +126,7 @@ describe Resolvers::Transactions do
       let_it_be(:yesterdays_txs, reload: true) do
         10.times.map do |n|
           create :posted_tran,
-                 account: account,
+                 account:,
                  display_date: 1.day.ago,
                  created_at: 10.days.ago - (n + 1).minutes
         end
@@ -134,7 +134,7 @@ describe Resolvers::Transactions do
       let_it_be(:older_txs, reload: true) do
         2.times.map do |n|
           create :posted_tran,
-                 account: account,
+                 account:,
                  display_date: 2.days.ago,
                  created_at: 2.days.ago - (n + 1).minutes
         end
@@ -231,9 +231,9 @@ describe Resolvers::Transactions do
       context 'with a payday instance rollup' do
         let_it_be(:account) { create(:account, :with_limits) }
         let_it_be(:user) { account.users.first }
-        let_it_be(:automation) { create(:automation, account: account) }
-        let_it_be(:goal) { create(:goal, account: account) }
-        let_it_be(:goal2) { create(:goal, account: account) }
+        let_it_be(:automation) { create(:automation, account:) }
+        let_it_be(:goal) { create(:goal, account:) }
+        let_it_be(:goal2) { create(:goal, account:) }
         let_it_be(:disbursements) do
           [
             { to_id: goal.id, to_type: 'Goal', amount_in_cents: 12_00 },
@@ -241,7 +241,7 @@ describe Resolvers::Transactions do
           ]
         end
         let_it_be(:automation_rule) do
-          create(:automation_rule, automation: automation).tap do |pr|
+          create(:automation_rule, automation:).tap do |pr|
             pr.automation_disbursements.create(
               target: goal,
               amount_in_cents: 12_00
@@ -259,7 +259,7 @@ describe Resolvers::Transactions do
         let_it_be(:posted) do
           create(
             :posted_tran,
-            account: account,
+            account:,
             owner: user,
             name: "Your Mom's House"
           )
@@ -331,6 +331,7 @@ describe Resolvers::Transactions do
             transfer {
               id
             }
+              associatedToTranStream
             transferCompletionEstimate
             transactionType
             ownership
@@ -356,24 +357,24 @@ describe Resolvers::Transactions do
             }
           }
         }
-      GRAPHQL
+    GRAPHQL
 
     context 'transaction type' do
-      let(:response) { query(query_string, variables: {}, context: context) }
+      let(:response) { query(query_string, variables: {}, context:) }
       let_it_be(:posted, reload: true) do
         create(
           :posted_tran,
-          account: account,
+          account:,
           owner: user,
           merchant_location: "Your Mom's House",
-          card: card
+          card:
         )
       end
       let_it_be(:bill, reload: true) do
         create(
           :bill,
           source: posted,
-          account: account,
+          account:,
           creator: user,
           day_one: Date.tomorrow.day,
           starts_on: Date.current
@@ -410,6 +411,7 @@ describe Resolvers::Transactions do
           description: posted.description,
           goal: nil,
           subaccount: nil,
+          associatedToTranStream: false,
           merchantHoldExpiresAt: nil,
           name: posted.name,
           occurredAt: posted.occurred_at.to_date.iso8601,
@@ -449,10 +451,10 @@ describe Resolvers::Transactions do
     let_it_be(:posted, reload: true) do
       create(
         :posted_tran,
-        account: account,
+        account:,
         owner: user,
         merchant_location: "Your Mom's House",
-        card: card
+        card:
       )
     end
 
@@ -460,7 +462,7 @@ describe Resolvers::Transactions do
       create(
         :bill,
         source: posted,
-        account: account,
+        account:,
         creator: user,
         day_one: Date.tomorrow.day,
         starts_on: Date.current
@@ -468,10 +470,10 @@ describe Resolvers::Transactions do
     end
 
     let_it_be(:pending, reload: true) do
-      create(:pending_tran, account: account)
+      create(:pending_tran, account:)
     end
     let_it_be(:goal) do
-      create(:goal, creator: user, account: account).tap do |obj|
+      create(:goal, creator: user, account:).tap do |obj|
         obj.ledger_items.create(
           source: posted,
           credit_amount_in_cents: 10_000,
@@ -480,7 +482,7 @@ describe Resolvers::Transactions do
       end
     end
     let_it_be(:goal_assigned_tx, reload: true) do
-      obj = create(:tran, account: account, amount_in_cents: -500)
+      obj = create(:tran, account:, amount_in_cents: -500)
       adj = Transactions::SubaccountAdjuster.new(tx: obj, subaccount: goal)
       adj.apply
       expect(adj.errors).to eq []
@@ -489,7 +491,7 @@ describe Resolvers::Transactions do
       obj
     end
     let_it_be(:bill_reserve) do
-      create(:bill_reserve, creator: user, account: account).tap do |obj|
+      create(:bill_reserve, creator: user, account:).tap do |obj|
         obj.ledger_items.create(
           source: pending,
           credit_amount_in_cents: 10_000,
@@ -498,7 +500,7 @@ describe Resolvers::Transactions do
       end
     end
     let_it_be(:bill_reserve_assigned_tx, reload: true) do
-      obj = create(:tran, account: account, amount_in_cents: -500)
+      obj = create(:tran, account:, amount_in_cents: -500)
       adj =
         Transactions::SubaccountAdjuster.new(tx: obj, subaccount: bill_reserve)
       adj.apply
@@ -524,11 +526,11 @@ describe Resolvers::Transactions do
     context 'with an authenticated user' do
       it 'returns all transactions a user has' do
         expect(subject.resolve.map(&:id)).to match_array [
-                      posted.id,
-                      pending.id,
-                      goal_assigned_tx.id,
-                      bill_reserve_assigned_tx.id
-                    ]
+          posted.id,
+          pending.id,
+          goal_assigned_tx.id,
+          bill_reserve_assigned_tx.id
+        ]
       end
 
       it 'returns all pending transactions a user has when specified' do
@@ -537,46 +539,46 @@ describe Resolvers::Transactions do
 
       it 'returns all posted transactions a user has when specified' do
         expect(subject.resolve(status: 'posted').map(&:id)).to match_array [
-                      posted.id,
-                      goal_assigned_tx.id,
-                      bill_reserve_assigned_tx.id
-                    ]
+          posted.id,
+          goal_assigned_tx.id,
+          bill_reserve_assigned_tx.id
+        ]
       end
 
       context 'with several days of transactions' do
         before do
           @one_week_ago =
             Timecop.freeze(1.week.ago) do
-              create(:posted_tran, account: account)
+              create(:posted_tran, account:)
             end
           @two_weeks_ago =
             Timecop.freeze(2.weeks.ago) do
-              create(:posted_tran, account: account)
+              create(:posted_tran, account:)
             end
         end
 
         it 'returns all expected transactions when date range matches' do
           transactions = subject.resolve(from: 1.month.ago.strftime('%Y-%m-%d'))
           expect(transactions.map(&:id)).to match_array [
-                        pending.id,
-                        posted.id,
-                        @one_week_ago.id,
-                        @two_weeks_ago.id,
-                        goal_assigned_tx.id,
-                        bill_reserve_assigned_tx.id
-                      ]
+            pending.id,
+            posted.id,
+            @one_week_ago.id,
+            @two_weeks_ago.id,
+            goal_assigned_tx.id,
+            bill_reserve_assigned_tx.id
+          ]
         end
 
         it 'returns specific transactions in a date from-based date range' do
           transactions =
             subject.resolve(from: (1.week.ago - 1.day).strftime('%Y-%m-%d'))
           expect(transactions.map(&:id)).to match_array [
-                        pending.id,
-                        posted.id,
-                        @one_week_ago.id,
-                        goal_assigned_tx.id,
-                        bill_reserve_assigned_tx.id
-                      ]
+            pending.id,
+            posted.id,
+            @one_week_ago.id,
+            goal_assigned_tx.id,
+            bill_reserve_assigned_tx.id
+          ]
         end
 
         it 'returns a specific set of transaction in a from and to based range' do
@@ -586,9 +588,9 @@ describe Resolvers::Transactions do
               to: 1.week.ago.strftime('%Y-%m-%d')
             )
           expect(transactions.map(&:id)).to match_array [
-                        @one_week_ago.id,
-                        @two_weeks_ago.id
-                      ]
+            @one_week_ago.id,
+            @two_weeks_ago.id
+          ]
         end
 
         context 'for checking filter' do
@@ -607,7 +609,7 @@ describe Resolvers::Transactions do
                 from:
                   create(
                     :goal,
-                    account: account,
+                    account:,
                     creator: user,
                     user_ids: account.user_ids,
                     nickname: 'Cave',
@@ -616,7 +618,7 @@ describe Resolvers::Transactions do
                 to:
                   create(
                     :goal,
-                    account: account,
+                    account:,
                     creator: user,
                     user_ids: account.user_ids,
                     nickname: 'House'
@@ -640,7 +642,7 @@ describe Resolvers::Transactions do
                 from:
                   create(
                     :goal,
-                    account: account,
+                    account:,
                     creator: user,
                     user_ids: account.user_ids,
                     nickname: 'Cave',
@@ -655,7 +657,7 @@ describe Resolvers::Transactions do
             resolved_ids = subject.resolve(from: 1.week.ago).map(&:id)
             xfer.trans.map do |trans|
               if trans.code == 'book' && !trans.goal_id &&
-                   trans.amount_in_cents > 0
+                 trans.amount_in_cents > 0
                 expect(resolved_ids.include?(trans.id)).to eq true
               else
                 expect(resolved_ids.include?(trans.id)).to eq false
@@ -672,7 +674,7 @@ describe Resolvers::Transactions do
                 to:
                   create(
                     :goal,
-                    account: account,
+                    account:,
                     creator: user,
                     user_ids: account.user_ids,
                     nickname: 'Cave',
@@ -686,7 +688,7 @@ describe Resolvers::Transactions do
             resolved_ids = subject.resolve(from: 1.week.ago).map(&:id)
             xfer.trans.map do |trans|
               if trans.code == 'book' && !trans.goal_id &&
-                   trans.amount_in_cents < 0
+                 trans.amount_in_cents < 0
                 expect(resolved_ids.include?(trans.id)).to eq true
               else
                 expect(resolved_ids.include?(trans.id)).to eq false
