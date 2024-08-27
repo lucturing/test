@@ -1789,6 +1789,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_29_143753) do
     t.index ["name", "company_external_id", "account_id"], name: "index_incoming_ach_data_on_name_company_id_account_id"
     t.index ["original_transaction_id"], name: "index_incoming_ach_data_on_original_transaction_id"
     t.index ["paycheck_stream_id"], name: "index_incoming_ach_data_on_paycheck_stream_id"
+    t.index ["status"], name: "index_incoming_ach_data_on_status"
   end
 
   create_table "info_change_requests", force: :cascade do |t|
