@@ -105,7 +105,7 @@ module PersonApplications
             user_id: user.id
           },
           bankdata: {
-            ip_address: last_ip
+            ip_address: ENV['SERVER_ENV'] == 'preprod' ? '127.0.0.1' : last_ip
           }
         }
 
