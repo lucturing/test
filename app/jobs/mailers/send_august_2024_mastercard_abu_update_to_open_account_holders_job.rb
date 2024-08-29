@@ -10,7 +10,7 @@ module Mailers
         AccountMailer.august_2024_mastercard_abu_update(user:).deliver_now
       else
         User.open_account_owner_ids.map do |id|
-          Mailers::SendJuly2024AtmUpdateToOpenAccountHoldersJob.perform_later(
+          Mailers::SendAugust2024MastercardAbuUpdateToOpenAccountHoldersJob.perform_later(
             user_id: id
           )
         end
