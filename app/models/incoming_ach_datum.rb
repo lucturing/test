@@ -38,6 +38,7 @@
 #  index_incoming_ach_data_on_name_company_id_account_id     (name,company_external_id,account_id)
 #  index_incoming_ach_data_on_original_transaction_id        (original_transaction_id)
 #  index_incoming_ach_data_on_paycheck_stream_id             (paycheck_stream_id)
+#  index_incoming_ach_data_on_status                         (status)
 #
 class IncomingAchDatum < ApplicationRecord
   belongs_to :account
@@ -59,6 +60,7 @@ class IncomingAchDatum < ApplicationRecord
   scope :failed, -> { where(status: [FAILED_STATUS, RETURNED_STATUS]) }
   scope :not_failed, -> { where.not(status: [FAILED_STATUS, RETURNED_STATUS]) }
   scope :credit, -> { where(direction: INCOMING_DIRECTION) }
+  scope :pending, -> { where(status: PENDING_STATUS) }
 
   def credit?
     direction == INCOMING_DIRECTION

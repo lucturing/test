@@ -119,8 +119,8 @@ module Transactions
     def sync_incoming_aches
       # Ensure that we have the most up-to-date data for incoming ACHs once
       # their transactions show up in the system
-      transactions.select { |tx| tx.incoming_ach_datum_id.present? }.map do |tx|
-        ::IncomingAches::SyncJob.perform_later(id: tx.incoming_ach_datum_id)
+      account.incoming_ach_data.pending.where(effective_date: 1.day.ago..Time.current).each do |iad|
+        ::IncomingAches::SyncJob.perform_later(id: iad.id)
       end
     end
 
