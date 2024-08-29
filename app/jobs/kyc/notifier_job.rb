@@ -9,6 +9,7 @@ module Kyc
       return if account_application.manual_review_mailers_sent_at.present?
 
       unless account_application.all_kyc_data_present?
+        return if account_application.created_at.before?(3.months.ago)
         NotifierJob
           .set(wait_until: 2.minutes.from_now)
           .perform_later(account_application_id:)
