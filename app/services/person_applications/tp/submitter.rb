@@ -36,7 +36,7 @@ module PersonApplications
       def process
         validate
         return false if errors.present?
-        person_application.submitted_payload = submission_params
+
         if response.success? && response.data&.id
           person_application.update(
             submitted_at: Time.current,
@@ -105,7 +105,7 @@ module PersonApplications
             user_id: user.id
           },
           bankdata: {
-            ip_address: ENV['SERVER_ENV'] == 'preprod' ? '127.0.0.1' : last_ip
+            ip_address: last_ip
           }
         }
 

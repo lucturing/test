@@ -20,7 +20,7 @@ module PersonApplications
               kyc_entity_token:
                 response.data._embedded['child_entities'][0]['token']
             )
-
+            person_application.update(submitted_payload: person_app_data)
             Responders::Success.new(person_application: app, response: response)
               .process
           else

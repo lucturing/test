@@ -11,6 +11,7 @@ module PersonApplications
         end
 
         def to_h
+          last_ip = user.last_ip || user.onboarding_partner&.last_ip
           d = {
             email_address: user.email,
             name_first: user.legal_first_name || user.first_name,
@@ -25,7 +26,7 @@ module PersonApplications
             birth_date: user.profile.date_of_birth,
             document_ssn: user.profile.ssn_token,
             document_ssn_last4: user.profile.ssn_last_4,
-            ip_address_v4: user.last_ip
+            ip_address_v4: ENV['SERVER_ENV'] == 'preprod' ? '127.0.0.1' : last_ip
           }
 
           # optional mailing address
