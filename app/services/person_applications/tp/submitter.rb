@@ -36,7 +36,7 @@ module PersonApplications
       def process
         validate
         return false if errors.present?
-        person_application.submitted_payload = submissions_params
+        person_application.submitted_payload = submission_params
         if response.success? && response.data&.id
           person_application.update(
             submitted_at: Time.current,
