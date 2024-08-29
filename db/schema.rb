@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_08_16_174617) do
+ActiveRecord::Schema[7.0].define(version: 2024_08_29_143753) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -2268,6 +2268,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_16_174617) do
     t.string "kyc_journey_status"
     t.string "user_type", default: "User", null: false
     t.string "identity_id"
+    t.jsonb "submitted_payload", default: {}, null: false
     t.index ["awaiting_documentation"], name: "index_person_applications_on_awaiting_documentation"
     t.index ["external_id"], name: "index_person_applications_on_external_id"
     t.index ["identity_id"], name: "index_person_applications_on_identity_id"

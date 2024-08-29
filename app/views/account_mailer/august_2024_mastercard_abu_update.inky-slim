@@ -1,0 +1,40 @@
+container
+  row
+    columns
+      p Dear #{@user.first_name},
+      spacer{size="16"}
+      p 
+        | In our pursuit of making your financial lives easier, 
+        | we are introducing an automatic billing updater which 
+        | allows us to update your recurring payments when you 
+        | replace your Zeta card without you having to lift a finger. 
+        | Mastercard’s Automatic Billing Updater (ABU) is an account 
+        | updating service that allows participating merchants to 
+        | receive your updated card-on-file information to continue 
+        | your automatic recurring payments seamlessly. If and when 
+        | your debit card expires or is lost or stolen and a new debit 
+        | card is issued, the ABU service will update relevant debit 
+        | card data such as your debit card number and expiration date 
+        | to participating merchants.
+        sup{style="font-size: 10px;"}1
+      p 
+        | On October 1, 2024, all existing Zeta debit cards will 
+        | automatically be enrolled in the ABU service. You may opt-out 
+        | of ABU at any time. To do so, please contact your Zeta Concierge 
+        | via in-app message or email at support@askzeta.com. For more 
+        | information about Mastercard Automatic Billing Updater, please 
+        | see your cardholder agreement 
+        a{href="https://www.askzeta.com/zeta-piermont-account-agreement"} here
+        | .
+
+      p If you have any questions, feel free to respond to this email.
+
+      = render partial: 'mailer_shared/concierge_signoff'
+      spacer{size="16"}
+      small
+        i 
+          sup{style="font-size: 10px;"}1
+          | Not all merchants participate in the ABU service. It will be 
+          | your responsibility to ensure all your automatic recurring 
+          | payments are transferred over to your new card. Zeta is not 
+          | responsible for late, missed, or recurring payments.

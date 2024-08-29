@@ -271,4 +271,16 @@ class AccountMailer < ApplicationMailer
       subject: 'Changes to our ATM network effective July 31, 2024'
     )
   end
+
+  def august_2024_mastercard_abu_update(user:)
+    @user = user
+
+    headers['X-MC-Tags'] = 'august_2024_mastercard_abu_update'
+    log_email(__callee__.to_s)
+    mail(
+      to: user.email,
+      from: 'Team Zeta <concierge@askzeta.com>',
+      subject: 'Zeta - Mastercard® Automatic Billing Updater'
+    )
+  end
 end
