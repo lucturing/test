@@ -6,9 +6,12 @@ RSpec.describe AccountMailer, type: :mailer do
     body.search('#body-content p').to_a.map(&:text).map(&:strip).join("\n")
   end
   describe '#unfunded_account_closure_warning' do
-    let(:user) { create :user }
+    let(:user) { create :user, :with_account }
 
-    subject { described_class.unfunded_account_closure_warning(user: user) }
+    subject do
+      described_class.unfunded_account_closure_warning(user:,
+                                                       account: user.accounts.first)
+    end
 
     it 'renders the headers' do
       expect(subject.subject).to eq("We're closing your account")
@@ -18,11 +21,11 @@ RSpec.describe AccountMailer, type: :mailer do
 
     it 'renders the body' do
       expected = <<~BODY.chomp
-        Thanks for your interest in Zeta. Since you have not funded your account, we are moving forward with closing your account on #{
-        (Date.current + 7.days).strftime('%B %-d, %Y')
-      }. If you'd like to keep using Zeta, you can fund your account before this date.
-        Please let us know if you have questions.
-        Cheers,Your Zeta Concierge
+          Thanks for your interest in Zeta. Since you have not funded your account, we are moving forward with closing your account on #{
+          (Date.current + 7.days).strftime('%B %-d, %Y')
+        }. If you'd like to keep using Zeta, you can fund your account before this date.
+          Please let us know if you have questions.
+          Cheers,Your Zeta Concierge
       BODY
 
       expect(paragraphs).to eq expected
@@ -44,7 +47,7 @@ RSpec.describe AccountMailer, type: :mailer do
     let(:user) { account.primary_user }
     let(:date) { Time.zone.today }
 
-    subject { described_class.monthly_statement(user: user, date: date) }
+    subject { described_class.monthly_statement(user:, date:) }
 
     it 'renders the headers' do
       expect(subject.subject).to eq(
