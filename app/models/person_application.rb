@@ -16,6 +16,7 @@
 #  kyc_status             :string
 #  kyced_at               :datetime
 #  submitted_at           :datetime
+#  submitted_payload      :jsonb            not null
 #  user_type              :string           default("User"), not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
