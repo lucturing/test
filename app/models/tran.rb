@@ -149,6 +149,7 @@ class Tran < ApplicationRecord
   belongs_to :parent, optional: true, class_name: 'Tran'
   belongs_to :recurring_item_stream, optional: true
   belongs_to :incoming_ach_datum, optional: true
+  has_one :paycheck_stream, through: :incoming_ach_datum
 
   has_many :card_events
   has_many :cx_complaint_trans
@@ -246,6 +247,10 @@ class Tran < ApplicationRecord
   after_create :update_tp_data
   after_save :update_recurring_item_stream,
              if: :saved_change_to_recurring_item_stream_id?
+
+  def associated_to_tran_stream?
+    paycheck_stream&.eligible_for_automation?
+  end
 
   def support_conversation
     # TODO: https://askzeta.atlassian.net/browse/ENG-57

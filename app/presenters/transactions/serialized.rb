@@ -33,6 +33,7 @@ module Transactions
         account_id: tx.account_id,
         amount_in_cents: tx.amount_in_cents,
         applied_rules: tx.applied_rules,
+        associated_to_tran_stream?: tx.associated_to_tran_stream?,
         bill_payment_id: tx.bill_payment_id,
         bill_payment: tx.bill_payment,
         category_name: tx.category&.name,

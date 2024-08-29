@@ -144,6 +144,12 @@ module Types
           null: true,
           description: 'If this transaction is part of an automation'
 
+    field :associated_to_tran_stream,
+          Boolean,
+          null: true,
+          description: 'If this transaction is associated to a transaction stream',
+          method: :associated_to_tran_stream?
+
     field :memories,
           [Types::AssetType],
           null: true,
