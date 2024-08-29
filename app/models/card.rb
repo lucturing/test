@@ -7,6 +7,7 @@
 #  admin_frozen              :boolean          default(FALSE), not null
 #  admin_frozen_at           :datetime
 #  bank_client               :string           default("miser"), not null
+#  cards_plus                :boolean          default(FALSE)
 #  demo                      :boolean          default(FALSE), not null
 #  expiration                :string
 #  first_transaction_at      :datetime
