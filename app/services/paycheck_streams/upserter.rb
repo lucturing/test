@@ -83,6 +83,8 @@ module PaycheckStreams
       case paycheck_detector.detected_frequency
       when RecurringDeposits::ScheduleDeriver::WEEKLY,
           RecurringDeposits::ScheduleDeriver::EVERY_OTHER_WEEK
+        nil
+      else
         paycheck_detector.day_two
       end
     end
