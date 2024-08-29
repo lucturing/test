@@ -59,7 +59,8 @@ module Invitations
           first_name: identity.preferred_first_name,
           last_name: identity.last_name,
           team_name: current_user.team_name,
-          onboarding_status: 'pass-device-pre-password'
+          onboarding_status: 'pass-device-pre-password',
+          last_ip: request_ip
         )
     end
 
