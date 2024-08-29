@@ -41,16 +41,14 @@ module AutomationInstances
     end
 
     def next_date
-      if last_uncanceled_process_date.present?
-        if last_uncanceled_process_date == next_schedule_date
-          return next_schedule_date
-        end
+      if last_uncanceled_process_date.nil? || last_uncanceled_process_date == next_schedule_date
+        return next_schedule_date
+      end
 
-        if next_schedule_date.before?(
-          last_uncanceled_process_date + AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
-        )
-          automation.schedule_calc.date_after(date: last_uncanceled_process_date)
-        end
+      last_processed_with_buffer = last_uncanceled_process_date + AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
+
+      if next_schedule_date.before?(last_processed_with_buffer)
+        automation.schedule_calc.date_after(date: last_processed_with_buffer)
       else
         next_schedule_date
       end
