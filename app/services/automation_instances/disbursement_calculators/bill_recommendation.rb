@@ -2,6 +2,7 @@ module AutomationInstances
   module DisbursementCalculators
     class BillRecommendation
       attr_reader :bill, :automation_instance, :available_amount
+
       delegate :account,
                :automation,
                :transaction_detection_range,
@@ -39,11 +40,11 @@ module AutomationInstances
         # Find all automations that target this bill reserve
         @incoming_automations ||=
           account
-            .automations
-            .not_deleted
-            .active
-            .where.not(id: automation.id)
-            .targeting(bill.bill_reserve)
+          .automations
+          .not_deleted
+          .active
+          .where.not(id: automation.id)
+          .targeting(bill.bill_reserve)
       end
 
       def incoming_lunchlady_automation_counts
@@ -53,29 +54,34 @@ module AutomationInstances
           # to trigger on the same date.
           dates =
             automation
-              .derived_schedule_dates(force_include_today: true)
-              .select { |date| date <= next_due_date }
+            .derived_schedule_dates(force_include_today: true)
+            .select { |date| date < next_due_date }
 
-          # map the dates into an array of ranges including buffer days for processing
-          process_dates =
-            dates.map do |date|
-              (
-                date -
-                  AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
-              )..(
-                date +
-                  AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
-              )
-            end
+          # Lunchlady automation instance count - include:
+          # * Unprocessed existing instances that are within +/- BUFFER_DAYS
+          #   of earliest & latest scheduled dates
+          # * Unprocessed instances that are scheduled to run today
+          # * Schedule dates for instances that have not yet been created
+
+          process_on_range = (
+            dates.min - AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
+          )..(
+              dates.max + AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
+            )
+
+          # Get the number of generated, unprocessed instances within the range
+          generated_count =
+            automation
+            .automation_instances
+            .unprocessed
+            .where(process_on: process_on_range)
+            .count
+
+          # add the count of scheduled dates that have not yet been created
+          future_date_count = (dates - automation.automation_instances.pluck(:process_on)).count
 
           # get the # of automation instances for this automation that share the bill balance
-          count =
-            automation
-              .automation_instances
-              .unprocessed
-              .where(process_on: process_dates)
-              .count
-
+          count = generated_count + future_date_count
           count.positive? && count
         end
       end
@@ -83,7 +89,7 @@ module AutomationInstances
       def predicted_balance_at_next_due_date
         @predicted_balance_at_next_due_date ||=
           AutomationInstances::DisbursementCalculators::CatchUp.new(
-            bill: bill,
+            bill:,
             target_date: next_due_date
           ).predicted_balance_at_next_due_date
       end
@@ -132,19 +138,21 @@ module AutomationInstances
                 end
               bills_until_next_automation =
                 bill
-                  .schedule
-                  .filter_map do |date|
-                    next unless date && next_automation_on
-                    bp = bill.bill_payments.not_canceled.find_by(due_date: date)
-                    next if bp.present? && !bp.outstanding?
-                    next unless Date.parse(date) <= next_automation_on
-                    date
-                  end
+                .schedule
+                .filter_map do |date|
+                  next unless date && next_automation_on
+
+                  bp = bill.bill_payments.not_canceled.find_by(due_date: date)
+                  next if bp.present? && !bp.outstanding?
+                  next unless Date.parse(date) <= next_automation_on
+
+                  date
+                end
                   .count
             end
 
             OpenStruct.new(
-              bills_until_next_automation: bills_until_next_automation,
+              bills_until_next_automation:,
               automations_until_next_bill: count
             )
           end
@@ -153,13 +161,13 @@ module AutomationInstances
       def obligation_at_next_due_date
         @obligation_at_next_due_date ||=
           bill_and_automation_counts.bills_until_next_automation *
-            bill.amount_in_cents
+          bill.amount_in_cents
       end
 
       def next_due_date
         @next_due_date ||=
           bill.schedule_calc.date_after(date: automation_instance.process_on) ||
-            bill.next_unpaid_due_date
+          bill.next_unpaid_due_date
       end
 
       def next_automation_date
@@ -177,11 +185,13 @@ module AutomationInstances
       end
 
       def with_settlement_buffer(date)
-        return nil unless date # sometimes for yearly things, it runs out of dates
+        # sometimes for yearly things, it runs out of dates
+        return nil unless date
+
         if automation.source.is_a?(::RecurringTransfer) &&
-             automation.source.ach_pull?
+           automation.source.ach_pull?
           BankingDaysFrom.new(from: date, days_to_add: 2, historical: true)
-            .calculate
+                         .calculate
         else
           date
         end

@@ -6,7 +6,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
   let(:source) do
     create :tran,
            name: 'Snazzy Cash Money',
-           account: account,
+           account:,
            amount_in_cents: 100_00
   end
   let(:account) { user.accounts.first }
@@ -20,7 +20,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
            month_two: bill_month_two,
            starts_on: today,
            amount_in_cents: 10_00,
-           account: account
+           account:
   end
   let(:instance) do
     create :automation_instance,
@@ -32,19 +32,19 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
                day_one: automation_day_one,
                day_two: automation_day_two,
                starts_on: today,
-               source: source,
-               account: account
+               source:,
+               account:
              ),
-           account: account,
+           account:,
            disbursements: [
              { amount_in_cents: 10_00, target: bill.bill_reserve, priority: 1 }
            ]
   end
   subject do
     described_class.new(
-      bill: bill,
+      bill:,
       automation_instance: instance,
-      available_amount: available_amount
+      available_amount:
     )
   end
 
@@ -306,7 +306,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
               day_one: 30,
               day_two: nil,
               starts_on: today,
-              account: account
+              account:
             )
           end
 
@@ -344,7 +344,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
               day_one: 20,
               day_two: nil,
               starts_on: today,
-              account: account
+              account:
             )
           end
 
