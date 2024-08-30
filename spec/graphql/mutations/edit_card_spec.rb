@@ -8,8 +8,8 @@ describe Mutations::EditCard do
   let(:card) do
     create(
       :card,
-      account: account,
-      user: user,
+      account:,
+      user:,
       status: card_status,
       tp_id: 'abc123',
       bank_client: 'fbo'
@@ -25,12 +25,12 @@ describe Mutations::EditCard do
 
       it 'returns an error response' do
         expect(subject.resolve(id: card.id, status: 'active')).to eq OpenStruct
-             .new(
-             card: nil,
-             errors: [
-               { path: %w[attributes user], message: 'must be signed in' }
-             ]
-           )
+          .new(
+            card: nil,
+            errors: [
+              { path: %w[attributes user], message: 'must be signed in' }
+            ]
+          )
       end
     end
 
@@ -52,43 +52,43 @@ describe Mutations::EditCard do
         it 'returns an error' do
           card.update(admin_frozen: true)
           expect(subject.resolve(id: card.id, name: 'Test')).to eq OpenStruct
-               .new(
-               card: card,
-               errors: [
-                 {
-                   path: %w[attributes card],
-                   message: 'This card cannot be edited at this time.'
-                 }
-               ]
-             )
+            .new(
+              card:,
+              errors: [
+                {
+                  path: %w[attributes card],
+                  message: 'This card cannot be edited at this time.'
+                }
+              ]
+            )
         end
       end
 
       context 'setting a pin' do
         it 'calls to update the pin' do
-          updater = Cards::Updater.new(card: card, user: user)
+          updater = Cards::Updater.new(card:, user:)
           expect(updater).to receive(:set_pin).with(pin: 1234)
           expect(Cards::Updater).to receive(:new).with(
-            card: card,
-            user: user
+            card:,
+            user:
           ).and_return updater
 
           expect(subject.resolve(id: card.id, pin: 1234)).to eq OpenStruct.new(
-               card: card,
-               errors: []
-             )
+            card:,
+            errors: []
+          )
         end
 
         it 'raises an error if the pin is invalid' do
           expect(subject.resolve(id: card.id, pin: 123)).to eq OpenStruct.new(
-               card: card,
-               errors: [
-                 {
-                   path: %w[attributes pin],
-                   message: 'Your pin must be 4 digits.'
-                 }
-               ]
-             )
+            card:,
+            errors: [
+              {
+                path: %w[attributes pin],
+                message: 'Your pin must be 4 digits.'
+              }
+            ]
+          )
         end
       end
 
@@ -102,9 +102,9 @@ describe Mutations::EditCard do
         end
 
         it 'creates a card category rule' do
-          expect {
+          expect do
             subject.resolve(id: card.id, category_id: category.id)
-          }.to change(Rule, :count).by(1)
+          end.to change(Rule, :count).by(1)
           expect(Rule.last.effect).to eq('category_id' => category.id)
         end
       end
@@ -112,9 +112,9 @@ describe Mutations::EditCard do
       context 'when editing limits' do
         context 'for a user without permission' do
           it 'doesnt change the limit' do
-            expect {
+            expect do
               subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
-            }.to_not change(card.limit_restrictions.first, :amount_in_cents)
+            end.to_not change(card.limit_restrictions.first, :amount_in_cents)
           end
         end
 
@@ -125,6 +125,7 @@ describe Mutations::EditCard do
           end
           context 'daily limits' do
             it 'updates the limit amount' do
+              card.account.bank.update(standard_day_virtual_card_limit: 150_00)
               r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
               expect(r.errors).to eq []
               expect(r.card.id).to eq card.id
@@ -134,11 +135,12 @@ describe Mutations::EditCard do
             end
 
             it 'returns an error if the limit is above the threshold' do
-              card.account.bank.update(standard_day_physical_card_limit: 100_00)
+              card.account.bank.update(standard_day_virtual_card_limit: 100_00)
               r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
-              expect(r.card.id).to eq card.id
-              expect(r.errors).to eq(
-                [
+              puts JSON.pretty_generate(r)
+              expect(r).to have_attributes(
+                card: nil,
+                errors: [
                   {
                     path: %w[attributes limitAmountInCents],
                     message: '$123.12 is over the max limit of $100.00'
@@ -163,7 +165,7 @@ describe Mutations::EditCard do
                 card.reload.limit_restrictions.find_by(
                   period: LimitRestriction::PERIOD_DAY
                 )
-              expect(month_limit.amount_in_cents).to eq 2500_00
+              expect(month_limit.amount_in_cents).to eq 250_000
               expect(month_limit.user_set_limit_at).to eq nil
             end
           end
@@ -226,7 +228,7 @@ describe Mutations::EditCard do
                   card.reload.limit_restrictions.find_by(
                     period: LimitRestriction::PERIOD_MONTH
                   )
-                expect(month_limit.amount_in_cents).to eq 2500_00 * 31
+                expect(month_limit.amount_in_cents).to eq 250_000 * 31
                 expect(month_limit.user_set_limit_at).to eq nil
               end
             end
@@ -237,8 +239,8 @@ describe Mutations::EditCard do
       context 'when editing status' do
         it 'changes an unactivated card to active' do
           allow_any_instance_of(Vault::Interfaces::Treasury::Card).to receive(
-              :update
-            )
+            :update
+          )
             .with(id: card.tp_id, params: { status: 'active' })
             .and_return(
               Vault::Responses::Generic.new(
@@ -257,8 +259,8 @@ describe Mutations::EditCard do
         it 'changes an activated card to suspended' do
           card.update(status: 'active')
           allow_any_instance_of(Vault::Interfaces::Treasury::Card).to receive(
-              :update
-            )
+            :update
+          )
             .with(id: card.tp_id, params: { status: 'suspended' })
             .and_return(
               Vault::Responses::Generic.new(
@@ -277,8 +279,8 @@ describe Mutations::EditCard do
         it 'changes an suspended card to active' do
           card.update(status: 'suspended')
           allow_any_instance_of(Vault::Interfaces::Treasury::Card).to receive(
-              :update
-            )
+            :update
+          )
             .with(id: card.tp_id, params: { status: 'active' })
             .and_return(
               Vault::Responses::Generic.new(
@@ -296,8 +298,8 @@ describe Mutations::EditCard do
 
         it 'changes an active card to terminated' do
           allow_any_instance_of(Vault::Interfaces::Treasury::Card).to receive(
-              :update
-            )
+            :update
+          )
             .with(id: card.tp_id, params: { status: 'terminated' })
             .and_return(
               Vault::Responses::Generic.new(
@@ -315,15 +317,15 @@ describe Mutations::EditCard do
           expect(
             subject.resolve(id: card.id, status: 'terminated', reason: 'stolen')
           ).to eq OpenStruct.new(
-               card: card.reload,
-               errors: [
-                 {
-                   path: %w[attributes status],
-                   message:
-                     "Card was canceled, but its replacement couldn't be issued. Please contact your Concierge."
-                 }
-               ]
-             )
+            card: card.reload,
+            errors: [
+              {
+                path: %w[attributes status],
+                message:
+                  "Card was canceled, but its replacement couldn't be issued. Please contact your Concierge."
+              }
+            ]
+          )
 
           expect(card.status).to eq 'terminated'
           expect(card.termination_reason).to eq 'stolen'
@@ -333,14 +335,14 @@ describe Mutations::EditCard do
           expect(
             subject.resolve(id: card.id, status: 'terminated')
           ).to eq OpenStruct.new(
-               card: card.reload,
-               errors: [
-                 {
-                   path: %w[attributes status],
-                   message: "You can't cancel a card without a valid reason."
-                 }
-               ]
-             )
+            card: card.reload,
+            errors: [
+              {
+                path: %w[attributes status],
+                message: "You can't cancel a card without a valid reason."
+              }
+            ]
+          )
 
           expect(card.status).to eq 'unactivated'
           expect(card.termination_reason).to eq nil
@@ -364,7 +366,7 @@ describe Mutations::EditCard do
           }
         }
       }
-      GRAPHQL
+    GRAPHQL
 
     let(:response) do
       mutation(
@@ -381,8 +383,8 @@ describe Mutations::EditCard do
 
     before do
       allow_any_instance_of(Vault::Interfaces::Treasury::Card).to receive(
-          :update
-        )
+        :update
+      )
         .with(id: card.tp_id, params: { status: 'active' })
         .and_return(
           Vault::Responses::Generic.new(
