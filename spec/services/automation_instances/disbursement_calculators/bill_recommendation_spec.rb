@@ -28,6 +28,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
            automation:
              create(
                :automation,
+               disbursement_strategy:,
                frequency: automation_frequency,
                day_one: automation_day_one,
                day_two: automation_day_two,
@@ -40,6 +41,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
              { amount_in_cents: 10_00, target: bill.bill_reserve, priority: 1 }
            ]
   end
+  let(:disbursement_strategy) { Automation::USER_DEFINED }
   subject do
     described_class.new(
       bill:,
@@ -268,15 +270,21 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
           end
         end
 
-        context 'when due date overlaps with automation run date' do
-          let(:bill_day_one) { 16 }
-          let(:bill_month_one) { 10 }
+        context 'when due date overlaps with lunchlady automation run date' do
+          let(:bill_frequency) { 'monthly' }
+          let(:bill_day_one) { 30 }
+          let(:bill_day_two) { nil }
+          let(:bill_month_one) { nil }
+          let(:bill_month_two) { nil }
+          let(:automation_frequency) { 'semi_monthly' }
+          let(:automation_day_one) { 20 }
+          let(:automation_day_two) { 30 }
+          let(:disbursement_strategy) { Automation::LUNCH_LADY }
 
-          #   10_00 (due Nov 16th)
-          # /     1 (Automation on Nov 16th)
-          # -------
-          #     10_00
-
+          #   10_00 (due Oct 30th)
+          #   / 1 (Automations on Oct 20th, Oct 30th, but 30th is ignored)
+          #   -------
+          #   10_00
           it 'returns the amount the bill will need by the next automation' do
             expect(subject.amount_in_cents).to eq(10_00)
           end

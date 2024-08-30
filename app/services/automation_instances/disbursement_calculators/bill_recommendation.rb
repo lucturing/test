@@ -57,6 +57,8 @@ module AutomationInstances
             .derived_schedule_dates(force_include_today: true)
             .select { |date| date < next_due_date }
 
+          return 0 if dates.empty?
+
           # Lunchlady automation instance count - include:
           # * Unprocessed existing instances that are within +/- BUFFER_DAYS
           #   of earliest & latest scheduled dates
@@ -65,9 +67,7 @@ module AutomationInstances
 
           process_on_range = (
             dates.min - AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
-          )..(
-              dates.max + AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
-            )
+          )..(dates.max)
 
           # Get the number of generated, unprocessed instances within the range
           generated_count =
@@ -79,7 +79,6 @@ module AutomationInstances
 
           # add the count of scheduled dates that have not yet been created
           future_date_count = (dates - automation.automation_instances.pluck(:process_on)).count
-
           # get the # of automation instances for this automation that share the bill balance
           count = generated_count + future_date_count
           count.positive? && count
@@ -121,11 +120,12 @@ module AutomationInstances
         @bill_and_automation_counts ||=
           begin
             bills_until_next_automation = 0
-            count = 0
+            loop_count = 0
+            automation_count = 0
             next_automation_on = nil
 
-            while bills_until_next_automation.zero? && count < 52
-              count += 1
+            while bills_until_next_automation.zero? && loop_count < 52
+              loop_count += 1
               next_automation_on =
                 if next_automation_on
                   with_settlement_buffer(
@@ -135,6 +135,7 @@ module AutomationInstances
                   )
                 else
                   next_automation_date
+
                 end
               bills_until_next_automation =
                 bill
@@ -144,16 +145,25 @@ module AutomationInstances
 
                   bp = bill.bill_payments.not_canceled.find_by(due_date: date)
                   next if bp.present? && !bp.outstanding?
-                  next unless Date.parse(date) <= next_automation_on
+
+                  d = Date.parse(date)
+                  next unless d <= next_automation_on
 
                   date
                 end
                   .count
+
+              # Do not add to the automation count if the bill is due on
+              # the same day. This is because the automation on that day
+              # may process after the bill is drafted from the account.
+              unless bill.next_unpaid_due_date == next_automation_on
+                automation_count += 1
+              end
             end
 
             OpenStruct.new(
               bills_until_next_automation:,
-              automations_until_next_bill: count
+              automations_until_next_bill: automation_count
             )
           end
       end
