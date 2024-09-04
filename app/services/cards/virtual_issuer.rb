@@ -66,38 +66,59 @@ module Cards
         @errors += issuer.errors
       end
 
-      @card = cir.reload.card
+      @card = cir.reload.card.tap { |c| record_cards_plus_field(c) }
     end
 
     def card_product
       @card_product ||=
         CardProduct.default_rotating_virtual_for_account(
-          account: account,
-          user: user
+          account:,
+          user:
         )
     end
 
     def validator
       @validator ||=
         Cards::IssuanceChecker.new(
-          user: user,
-          account: account,
-          card_product: card_product,
+          user:,
+          account:,
+          card_product:,
           skip_subscriber_check: admin.present?,
-          template: template
+          template:
         )
     end
 
     def recorder
       @record ||=
         Cards::IssuanceRecorder.new(
-          user: user,
-          account: account,
+          user:,
+          account:,
           skip_notifications: true,
-          card_product: card_product,
+          card_product:,
           skip_auto_enqueue: true,
-          template: template
+          template:
         )
+    end
+
+    def record_cards_plus_field(card)
+      return unless card&.persisted? && card&.virtual?
+
+      # Non-standard cards are always Cards+
+      if card.template != Card.templates[:standard]
+        card.update(cards_plus: true)
+        return
+      end
+      # if this user has a virtual card already active on this account,
+      # assume this card is related to Cards+
+      if account
+         .cards
+         .where(user:)
+         .virtual
+         .not_canceled
+         .where.not(id: card.id)
+         .exists? && user.has_cards_plus?
+        card.update(cards_plus: true)
+      end
     end
   end
 end

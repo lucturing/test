@@ -31,7 +31,7 @@ module Mutations
              Boolean,
              required: false,
              description:
-               'If we should reset the daily card 
+               'If we should reset the daily card
     limit back to system settings'
     argument :reset_monthly_limit,
              Boolean,
@@ -74,7 +74,7 @@ module Mutations
         )
       end
 
-      c = Card.find_by(id: id)
+      c = Card.find_by(id:)
       card = c && c.editable_by_user?(current_user) ? c : nil
 
       unless card
@@ -89,7 +89,7 @@ module Mutations
       if card.admin_frozen?
         return(
           OpenStruct.new(
-            card: card,
+            card:,
             errors: [
               error_response('card', 'This card cannot be edited at this time.')
             ]
@@ -101,10 +101,10 @@ module Mutations
         card.account.team.feature_enabled?(TeamFeature::CARDS_PLUS)
 
       if reset_daily_limit
-        editor = Cards::UserLimitEditor.new(card: card)
+        editor = Cards::UserLimitEditor.new(card:)
         editor.reset(period: LimitRestriction::PERIOD_DAY)
-      elsif cards_plus_enabled && limit_amount_in_cents != nil
-        limit_editor = Cards::UserLimitEditor.new(card: card)
+      elsif cards_plus_enabled && !limit_amount_in_cents.nil?
+        limit_editor = Cards::UserLimitEditor.new(card:)
         limit_editor.update(
           period: LimitRestriction::PERIOD_DAY,
           amount_in_cents: limit_amount_in_cents
@@ -124,10 +124,10 @@ module Mutations
       end
 
       if reset_monthly_limit
-        editor = Cards::UserLimitEditor.new(card: card)
+        editor = Cards::UserLimitEditor.new(card:)
         editor.reset(period: LimitRestriction::PERIOD_MONTH)
-      elsif cards_plus_enabled && monthly_limit_amount_in_cents != nil
-        limit_editor = Cards::UserLimitEditor.new(card: card)
+      elsif cards_plus_enabled && !monthly_limit_amount_in_cents.nil?
+        limit_editor = Cards::UserLimitEditor.new(card:)
         limit_editor.update(
           period: LimitRestriction::PERIOD_MONTH,
           amount_in_cents: monthly_limit_amount_in_cents
@@ -149,7 +149,7 @@ module Mutations
       if status && !status.in?(::Card::USER_EDITABLE_STATUS_CODES)
         return(
           OpenStruct.new(
-            card: card,
+            card:,
             errors: [
               error_response(
                 'status',
@@ -161,10 +161,10 @@ module Mutations
       end
 
       if status == ::Card::TERMINATED &&
-           !reason.to_s.in?(::Card::TERMINATION_REASONS)
+         !reason.to_s.in?(::Card::TERMINATION_REASONS)
         return(
           OpenStruct.new(
-            card: card,
+            card:,
             errors: [
               error_response(
                 'status',
@@ -175,32 +175,32 @@ module Mutations
         )
       end
 
-      card.update(name: name) if name.present?
+      card.update(name:) if name.present?
 
       if cards_plus_enabled && category_id.present?
         category = card.account.team.categories.find_by(id: category_id)
         if category.present?
           Rules::CardCreator.new(
-            card: card,
+            card:,
             user: current_user,
-            category: category
+            category:
           ).create
         end
       end
 
-      updater = ::Cards::Updater.new(card: card, user: current_user)
+      updater = ::Cards::Updater.new(card:, user: current_user)
 
       # Pin Handling
-      updater.set_pin(pin: pin) if pin
+      updater.set_pin(pin:) if pin
 
       # Status Handling
       if status && card.status != status
         if status == ::Card::TERMINATED
           updater =
             Cards::Terminator.new(
-              card: card,
-              reason: reason,
-              issue_new_card: issue_new_card
+              card:,
+              reason:,
+              issue_new_card:
             )
           updater.process
         else
