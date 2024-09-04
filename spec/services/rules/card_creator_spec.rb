@@ -3,14 +3,14 @@ require 'rails_helper'
 RSpec.describe Rules::CardCreator do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
-  let(:card) { create(:card, :virtual, account: account, user: user) }
+  let(:card) { create(:card, :virtual, account:, user:) }
 
   let(:category) do
     create(:category, name: 'test', grouping: 'spend', team: account.team)
   end
 
   let(:subject) do
-    described_class.new(card: card, category: category, user: user)
+    described_class.new(card:, category:, user:)
   end
 
   describe '#new' do
@@ -43,11 +43,17 @@ RSpec.describe Rules::CardCreator do
       it 'records an error if the card belongs to someone whos not the creator' do
         other_user = create(:user)
         creator =
-          described_class.new(card: card, category: category, user: other_user)
+          described_class.new(card:, category:, user: other_user)
         expect { creator.create }.to change(Rule, :count).by(0)
         expect(creator.errors).to eq [
-             { card_id: 'Only the card owner can set the rules.' }
-           ]
+          { card_id: 'Only the card owner can set the rules.' }
+        ]
+      end
+
+      it 'marks the card as a Cards+ card if it is not already' do
+        card.update(cards_plus: false)
+        subject.create
+        expect(card.reload.cards_plus).to eq true
       end
     end
   end

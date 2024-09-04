@@ -29,9 +29,9 @@ RSpec.describe Cards::Updater, :include_vault_client do
     end
 
     it 'raises an error if the user does not have access to the card' do
-      user2 = create(:user)
+      user_2 = create(:user)
       expect do
-        described_class.new(user: user2, card:)
+        described_class.new(user: user_2, card:)
       end.to raise_error Exception
     end
   end

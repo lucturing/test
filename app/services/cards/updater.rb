@@ -66,7 +66,6 @@ module Cards
         end
       end
 
-      set_cards_plus_field unless card.cards_plus? # set once
       card.save
     end
 
@@ -233,16 +232,6 @@ module Cards
         .activated
         .where(account: card.account, companion: card.companion)
         .where.not(id: card.id)
-    end
-
-    def set_cards_plus_field
-      # It isn't easy to measure Cards+ engagement because we can't determine which virtual cards should be classified as Cards+. This ticket is to add a field to the virtual card that flags it as a "Cards+ card." That way, we can easily track engagement and make adjustments where needed.
-      # What makes a card a Cards+ card?
-      # * Non-standard template
-      # * When the card was issued, was it the 2nd active VC on the account for that user?
-      # * Have the limits been adjusted on the card?
-      # * Does it have a category rule set for the card?
-      # When these events happen, tag the virtual card as a Cards+ card. We won't backfill virtual card data.
     end
   end
 end

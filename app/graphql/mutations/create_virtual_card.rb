@@ -42,7 +42,7 @@ module Mutations
       cards_plus_issuance_checker =
         Cards::CardsPlusIssuanceChecker.new(
           user: current_user,
-          account: account
+          account:
         )
       unless cards_plus_issuance_checker.allowed?
         return(
@@ -58,9 +58,9 @@ module Mutations
 
       issuer =
         Cards::VirtualIssuer.new(
-          account: account,
+          account:,
           user: current_user,
-          template: template
+          template:
         )
       unless issuer.validator.allowed?
         return(
