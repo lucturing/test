@@ -24,6 +24,7 @@ module RecurringDeposits
       return WEEKLY if weekly?
       return SEMI_MONTHLY if twice_a_month?
       return EVERY_OTHER_WEEK if biweekly?
+      return SEMI_MONTHLY if twice_a_month_off_schedule?
       return MONTHLY if monthly?
       return QUARTERLY if quarterly?
       return SEMI_YEARLY if semi_yearly?
@@ -84,7 +85,40 @@ module RecurringDeposits
       dates.last.to_date.to_s
     end
 
+    def twice_a_month_off_schedule?
+      # Detects any other pattern of twice a month
+      # e.g. 10th & 25th, 5th & 20th, 1st & 18th etc
+
+      # Map each monthly date to the day of the month
+      freq_mapping = dates.each_with_object({}) do |date, memo|
+        memo[date.day] ||= 0
+        memo[date.day] += 1
+      end
+
+      # get most common repeating day(s)
+      most_common, second_most_common = freq_mapping
+                                        .max_by(2) { |_, v| v }
+                                        .map(&:first)
+      normalized_freq_mapping = freq_mapping.each_with_object({}) do |(day, count), memo|
+        if day.in?((most_common - 3)..(most_common + 3))
+          memo[most_common] ||= 0
+          memo[most_common] += count
+        elsif day.in?((second_most_common - 2)..(second_most_common + 2))
+          memo[second_most_common] ||= 0
+          memo[second_most_common] += count
+        else
+          memo[day] = count
+        end
+      end
+
+      return unless normalized_freq_mapping.keys.count == 2
+
+      @days = normalized_freq_mapping.keys.sort
+      true
+    end
+
     def twice_a_month?
+      #  This detects the 1st and 15th of the month or the 15th and the last day of the month
       return unless biweekly?
 
       dates

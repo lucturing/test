@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe RecurringDeposits::ScheduleDeriver do
-  subject { described_class.new(dates: dates) }
+  subject { described_class.new(dates:) }
   describe '#frequency' do
     context 'daily frequency' do
       let(:dates) do
@@ -39,6 +39,25 @@ RSpec.describe RecurringDeposits::ScheduleDeriver do
 
       it 'returns every_other_week' do
         expect(subject.frequency).to eq 'every_other_week'
+      end
+    end
+
+    context 'nonstandard twice-a-month frequency' do
+      let(:dates) do
+        # See paycheck stream #657
+        [
+          Date.parse('2023-12-08'),
+          Date.parse('2024-01-25'),
+          Date.parse('2024-02-09'),
+          Date.parse('2024-02-23'),
+          Date.parse('2024-03-08'),
+          Date.parse('2024-03-23'),
+          Date.parse('2024-04-10')
+        ]
+      end
+
+      it 'returns semi_monthly' do
+        expect(subject.frequency).to eq 'semi_monthly'
       end
     end
 
