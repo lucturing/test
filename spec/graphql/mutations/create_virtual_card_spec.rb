@@ -15,11 +15,11 @@ describe Mutations::CreateVirtualCard, :include_vault_client do
 
       it 'returns an error response' do
         expect(subject.resolve(account_id: account.id)).to eq OpenStruct.new(
-             card: nil,
-             errors: [
-               { path: %w[attributes user], message: 'must be signed in' }
-             ]
-           )
+          card: nil,
+          errors: [
+            { path: %w[attributes user], message: 'must be signed in' }
+          ]
+        )
       end
     end
 
@@ -27,27 +27,27 @@ describe Mutations::CreateVirtualCard, :include_vault_client do
       it 'returns an error if the bank doesnt support virtual cards' do
         account.bank_features.find_by(name: :virtual_cards).disable!
         expect(subject.resolve(account_id: account.id)).to eq OpenStruct.new(
-             card: nil,
-             errors: [
-               {
-                 path: %w[attributes account],
-                 message: 'Virtual cards are not allowed for this account.'
-               }
-             ]
-           )
+          card: nil,
+          errors: [
+            {
+              path: %w[attributes account],
+              message: 'Virtual cards are not allowed for this account.'
+            }
+          ]
+        )
       end
 
       it 'returns an error if the user doesnt have access to the account' do
         account2 = create(:account)
         expect(subject.resolve(account_id: account2.id)).to eq OpenStruct.new(
-             card: nil,
-             errors: [
-               {
-                 path: %w[attributes accountId],
-                 message: 'That account could not be found'
-               }
-             ]
-           )
+          card: nil,
+          errors: [
+            {
+              path: %w[attributes accountId],
+              message: 'That account could not be found'
+            }
+          ]
+        )
       end
 
       context 'when the user is not a zeta+ subscriber and has already met the total limit' do
@@ -56,23 +56,23 @@ describe Mutations::CreateVirtualCard, :include_vault_client do
             :card,
             :virtual,
             status: :active,
-            user: user,
-            account: account,
+            user:,
+            account:,
             created_at: 1.month.ago
           )
         end
 
         it 'returns an error' do
           expect(subject.resolve(account_id: account.id)).to eq OpenStruct.new(
-               card: nil,
-               errors: [
-                 {
-                   path: %w[attributes user],
-                   message:
-                     'You have exceeded the card creation limit for this account.'
-                 }
-               ]
-             )
+            card: nil,
+            errors: [
+              {
+                path: %w[attributes user],
+                message:
+                  'You have exceeded the card creation limit for this account.'
+              }
+            ]
+          )
         end
       end
 
@@ -82,23 +82,23 @@ describe Mutations::CreateVirtualCard, :include_vault_client do
             :card,
             :virtual,
             status: :terminated,
-            user: user,
-            account: account,
+            user:,
+            account:,
             created_at: 1.day.ago
           )
         end
 
         it 'returns an error' do
           expect(subject.resolve(account_id: account.id)).to eq OpenStruct.new(
-               card: nil,
-               errors: [
-                 {
-                   path: %w[attributes user],
-                   message:
-                     'You have exceeded your weekly card creation limit for this account.'
-                 }
-               ]
-             )
+            card: nil,
+            errors: [
+              {
+                path: %w[attributes user],
+                message:
+                  'You have exceeded your weekly card creation limit for this account.'
+              }
+            ]
+          )
         end
       end
 
@@ -107,8 +107,8 @@ describe Mutations::CreateVirtualCard, :include_vault_client do
           create(
             :card,
             :virtual,
-            user: user,
-            account: account,
+            user:,
+            account:,
             created_at: 1.day.ago
           )
         end
@@ -117,19 +117,24 @@ describe Mutations::CreateVirtualCard, :include_vault_client do
         it 'returns the expected response' do
           expect do
             expect(subject.resolve(account_id: account.id)).to eq OpenStruct
-                 .new(card: user.reload.cards.virtual.last, errors: [])
-          end.to change { user.cards.virtual.count }.by(1)
+              .new(card: user.reload.cards.virtual.last, errors: [])
+          end.to change { user.reload.cards.virtual.count }.by(1)
+        end
+
+        it 'sets cards_plus to true on the newly issued card' do
+          resp = subject.resolve(account_id: account.id)
+          expect(resp.card.cards_plus).to eq true
         end
       end
 
       it 'returns the expected response when the issuer can issue well' do
-        card = build(:card, user: user, account: account)
-        iss = Cards::VirtualIssuer.new(account: account, user: user)
+        card = build(:card, user:, account:)
+        iss = Cards::VirtualIssuer.new(account:, user:)
         expect(iss).to receive(:card).at_least(1).times.and_return card
         expect(iss).to receive(:process).and_return true
         expect(Cards::VirtualIssuer).to receive(:new).with(
-          account: account,
-          user: user,
+          account:,
+          user:,
           template: 'standard'
         ).and_return iss
         r = subject.resolve(account_id: account.id)
@@ -142,12 +147,12 @@ describe Mutations::CreateVirtualCard, :include_vault_client do
           r = subject.resolve(account_id: account.id, template: 'single_use')
 
           expect(r.errors).to eq [
-               {
-                 path: %w[attributes account],
-                 message:
-                   'You must be a Zeta Plus subscriber to issue a non-standard card.'
-               }
-             ]
+            {
+              path: %w[attributes account],
+              message:
+                'You must be a Zeta Plus subscriber to issue a non-standard card.'
+            }
+          ]
           expect(r.card).to eq nil
         end
       end
@@ -184,7 +189,7 @@ describe Mutations::CreateVirtualCard, :include_vault_client do
           }
         }
       }
-      GRAPHQL
+    GRAPHQL
 
     let(:response) do
       mutation(

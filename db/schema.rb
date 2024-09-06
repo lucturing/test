@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_08_29_143753) do
+ActiveRecord::Schema[7.0].define(version: 2024_08_29_194115) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -983,6 +983,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_29_143753) do
     t.boolean "admin_frozen", default: false, null: false
     t.datetime "admin_frozen_at"
     t.bigint "internal_counterparty_id"
+    t.boolean "cards_plus", default: false
     t.index ["account_id"], name: "index_cards_on_account_id"
     t.index ["activated_at"], name: "index_cards_on_activated_at"
     t.index ["admin_frozen"], name: "index_cards_on_admin_frozen"
@@ -1789,6 +1790,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_29_143753) do
     t.index ["name", "company_external_id", "account_id"], name: "index_incoming_ach_data_on_name_company_id_account_id"
     t.index ["original_transaction_id"], name: "index_incoming_ach_data_on_original_transaction_id"
     t.index ["paycheck_stream_id"], name: "index_incoming_ach_data_on_paycheck_stream_id"
+    t.index ["status"], name: "index_incoming_ach_data_on_status"
   end
 
   create_table "info_change_requests", force: :cascade do |t|

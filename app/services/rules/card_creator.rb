@@ -11,6 +11,7 @@ module Rules
 
     def build
       return @rule if @rule
+
       @rule =
         Rule.new(
           account_ids: [card.account_id],
@@ -35,6 +36,7 @@ module Rules
 
     def create
       return false unless card.present? && user.present? && category.present?
+
       validate
       return false if errors.present?
 
@@ -49,11 +51,15 @@ module Rules
       existing_rule_to_archive.map { |r| r.update(deleted_at: Time.current) }
       rule.save
 
-      return true if rule.save
+      if rule.save
+        # If the card is not already marked as a Cards+ card, mark it now
+        card.update(cards_plus: true) unless card.cards_plus?
+        return true
+      end
       rule.errors.map do |error|
         @errors << { error.attribute.to_s => error.detail[:value] }
       end
-      return false
+      false
     end
 
     def build_category_effect
@@ -61,15 +67,13 @@ module Rules
     end
 
     def validate
-      unless card.companion?
-        unless card.user_id == user.id
-          @errors << { card_id: 'Only the card owner can set the rules.' }
-        end
+      if !card.companion? && !(card.user_id == user.id)
+        @errors << { card_id: 'Only the card owner can set the rules.' }
       end
 
-      unless category.accounts.map(&:id).include?(card.account_id)
-        @errors << { category_id: 'Category must belong to the card account.' }
-      end
+      return if category.accounts.map(&:id).include?(card.account_id)
+
+      @errors << { category_id: 'Category must belong to the card account.' }
     end
 
     def usable_name

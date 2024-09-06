@@ -28,7 +28,7 @@ module Cards
 
       limit_restriction =
         card.limit_restrictions.find_by(
-          period: period,
+          period:,
           limit_type: card.limit_type
         )
       return unless limit_restriction
@@ -52,7 +52,7 @@ module Cards
           source: limit_restriction,
           data: {
             amount_in_cents: default_monthly_limit,
-            period: period
+            period:
           }
         )
       else
@@ -82,28 +82,26 @@ module Cards
         return false
       end
 
-      if period == LimitRestriction::PERIOD_DAY
-        if amount_in_cents > max_daily_limit
-          @errors << {
-            amount_in_cents:
-              "This would exceed your maximum daily limit of #{max_daily_limit}."
-          }
-          return false
-        end
+      if period == LimitRestriction::PERIOD_DAY && (amount_in_cents > max_daily_limit)
+        @errors << {
+          amount_in_cents:
+            "This would exceed your maximum daily limit of #{max_daily_limit}."
+        }
+        return false
       end
 
       limit_restriction =
         card.limit_restrictions.find_by(
-          period: period,
+          period:,
           limit_type: card.limit_type
         )
 
       if !limit_restriction && period == LimitRestriction::PERIOD_MONTH
         limit_restriction =
           card.limit_restrictions.create(
-            period: period,
+            period:,
             limit_type: card.limit_type,
-            amount_in_cents: amount_in_cents,
+            amount_in_cents:,
             user_set_limit_at: Time.current
           )
         SystemLog.create(
@@ -112,15 +110,15 @@ module Cards
           message: 'User override of a limit restriction',
           source: limit_restriction,
           data: {
-            amount_in_cents: amount_in_cents,
-            period: period
+            amount_in_cents:,
+            period:
           }
         )
         return true
       end
 
       if limit_restriction.admin_overrider_id &&
-           limit_restriction.amount_in_cents < amount_in_cents
+         limit_restriction.amount_in_cents < amount_in_cents
         @errors << {
           card: 'Please contact your Concierge to reset the limit on this card.'
         }
@@ -128,22 +126,26 @@ module Cards
       end
 
       if limit_restriction.update(
-           amount_in_cents: amount_in_cents,
-           user_set_limit_at: Time.current
-         )
+        amount_in_cents:,
+        user_set_limit_at: Time.current
+      )
         SystemLog.create(
           context: 'info',
           event: 'user_limit_restriction_override',
           message: 'User override of a limit restriction',
           source: limit_restriction,
           data: {
-            amount_in_cents: amount_in_cents,
-            period: period
+            amount_in_cents:,
+            period:
           }
         )
-        return true
+
+        # If the card is not already marked as a Cards+ card, mark it now
+        card.update(cards_plus: true) unless card.cards_plus?
+
+        true
       else
-        return false
+        false
       end
     end
   end
