@@ -18,12 +18,12 @@ module Astra
         ensure_authorization
         return false if errors.any?
 
-        if upstream_data.present?
-          if update_params[:status] != routine.status
-            handle_cancelation if requires_cancelation?
-          end
-          routine.update(update_params)
+        return unless upstream_data.present?
+
+        if update_params[:status] != routine.status && requires_cancelation?
+          handle_cancelation
         end
+        routine.update(update_params)
       end
 
       def upstream_data
@@ -52,18 +52,28 @@ module Astra
         return false unless requires_cancelation?
 
         # Allow transfer update to run and trigger cancelation if necessary
-        Astra::Transfers::Updater.new(astra_transfer: astra_transfer).process
-
-        if transfer.reload.status != 'canceled'
-          ErrorLog.create(
-            location: "#{self.class.name}#handle_cancelation",
-            message:
-              'TP ACH could not be canceled from Astra Routine status change',
-            data: upstream_data.to_h,
-            source: transfer,
-            escalation: ErrorLog::SRE_ESCALATION
-          )
+        if astra_transfer
+          Astra::Transfers::Updater.new(astra_transfer:).process
+        else
+          Astra::Transfers::StatusChangeHandler.new(
+            astra_transfer: OpenStruct.new(
+              astra_routine: routine,
+              failure_reason: 'Routine failed',
+              status: AstraTransfer::FAILED_STATUS
+            )
+          ).process
         end
+
+        return unless transfer.reload.status != 'canceled'
+
+        ErrorLog.create(
+          location: "#{self.class.name}#handle_cancelation",
+          message:
+            'TP ACH could not be canceled from Astra Routine status change',
+          data: upstream_data.to_h,
+          source: transfer,
+          escalation: ErrorLog::SRE_ESCALATION
+        )
       end
     end
   end
