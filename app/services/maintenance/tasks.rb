@@ -109,7 +109,7 @@ module Maintenance
 
       Cards::CardOnItsWayJob.perform_later if hour == CARD_SHIPPED_NOTIF_HOUR
 
-      Counterparties::AchUpdaterJob.perform_later if hour % 2 == 0
+      Counterparties::AchUpdaterJob.perform_later if hour.even?
 
       Transfers::UpdaterJob.perform_later if hour.in?(TRANSFER_UPDATE_HOURS)
 
@@ -122,9 +122,9 @@ module Maintenance
         end
       end
 
-      if hour == SUBSCRIPTION_INVOICE_HOUR
-        SubscriptionInvoices::ProcessorJob.perform_later
-      end
+      return unless hour == SUBSCRIPTION_INVOICE_HOUR
+
+      SubscriptionInvoices::ProcessorJob.perform_later
     end
 
     def run_every_hour_jobs
@@ -200,7 +200,7 @@ module Maintenance
 
       PaySomeone::ReminderJob.perform_later
       PendingDisbursements::ApplyJob.perform_later
-
+      PersonApplications::ReviewUpdaterJob.perform_later
       Referrals::PayoutJob.perform_later
       Referrals::ExpirationJob.perform_later
 
