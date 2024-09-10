@@ -31,41 +31,16 @@ module Mutations
           )
         end
 
-        users =
-          begin
-            if user_id.present?
-              [User.find(user_id)]
-            else
-              if target_app_version.present?
-                User.where('last_app_version < ?', target_app_version)
-              else
-                raise MissingAppVersion
-              end
-            end
-          end
+        if user_id.present?
+          user = User.find(user_id)
+          Users::UpgradeAppNotifJob.new.perform(user_id: user.id)
+        else
+          raise MissingAppVersion unless target_app_version.present?
 
-        ActivityEvent.create!(
-          users.map do |user|
-            { user: user, event: Activity::Users::UpgradeApp::EVENT }
-          end
-        )
+          Users::UpgradeAppNotifJob.perform_later(target_app_version:)
+        end
 
         OpenStruct.new(ok: true, errors: [])
-      rescue ActiveRecord::RecordNotFound
-        OpenStruct.new(
-          ok: false,
-          errors: [error_response('user', 'could not be found')]
-        )
-      rescue MissingAppVersion
-        OpenStruct.new(
-          ok: false,
-          errors: [
-            error_response(
-              'target_app_version',
-              'must be specified when userId is blank'
-            )
-          ]
-        )
       end
     end
   end
