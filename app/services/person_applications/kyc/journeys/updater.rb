@@ -13,8 +13,8 @@ module PersonApplications
 
           updated_kyc =
             Responders::Success.new(
-              person_application: person_application,
-              response: response
+              person_application:,
+              response:
             ).params
 
           person_application.update(
@@ -22,17 +22,17 @@ module PersonApplications
           )
 
           if person_application.kyc_status.in?(
-               [
-                 PersonApplication::APPROVED_STATUS,
-                 PersonApplication::DENIED_STATUS
-               ]
-             )
+            [
+              PersonApplication::APPROVED_STATUS,
+              PersonApplication::DENIED_STATUS
+            ]
+          )
             person_application
               .account_applications
               .manual_review
               .map do |aa|
                 AccountApplications::Tp::Waterfall.new(account_application: aa)
-                  .process
+                                                  .process
               end
           end
         end

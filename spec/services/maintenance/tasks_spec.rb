@@ -31,7 +31,7 @@ RSpec.describe Maintenance::Tasks do
         end
       end
 
-      ((0..24).to_a).map do |i|
+      (0..24).to_a.map do |i|
         if i == Maintenance::Tasks::TRANSFER_SAMEDAY_HOUR
           it "enqueues the sameday batch job on the #{i} hour" do
             expect(Transfers::SamedayBatchJob).to receive(:perform_later)
@@ -47,7 +47,7 @@ RSpec.describe Maintenance::Tasks do
     end
 
     context 'card shipment notification' do
-      ((0..24).to_a).map do |i|
+      (0..24).to_a.map do |i|
         if i == Maintenance::Tasks::CARD_SHIPPED_NOTIF_HOUR
           it "enqueues the card on its way job on the #{i} hour" do
             expect(Cards::CardOnItsWayJob).to receive(:perform_later)
@@ -114,7 +114,7 @@ RSpec.describe Maintenance::Tasks do
         end
       end
 
-      ((0..24).to_a).map do |i|
+      (0..24).to_a.map do |i|
         if i == Maintenance::Tasks::RISK_ASSESSMENT_SAMEDAY_HOUR
           it "enqueues the sameday batch job on the #{i} hour" do
             expect(Fraud::AssessTransferRiskJob).to receive(:perform_later)
@@ -207,8 +207,8 @@ RSpec.describe Maintenance::Tasks do
       ((0..23).to_a - [Maintenance::Tasks::BALANCE_NOTIFIERS_HOUR]).map do |i|
         it "doesnt enqueue the notification job on the #{i} hour" do
           expect(Accounts::BalanceNotificationJob).to_not receive(
-                                                            :perform_later
-                                                          )
+            :perform_later
+          )
           expect(Accounts::OverdrawnReminderJob).to_not receive(:perform_later)
           Timecop.freeze(p_time_start + i.hours) { subject.run_hourly }
         end
@@ -216,7 +216,7 @@ RSpec.describe Maintenance::Tasks do
     end
 
     context 'documentation request reminder notification' do
-      ((0..24).to_a).map do |i|
+      (0..24).to_a.map do |i|
         if i == Maintenance::Tasks::DOC_REQ_REMINDER_HOUR
           it "enqueues the reminder job on the #{i} hour" do
             expect(Mailers::DocRequestReminderJob).to receive(:perform_later)
@@ -389,6 +389,7 @@ RSpec.describe Maintenance::Tasks do
         cards.limit_adjustment_checker
         cards.limit_sync_checker
         account_applications.enrollment_checker
+        companions.new_adult_checker
       ].map do |task|
         expect(Canary::Feeder).to receive(:trigger).with(task, { async: true })
       end
@@ -507,8 +508,8 @@ RSpec.describe Maintenance::Tasks do
           .in_time_zone('Eastern Time (US & Canada)')
           .beginning_of_year + 1.months + 13.days
       ) do
-        expect(Time.now.utc.day).to eq (14)
-        expect(Time.now.utc.month).to eq (2)
+        expect(Time.now.utc.day).to eq(14)
+        expect(Time.now.utc.month).to eq(2)
         expect(Holidays::ValentinesDayJob).to receive(:perform_later)
         subject.run_daily
       end
@@ -519,8 +520,8 @@ RSpec.describe Maintenance::Tasks do
           .in_time_zone('Eastern Time (US & Canada)')
           .beginning_of_year + 1.month + 14.days
       ) do
-        expect(Time.now.utc.day).to eq (15)
-        expect(Time.now.utc.month).to eq (2)
+        expect(Time.now.utc.day).to eq(15)
+        expect(Time.now.utc.month).to eq(2)
         expect(Holidays::ValentinesDayJob).to_not receive(:perform_later)
         subject.run_daily
       end
