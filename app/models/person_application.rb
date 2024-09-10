@@ -115,4 +115,15 @@ class PersonApplication < ApplicationRecord
         end
       ).new(person_application: self)
   end
+
+  def kyc_updater
+    @kyc_creator ||=
+      (
+        if evaluations?
+          PersonApplications::Kyc::Evaluations::Updater
+        else
+          PersonApplications::Kyc::Journeys::Updater
+        end
+      ).new(person_application: self)
+  end
 end
