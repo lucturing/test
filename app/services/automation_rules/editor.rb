@@ -23,6 +23,7 @@ module AutomationRules
 
     def process
       return false if errors.any?
+
       validate_limits
       return false if errors.any?
 
@@ -50,8 +51,9 @@ module AutomationRules
             disb.priority&.zero? ? existing.priority.to_i : disb.priority.to_i
           existing.update(
             amount_in_cents: disb.amount_in_cents,
-            priority: priority
+            priority:
           )
+          Automation.where(source: existing)&.update(amount_in_cents: disb.amount_in_cents)
         else
           automation_rule
             .automation_disbursements
@@ -75,7 +77,7 @@ module AutomationRules
     def child_automations
       @child_automations ||=
         ::Automation.not_deleted.active.where(
-          source: automation_rule.disbursements
+          source: automation_rule.automation_disbursements
         )
     end
 
@@ -87,12 +89,12 @@ module AutomationRules
               d.to.id == disb.target.id
           end
 
-        unless existing
-          if child_automations.any? { |a| a.account == disb.target }
-            child_automations_to_update << disb
-          end
-          disb.destroy
+        next if existing
+
+        if child_automations.any? { |a| a.account == disb.target }
+          child_automations_to_update << disb
         end
+        disb.destroy
       end
     end
 
@@ -105,7 +107,7 @@ module AutomationRules
           child_automation_ids: child_automations.map(&:id),
           new_disbursements: disbursements.map(&:to_h),
           old_disbursements: initial_state,
-          errors: errors
+          errors:
         }
       )
     end
