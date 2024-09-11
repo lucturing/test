@@ -18,20 +18,16 @@ module Types
 
     field :next_month_apy, String, null: true
     def next_month_apy
-      if @object.user_ids.include?(current_user.id)
-        @object.next_month_apy_string
-      else
-        nil
-      end
+      return unless @object.user_ids.include?(current_user.id)
+
+      @object.next_month_apy_string
     end
 
     field :max_earnable_apy, String, null: true
     def max_earnable_apy
-      if @object.user_ids.include?(current_user.id)
-        @object.max_earnable_apy_string
-      else
-        nil
-      end
+      return unless @object.user_ids.include?(current_user.id)
+
+      @object.max_earnable_apy_string
     end
 
     field :remaining_owner_slots,
@@ -269,6 +265,7 @@ module Types
     field :reached_virtual_card_issuance_velocity_limit, Boolean, null: true
     def reached_virtual_card_issuance_velocity_limit
       return nil if current_user.blank?
+
       current_user.reached_virtual_card_issuance_velocity_limit?(
         account_id: @object.id
       )
@@ -276,6 +273,7 @@ module Types
     field :virtual_cards_left_to_issue, Integer, null: true
     def virtual_cards_left_to_issue
       return nil if current_user.blank?
+
       current_user.total_card_issuances_remaining
     end
 
@@ -287,6 +285,8 @@ module Types
         .where(limit_type: LimitRestriction::ZETA_PAY_KEY)
         .order(:id)
     end
+    field :limit_restrictions, [Types::LimitRestrictionType], null: true,
+                                                              description: 'All limit restrictions applied to the account'
 
     field :default_physical_card_product,
           Types::CardProductType,
