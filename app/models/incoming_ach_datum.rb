@@ -11,16 +11,19 @@
 #  description             :string
 #  direction               :string
 #  effective_date          :date
+#  enriched_at             :datetime
 #  external_created_at     :datetime
 #  external_updated_at     :datetime
 #  nacha_body              :jsonb            not null
 #  name                    :string
+#  paycheck_detected       :boolean          default(FALSE), not null
 #  related_transaction_ids :text             not null, is an Array
 #  risk_score              :string
 #  sec_code                :string
 #  status                  :string
 #  trace_number            :string
 #  transaction_code        :string
+#  vendor_name             :string
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  account_id              :integer          not null
@@ -30,6 +33,8 @@
 #  org_id                  :string
 #  original_transaction_id :string
 #  paycheck_stream_id      :bigint
+#  vendor_id               :integer
+#  vendor_matcher_id       :integer
 #
 # Indexes
 #

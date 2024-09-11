@@ -1,5 +1,6 @@
 module IncomingAches
   class Sync
+    include ApplicationHelper
     attr_reader :account_id, :from, :to
 
     def initialize(account_id: nil, from: nil, to: nil)
@@ -15,7 +16,28 @@ module IncomingAches
     end
 
     def process
-      data.map { |d| Upserter.new(data: d, account:).process }
+      data.map do |d|
+        e = enrichment_data.select do |t|
+          t.id.to_s == d['id'].to_s
+        end
+
+        Upserter.new(data: d, account:, enrichment: e).process
+      end
+    end
+
+    def enrichment_data
+      return @enrichment_data if @enrichment_data
+
+      iad_data = data.map do |d|
+        dd = OpenStruct.new(d)
+        OpenStruct.new(
+          id: dd.id,
+          original_name: "#{dd.company_name} #{dd.company_desc}",
+          amount_in_cents: dollars_to_cents_int(dd.amount)
+        )
+      end
+
+      @enrichment_data = Transactions::Bureau.new.enrich(data: iad_data)&.data
     end
 
     def data

@@ -1,35 +1,5 @@
 module IncomingAches
   class PaycheckDetector
-    NON_PAYCHECK_COMPANY_DESCS = [
-      'TAX',
-      'P2P',
-      'CASHOUT',
-      'ACCTVERIFY',
-      'Cash App',
-      'Transfer',
-      'Venmo',
-      'Zelle',
-      'PayPal',
-      'Chime',
-      'Refund',
-      'Apple Cash',
-      'GoFundMe'
-    ].freeze
-    NON_PAYCHECK_DESC_MATCHER = Regexp
-      .union(NON_PAYCHECK_COMPANY_DESCS.map do |desc|
-               /#{desc}/i
-             end)
-    PAYCHECK_COMPANY_DESCS = [
-      'PAYROLL',
-      /\bDIR(?:ECT)? ?DEP(?:OSIT)?\b/i,
-      'ADP',
-      'SALARY'
-    ].freeze
-    PAYCHECK_DESC_MATCHER = Regexp
-      .union(PAYCHECK_COMPANY_DESCS.map do |desc|
-        desc.is_a?(Regexp) ? desc : /#{desc}/i
-      end)
-
     attr_reader :incoming_ach_datum
 
     delegate :earliest_date, :latest_date, :day_one, :day_two,
@@ -40,12 +10,10 @@ module IncomingAches
     end
 
     def detected?
+      return false if incoming_ach_datum.debit?
       return true if incoming_ach_datum.paycheck_stream.present?
       return true if paycheck_stream_exists?
-      return false if incoming_ach_datum.debit?
-      # Add check for sec code?
-      return true if paycheck_company_desc?
-      return false if ignore_company_desc?
+      return true if incoming_ach_datum.paycheck_detected
       return false unless schedule_qualifies?
 
       true
@@ -57,14 +25,6 @@ module IncomingAches
         company_external_id: incoming_ach_datum.company_external_id,
         name: incoming_ach_datum.name
       )
-    end
-
-    def paycheck_company_desc?
-      PAYCHECK_DESC_MATCHER.match?(incoming_ach_datum.company_desc)
-    end
-
-    def ignore_company_desc?
-      NON_PAYCHECK_DESC_MATCHER.match?(incoming_ach_datum.company_desc)
     end
 
     def schedule_qualifies?

@@ -1,11 +1,12 @@
 module IncomingAches
   class Upserter
     include ApplicationHelper
-    attr_reader :data, :record
+    attr_reader :data, :record, :enrichment
 
-    def initialize(data:, account: nil)
+    def initialize(data:, account: nil, enrichment: nil)
       @data = OpenStruct.new(data)
       @account = account
+      @enrichment = OpenStruct.new(enrichment)
     end
 
     def record
@@ -46,7 +47,12 @@ module IncomingAches
         status: data.status,
         trace_number: data.trace_number,
         transaction_code: data.transaction_code,
-        nacha_body: data.nacha_body || {}
+        nacha_body: data.nacha_body || {},
+        paycheck_detected: enrichment&.dd_payroll,
+        enriched_at: enrichment&.id ? Time.current : nil,
+        vendor_id: enrichment&.vendor_id,
+        vendor_matcher_id: enrichment&.vendor_matcher_id,
+        vendor_name: enrichment&.vendor_name
       )
 
       IdentityMatcher.new(record:).process if is_new_record
@@ -58,14 +64,6 @@ module IncomingAches
             paycheck_detector:
           )
           upserter.process
-
-          # if upserter.stream&.persisted? && is_new_record
-          # check to see if we need to update any automation instances
-          # PaycheckStreams::AutomationUpdater.new(
-          #   incoming_ach_datum: record,
-          #   paycheck_stream: upserter.stream
-          # ).process
-          # end
         end
       end
       return if record.tran

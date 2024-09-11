@@ -24,6 +24,7 @@
 #  index_automation_instances_on_automation_id                      (automation_id)
 #  index_automation_instances_on_automation_rule_id                 (automation_rule_id)
 #  index_automation_instances_on_automation_rule_id_and_process_on  (automation_rule_id,process_on) UNIQUE
+#  index_automation_instances_on_notifications_sent_at              (notifications_sent_at)
 #  index_automation_instances_on_tran_id                            (tran_id)
 #
 # Foreign Keys
