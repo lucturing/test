@@ -1,0 +1,37 @@
+module Resolvers
+  class PaginatedBillPayments < BaseResolver
+    argument :page, Integer, required: false
+    argument :per_page, Integer, required: false
+    argument :bill_id, ID, required: false
+    argument :include_reserve_list, Boolean, required: false
+
+    type Types::BillPaymentPaginationType, null: true
+
+    def resolve(
+      bill_id:,
+      page: 1,
+      per_page: 20,
+      include_reserve_list: false
+    )
+      return nil unless current_user
+
+      bill_payments =
+        ::BillPayment.where(bill_id:)
+                     .not_canceled
+                     .order(due_date: :desc)
+
+      bill_payments = if include_reserve_list
+                        bill_payments
+                      else
+                        bill_payments.where.not(id: ::BillPayment.where(bill_id:).for_reserve_list.select(:id))
+                      end
+
+      OpenStruct.new(
+        page:,
+        per_page:,
+        bill_payments: bill_payments.paginate(page:, per_page:),
+        total: bill_payments.count
+      )
+    end
+  end
+end
