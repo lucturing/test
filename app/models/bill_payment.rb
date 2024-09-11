@@ -28,6 +28,7 @@
 #  transaction_appeared_at           :date
 #  user_edited_amount                :boolean          default(FALSE)
 #  user_edited_due_date              :boolean          default(FALSE), not null
+#  user_edited_status                :boolean          default(FALSE)
 #  user_skipped_at                   :datetime
 #  created_at                        :datetime         not null
 #  updated_at                        :datetime         not null
@@ -354,6 +355,20 @@ class BillPayment < ApplicationRecord
 
   def paid?
     transfer.present? && transfer.transaction_appeared_at?
+  end
+
+  def valid_status_change?(new_status)
+    return false if trans.exists?
+
+    if completed?
+      new_status.in?([SKIPPED_STATUS, PENDING_STATUS])
+    elsif skipped?
+      new_status.in?([PENDING_STATUS, COMPLETED_STATUS])
+    elsif pending?
+      new_status.in?([COMPLETED_STATUS, SKIPPED_STATUS])
+    else
+      false
+    end
   end
 
   def payment_status

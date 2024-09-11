@@ -790,6 +790,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_23_200406) do
     t.bigint "skipped_by_id"
     t.boolean "user_edited_due_date", default: false, null: false
     t.datetime "original_due_date", precision: nil
+    t.boolean "user_edited_status", default: false
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
     t.index ["bill_idempotency_key"], name: "index_bill_payments_on_bill_idempotency_key", unique: true

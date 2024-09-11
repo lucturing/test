@@ -18,6 +18,7 @@ module Mutations
              required: false,
              description:
                '[DEPRECATED] Formerly, a JSON string of an array of objects specifying the split schema'
+    argument :status, Types::Enum::BillPaymentStatusType, required: false
 
     field :bill_payment, Types::BillPaymentType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -26,6 +27,7 @@ module Mutations
       id:,
       amount_in_cents: nil,
       due_date: nil,
+      status: nil,
       notes: nil,
       split_data: nil,
       name: nil
@@ -39,7 +41,7 @@ module Mutations
         )
       end
 
-      pmt = BillPayment.find_by(id: id, bill_id: current_user.bills.pluck(:id))
+      pmt = BillPayment.find_by(id:, bill_id: current_user.bills.pluck(:id))
 
       unless pmt
         return(
@@ -54,9 +56,10 @@ module Mutations
         ::BillPayments::Editor.new(
           bill_payment: pmt,
           editor: current_user,
-          amount_in_cents: amount_in_cents,
-          due_date: due_date,
-          name: name,
+          amount_in_cents:,
+          due_date:,
+          status:,
+          name:,
           memo: notes
         )
       editor.process
@@ -66,8 +69,8 @@ module Mutations
           name: 'bill-payment-failed',
           source: 'Mutations::EditBillPayment',
           data: {
-            id: id,
-            amount_in_cents: amount_in_cents
+            id:,
+            amount_in_cents:
           }
         )
 
@@ -84,8 +87,8 @@ module Mutations
         name: 'bill-payment-edited',
         source: 'Mutations::EditBillPayment',
         data: {
-          id: id,
-          amount_in_cents: amount_in_cents
+          id:,
+          amount_in_cents:
         }
       )
       OpenStruct.new(bill_payment: pmt, errors: [])
