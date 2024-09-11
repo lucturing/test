@@ -79,11 +79,13 @@ module Types
           String,
           null: true,
           description: 'The name of the card holder'
-    field :pan, String, null: true, description: 'The PAN of the card (number)'
+    field :pan, String, null: true,
+                        description: '[DEPRECATED] The PAN of the card (number)'
     def pan
       current_user&.id == @object.user_id ? @object.pan : nil
     end
-    field :cvv, String, null: true, description: 'The card verification code'
+    field :cvv, String, null: true,
+                        description: '[DEPRECATED] The card verification code'
     def cvv
       current_user&.id == @object.user_id ? @object.cvv : nil
     end
