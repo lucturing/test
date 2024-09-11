@@ -19,7 +19,7 @@ module IncomingAches
       data.map do |d|
         e = enrichment_data.select do |t|
           t.id.to_s == d['id'].to_s
-        end
+        end.first
 
         Upserter.new(data: d, account:, enrichment: e).process
       end
