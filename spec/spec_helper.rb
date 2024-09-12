@@ -108,11 +108,16 @@ def mock_basic_auth(username, password)
     )
 end
 
-def mock_env_key(key, value)
+def mock_env_key(*args)
+  key_value_hash = if args.length == 1
+                     args.first
+                   else
+                     { args[0] => args[1] }
+                   end
+
   allow(ENV).to receive(:fetch) do |k, default|
-    case k
-    when key
-      value
+    if key_value_hash.key?(k)
+      key_value_hash[k]
     else
       default
     end

@@ -23,7 +23,10 @@ module Resolvers
       bill_payments = if include_reserve_list
                         bill_payments
                       else
-                        bill_payments.where.not(id: ::BillPayment.where(bill_id:).for_reserve_list.select(:id))
+                        bill_payments.where.not(id: ::BillPayment.where(bill_id:).for_reserve_list(
+                          include_skipped: false, # these should show up in history
+                          timezone: current_user.timezone || User::DEFAULT_TIMEZONE
+                        ).select(:id))
                       end
 
       OpenStruct.new(
