@@ -33,7 +33,7 @@ module AutomationInstances
 
       def amortized_funding_amount
         @amortized_funding_amount ||=
-          funds_needed / automations_before_next_due_date
+          funds_needed / (automations_before_next_due_date.zero? ? 1 : automations_before_next_due_date)
       end
 
       def incoming_automations
