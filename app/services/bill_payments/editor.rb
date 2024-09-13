@@ -51,7 +51,9 @@ module BillPayments
       bill_payment
         .update(update_params)
         .tap do |success|
-          unless success
+          if success
+            bill.create_upcoming_payments if update_params.key?(:status)
+          else
             bill_payment.errors.each do |err|
               errors << ({ field: err.attribute, error: err.full_message })
             end
