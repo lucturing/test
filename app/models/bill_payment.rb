@@ -584,6 +584,7 @@ class BillPayment < ApplicationRecord
   end
 
   def underfunded_breadline?
+    return false unless in_reserve_window?
     return false unless outstanding?
     return false unless bill.manual_reserve? && bill.bill_reserve.present?
 
