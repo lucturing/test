@@ -76,7 +76,20 @@ module Types
           bp.skipped? && bp.due_date < current_user.now_in_timezone.to_date
         end
       else
-        @object.bill_payments_for_reserve_list
+        @object.bill_payments_for_reserve_list(
+          include_skipped: !Users::AppVersionGate.new(
+            required_version: ENV.fetch(
+              'APP_VERSION_WITH_SKIP_SUPPORT',
+              '4.1.5'
+            ),
+            max_version: ENV.fetch(
+              'APP_VERSION_WITH_BILL_PAYMENT_HISTORY',
+              '7.8.9'
+            ),
+            user_version: current_app_version
+          ).access_permitted?,
+          timezone: current_user.timezone || User::DEFAULT_TIMEZONE
+        )
       end
     end
     field :day_one, Integer, null: true
