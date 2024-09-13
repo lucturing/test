@@ -8,24 +8,24 @@ module Kyc
 
       MAPPING =
         Hash
-          .new(UNKNOWN)
-          .tap do |h|
-            h.merge!(
-              'Name Not Verified' => PERSONAL_INFO,
-              'DOB Not Verified' => PERSONAL_INFO,
-              'DOB Miskey' => PERSONAL_INFO,
-              'Fraud Risk' => PERSONAL_INFO,
-              'Address Not Verified' => ADDRESS_ISSUE,
-              'Address Warning' => ADDRESS_ISSUE,
-              'SSN Not Verified' => SSN_ISSUE,
-              'SSN Warning' => SSN_ISSUE,
-              'SSN Miskey' => SSN_ISSUE
-            )
-          end
+        .new(UNKNOWN)
+        .tap do |h|
+          h.merge!(
+            'Name Not Verified' => PERSONAL_INFO,
+            'DOB Not Verified' => PERSONAL_INFO,
+            'DOB Miskey' => PERSONAL_INFO,
+            'Fraud Risk' => PERSONAL_INFO,
+            'Address Not Verified' => ADDRESS_ISSUE,
+            'Address Warning' => ADDRESS_ISSUE,
+            'SSN Not Verified' => SSN_ISSUE,
+            'SSN Warning' => SSN_ISSUE,
+            'SSN Miskey' => SSN_ISSUE
+          )
+        end
           .freeze
       GOVT_ID_COPY = <<~COPY
-          Government-issued ID (Driver’s License, state ID, passport, or birth certificate)
-        COPY
+        At least one Government-issued ID (Driver’s License, state ID, passport, or birth certificate)
+      COPY
       ADDRESS_COPY = <<~COPY
         1. #{GOVT_ID_COPY}\n
         If the address on your ID is not what you applied with, please also include one address verification document from the following list:\n

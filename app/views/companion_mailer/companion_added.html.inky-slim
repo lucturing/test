@@ -7,5 +7,3 @@ container
       p Have questions about this invite? Reach out to your Concierge in-app.
       = render partial: 'mailer_shared/transactional_cta', locals: { url: @cta_url, text: "View member"}
       = render partial: 'mailer_shared/concierge_signoff' 
-      p 
-        b Please do not reply to this email with your personal information

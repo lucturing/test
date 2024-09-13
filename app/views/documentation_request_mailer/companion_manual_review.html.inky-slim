@@ -25,6 +25,7 @@ container
       = render partial: 'mailer_shared/concierge_signoff'
       spacer{size="16"}
       p
-        em{ style='font-size: 14px;'}
-          | **Please do not reply to this email with your personal information**
+        b
+          em{ style='font-size: 14px;'}
+            | Please do not reply to this email with your personal information
       
