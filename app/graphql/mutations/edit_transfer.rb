@@ -10,11 +10,15 @@ module Mutations
              String,
              required: false,
              description: 'A note that a user may associate with a transfer'
+    argument :memo,
+             String,
+             required: false,
+             description: 'A memo that a user may associate with a transfer'
 
     field :transfer, Types::TransferType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(id:, amount_in_cents: nil, skip: false, notes: nil)
+    def resolve(id:, amount_in_cents: nil, skip: false, notes: nil, memo: nil)
       unless current_user
         return(
           OpenStruct.new(
@@ -25,7 +29,7 @@ module Mutations
       end
 
       xfer =
-        ::Transfer.find_by(id: id, account_id: current_user.accounts.pluck(:id))
+        ::Transfer.find_by(id:, account_id: current_user.accounts.pluck(:id))
 
       unless xfer
         return(
@@ -37,15 +41,13 @@ module Mutations
       end
 
       if xfer.context != PaySomeone::Query::CONTEXT &&
-           (xfer.from_type == 'Counterparty' || xfer.to_type == 'Counterparty')
-        unless xfer.creator_id == current_user.id
-          return(
-            OpenStruct.new(
-              transfer: nil,
-              errors: [error_response('id', 'could not be found')]
-            )
+         (xfer.from_type == 'Counterparty' || xfer.to_type == 'Counterparty') && !(xfer.creator_id == current_user.id)
+        return(
+          OpenStruct.new(
+            transfer: nil,
+            errors: [error_response('id', 'could not be found')]
           )
-        end
+        )
       end
 
       if amount_in_cents.present?
@@ -59,7 +61,7 @@ module Mutations
         end
 
         unless xfer.internal_book? || xfer.external_book? ||
-                 xfer.bypass_ach_limit
+               xfer.bypass_ach_limit
           checker =
             Limits::Checker.new(
               from: xfer.from,
@@ -67,7 +69,7 @@ module Mutations
               limit_type: xfer.limit_type,
               date: xfer.process_on,
               process_now: xfer.process_now,
-              amount_in_cents: amount_in_cents,
+              amount_in_cents:,
               obj_id_being_edited: xfer.id
             )
 
@@ -121,10 +123,13 @@ module Mutations
         end
 
         # if you get this far, amount validations should have passed.
-        if xfer.update(amount_in_cents: amount_in_cents, notes: notes)
-          if xfer.recurring_transfer
-            xfer.recurring_transfer.update(amount_in_cents: amount_in_cents)
-          end
+        xfer.amount_in_cents = amount_in_cents if amount_in_cents
+        xfer.notes = notes if notes
+        xfer.memo = memo if memo
+        xfer.save
+
+        if xfer.recurring_transfer
+          xfer.recurring_transfer.update(amount_in_cents:)
         end
       end
 

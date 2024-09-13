@@ -7,6 +7,7 @@ module Types
 
     field :canceled_by_user, Boolean, null: true
     field :cancelation_code, String, null: true
+    field :cleared_at, GraphQL::Types::ISO8601DateTime, null: true
     field :completion_estimate, GraphQL::Types::ISO8601Date, null: true
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
     field :creator_id, ID, null: true
