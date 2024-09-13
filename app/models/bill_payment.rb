@@ -360,9 +360,10 @@ class BillPayment < ApplicationRecord
   end
 
   def valid_status_change?(new_status)
+    return false unless editable?
     return false if trans.exists?
 
-    if completed?
+    if completed? || processed?
       new_status.in?([SKIPPED_STATUS, PENDING_STATUS])
     elsif skipped?
       new_status.in?([PENDING_STATUS, COMPLETED_STATUS])
