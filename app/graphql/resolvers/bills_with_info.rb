@@ -68,7 +68,7 @@ module Resolvers
 
     def app_version_with_skip_support
       @app_version_with_skip_support ||=
-        ENV.fetch('APP_VERSION_WITH_SKIP_SUPPORT', nil)
+        ENV.fetch('APP_VERSION_WITH_SKIP_SUPPORT', '4.1.5')
     end
   end
 end
