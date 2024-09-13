@@ -22,6 +22,10 @@ class Types::AdminCommentType < Types::BaseObject
         Integer,
         null: true,
         description: 'How CX rated this comment'
+  field :sam_rating,
+        String,
+        null: true,
+        description: 'How CX rated this comment'
   field :cx_feedback_text,
         String,
         null: true,
