@@ -77,7 +77,7 @@ module Types
         end
       else
         @object.bill_payments_for_reserve_list(
-          include_skipped: !Users::AppVersionGate.new(
+          include_skipped: Users::AppVersionGate.new(
             required_version: ENV.fetch(
               'APP_VERSION_WITH_SKIP_SUPPORT',
               '4.1.5'
