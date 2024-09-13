@@ -17,6 +17,7 @@
 #  link_target                 :string
 #  receipt_verification_run_at :datetime
 #  sam_processed_at            :datetime
+#  sam_rating                  :string
 #  sam_responded               :boolean          default(FALSE), not null
 #  stripped_body               :string
 #  user_rated_at               :datetime
