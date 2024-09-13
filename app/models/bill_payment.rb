@@ -445,7 +445,12 @@ class BillPayment < ApplicationRecord
   end
 
   def editable?
-    return false if canceled? || error? || completed? || expired?
+    return false if
+      transaction_appeared_at? ||
+      canceled? ||
+      error? ||
+      expired? ||
+      due_date < 30.days.ago
     return true unless payable?
 
     if transfer.present?
