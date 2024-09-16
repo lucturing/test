@@ -109,7 +109,9 @@ class BillPayment < ApplicationRecord
   scope :not_skipped, -> { where(user_skipped_at: nil) }
   scope :unpaid, -> { where(transaction_appeared_at: nil) }
   scope :paid, lambda {
-                 where.not(status: COMPLETED_STATUS).where(transaction_appeared_at: nil)
+                 where(status: COMPLETED_STATUS).or(
+                   where.not(transaction_appeared_at: nil)
+                 )
                }
   scope :with_processed_transfer,
         -> { joins(:transfer).where.not(transfer: { tp_id: nil }) }
