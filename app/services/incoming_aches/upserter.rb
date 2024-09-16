@@ -48,7 +48,7 @@ module IncomingAches
         trace_number: data.trace_number,
         transaction_code: data.transaction_code,
         nacha_body: data.nacha_body || {},
-        paycheck_detected: enrichment&.dd_payroll,
+        paycheck_detected: enrichment&.dd_payroll || false,
         enriched_at: enrichment&.id ? Time.current : nil,
         vendor_id: enrichment&.vendor_id,
         vendor_matcher_id: enrichment&.vendor_matcher_id,
