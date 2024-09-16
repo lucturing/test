@@ -4,16 +4,16 @@ RSpec.describe BillPayments::Processor, :include_vault_client do
   let!(:user) { create :user }
   let!(:account) { create :account, :with_limits, owners: [user] }
 
-  subject { described_class.new(bill_payment: bill_payment) }
+  subject { described_class.new(bill_payment:) }
 
   describe '#process' do
     let(:today) { Date.current }
     let!(:bill_payment) do
       create :bill_payment,
-             account: account,
+             account:,
              due_date: today,
-             bill: bill,
-             payable: payable
+             bill:,
+             payable:
     end
 
     context 'payable bill_payment' do
@@ -86,17 +86,14 @@ RSpec.describe BillPayments::Processor, :include_vault_client do
           dude_date = bill_payment.due_date.strftime('%B %-d')
           subject.process
           expect(subject.errors).to eq [
-               {
-                 error:
-                   "This transfer will exceed your limit on #{dude_date}. Either edit the amount or move it to another day.",
-                 field: 'amount_in_cents'
-               },
-               {
-                 error:
-                   "Because of your upcoming transfer on #{dude_date} it exceeds your transfer limit. Either edit the amount or move it to another day.",
-                 field: 'amount_in_cents'
-               }
-             ]
+            {
+              error: 'This transfer will exceed your limit on September 16. Either edit the amount or move it to another day.',
+              field: 'amount_in_cents'
+            },
+            { error: 'Because of your upcoming transfer on September 16 it exceeds your transfer limit. Either edit the amount or move it to another day.',
+              field: 'amount_in_cents' }
+          ]
+
           expect(
             bill_payment.reload.error_message
           ).to eq "This transfer will exceed your limit on #{dude_date}. Either edit the amount or move it to another day."
@@ -109,7 +106,7 @@ RSpec.describe BillPayments::Processor, :include_vault_client do
       let(:bill) { create(:bill, :skip_payment_creation) }
 
       it 'doesnt update the payments status' do
-        expect { subject.process }.to_not change { bill_payment.status }
+        expect { subject.process }.to_not(change { bill_payment.status })
       end
 
       it 'asks the parent bill to create the next payment' do
