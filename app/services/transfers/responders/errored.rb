@@ -3,6 +3,7 @@ module Transfers
     class Errored < Base
       def process
         record_activity
+        error_out_bill_payments
         cancel_pending_fees
         selectively_cancel_recurring
         reverse_disbursements
@@ -10,6 +11,15 @@ module Transfers
       end
 
       private
+
+      def error_out_bill_payments
+        return unless xfer.source.is_a?(BillPayment)
+
+        xfer.source.error!
+        xfer.source.update(
+          error_message: xfer.returned_error_object&.message
+        )
+      end
 
       def reverse_disbursements
         disbursed_trans = Tran.where(parent_id: xfer.trans.pluck(:id))

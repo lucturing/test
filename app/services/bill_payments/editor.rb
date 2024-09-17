@@ -37,12 +37,13 @@ module BillPayments
 
       update_params = {
         amount_in_cents: new_amount_in_cents,
+        due_date: new_due_date,
+        memo: new_memo.presence,
+        status: new_status.presence,
         user_edited_amount:
           new_amount_in_cents.present? ? editor.is_a?(User) : nil,
-        due_date: new_due_date,
         user_edited_due_date: new_due_date.present? ? editor.is_a?(User) : nil,
-        memo: new_memo.presence,
-        status: new_status.presence
+        user_edited_status: new_status.present? ? editor.is_a?(User) : bill_payment.user_edited_status
       }.compact
 
       sync_transfer if update_params.key?(:amount_in_cents)
@@ -64,6 +65,16 @@ module BillPayments
     private
 
     def validate
+      # Status can be changed if the bill payment is in an errored state (not
+      # technically editable. Therefore if only status is being updated, no
+      # need to validate anything else. BillPayment handles status validation
+      if status_changing? &&
+         !bill_properties_changing? &&
+         !amount_or_due_date_changing? &&
+         bill_payment.valid_status_change?(new_status)
+        return true
+      end
+
       unless bill_payment.reload.editable?
         errors << {
           field: 'id',
@@ -81,7 +92,7 @@ module BillPayments
         return false
       end
 
-      if new_status.present? && new_status != bill_payment.status
+      if status_changing?
         if bill_payment.trans.exists?
           errors << {
             field: 'status',
@@ -107,7 +118,7 @@ module BillPayments
         return false
       end
 
-      if transfer.present? && amount_or_due_datechanging?
+      if transfer.present? && amount_or_due_date_changing?
         if limit_checker.insufficient_funds?
           errors << {
             field: 'amount_in_cents',
@@ -134,11 +145,21 @@ module BillPayments
       }
     end
 
-    def amount_or_due_datechanging?
+    def amount_or_due_date_changing?
       (
         new_amount_in_cents.present? &&
           new_amount_in_cents != bill_payment.amount_in_cents
       ) || (new_due_date.present? && new_due_date != bill_payment.due_date)
+    end
+
+    def status_changing?
+      new_status.present? && new_status != bill_payment.status
+    end
+
+    def bill_properties_changing?
+      return false unless bill.present?
+
+      (new_name.present? && new_name != bill.name) || (new_memo.present? && new_memo != bill.notes)
     end
 
     def sync_bill

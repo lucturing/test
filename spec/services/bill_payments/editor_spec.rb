@@ -3,7 +3,11 @@ require 'rails_helper'
 RSpec.describe BillPayments::Editor, :include_vault_client do
   let!(:user) { account.users.first }
   let(:account) { create :account, :with_limits }
-  let(:bp) { create :bill_payment, account: }
+  let(:bp) do
+    create :bill_payment,
+           bill: create(:bill, :skip_payment_creation, account:),
+           account:
+  end
 
   subject { described_class.new(bill_payment: bp, **params) }
 
@@ -94,16 +98,18 @@ RSpec.describe BillPayments::Editor, :include_vault_client do
       end
 
       it 'updates the transfer amount as well' do
-        expect { subject.process }.to change {
-                                        bp.transfer.reload.amount_in_cents
-                                      }
+        expect { subject.process }.to(
+          change do
+            bp.transfer.reload.amount_in_cents
+          end
           .from(10_00)
           .to(20_00)
+        )
       end
     end
 
     context 'bill payment is not editable' do
-      before { bp.canceled! }
+      before { bp.error! }
 
       it 'returns errors' do
         expect(subject.process).to eq false
@@ -114,6 +120,15 @@ RSpec.describe BillPayments::Editor, :include_vault_client do
 
       it 'does not update the bill payment' do
         expect { subject.process }.to_not(change { bp.reload.attributes })
+      end
+
+      context 'but status is editable' do
+        let(:params) { { status: 'completed' } }
+
+        it 'updates the status' do
+          expect(subject.process).to eq true
+          expect(bp.reload.status).to eq 'completed'
+        end
       end
     end
 
