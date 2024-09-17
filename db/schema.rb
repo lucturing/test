@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_09_11_181844) do
+ActiveRecord::Schema[7.0].define(version: 2024_09_13_193427) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -1106,6 +1106,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_11_181844) do
     t.datetime "receipt_verification_run_at"
     t.boolean "sam_responded", default: false, null: false
     t.string "cx_feedback_text"
+    t.string "sam_rating"
     t.index ["asset_id"], name: "index_comments_on_asset_id"
     t.index ["comment_type"], name: "index_comments_on_comment_type"
     t.index ["conversation_id"], name: "index_comments_on_conversation_id"
