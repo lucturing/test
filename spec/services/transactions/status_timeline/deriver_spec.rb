@@ -645,7 +645,7 @@ RSpec.describe Transactions::StatusTimeline::Deriver do
                 active: false
               },
               {
-                description: '- $635.00 reversed',
+                description: '-$635.00 reversed',
                 timestamp: te3.extended_timestamp,
                 position: 4,
                 active: true

@@ -63,7 +63,7 @@ module ApplicationHelper
   def cents_to_dollars_string(amt, include_plus: false)
     amount = cents_to_dollars(amt)
     if amt.to_i < 0
-      "- $#{amount.gsub('-', '')}"
+      "-$#{amount.gsub('-', '')}"
     else
       "#{include_plus ? '+ ' : ''}$#{amount}"
     end
