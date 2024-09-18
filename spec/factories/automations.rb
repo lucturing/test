@@ -43,7 +43,10 @@
 #
 FactoryBot.define do
   factory :automation do
-    transient { disbursements { [] } }
+    transient do
+      disbursements { [] }
+      skip_payday_generation { false }
+    end
     activated_at { Time.current }
     amount_in_cents { 1_000_000 }
     day_one { 1 }
@@ -63,7 +66,11 @@ FactoryBot.define do
 
     trait :with_rules do
       after(:create) do |a, e|
-        create(:automation_rule, automation: a).tap do |pr|
+        create(
+          :automation_rule,
+          (e.skip_payday_generation ? :skip_payday_generation : nil),
+          automation: a
+        ).tap do |pr|
           pr.automation_disbursements.create!(e.disbursements)
         end
         a.reload

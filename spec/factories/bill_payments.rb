@@ -63,6 +63,18 @@ FactoryBot.define do
     association(:account)
     due_date { Date.current + 1.week }
 
+    trait :with_bill do
+      bill do
+        create(
+          :bill,
+          :manual,
+          :skip_payment_creation,
+          account:,
+          amount_in_cents:
+        )
+      end
+    end
+
     trait :skipped do
       user_skipped_at { Time.current }
       skipped_by { bill&.creator || account.users.last }

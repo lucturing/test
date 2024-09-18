@@ -9,7 +9,7 @@ module Accounts
              :manual_reserve_target,
              to: :bill_reserve_targets
 
-    alias_method :bill_reserve_target_balance, :total_bill_reserve_target
+    alias bill_reserve_target_balance total_bill_reserve_target
 
     def initialize(account:)
       @account = account
@@ -21,16 +21,16 @@ module Accounts
           id: account.id,
           total_current_balance: account.current_balance,
           total_balance: balance,
-          savings_balance: savings_balance,
-          checking_balance: checking_balance,
-          available_checking_balance: available_checking_balance,
-          bill_reserve_target_balance: bill_reserve_target_balance,
-          bill_reserve_balance: bill_reserve_balance,
+          savings_balance:,
+          checking_balance:,
+          available_checking_balance:,
+          bill_reserve_target_balance:,
+          bill_reserve_balance:,
           bill_reserve_underfunded: low_bill_reserve?,
-          smart_reserve_balance: smart_reserve_balance,
-          smart_reserve_target: smart_reserve_target,
-          manual_reserve_balance: manual_reserve_balance,
-          manual_reserve_target: manual_reserve_target,
+          smart_reserve_balance:,
+          smart_reserve_target:,
+          manual_reserve_balance:,
+          manual_reserve_target:,
           last_updated_at: account.last_balance_updates_at
         )
     end
@@ -64,7 +64,7 @@ module Accounts
       @bill_reserve_manual_balance ||=
         bill_reserves.sum(&:balance_in_cents) || 0
     end
-    alias_method :manual_reserve_balance, :bill_reserve_manual_balance
+    alias manual_reserve_balance bill_reserve_manual_balance
 
     def savings_balance
       @savings_balance ||= goals.sum(&:balance_in_cents) || 0
@@ -90,7 +90,7 @@ module Accounts
     end
 
     def bill_reserve_targets
-      @bill_reserve_targets ||= Bills::ReserveTargets.new(account: account)
+      @bill_reserve_targets ||= Bills::ReserveTargets.new(account:)
     end
 
     def low_account_balance?
@@ -112,23 +112,23 @@ module Accounts
 
     def transfers_on_hold?
       @transfers_on_hold ||=
-        Transfer.external_for_account_on_hold(account: account).present?
+        Transfer.external_for_account_on_hold(account:).present?
     end
 
     def check_deposits_on_hold?
       @check_deposits_on_hold ||=
-        CheckDeposit.for_account_on_hold(account: account).present?
+        CheckDeposit.for_account_on_hold(account:).present?
     end
 
     def credit_transfer_expected?
       @credit_transfer_expected ||=
         account
-          .transfers_to
-          .ach
-          .where.not(status: Transfer::FAILED_STATUSES)
-          .where('process_on <= ?', Date.current)
-          .where(transaction_appeared_at: nil)
-          .exists?
+        .transfers_to
+        .ach
+        .where.not(status: Transfer::FAILED_STATUSES)
+        .where('process_on <= ?', Date.current)
+        .where(transaction_appeared_at: nil)
+        .exists?
     end
 
     def funds_are_coming?
@@ -140,7 +140,8 @@ module Accounts
       return 'overdrawn' if account_overdrawn?
       return 'low' if low_account_balance?
       return 'low_bill_reserve' if low_bill_reserve?
-      return 'ok'
+
+      'ok'
     end
   end
 end

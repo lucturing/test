@@ -21,14 +21,14 @@ module Types
         @object.associatable_bill_payments(timezone: current_user.timezone)
 
       if tx&.bill_payment && tx.bill_payment.bill_id == @object.id &&
-           !payments.include?(tx&.bill_payment)
+         !payments.include?(tx&.bill_payment)
         (
           @object.associatable_bill_payments(
             timezone: current_user.timezone
           ) + [tx.bill_payment]
         ).compact
       else
-        return payments
+        payments
       end
     end
     field :autopay,
@@ -134,7 +134,7 @@ module Types
       argument :target_date, GraphQL::Types::ISO8601Date, required: false
     end
     def underfunded_breadline(target_date: nil)
-      @object.underfunded_breadline?(target_date: target_date)
+      @object.underfunded_breadline?
     end
 
     field :catch_up_amount_in_cents, Integer, null: true do
@@ -142,7 +142,7 @@ module Types
     end
 
     def catch_up_amount_in_cents(target_date: nil)
-      @object.catch_up_amount_in_cents(target_date: target_date)
+      @object.catch_up_amount_in_cents(target_date:)
     end
   end
 end
