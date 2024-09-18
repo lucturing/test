@@ -62,6 +62,16 @@ module Astra
           else
             GENERIC_ERROR_COPY
           end
+        if suspended?
+          user.accounts.map do |account|
+            [Bank::ASTRA_DEPOSIT_FEATURE, Bank::ASTRA_FEATURE].map do |feature|
+              Accounts::FeatureGate::Updater.new(
+                account:,
+                feature:
+              ).bank_feature.disable!(admin: Admin.system_account)
+            end
+          end
+        end
 
         @errors << { message: }
       end
