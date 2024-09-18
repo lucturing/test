@@ -59,6 +59,7 @@ module Types
       @object.frequency
     end
     field :from_type, String, null: true
+    field :from_id, ID, null: true
     field :from, Types::Union::TransferrableSource, null: true
     def from
       return nil unless @object.from.present?
@@ -99,6 +100,7 @@ module Types
     field :status, String, null: true
     field :to, Types::Union::TransferrableSource, null: true
     field :to_type, String, null: true
+    field :to_id, ID, null: true
     field :tp_error, String, null: true
     field :transactions, [Types::TransactionType], null: true
     def transactions
