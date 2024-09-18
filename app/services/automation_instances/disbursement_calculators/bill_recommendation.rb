@@ -57,7 +57,7 @@ module AutomationInstances
             .derived_schedule_dates(force_include_today: true)
             .select { |date| date < next_due_date }
 
-          return 0 if dates.empty?
+          next 0 if dates.empty?
 
           # Lunchlady automation instance count - include:
           # * Unprocessed existing instances that are within +/- BUFFER_DAYS

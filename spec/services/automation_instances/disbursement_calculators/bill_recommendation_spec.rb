@@ -57,6 +57,35 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
     let(:available_amount) { 100_00 }
 
     context 'with no other transfers' do
+      context 'with no automations before due date' do
+        let(:bill_frequency) { 'weekly' }
+        let(:bill_day_one) { Date.new(2023, 10, 16).wday + 1 }
+        let(:bill_day_two) { nil }
+        let(:bill_month_one) { nil }
+        let(:bill_month_two) { nil }
+        let(:automation_frequency) { 'monthly' }
+        let(:automation_day_one) { 22 }
+        let(:automation_day_two) { nil }
+        # Next run: Oct 22nd
+        #      1 (Oct 16)
+        #      x 10_00
+        #      -------
+        #      10_00
+
+        context 'when the bill has no $ in the reserve' do
+          it 'returns the bill amount' do
+            expect(subject.amount_in_cents).to eq(10_00)
+          end
+        end
+
+        context 'when the bill has enough for just the next due date' do
+          before { bill.bill_reserve.update(balance_in_cents: 10_00) }
+          it 'returns 0' do
+            expect(subject.amount_in_cents).to eq(0)
+          end
+        end
+      end
+
       context 'with only one automation instance until due date' do
         # Next run: Nov 16th
         #       1 (Oct 20)
