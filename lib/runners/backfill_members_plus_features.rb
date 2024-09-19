@@ -1,14 +1,13 @@
-feature_names = TeamFeature::ENABLED_FOR_JOINT
-
-feature_names.each do |feature_name|
+def backfill_feature(feature_name, joint_only: false)
   feature = TeamFeature.find_by(name: feature_name)
 
   teams_with_feature =
     Team.joins(:features).where(features: { id: feature.id }).distinct
 
+  base_teams = joint_only ? Team.joint : Team.all
+
   teams_to_update =
-    Team
-    .joint
+    base_teams
     .with_open_accounts
     .where.not(id: teams_with_feature.select(:id))
 
@@ -23,3 +22,6 @@ feature_names.each do |feature_name|
         .update(activated_at: Time.current)
   end
 end
+
+backfill_feature(TeamFeature::COMPANIONS)
+backfill_feature(TeamFeature::ADDITIONAL_OWNERS, joint_only: true)

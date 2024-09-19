@@ -23,8 +23,8 @@ class TeamFeature < Feature
   ZETA_PAY = 'zeta_pay'
   SMARTER_ALERTS = 'smarter_alerts'
 
-  ENABLED_FOR_ALL = [ZETA_PAY].freeze
-  ENABLED_FOR_JOINT = [ADDITIONAL_OWNERS, COMPANIONS].freeze
+  ENABLED_FOR_ALL = [ZETA_PAY, COMPANIONS].freeze
+  ENABLED_FOR_JOINT = [ADDITIONAL_OWNERS].freeze
 
   enum name: {
     additional_owners: ADDITIONAL_OWNERS,
