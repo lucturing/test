@@ -8,8 +8,8 @@ feature_names.each do |feature_name|
 
   teams_to_update =
     Team
-    .joins(:accounts)
-    .merge(Account.open)
+    .joint
+    .with_open_accounts
     .where.not(id: teams_with_feature.select(:id))
 
   ct = teams_to_update.count
@@ -17,6 +17,9 @@ feature_names.each do |feature_name|
   teams_to_update.find_each do |team|
     idx += 1
     puts "Updating #{idx} / #{ct}"
-    Features::Flipper.new(owner: team, feature:).enable
+
+    team.feature_accesses
+        .create_or_find_by(owner: team)
+        .update(activated_at: Time.current)
   end
 end
