@@ -226,6 +226,23 @@ class AccountMailer < ApplicationMailer
     )
   end
 
+  def interest_rate_decrease(user:, effective_date:, old_apy_string: '2.45',
+                             new_apy_string: '2.20')
+    @user = user
+    @old_apy_string = old_apy_string
+    @new_apy_string = new_apy_string
+    @effective_date = effective_date
+    @referral_url = user.referral_share_link
+
+    headers['X-MC-Tags'] = 'interest-rate-change'
+    log_email(__callee__.to_s)
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Interest Rate Change for Your Account'
+    )
+  end
+
   def june_2022_attestation(user:)
     @user = user
 

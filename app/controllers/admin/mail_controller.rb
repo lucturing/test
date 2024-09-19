@@ -578,6 +578,13 @@ class Admin::MailController < AdminController
           new_rate: 1.234,
           effective_date: Date.current
         )
+      elsif params[:t] == 'interest_rate_decrease'
+        AccountMailer.interest_rate_decrease(
+          user:,
+          old_apy_string: '2.45',
+          new_apy_string: '2.20',
+          effective_date: 1.month.from_now.beginning_of_month
+        )
       elsif params[:t] == 'june_2022_attestation'
         AccountMailer.june_2022_attestation(user:)
       elsif params[:t] == 'partner_manual_review'
