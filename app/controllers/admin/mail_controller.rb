@@ -581,7 +581,7 @@ class Admin::MailController < AdminController
       elsif params[:t] == 'interest_rate_decrease'
         AccountMailer.interest_rate_decrease(
           user:,
-          old_apy_string: '2.43',
+          old_apy_string: '2.45',
           new_apy_string: '2.20',
           effective_date: 1.month.from_now.beginning_of_month
         )
