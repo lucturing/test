@@ -13,7 +13,7 @@ module Users
           user:,
           title: 'Bring the fam! 🏡',
           body:
-            'With Members+ you now add up to 5 members to your account. Share the love and simplify family budgeting with Zeta.',
+            'With Members+ you can now add up to 5 members to your account. Share the love and simplify family budgeting with Zeta.',
           event: 'members_plus',
           no_rollup: true,
           priority: 'high',
