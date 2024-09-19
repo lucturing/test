@@ -58,7 +58,7 @@ class AutomationInstance < ApplicationRecord
   scope :unprocessed, -> { where(processed_at: nil) }
   scope :processed, -> { sent.where.not(processed_at: nil) }
   scope :upcoming,
-        -> { pending.unprocessed.where('process_on >= ?', Date.today) }
+        -> { pending.unprocessed.where('process_on >= ?', Date.current) }
   scope :not_canceled, -> { where.not(status: CANCELED) }
   scope :not_expired, -> { where.not(status: EXPIRED) }
   scope :not_errored, -> { where.not(status: ERRORED) }

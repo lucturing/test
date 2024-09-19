@@ -8,7 +8,7 @@ describe Resolvers::Bills do
     create(
       :bill,
       creator: user,
-      account: account,
+      account:,
       reserve_mode: :smart,
       day_one: 1,
       frequency: 'monthly',
@@ -21,7 +21,7 @@ describe Resolvers::Bills do
       :bill,
       reserve_mode: :manual,
       creator: user,
-      account: account,
+      account:,
       day_one: 1,
       frequency: 'monthly',
       starts_on: Date.current
@@ -29,7 +29,7 @@ describe Resolvers::Bills do
   end
   let(:context) { { current_user: user } }
   let(:subject) do
-    described_class.new(object: nil, context: context, field: nil)
+    described_class.new(object: nil, context:, field: nil)
   end
 
   describe '#resolve' do
@@ -85,13 +85,13 @@ describe Resolvers::Bills do
               underfundedBreadline
             }
             underfundedBreadline
-            catchUpAmountInCents 
+            catchUpAmountInCents#{' '}
           }
         }
-      GRAPHQL
+    GRAPHQL
 
     context 'smart bills' do
-      let(:response) { query(query_string, variables: {}, context: context) }
+      let(:response) { query(query_string, variables: {}, context:) }
 
       it 'should return the expected response' do
         puts response.inspect unless response.errors.blank?
@@ -132,7 +132,7 @@ describe Resolvers::Bills do
           variables: {
             reserve_mode: ::Bill.reserve_modes[:manual]
           },
-          context: context
+          context:
         )
       end
 

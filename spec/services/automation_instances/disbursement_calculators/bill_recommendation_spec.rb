@@ -6,7 +6,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
   let(:source) do
     create :tran,
            name: 'Snazzy Cash Money',
-           account: account,
+           account:,
            amount_in_cents: 100_00
   end
   let(:account) { user.accounts.first }
@@ -20,7 +20,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
            month_two: bill_month_two,
            starts_on: today,
            amount_in_cents: 10_00,
-           account: account
+           account:
   end
   let(:instance) do
     create :automation_instance,
@@ -28,23 +28,25 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
            automation:
              create(
                :automation,
+               disbursement_strategy:,
                frequency: automation_frequency,
                day_one: automation_day_one,
                day_two: automation_day_two,
                starts_on: today,
-               source: source,
-               account: account
+               source:,
+               account:
              ),
-           account: account,
+           account:,
            disbursements: [
              { amount_in_cents: 10_00, target: bill.bill_reserve, priority: 1 }
            ]
   end
+  let(:disbursement_strategy) { Automation::USER_DEFINED }
   subject do
     described_class.new(
-      bill: bill,
+      bill:,
       automation_instance: instance,
-      available_amount: available_amount
+      available_amount:
     )
   end
 
@@ -55,6 +57,35 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
     let(:available_amount) { 100_00 }
 
     context 'with no other transfers' do
+      context 'with no automations before due date' do
+        let(:bill_frequency) { 'weekly' }
+        let(:bill_day_one) { Date.new(2023, 10, 16).wday + 1 }
+        let(:bill_day_two) { nil }
+        let(:bill_month_one) { nil }
+        let(:bill_month_two) { nil }
+        let(:automation_frequency) { 'monthly' }
+        let(:automation_day_one) { 22 }
+        let(:automation_day_two) { nil }
+        # Next run: Oct 22nd
+        #      1 (Oct 16)
+        #      x 10_00
+        #      -------
+        #      10_00
+
+        context 'when the bill has no $ in the reserve' do
+          it 'returns the bill amount' do
+            expect(subject.amount_in_cents).to eq(10_00)
+          end
+        end
+
+        context 'when the bill has enough for just the next due date' do
+          before { bill.bill_reserve.update(balance_in_cents: 10_00) }
+          it 'returns 0' do
+            expect(subject.amount_in_cents).to eq(0)
+          end
+        end
+      end
+
       context 'with only one automation instance until due date' do
         # Next run: Nov 16th
         #       1 (Oct 20)
@@ -268,15 +299,21 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
           end
         end
 
-        context 'when due date overlaps with automation run date' do
-          let(:bill_day_one) { 16 }
-          let(:bill_month_one) { 10 }
+        context 'when due date overlaps with lunchlady automation run date' do
+          let(:bill_frequency) { 'monthly' }
+          let(:bill_day_one) { 30 }
+          let(:bill_day_two) { nil }
+          let(:bill_month_one) { nil }
+          let(:bill_month_two) { nil }
+          let(:automation_frequency) { 'semi_monthly' }
+          let(:automation_day_one) { 20 }
+          let(:automation_day_two) { 30 }
+          let(:disbursement_strategy) { Automation::LUNCH_LADY }
 
-          #   10_00 (due Nov 16th)
-          # /     1 (Automation on Nov 16th)
-          # -------
-          #     10_00
-
+          #   10_00 (due Oct 30th)
+          #   / 1 (Automations on Oct 20th, Oct 30th, but 30th is ignored)
+          #   -------
+          #   10_00
           it 'returns the amount the bill will need by the next automation' do
             expect(subject.amount_in_cents).to eq(10_00)
           end
@@ -306,7 +343,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
               day_one: 30,
               day_two: nil,
               starts_on: today,
-              account: account
+              account:
             )
           end
 
@@ -344,7 +381,7 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
               day_one: 20,
               day_two: nil,
               starts_on: today,
-              account: account
+              account:
             )
           end
 

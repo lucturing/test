@@ -71,7 +71,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
         :bill,
         :skip_payment_creation,
         creator: user,
-        account: account,
+        account:,
         frequency: 'yearly',
         amount_in_cents: 12_345,
         starts_on: 1.day.from_now,
@@ -83,7 +83,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       create :bill,
              :skip_payment_creation,
              creator: user,
-             account: account,
+             account:,
              frequency: 'yearly',
              amount_in_cents: 12_345,
              starts_on: 1.day.from_now,
@@ -124,8 +124,8 @@ RSpec.describe Bill, :include_vault_client, type: :model do
     describe 'after_create' do
       it 'sets "has_has_bill" to true on parent account' do
         expect { expect(new_bill.save).to be true }.to change {
-            new_account.reload.has_had_bill?
-          }
+                                                         new_account.reload.has_had_bill?
+                                                       }
           .from(false)
           .to(true)
       end
@@ -138,7 +138,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
         :bill,
         :skip_payment_creation,
         creator: user,
-        account: account,
+        account:,
         frequency: 'yearly',
         amount_in_cents: 12_345,
         starts_on: 1.day.from_now,
@@ -148,25 +148,25 @@ RSpec.describe Bill, :include_vault_client, type: :model do
     end
 
     let_it_be(:two_weeks_past_due) do
-      create :bill_payment, due_date: 2.weeks.ago, bill: bill
+      create :bill_payment, due_date: 2.weeks.ago, bill:
     end
     let_it_be(:paid_in_past) do
-      create :bill_payment, :paid, due_date: 1.day.ago, bill: bill
+      create :bill_payment, :paid, due_date: 1.day.ago, bill:
     end
     let_it_be(:paid) do
-      create :bill_payment, :paid, due_date: Date.current, bill: bill
+      create :bill_payment, :paid, due_date: Date.current, bill:
     end
     let_it_be(:due_in_seven_months) do
-      create :bill_payment, due_date: 7.months.from_now, bill: bill
+      create :bill_payment, due_date: 7.months.from_now, bill:
     end
     let_it_be(:canceled) do
-      create :bill_payment, :canceled, due_date: 1.day.from_now, bill: bill
+      create :bill_payment, :canceled, due_date: 1.day.from_now, bill:
     end
     let_it_be(:skipped) do
-      create :bill_payment, :skipped, due_date: 2.days.from_now, bill: bill
+      create :bill_payment, :skipped, due_date: 2.days.from_now, bill:
     end
     let_it_be(:errored) do
-      create :bill_payment, :errored, due_date: 3.days.from_now, bill: bill
+      create :bill_payment, :errored, due_date: 3.days.from_now, bill:
     end
 
     it 'only returns bill payments less than six months away' do
@@ -179,7 +179,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
   describe '#mark_fte_seen' do
     it 'marks the proper FTE seen for a smart bill' do
       expect do
-        create(:bill, creator: user, account: account, reserve_mode: :smart)
+        create(:bill, creator: user, account:, reserve_mode: :smart)
       end.to(
         change { user.reload.seen_ftes }
           .from([])
@@ -189,7 +189,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
 
     it 'marks the proper FTE seen for a flex bill' do
       expect do
-        create(:bill, creator: user, account: account, reserve_mode: :manual)
+        create(:bill, creator: user, account:, reserve_mode: :manual)
       end.to(
         change { user.reload.seen_ftes }
           .from([])
@@ -204,7 +204,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
         :bill,
         :skip_payment_creation,
         creator: user,
-        account: account,
+        account:,
         frequency: 'monthly',
         day_one: 5,
         amount_in_cents: 12_345,
@@ -212,7 +212,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       )
     end
     let_it_be(:outstanding) do
-      create :bill_payment, due_date: Date.today, bill: bill
+      create :bill_payment, due_date: Date.today, bill:
     end
     let_it_be(:non_outstanding_bill) do
       create(
@@ -220,7 +220,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
         :skip_payment_creation,
         name: 'Non outstanding',
         creator: user,
-        account: account,
+        account:,
         frequency: 'monthly',
         day_one: 5,
         amount_in_cents: 12_345,
@@ -254,7 +254,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
               :bill,
               :skip_payment_creation,
               creator: user,
-              account: account,
+              account:,
               name: 'New bill',
               frequency: 'monthly',
               day_one: 5,
@@ -264,10 +264,10 @@ RSpec.describe Bill, :include_vault_client, type: :model do
           end
 
           let_it_be(:past_paid) do
-            create :bill_payment, :paid, due_date: 2.weeks.ago, bill: bill
+            create :bill_payment, :paid, due_date: 2.weeks.ago, bill:
           end
           let_it_be(:past_due) do
-            create :bill_payment, due_date: 1.week.ago, bill: bill
+            create :bill_payment, due_date: 1.week.ago, bill:
           end
 
           let_it_be(:long_past_skipped) do
@@ -304,7 +304,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       build(
         :bill,
         creator: user,
-        account: account,
+        account:,
         frequency: 'monthly',
         day_one: 5,
         amount_in_cents: 12_345,
@@ -315,7 +315,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
     before do
       # support Bill#schedule delegating to PaymentCreator for schedule
       allow(Bills::PaymentCreator).to receive(:new)
-        .with(bill: bill)
+        .with(bill:)
         .and_call_original
     end
 
@@ -325,10 +325,10 @@ RSpec.describe Bill, :include_vault_client, type: :model do
     end
 
     it 'triggers the payment creator' do
-      creator = Bills::PaymentCreator.new(bill: bill)
+      creator = Bills::PaymentCreator.new(bill:)
       expect(creator).to receive(:process)
       expect(Bills::PaymentCreator).to receive(:new).with(
-        bill: bill
+        bill:
       ).and_return creator
       bill.save
     end
@@ -350,7 +350,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
         :bill,
         :skip_payment_creation,
         creator: user,
-        account: account,
+        account:,
         frequency: 'monthly',
         day_one: today.day,
         amount_in_cents: 12_345,
@@ -358,7 +358,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       )
     end
     let(:today) { Date.parse('2022-08-08') }
-    let!(:next_bp) { create :bill_payment, bill: bill, due_date: today }
+    let!(:next_bp) { create :bill_payment, bill:, due_date: today }
 
     before { Timecop.freeze(today) }
     after { Timecop.return }
@@ -387,13 +387,13 @@ RSpec.describe Bill, :include_vault_client, type: :model do
 
     context 'past-due pending payments' do
       let!(:old_skipped_bp) do
-        create :bill_payment, :skipped, bill: bill, due_date: today - 3.days
+        create :bill_payment, :skipped, bill:, due_date: today - 3.days
       end
       let!(:old_paid_bp) do
-        create :bill_payment, :paid, bill: bill, due_date: today - 4.days
+        create :bill_payment, :paid, bill:, due_date: today - 4.days
       end
       let!(:very_old_unpaid_bp) do
-        create :bill_payment, bill: bill, due_date: today - 32.days
+        create :bill_payment, bill:, due_date: today - 32.days
       end
 
       it 'returns past-due and paid payments from the past 30 days + all scheduled dates up to a year in the future' do
@@ -421,20 +421,20 @@ RSpec.describe Bill, :include_vault_client, type: :model do
 
     context 'one-off rescheduled payments' do
       let!(:old_skipped_bp) do
-        create :bill_payment, :skipped, bill: bill, due_date: today - 3.days
+        create :bill_payment, :skipped, bill:, due_date: today - 3.days
       end
       let!(:old_paid_bp) do
-        create :bill_payment, :paid, bill: bill, due_date: today - 4.days
+        create :bill_payment, :paid, bill:, due_date: today - 4.days
       end
       let!(:next_bp) do
         create :bill_payment,
-               bill: bill,
+               bill:,
                original_due_date: today,
                due_date: today + 3.days
       end
       let!(:next_next_bp) do
         create :bill_payment,
-               bill: bill,
+               bill:,
                original_due_date: today + 2.months,
                due_date: today + 2.months - 3.days
       end
@@ -468,7 +468,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       create(
         :bill,
         creator: user,
-        account: account,
+        account:,
         frequency: 'monthly',
         day_one: 1.day.from_now.day,
         amount_in_cents: 12_345,
@@ -516,9 +516,9 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       build(
         :bill,
         :skip_payment_creation,
-        reserve_mode: reserve_mode,
+        reserve_mode:,
         creator: user,
-        account: account,
+        account:,
         frequency: 'monthly',
         day_one: 1.day.from_now.day,
         amount_in_cents: 12_345,
@@ -544,12 +544,15 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       it 'is called on save' do
         expect(bill).to receive(:generate_bill_reserve).and_call_original
         expect { bill.save }.to change {
-            bill.persisted? ? bill.reload.bill_reserve : bill.bill_reserve
-          }
+                                  bill.persisted? ? bill.reload.bill_reserve : bill.bill_reserve
+                                }
           .from(nil)
           .to(a_kind_of(BillReserve))
       end
     end
+  end
+
+  describe '#a_third_kind_of_underfunded?' do
   end
 
   describe '#underfunded?' do
@@ -557,9 +560,9 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       create(
         :bill,
         :skip_payment_creation,
-        reserve_mode: reserve_mode,
+        reserve_mode:,
         creator: user,
-        account: account,
+        account:,
         frequency: 'weekly',
         day_one: Date.current.wday,
         amount_in_cents: 123_45,
@@ -569,8 +572,8 @@ RSpec.describe Bill, :include_vault_client, type: :model do
 
     let!(:upcoming_bp) do
       create :bill_payment,
-             bill: bill,
-             account: account,
+             bill:,
+             account:,
              amount_in_cents: 100,
              due_date: Date.tomorrow
     end
@@ -596,9 +599,9 @@ RSpec.describe Bill, :include_vault_client, type: :model do
           create(
             :bill,
             :skip_payment_creation,
-            reserve_mode: reserve_mode,
+            reserve_mode:,
             creator: user,
-            account: account,
+            account:,
             frequency: 'weekly',
             day_one: Date.current.wday,
             amount_in_cents: 199_99,
@@ -609,7 +612,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
         let!(:other_upcoming_bp) do
           create :bill_payment,
                  bill: other_bill,
-                 account: account,
+                 account:,
                  amount_in_cents: 199_99,
                  due_date: Date.current
         end
@@ -624,10 +627,10 @@ RSpec.describe Bill, :include_vault_client, type: :model do
         let!(:upcoming_bp) do
           3.times.map do |n|
             create :bill_payment,
-                   bill: bill,
-                   account: account,
+                   bill:,
+                   account:,
                    amount_in_cents: 5_00,
-                   due_date: Date.tomorrow + (n).days
+                   due_date: Date.tomorrow + n.days
           end
         end
 
@@ -679,7 +682,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
             :skip_payment_creation,
             reserve_mode: 'smart',
             creator: user,
-            account: account,
+            account:,
             frequency: 'weekly',
             day_one: Date.current.wday,
             amount_in_cents: 199_99,
@@ -690,7 +693,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
         let!(:other_upcoming_bp) do
           create :bill_payment,
                  bill: other_bill,
-                 account: account,
+                 account:,
                  amount_in_cents: 199_99,
                  due_date: Date.current
         end
@@ -709,10 +712,10 @@ RSpec.describe Bill, :include_vault_client, type: :model do
         let!(:upcoming_bp) do
           3.times.map do |n|
             create :bill_payment,
-                   bill: bill,
-                   account: account,
+                   bill:,
+                   account:,
                    amount_in_cents: 5_00,
-                   due_date: Date.tomorrow + (n).days
+                   due_date: Date.tomorrow + n.days
           end
         end
 
@@ -732,7 +735,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
         :bill,
         :skip_payment_creation,
         creator: user,
-        account: account,
+        account:,
         frequency: 'weekly',
         day_one: Date.current.wday,
         amount_in_cents: 123_45,
@@ -743,7 +746,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       create :bill_payment,
              :paid,
              amount_in_cents: 29_99,
-             bill: bill,
+             bill:,
              due_date: 2.weeks.ago
     end
 
@@ -751,7 +754,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       create :bill_payment,
              :skipped,
              amount_in_cents: 29_99,
-             bill: bill,
+             bill:,
              due_date: 3.weeks.ago
     end
 
@@ -759,7 +762,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       let!(:bp) do
         create :bill_payment,
                amount_in_cents: 99_99,
-               bill: bill,
+               bill:,
                due_date: account.bill_reserve_window_end + 1.day
       end
 
@@ -772,7 +775,7 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       let!(:bp) do
         create :bill_payment,
                amount_in_cents: 99_99,
-               bill: bill,
+               bill:,
                due_date: account.bill_reserve_window_end - 1.day
       end
 
@@ -785,13 +788,13 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       let!(:past_due_bp) do
         create :bill_payment,
                amount_in_cents: 25_00,
-               bill: bill,
+               bill:,
                due_date: 1.week.ago
       end
       let!(:upcoming_bp) do
         create :bill_payment,
                amount_in_cents: 25_00,
-               bill: bill,
+               bill:,
                due_date: account.bill_reserve_window_end - 1.day
       end
 
@@ -806,10 +809,10 @@ RSpec.describe Bill, :include_vault_client, type: :model do
       create :bill,
              :skip_payment_creation,
              creator: user,
-             account: account,
+             account:,
              name: 'bob'
     end
-    let(:bill_payment) { create :bill_payment, bill: bill, account: account }
+    let(:bill_payment) { create :bill_payment, bill:, account: }
 
     context 'when a bill name is updated' do
       let(:new_name) { 'ole greg ' }
