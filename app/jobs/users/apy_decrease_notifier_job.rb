@@ -12,7 +12,7 @@ module Users
           effective_date: Date.parse(effective_date)
         ).deliver
       else
-        Account.open_account_owner_ids.each do |user_id|
+        User.open_account_owner_ids.each do |user_id|
           ApyDecreaseNotifierJob.perform_later(
             id: user_id,
             old_apy_string:, new_apy_string:, effective_date:
