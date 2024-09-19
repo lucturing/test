@@ -23,21 +23,22 @@ class TeamFeature < Feature
   ZETA_PAY = 'zeta_pay'
   SMARTER_ALERTS = 'smarter_alerts'
 
-  ENABLED_BY_DEFAULT = [ZETA_PAY].freeze
+  ENABLED_FOR_ALL = [ZETA_PAY].freeze
+  ENABLED_FOR_JOINT = [ADDITIONAL_OWNERS, COMPANIONS].freeze
 
   enum name: {
-         additional_owners: ADDITIONAL_OWNERS,
-         cards_plus: CARDS_PLUS,
-         companions: COMPANIONS,
-         smart_bills: SMART_BILLS,
-         paycheck_automation: PAYCHECK_AUTOMATION,
-         multi_disbursement_transfers: MULTI_DISBURSEMENT_TRANSFERS,
-         zeta_pay: ZETA_PAY,
-         smarter_alerts: SMARTER_ALERTS
-       }
+    additional_owners: ADDITIONAL_OWNERS,
+    cards_plus: CARDS_PLUS,
+    companions: COMPANIONS,
+    smart_bills: SMART_BILLS,
+    paycheck_automation: PAYCHECK_AUTOMATION,
+    multi_disbursement_transfers: MULTI_DISBURSEMENT_TRANSFERS,
+    zeta_pay: ZETA_PAY,
+    smarter_alerts: SMARTER_ALERTS
+  }
 
   def self.set_up_for(team)
-    ENABLED_BY_DEFAULT.each do |feature_name|
+    ENABLED_FOR_ALL.each do |feature_name|
       feature = find_by(name: feature_name)
       if feature.blank?
         ErrorLog.create(
@@ -46,13 +47,33 @@ class TeamFeature < Feature
           location: "#{self.class.name}#set_up_for",
           source: team,
           data: {
-            feature_name: feature_name,
+            feature_name:,
             team_id: team.id
           }
         )
-        return
+        next
       end
-      Features::Flipper.new(owner: team, feature: feature).enable
+      Features::Flipper.new(owner: team, feature:).enable
+    end
+
+    return unless team.joint?
+
+    ENABLED_FOR_JOINT.each do |feature_name|
+      feature = find_by(name: feature_name)
+      if feature.blank?
+        ErrorLog.create(
+          message:
+            "Failed to enable #{feature_name} feature (not found) for Team",
+          location: "#{self.class.name}#set_up_for",
+          source: team,
+          data: {
+            feature_name:,
+            team_id: team.id
+          }
+        )
+        next
+      end
+      Features::Flipper.new(owner: team, feature:).enable
     end
   end
 end

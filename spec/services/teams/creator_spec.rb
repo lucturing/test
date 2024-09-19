@@ -109,9 +109,9 @@ RSpec.describe Teams::Creator do
 
         creator.create
         expect(creator.result.name).to eq account
-             .users
-             .map(&:last_name)
-             .join(' ')
+          .users
+          .map(&:last_name)
+          .join(' ')
       end
     end
 

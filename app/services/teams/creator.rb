@@ -35,7 +35,7 @@ module Teams
       @team ||=
         Team.new(
           name: name.presence || members.map(&:last_name).join(' '),
-          creator: creator
+          creator:
         )
     end
 
@@ -57,22 +57,22 @@ module Teams
 
     def assign_default_team_ids
       team.members.each do |user|
-        if user.preferences['defaultTeamId'].blank?
-          User
-            .where(id: user.id)
-            .update_all(
-              "preferences = jsonb_set(preferences, '{defaultTeamId}', '#{team.id}')"
-            )
-          user.reload
-        end
+        next unless user.preferences['defaultTeamId'].blank?
+
+        User
+          .where(id: user.id)
+          .update_all(
+            "preferences = jsonb_set(preferences, '{defaultTeamId}', '#{team.id}')"
+          )
+        user.reload
       end
     end
 
     def issue_zeta_tags
-      if team.individual?
-        team.members.each do |user|
-          Users::GenerateDefaultZetaTag.new(user: user).process
-        end
+      return unless team.individual?
+
+      team.members.each do |user|
+        Users::GenerateDefaultZetaTag.new(user:).process
       end
     end
 
