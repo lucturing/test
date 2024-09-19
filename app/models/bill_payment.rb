@@ -566,7 +566,7 @@ class BillPayment < ApplicationRecord
   end
 
   def underfunded_breadline?
-    return false if status.in?(COMPLETED_STATUSES)
+    return false unless outstanding?
     return false unless bill.manual_reserve? && bill.bill_reserve.present?
 
     ::BillPayments::ProgressCalculator.new(self).underfunded?
