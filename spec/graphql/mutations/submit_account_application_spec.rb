@@ -1,15 +1,25 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
 
-describe Mutations::SubmitAccountApplication do
+describe Mutations::SubmitAccountApplication, :include_vault_client do
   let!(:bank) { create :bank }
   let(:user) { create(:user, :with_profile) }
   let(:partner) { create(:user) }
   let!(:relationship) do
-    Relationship.create_couple(user: user, partner: partner)
+    Relationship.create_couple(user:, partner:)
   end
-  let!(:upa) { create(:person_application, user: user, external_id: '1234') }
-  let!(:ppa) { create(:person_application, user: partner, external_id: '1235') }
+  let!(:upa) do
+    create(:person_application,
+           kyc_status: PersonApplication::APPROVED_STATUS,
+           kyc_model: Alloy::Utils::ZETA_JOURNEY_V1, user:,
+           external_id: '1234')
+  end
+  let!(:ppa) do
+    create(:person_application,
+           kyc_status: PersonApplication::APPROVED_STATUS,
+           kyc_model: Alloy::Utils::ZETA_JOURNEY_V1,
+           user: partner, external_id: '1235')
+  end
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -19,12 +29,12 @@ describe Mutations::SubmitAccountApplication do
 
       it 'returns an error response' do
         expect(subject.resolve).to eq OpenStruct.new(
-             account_application: nil,
-             errors: [
-               { path: %w[attributes user], message: 'must be signed in' }
-             ],
-             onboarding_status: nil
-           )
+          account_application: nil,
+          errors: [
+            { path: %w[attributes user], message: 'must be signed in' }
+          ],
+          onboarding_status: nil
+        )
       end
     end
 
@@ -35,10 +45,10 @@ describe Mutations::SubmitAccountApplication do
           app.update(person_applications: [upa, ppa])
           user.update(onboarding_status: 'pending_partner')
           expect(subject.resolve).to eq OpenStruct.new(
-               account_application: app,
-               errors: [],
-               onboarding_status: 'pending_partner'
-             )
+            account_application: app,
+            errors: [],
+            onboarding_status: 'pending_partner'
+          )
         end
       end
 
@@ -52,7 +62,7 @@ describe Mutations::SubmitAccountApplication do
               ],
               team_id: nil,
               account_type: 'joint',
-              kyc_model: 'zeta_alloy'
+              kyc_model: Alloy::Utils::ZETA_JOURNEY_V1
             )
             .and_call_original
 
@@ -71,7 +81,7 @@ describe Mutations::SubmitAccountApplication do
               person_applications: [user.last_person_application],
               team_id: nil,
               account_type: 'individual',
-              kyc_model: 'zeta_alloy'
+              kyc_model: Alloy::Utils::ZETA_JOURNEY_V1
             )
             .and_call_original
 
@@ -92,7 +102,7 @@ describe Mutations::SubmitAccountApplication do
                 person_applications: [user.last_person_application],
                 team_id: nil,
                 account_type: 'individual',
-                kyc_model: 'zeta_alloy'
+                kyc_model: Alloy::Utils::ZETA_JOURNEY_V1
               )
               .and_call_original
 
@@ -112,20 +122,91 @@ describe Mutations::SubmitAccountApplication do
 
         it 'returns the expected error' do
           expect(subject.resolve).to eq OpenStruct.new(
-               account_application: nil,
-               errors: [
-                 {
-                   path: %w[attributes user],
-                   message: 'unable to submit application'
-                 }
-               ],
-               onboarding_status: nil
-             )
+            account_application: nil,
+            errors: [
+              {
+                path: %w[attributes user],
+                message: 'unable to submit application'
+              }
+            ],
+            onboarding_status: nil
+          )
+        end
+      end
+
+      context 'with a household ID' do
+        context 'when the user has no household' do
+          it 'works as expected' do
+            expect(AccountApplications::Creators::Standard).to receive(:new)
+              .with(
+                person_applications: [
+                  user.last_person_application,
+                  user.onboarding_partner.last_person_application
+                ],
+                team_id: nil,
+                account_type: 'joint',
+                kyc_model: Alloy::Utils::ZETA_JOURNEY_V1
+              )
+              .and_call_original
+
+            expect(subject.resolve).to have_attributes(
+              account_application: a_kind_of(AccountApplication),
+              errors: [],
+              onboarding_status: User::ONBOARDING_STATUSES[:completed]
+            )
+          end
+        end
+
+        context 'when the household has open account slots' do
+          let(:household) { create :household, members: [user] }
+          let(:team) { create :team, household: }
+          let!(:existing_account) do
+            create(:account, :individual, team:, owners: [user])
+          end
+
+          it 'works as expected' do
+            expect(AccountApplications::Creators::Standard).to receive(:new)
+              .with(
+                person_applications: [
+                  user.last_person_application,
+                  user.onboarding_partner.last_person_application
+                ],
+                team_id: team.id,
+                account_type: 'joint',
+                kyc_model: Alloy::Utils::ZETA_JOURNEY_V1
+              )
+              .and_call_original
+
+            expect(subject.resolve).to have_attributes(
+              account_application: a_kind_of(AccountApplication),
+              errors: [],
+              onboarding_status: User::ONBOARDING_STATUSES[:completed]
+            )
+          end
+        end
+
+        context 'when the household has no open account slots' do
+          let(:household) { create :household, members: [user] }
+          let!(:team) { create :team, household:, members: [user] }
+          let!(:existing_accounts) do
+            create_list :account, 2, team:
+          end
+
+          it 'returns the expected error' do
+            expect(subject.resolve).to eq OpenStruct.new(
+              account_application: nil,
+              errors: [
+                { path: %w[attributes household],
+                  message: 'Maximum number of accounts reached' }
+              ],
+              onboarding_status: nil
+            )
+          end
         end
       end
 
       context 'with a team ID' do
-        let(:team) { create :team }
+        let(:team) { create :team, members: [user] }
 
         it 'passes that ID along to the new account application' do
           expect(AccountApplications::Creators::Standard).to receive(:new)
@@ -136,7 +217,7 @@ describe Mutations::SubmitAccountApplication do
               ],
               team_id: team.id,
               account_type: 'joint',
-              kyc_model: 'zeta_alloy'
+              kyc_model: Alloy::Utils::ZETA_JOURNEY_V1
             )
             .and_call_original
 
@@ -147,7 +228,7 @@ describe Mutations::SubmitAccountApplication do
             errors: [],
             onboarding_status: User::ONBOARDING_STATUSES[:completed]
           )
-          expect(response.account_application).to have_attributes(team: team)
+          expect(response.account_application).to have_attributes(team:)
         end
       end
     end
@@ -168,7 +249,7 @@ describe Mutations::SubmitAccountApplication do
           }
         }
       }
-      GRAPHQL
+    GRAPHQL
 
     let(:response) do
       mutation(
@@ -191,7 +272,7 @@ describe Mutations::SubmitAccountApplication do
           ],
           team_id: nil,
           account_type: 'joint',
-          kyc_model: 'zeta_alloy'
+          kyc_model: Alloy::Utils::ZETA_JOURNEY_V1
         )
         .and_call_original
 

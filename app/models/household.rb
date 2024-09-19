@@ -31,6 +31,10 @@ class Household < ApplicationRecord
            through: :household_users,
            source: :user
 
+  scope :with_open_accounts, lambda {
+    joins(teams: :accounts).merge(Account.open)
+  }
+
   def pending_invitations
     additional_owner_invitations.full_claim_eligible
   end

@@ -58,10 +58,10 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
       astra_user_intent_api:
         instance_double(
           'Vault::Interfaces::Astra::UserIntent',
-          create: build(:api_response, body: { 
-              'id': 'string',
-              'status': 'approved'
-           }),
+          create: build(:api_response, body: {
+                          'id': 'string',
+                          'status': 'approved'
+                        }),
           get:
             build(
               :api_response,
@@ -196,6 +196,12 @@ RSpec.shared_context 'vault client', shared_context: :metadata do
           'Vault::Interfaces::Affirm::User',
           create: affirm_create_response,
           get_status: affirm_get_status_response
+        ),
+      health_check_api:
+        instance_double(
+          'Vault::Interfaces::Treasury::HealthCheck',
+          get: 'up',
+          online?: true
         )
     )
   end
