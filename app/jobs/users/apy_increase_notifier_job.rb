@@ -7,7 +7,7 @@ module Users
       AccountMailer.interest_rate_change(
         user:,
         new_rate:,
-        effective_date:
+        effective_date: Date.parse(effective_date)
       ).deliver
     end
   end

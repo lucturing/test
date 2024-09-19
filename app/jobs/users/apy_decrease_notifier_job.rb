@@ -9,7 +9,7 @@ module Users
           user:,
           old_apy_string:,
           new_apy_string:,
-          effective_date:
+          effective_date: Date.parse(effective_date)
         ).deliver
       else
         Account.open_account_owner_ids.each do |user_id|
