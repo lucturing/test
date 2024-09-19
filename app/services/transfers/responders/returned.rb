@@ -21,6 +21,7 @@ module Transfers
             ).revert
           end
           tx.update(
+            scheduled_settlement_at: nil,
             archived_at: Time.current,
             archived_reason: 'Transfer was returned'
           )
