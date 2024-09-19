@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_09_13_200143) do
+ActiveRecord::Schema[7.0].define(version: 2024_09_19_185706) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -790,6 +790,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_13_200143) do
     t.bigint "skipped_by_id"
     t.boolean "user_edited_due_date", default: false, null: false
     t.datetime "original_due_date", precision: nil
+    t.boolean "user_edited_status", default: false
     t.index ["account_id"], name: "index_bill_payments_on_account_id"
     t.index ["bill_id"], name: "index_bill_payments_on_bill_id"
     t.index ["bill_idempotency_key"], name: "index_bill_payments_on_bill_idempotency_key", unique: true
