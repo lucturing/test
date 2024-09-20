@@ -19,7 +19,10 @@ def backfill_feature(feature_name, joint_only: false)
 
     feature.feature_accesses
            .create_or_find_by(owner: team)
-           .update(activated_at: Time.current)
+           .update_columns(
+             updated_at: Time.current,
+             activated_at: Time.current
+           )
   end
 end
 
