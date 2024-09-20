@@ -68,10 +68,7 @@ module BillPayments
       # Status can be changed if the bill payment is in an errored state (not
       # technically editable. Therefore if only status is being updated, no
       # need to validate anything else. BillPayment handles status validation
-      if status_changing? &&
-         !bill_properties_changing? &&
-         !amount_or_due_date_changing? &&
-         bill_payment.valid_status_change?(new_status)
+      if status_only_changing? && bill_payment.valid_status_change?(new_status)
         return true
       end
 
@@ -145,6 +142,12 @@ module BillPayments
       }
     end
 
+    def status_only_changing?
+      status_changing? &&
+        !bill_properties_changing? &&
+        !amount_or_due_date_changing?
+    end
+
     def amount_or_due_date_changing?
       (
         new_amount_in_cents.present? &&
@@ -172,7 +175,8 @@ module BillPayments
     end
 
     def sync_transfer
-      if transfer.present? && !transfer.editable?
+      valid_status_change = bill_payment.error? && status_only_changing? && bill_payment.valid_status_change?(new_status)
+      if !valid_status_change && transfer.present? && !transfer.editable?
         errors << ({ field: 'new_amount_in_cents', error: <<~MSG.squish })
           Your auto-payment has already been#{' '}
           processed and cannot be edited at this time.
