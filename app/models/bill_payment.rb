@@ -151,7 +151,6 @@ class BillPayment < ApplicationRecord
   scope :incomplete, lambda {
                        where(
                          status: [PENDING_STATUS, PROCESSED_STATUS]
-                         #  transaction_appeared_at: nil
                        )
                      }
   scope :all_complete_statuses,
@@ -481,6 +480,10 @@ class BillPayment < ApplicationRecord
       else
         SecureRandom.hex
       end
+  end
+
+  def incomplete?
+    status.in?([PENDING_STATUS, PROCESSED_STATUS])
   end
 
   def set_status
