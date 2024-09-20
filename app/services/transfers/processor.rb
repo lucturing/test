@@ -233,8 +233,9 @@ module Transfers
         end
       end
 
-      if transfer.source.is_a?(BillPayment) && (transfer.status == Transfer::ERRORED_STATUS)
-        transfer.source.error!
+      if transfer.source.is_a?(BillPayment)
+        transfer.source.error! if transfer.status == Transfer::ERRORED_STATUS
+        transfer.source.bill&.create_upcoming_payments
       end
 
       return unless transfer.status == Transfer::ERRORED_STATUS
