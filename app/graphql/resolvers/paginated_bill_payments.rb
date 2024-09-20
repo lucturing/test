@@ -13,8 +13,6 @@ module Resolvers
       bill_id:,
       page: 1,
       per_page: 20,
-      # TODO: Remove
-      include_reserve_list: false,
       historical: true
     )
       return nil unless current_user

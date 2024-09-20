@@ -2,6 +2,7 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Resolvers::PaginatedBillPayments do
+  let(:today) { Date.new(2024, 8, 20) }
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:bill) do
@@ -12,7 +13,7 @@ describe Resolvers::PaginatedBillPayments do
       account:,
       day_one: 1,
       frequency: 'monthly',
-      starts_on: Date.current
+      starts_on: today
     )
   end
   let!(:in_reserve_window) do
@@ -20,24 +21,60 @@ describe Resolvers::PaginatedBillPayments do
       :bill_payment,
       bill:,
       status: 'pending',
-      due_date: Date.current,
+      due_date: today,
       amount_in_cents: 100
     )
   end
 
   let!(:outside_reserve_window) do
-    create(
-      :bill_payment,
-      bill:,
-      status: 'pending',
-      due_date: account.bill_reserve_window_end + 1.day,
-      amount_in_cents: 100
-    )
+    Timecop.freeze(today) do
+      create(
+        :bill_payment,
+        bill:,
+        status: 'pending',
+        due_date: today + account.bill_reserve_window_days.days + 1.day,
+        amount_in_cents: 100
+      )
+    end
+  end
+
+  let!(:past_bp) do
+    Timecop.freeze(today) do
+      create(
+        :bill_payment,
+        bill:,
+        status: 'completed',
+        due_date: today + 2.days,
+        amount_in_cents: 100
+      )
+    end
+  end
+
+  let!(:errored_bp) do
+    Timecop.freeze(today) do
+      create(
+        :bill_payment,
+        bill:,
+        status: 'error',
+        transfer: create(:transfer, account:),
+        transaction_appeared_at: today - 1.day,
+        due_date: today + 1.day,
+        amount_in_cents: 100
+      )
+    end
   end
 
   let(:context) { { current_user: user } }
   let(:subject) do
     described_class.new(object: nil, context:, field: nil)
+  end
+
+  before do
+    Timecop.freeze(today)
+  end
+
+  after do
+    Timecop.return
   end
 
   describe '#resolve' do
@@ -52,25 +89,28 @@ describe Resolvers::PaginatedBillPayments do
     end
 
     context 'with an authenticated user' do
-      context 'when including reserve window payments' do
+      context 'when not historical' do
         it 'returns all bill payments' do
           expect(subject.resolve(
             bill_id: bill.id,
-            include_reserve_list: true
+            historical: false
           ).bill_payments).to contain_exactly(
-            in_reserve_window, outside_reserve_window
+            errored_bp,
+            in_reserve_window,
+            outside_reserve_window,
+            past_bp
           )
         end
       end
 
-      context 'when excluding reserve window payments' do
-        it 'returns only bill payments outside the reserve window' do
+      context 'when historical only' do
+        it 'returns only past bill payments' do
           expect(
             subject.resolve(
               bill_id: bill.id,
-              include_reserve_list: false
+              historical: true
             ).bill_payments
-          ).to contain_exactly(outside_reserve_window)
+          ).to contain_exactly(past_bp, errored_bp)
         end
       end
     end
@@ -108,13 +148,19 @@ describe Resolvers::PaginatedBillPayments do
         expect(response.data['paginatedBillPayments']).to match(
           'page' => 1,
           'perPage' => 20,
-          'total' => 1,
+          'total' => 2,
           'billPayments' => [
             {
-              'id' => outside_reserve_window.id.to_s,
-              'status' => outside_reserve_window.status,
-              'dueDate' => outside_reserve_window.due_date.iso8601,
-              'amountInCents' => outside_reserve_window.amount_in_cents
+              'id' => past_bp.id.to_s,
+              'status' => past_bp.status,
+              'dueDate' => past_bp.due_date.iso8601,
+              'amountInCents' => past_bp.amount_in_cents
+            },
+            {
+              'id' => errored_bp.id.to_s,
+              'status' => errored_bp.status,
+              'dueDate' => errored_bp.due_date.iso8601,
+              'amountInCents' => errored_bp.amount_in_cents
             }
           ]
         )

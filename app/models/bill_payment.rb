@@ -148,7 +148,12 @@ class BillPayment < ApplicationRecord
         }
   scope :payable, -> { where(payable: true) }
   scope :tracked, -> { where(payable: false) }
-  scope :incomplete, -> { where(status: [PENDING_STATUS, PROCESSED_STATUS]) }
+  scope :incomplete, lambda {
+                       where(
+                         status: [PENDING_STATUS, PROCESSED_STATUS]
+                         #  transaction_appeared_at: nil
+                       )
+                     }
   scope :all_complete_statuses,
         lambda {
           not_canceled.where.not(status: [PENDING_STATUS, PROCESSED_STATUS])
