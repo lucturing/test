@@ -17,9 +17,9 @@ def backfill_feature(feature_name, joint_only: false)
     idx += 1
     puts "Updating #{idx} / #{ct}"
 
-    team.feature_accesses
-        .create_or_find_by(owner: team)
-        .update(activated_at: Time.current)
+    feature.feature_accesses
+           .create_or_find_by(owner: team)
+           .update(activated_at: Time.current)
   end
 end
 
