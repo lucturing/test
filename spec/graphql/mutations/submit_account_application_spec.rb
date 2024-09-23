@@ -189,7 +189,7 @@ describe Mutations::SubmitAccountApplication, :include_vault_client do
           let(:household) { create :household, members: [user] }
           let!(:team) { create :team, household:, members: [user] }
           let!(:existing_accounts) do
-            create_list :account, 2, team:
+            create_list :account, 3, team:
           end
 
           it 'returns the expected error' do

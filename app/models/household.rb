@@ -9,7 +9,7 @@
 #
 class Household < ApplicationRecord
   DEFAULT_MAX_MEMBERS = 3
-  DEFAULT_MAX_ACCOUNTS = 2
+  DEFAULT_MAX_ACCOUNTS = 3
   LEADS_ID = 8608
   LEADS_MAX = 10
 
