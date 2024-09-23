@@ -9,6 +9,7 @@
 #
 class Household < ApplicationRecord
   DEFAULT_MAX_MEMBERS = 3
+  DEFAULT_MAX_ACCOUNTS = 3
   LEADS_ID = 8608
   LEADS_MAX = 10
 
@@ -30,6 +31,10 @@ class Household < ApplicationRecord
            through: :household_users,
            source: :user
 
+  scope :with_open_accounts, lambda {
+    joins(teams: :accounts).merge(Account.open)
+  }
+
   def pending_invitations
     additional_owner_invitations.full_claim_eligible
   end
@@ -45,6 +50,7 @@ class Household < ApplicationRecord
 
   def global_max_member_limit
     return LEADS_MAX if id == LEADS_ID
+
     active_subscription_plans.first&.member_limit || 4
   end
 
@@ -52,13 +58,33 @@ class Household < ApplicationRecord
     actual_member_count >= global_max_member_limit
   end
 
+  def accounts_maxed_out?
+    accounts.open.count >= max_account_count
+  end
+
   def max_member_count
     return LEADS_MAX if id == LEADS_ID
+
     if subscriptions.active.count.zero?
       DEFAULT_MAX_MEMBERS
     else
       active_subscription_plans.first.member_limit
     end
+  end
+
+  def max_account_count
+    return LEADS_MAX if id == LEADS_ID
+
+    if subscriptions.active.count.zero?
+      DEFAULT_MAX_ACCOUNTS
+    else
+      active_subscription_plans.first.account_limit
+    end
+  end
+
+  def remaining_account_slots
+    ct = max_account_count - accounts.open.count
+    ct.negative? ? 0 : ct
   end
 
   # the count of unique identities in the household across owners and companions
@@ -87,17 +113,15 @@ class Household < ApplicationRecord
     if managers.empty?
       earliest_team =
         teams.active.with_open_accounts.order(:created_at).first ||
-          teams.active.order(:created_at).first
+        teams.active.order(:created_at).first
       earliest_team&.members&.each do |member|
-        begin
-          household_users
-            .find_or_create_by(user: member)
-            .update(role: HouseholdUser::MANAGER)
-        rescue => e
-          household_users
-            .find_by(user: member)
-            .update(role: HouseholdUser::MANAGER)
-        end
+        household_users
+          .find_or_create_by(user: member)
+          .update(role: HouseholdUser::MANAGER)
+      rescue StandardError => e
+        household_users
+          .find_by(user: member)
+          .update(role: HouseholdUser::MANAGER)
       end
     end
 
@@ -107,6 +131,7 @@ class Household < ApplicationRecord
       .each do |team|
         team.members.each do |member|
           next if household_users.exists?(user: member)
+
           household_users.create(user: member, role: HouseholdUser::MEMBER)
         end
       end

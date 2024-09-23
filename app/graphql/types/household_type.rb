@@ -19,6 +19,15 @@ module Types
           null: true,
           description:
             'The number of remaining members that can be added to the household'
+    field :max_account_count,
+          Integer,
+          null: true,
+          description: 'The max number of accounts allowed in the household'
+    field :remaining_account_slots,
+          Integer,
+          null: true,
+          description:
+            'The number of remaining accounts that can be added to the household'
 
     field :subscriptions, [Types::BillingSubscriptionType], null: true
     field :teams,
