@@ -221,13 +221,12 @@ FactoryBot.define do
           push_new_charges: true
         )
         unless e.skip_adding_members_to_household
-          a.team.household&.reload&.assign_roles_to_team_members
+          a.team&.household&.reload&.assign_roles_to_team_members
         end
       end
       Accounts::FeatureGate::Updater.new(account: a).process
-      a.reload
-      a.team.household.assign_roles_to_team_members
       a.bank_features.map(&:enable!)
+      a.reload
     end
 
     trait :miser do
