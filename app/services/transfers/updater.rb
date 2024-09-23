@@ -112,7 +112,7 @@ module Transfers
         handle_check_refund
       end
       if transfer.from_bill_payment?
-        transfer.bill_payment.bill&.create_upcoming_payments
+        transfer.source.bill&.create_upcoming_payments
       end
       transfer.account.update_trust_level
     end
