@@ -1,6 +1,6 @@
 module PersonApplications
   class BackfillExternalEntityIdJob < ActiveJob::Base
-    queue_as :low
+    queue_as :ultralow
 
     def perform(id: nil)
       if id
@@ -10,6 +10,7 @@ module PersonApplications
           id: pa.kyc_entity_token,
           data: { external_entity_id: pa.external_id }
         )
+        raise SafeJobRetryError if response.data.status_code == 429
         return true if response.data.status_code == 200
 
         ErrorLog.create(
