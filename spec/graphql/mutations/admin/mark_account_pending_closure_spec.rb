@@ -13,7 +13,7 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
     c
   end
   let!(:comment) do
-    create(:comment, conversation: conversation, creator: account.users.first)
+    create(:comment, conversation:, creator: account.users.first)
   end
 
   let(:ctx) { { current_admin: admin } }
@@ -51,11 +51,11 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
 
     it 'returns an empty response' do
       expect(subject.resolve(**args)).to eq OpenStruct.new(
-           account: nil,
-           errors: [
-             { path: %w[attributes admin], message: 'must be signed in' }
-           ]
-         )
+        account: nil,
+        errors: [
+          { path: %w[attributes admin], message: 'must be signed in' }
+        ]
+      )
     end
   end
 
@@ -64,30 +64,30 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
       expect(
         subject.resolve(**args.merge(id: Account.maximum(:id) + 10))
       ).to eq OpenStruct.new(
-           account: nil,
-           errors: [{ path: %w[attributes id], message: 'could not be found' }]
-         )
+        account: nil,
+        errors: [{ path: %w[attributes id], message: 'could not be found' }]
+      )
     end
 
     it 'closes the account successfully' do
       closer =
         Accounts::Closer.new(
-          account: account,
+          account:,
           by: user,
           conversation_id: conversation.id,
           cx_admin: admin
         )
       expect(closer).to receive(:mark_pending_closure)
       expect(Accounts::Closer).to receive(:new).with(
-        account: account,
+        account:,
         by: user,
         conversation_id: conversation.id,
         cx_admin: admin
       ).and_return closer
       expect(subject.resolve(**args)).to eq OpenStruct.new(
-           account: account.reload,
-           errors: []
-         )
+        account: account.reload,
+        errors: []
+      )
     end
 
     context 'recording losses' do
@@ -98,14 +98,14 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
       it 'creates loss records' do
         closer =
           Accounts::Closer.new(
-            account: account,
+            account:,
             by: user,
             conversation_id: conversation.id,
             cx_admin: admin
           )
         expect(closer).to receive(:mark_pending_closure)
         expect(Accounts::Closer).to receive(:new).with(
-          account: account,
+          account:,
           by: user,
           conversation_id: conversation.id,
           cx_admin: admin
@@ -114,33 +114,33 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
       end
     end
 
-    context 'with a positive last current balance' do
-      let!(:account) { create(:account, last_current_balance: 100_000) }
+    context 'with a negative last current balance' do
+      let!(:account) { create(:account, last_current_balance: -100_000) }
 
       it 'returns an error if admin_confirms_balance_adjustment is not passed in' do
         expect(subject.resolve(**args)).to eq OpenStruct.new(
-             account: nil,
-             errors: [
-               {
-                 path: %w[attributes balanceConfirmation],
-                 message:
-                   'You must agree to the balance modification for this account to be closed'
-               }
-             ]
-           )
+          account: nil,
+          errors: [
+            {
+              path: %w[attributes balanceConfirmation],
+              message:
+                'You must agree to the balance modification for this account to be closed'
+            }
+          ]
+        )
       end
 
       it 'continues normally with the closure process with admin_confirms_balance_adjustment' do
         closer =
           Accounts::Closer.new(
-            account: account,
+            account:,
             by: user,
             conversation_id: conversation.id,
             cx_admin: admin
           )
         expect(closer).to receive(:mark_pending_closure)
         expect(Accounts::Closer).to receive(:new).with(
-          account: account,
+          account:,
           by: user,
           conversation_id: conversation.id,
           cx_admin: admin
@@ -166,14 +166,14 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
     it 'errors if the account doesnt match the convo participants' do
       conversation.user_conversations.destroy_all
       expect(subject.resolve(**args)).to eq OpenStruct.new(
-           account: nil,
-           errors: [
-             {
-               path: %w[attributes id],
-               message: 'could not be closed by this conversation'
-             }
-           ]
-         )
+        account: nil,
+        errors: [
+          {
+            path: %w[attributes id],
+            message: 'could not be closed by this conversation'
+          }
+        ]
+      )
       expect(account.pending_close?).to eq false
     end
   end
@@ -206,7 +206,7 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
             }
           }
         }
-      GRAPHQL
+    GRAPHQL
 
     context 'success' do
       let(:response) do
@@ -224,14 +224,14 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
       it 'should return the expected response' do
         closer =
           Accounts::Closer.new(
-            account: account,
+            account:,
             by: user,
             conversation_id: conversation.id,
             cx_admin: admin
           )
         expect(closer).to receive(:mark_pending_closure)
         expect(Accounts::Closer).to receive(:new).with(
-          account: account,
+          account:,
           by: user,
           conversation_id: conversation.id.to_s,
           cx_admin: admin
@@ -246,9 +246,9 @@ describe Mutations::Admin::MarkAccountPendingClosure, :include_vault_client do
             )
           expect(a.id).to eq account.id.to_s
           expect(a.losses).to eq [
-               { 'category' => 'ach', 'lossInCents' => 20_000 },
-               { 'category' => 'mrdc', 'lossInCents' => 15_000 }
-             ]
+            { 'category' => 'ach', 'lossInCents' => 20_000 },
+            { 'category' => 'mrdc', 'lossInCents' => 15_000 }
+          ]
         end
       end
     end

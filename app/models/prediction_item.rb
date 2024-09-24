@@ -45,11 +45,7 @@ class PredictionItem < ApplicationRecord
       [CheckDeposit.name,
        Transfer.name,
        BillPayment.name,
-       if PaycheckStream.paychecks_enabled?
-         PaycheckStream.name
-       else
-         RecurringItemStream.name
-       end]
+       PaycheckStream.name]
     )
       return
     end

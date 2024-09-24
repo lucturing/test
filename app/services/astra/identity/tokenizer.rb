@@ -4,7 +4,7 @@ module Astra
       include Astra::Vaultable
       REFRESH_EXPIRY_DAYS = 10
       GENERIC_ERROR_COPY =
-        'An error occurred related to loading' \
+        'An error occurred related to loading ' \
         'the Instant Transfers service. Please try again later.'.freeze
       attr_reader :user, :errors
 

@@ -13,7 +13,7 @@ describe Mutations::CreatePaycheck do
   let(:data) do
     {
       account_id: account.id,
-      amount_in_cents: 1000_00,
+      amount_in_cents: 100_000,
       name: 'MoneyMoney',
       starts_on: 1.week.from_now.to_date.iso8601,
       frequency: 'monthly',

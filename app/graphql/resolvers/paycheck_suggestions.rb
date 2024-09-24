@@ -1,3 +1,5 @@
+# DEPRECATED: This resolver is no longer used, but is still
+# around for backwards compatibility with app versions before 5.9.0
 module Resolvers
   class PaycheckSuggestions < BaseResolver
     argument :team_id, ID, required: false
@@ -5,17 +7,7 @@ module Resolvers
     type [Types::RecurringDepositSuggestionType], null: true
 
     def resolve(team_id: nil)
-      return [] unless current_user
-      team = team_id ? current_user.teams.find_by(id: team_id) : nil
-
-      return [] unless team.present?
-
-      RecurringItemStream
-        .paycheck_suggestions
-        .where(source: team.accounts.open)
-        .not_promoted
-        .not_archived
-        .active
+      []
     end
   end
 end

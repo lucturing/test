@@ -14,19 +14,19 @@ describe Resolvers::Automation do
       .tap { |u| create :zeta_tag, user: u, name: 'meeple-morps' }
   end
   let(:counterparty) { create :counterparty, creator: user }
-  let(:goal) { create :goal, creator: user, account: account }
+  let(:goal) { create :goal, creator: user, account: }
   let!(:automation) do
     create :automation,
-           account: account,
+           account:,
            creator: user,
-           amount_in_cents: 1000_00,
+           amount_in_cents: 100_000,
            starts_on: Date.current,
            frequency: 'monthly',
            day_one: 1,
            name: 'lol'
   end
   let!(:automation_rule) do
-    create(:automation_rule, automation: automation, automation_cycle: 'a')
+    create(:automation_rule, automation:, automation_cycle: 'a')
       .tap do |pr|
       pr.automation_disbursements.create(
         [
@@ -68,7 +68,6 @@ describe Resolvers::Automation do
           accountId
           creatorId
           ownerId
-          recurringItemStreamId
           source {
             ... on RecurringTransfer {
               fromType
@@ -108,7 +107,7 @@ describe Resolvers::Automation do
         eq(
           {
             'id' => automation.id.to_s,
-            'amountInCents' => 1000_00,
+            'amountInCents' => 100_000,
             'dayOne' => 1,
             'dayTwo' => 15,
             'frequency' => 'monthly',
@@ -117,7 +116,6 @@ describe Resolvers::Automation do
             'accountId' => account.id.to_s,
             'creatorId' => user.id.to_s,
             'ownerId' => nil,
-            'recurringItemStreamId' => nil,
             'source' => nil
           }
         )

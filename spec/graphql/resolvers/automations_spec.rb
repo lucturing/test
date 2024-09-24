@@ -4,7 +4,7 @@ include GraphQL::TestHelpers
 describe Resolvers::Automations do
   let(:user) { create :user }
   let!(:account) { create :account, owners: [user] }
-  let!(:automation) { create :automation, account: account }
+  let!(:automation) { create :automation, account: }
 
   let(:ctx) { { current_user: user } }
 
@@ -33,14 +33,12 @@ describe Resolvers::Automations do
             accountId
             creatorId
             ownerId
-            recurringItemStreamId
             nextPredictedDate
             scheduleEditable
             automationRules {
               id
             }
           }
-            
           paychecks {
             id
             amountInCents
@@ -53,7 +51,6 @@ describe Resolvers::Automations do
             accountId
             creatorId
             ownerId
-            recurringItemStreamId
             nextPredictedDate
             automationRules {
               id
@@ -89,8 +86,6 @@ describe Resolvers::Automations do
               'accountId' => automation.account_id.to_s.presence,
               'creatorId' => automation.creator_id.to_s.presence,
               'ownerId' => automation.owner_id.to_s.presence,
-              'recurringItemStreamId' =>
-                automation.recurring_item_stream_id.to_s.presence,
               'nextPredictedDate' => automation.next_predicted_date.iso8601,
               'automationRules' =>
                 automation.automation_rules.map { |pr| { 'id' => pr.id.to_s } }
@@ -109,8 +104,6 @@ describe Resolvers::Automations do
               'accountId' => automation.account_id.to_s.presence,
               'creatorId' => automation.creator_id.to_s.presence,
               'ownerId' => automation.owner_id.to_s.presence,
-              'recurringItemStreamId' =>
-                automation.recurring_item_stream_id.to_s.presence,
               'nextPredictedDate' => automation.next_predicted_date.iso8601,
               'scheduleEditable' => automation.is_a?(Paycheck),
               'automationRules' =>

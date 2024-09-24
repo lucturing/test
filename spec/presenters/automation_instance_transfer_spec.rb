@@ -6,14 +6,14 @@ RSpec.describe AutomationInstanceTransfer do
   let(:account) { user.accounts.first }
   let(:cp) { create(:counterparty, creator_id: user.id) }
   let(:goal) do
-    create(:goal, account: account, user_ids: account.user_ids, creator: user)
+    create(:goal, account:, user_ids: account.user_ids, creator: user)
   end
   let(:automation) do
-    create :automation, creator: user, frequency: 'monthly', account: account
+    create :automation, creator: user, frequency: 'monthly', account:
   end
 
   let(:automation_rule) do
-    create(:automation_rule, automation: automation).tap do |pr|
+    create(:automation_rule, automation:).tap do |pr|
       pr.automation_disbursements.create(target: cp, amount_in_cents: 10_00)
       pr.automation_disbursements.create(target: goal, amount_in_cents: 5_00)
     end
@@ -25,8 +25,8 @@ RSpec.describe AutomationInstanceTransfer do
       :automation_instance,
       process_on: Date.current,
       status: 'pending',
-      automation_rule: automation_rule,
-      automation: automation
+      automation_rule:,
+      automation:
     )
   end
 
@@ -59,7 +59,7 @@ RSpec.describe AutomationInstanceTransfer do
               id
               effects {
                 amountInCents
-                to { 
+                to {
                   ... on Account { id }
                   ... on Counterparty { id }
                   ... on Goal { id }
@@ -76,7 +76,7 @@ RSpec.describe AutomationInstanceTransfer do
             errorLocation
             expectedHoldDays
             frequency
-            from { 
+            from {
               ... on Account { id }
               ... on Counterparty { id }
               ... on Goal { id }
@@ -100,14 +100,14 @@ RSpec.describe AutomationInstanceTransfer do
             retryableByUser
             service
             source {
-              ... on PaydayInstance { 
+              ... on PaydayInstance {
                 id
-                paycheckName 
+                paycheckName
               }
             }
             sourceType
             status
-            to { 
+            to {
               ... on Account { id }
               ... on Counterparty { id }
               ... on Goal { id }
@@ -122,7 +122,7 @@ RSpec.describe AutomationInstanceTransfer do
             zetaContext
           }
         }
-      GRAPHQL
+    GRAPHQL
 
     let(:response) do
       query(query_string, variables: {}, context: { current_user: user })

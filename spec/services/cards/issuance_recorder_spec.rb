@@ -8,14 +8,14 @@ RSpec.describe Cards::IssuanceRecorder do
   let!(:virtual_card_product) { create(:card_product, modality: 'virtual') }
   let(:subject) do
     described_class.new(
-      account: account,
-      user: user,
+      account:,
+      user:,
       card_product: phy_card_product
     )
   end
 
   before do
-    account.account_ownerships.find_by(user: user).update(tp_owner_id: 'abc123')
+    account.account_ownerships.find_by(user:).update(tp_owner_id: 'abc123')
   end
 
   describe '#new' do
@@ -27,8 +27,8 @@ RSpec.describe Cards::IssuanceRecorder do
     it 'sets card product to the one specified' do
       subj =
         described_class.new(
-          account: account,
-          user: user,
+          account:,
+          user:,
           card_product: virtual_card_product
         )
       expect(subj.card_product).to eq virtual_card_product
@@ -38,9 +38,9 @@ RSpec.describe Cards::IssuanceRecorder do
   describe '#issuance_idempotency_key' do
     it 'raises an error if the owner id isnt present' do
       expect(user).to receive(:owner_id_for_account).and_return ''
-      expect {
+      expect do
         subject.issuance_idempotency_key(count: 0)
-      }.to raise_error MissingRequiredFieldError
+      end.to raise_error MissingRequiredFieldError
     end
 
     it 'returns a key as expected' do
@@ -79,8 +79,8 @@ RSpec.describe Cards::IssuanceRecorder do
         it 'issues a physical card if a virtual is already issued' do
           subj =
             described_class.new(
-              account: account,
-              user: user,
+              account:,
+              user:,
               card_product: virtual_card_product
             )
           expect { subj.issue_first_card }.to change(
@@ -96,8 +96,8 @@ RSpec.describe Cards::IssuanceRecorder do
           ).by(1)
           subj =
             described_class.new(
-              account: account,
-              user: user,
+              account:,
+              user:,
               card_product: virtual_card_product
             )
           expect { subj.issue_first_card }.to change(
@@ -114,8 +114,8 @@ RSpec.describe Cards::IssuanceRecorder do
       context 'notifications are skipped' do
         let(:subject) do
           described_class.new(
-            account: account,
-            user: user,
+            account:,
+            user:,
             skip_notifications: true,
             card_product: phy_card_product
           )
@@ -132,21 +132,21 @@ RSpec.describe Cards::IssuanceRecorder do
       before { account.account_ownerships.update_all(tp_owner_id: nil) }
 
       it 'attempts to sync the owner ids' do
-        sync = Users::OwnerSync.new(account: account, user: user)
+        sync = Users::OwnerSync.new(account:, user:)
         expect(sync).to receive(:process)
         expect(Users::OwnerSync).to receive(:new).with(
-          account: account,
-          user: user
+          account:,
+          user:
         ).and_return sync
         subject.issue_first_card
       end
 
       it 'notifies SRE if it cant be syncd' do
-        sync = Users::OwnerSync.new(account: account, user: user)
+        sync = Users::OwnerSync.new(account:, user:)
         expect(sync).to receive(:process)
         expect(Users::OwnerSync).to receive(:new).with(
-          account: account,
-          user: user
+          account:,
+          user:
         ).and_return sync
         expect { subject.issue_first_card }.to change(ErrorLog, :count).by(1)
         expect(ErrorLog.last.escalation).to eq 'sre'
@@ -163,33 +163,33 @@ RSpec.describe Cards::IssuanceRecorder do
         expect { subject.issue_new_card }.to change(ErrorLog, :count).by(1)
         expect(ErrorLog.last.escalation).to eq 'sre'
         expect(subject.errors).to eq [
-             { user: 'Does not have a valid owner ID to issue a card to' }
-           ]
+          { user: 'Does not have a valid owner ID to issue a card to' }
+        ]
       end
 
       it 'records errors if the user already has an active card for this account' do
         create(
           :card,
-          user: user,
-          account: account,
+          user:,
+          account:,
           status: 'active',
           card_product: phy_card_product
         )
         expect(subject.issue_new_card).to eq false
         expect(subject.errors).to eq [
-             {
-               account:
-                 'You already have an active physical card for this account.'
-             }
-           ]
+          {
+            account:
+              'You already have an active physical card for this account.'
+          }
+        ]
       end
 
       it 'records errors if a new card will exceed user max active card limit' do
         create(
           :card,
           :virtual,
-          user: user,
-          account: account,
+          user:,
+          account:,
           status: 'active',
           card_product: virtual_card_product
         )
@@ -197,62 +197,63 @@ RSpec.describe Cards::IssuanceRecorder do
         user.update(active_card_limit_override: 1)
         expect(subject.issue_new_card).to eq false
         expect(subject.errors).to eq [
-             {
-               account:
-                 'You have reached the maximum number of cards for this account.'
-             }
-           ]
+          {
+            account:
+              'You have reached the maximum number of cards for this account.'
+          }
+        ]
       end
 
       it 'records errors if the user already has a suspended card for this account' do
         create(
           :card,
-          user: user,
-          account: account,
+          user:,
+          account:,
           status: 'suspended',
           card_product: phy_card_product
         )
         expect(subject.issue_new_card).to eq false
         expect(subject.errors).to eq [
-             {
-               account:
-                 'You already have an active physical card for this account.'
-             }
-           ]
+          {
+            account:
+              'You already have an active physical card for this account.'
+          }
+        ]
       end
 
       it 'records errors if the user already has an unactivated card for this account' do
         create(
           :card,
-          user: user,
-          account: account,
+          user:,
+          account:,
           status: 'unactivated',
           card_product: phy_card_product
         )
         expect(subject.issue_new_card).to eq false
         expect(subject.errors).to eq [
-             {
-               account:
-                 'You already have an active physical card for this account.'
-             }
-           ]
+          {
+            account:
+              'You already have an active physical card for this account.'
+          }
+        ]
       end
 
       it 'records errors if the user already had a card issue record generated in the last few minutes (stop fast retries)' do
         create(
           :card_issue_record,
-          user: user,
-          account: account,
+          user:,
+          account:,
+          companion: nil,
           idempotency_key: '1234568',
           card_product: phy_card_product
         )
         expect(subject.issue_new_card).to eq false
         expect(subject.errors).to eq [
-             {
-               user:
-                 "You've requested too many cards too quickly. Please try again later."
-             }
-           ]
+          {
+            user:
+              "You've requested too many cards too quickly. Please try again later."
+          }
+        ]
       end
 
       it 'issues a new card if the user has no cards' do
@@ -271,13 +272,13 @@ RSpec.describe Cards::IssuanceRecorder do
         old_cir =
           create(
             :card_issue_record,
-            user: user,
-            account: account,
+            user:,
+            account:,
             idempotency_key: 'old',
             created_at: 10.minutes.ago,
             card_product: phy_card_product
           )
-        card = create(:card, user: user, account: account, status: 'terminated')
+        card = create(:card, user:, account:, status: 'terminated')
         expect { subject.issue_new_card }.to change(CardIssueRecord, :count).by(
           1
         )
@@ -294,8 +295,8 @@ RSpec.describe Cards::IssuanceRecorder do
     context 'virtual cards' do
       let(:subject) do
         described_class.new(
-          account: account,
-          user: user,
+          account:,
+          user:,
           card_product: virtual_card_product
         )
       end
@@ -305,8 +306,8 @@ RSpec.describe Cards::IssuanceRecorder do
         expect { subject.issue_new_card }.to change(ErrorLog, :count).by(1)
         expect(ErrorLog.last.escalation).to eq 'sre'
         expect(subject.errors).to eq [
-             { user: 'Does not have a valid owner ID to issue a card to' }
-           ]
+          { user: 'Does not have a valid owner ID to issue a card to' }
+        ]
       end
 
       it 'issues a new virtual card if the user has no cards' do
@@ -324,8 +325,8 @@ RSpec.describe Cards::IssuanceRecorder do
       it 'issues a new virtual card if the user already has one' do
         create(
           :card,
-          account: account,
-          user: user,
+          account:,
+          user:,
           card_product: virtual_card_product
         )
 
@@ -344,15 +345,15 @@ RSpec.describe Cards::IssuanceRecorder do
         virtual =
           create(
             :card,
-            account: account,
-            user: user,
+            account:,
+            user:,
             card_product: virtual_card_product
           )
         physical =
           create(
             :card,
-            account: account,
-            user: user,
+            account:,
+            user:,
             card_product: phy_card_product
           )
         expect(virtual.persisted?).to eq true

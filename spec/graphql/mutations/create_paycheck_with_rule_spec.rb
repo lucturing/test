@@ -4,13 +4,13 @@ include GraphQL::TestHelpers
 describe Mutations::CreatePaycheckWithRule do
   let(:user) { create(:user, :with_partner, :with_account) }
   let(:account) { user.accounts.first }
-  let!(:goal) { create(:goal, account: account, balance_in_cents: 101_00) }
+  let!(:goal) { create(:goal, account:, balance_in_cents: 101_00) }
   let(:ctx) { { current_user: user } }
   let(:params) do
     {
       account_id: account.id,
       name: 'Cache Money',
-      amount_in_cents: 1000_00,
+      amount_in_cents: 100_000,
       starts_on: Date.current.iso8601,
       frequency: 'every_other_week',
       day_one: 1,
@@ -42,16 +42,16 @@ describe Mutations::CreatePaycheckWithRule do
 
     context 'replacing an existing paycheck' do
       let!(:existing_paycheck) do
-        create(:automation, account: account, name: 'Old Paycheck')
+        create(:automation, account:, name: 'Old Paycheck')
       end
 
       it 'creates a new paycheck and deletes the old one' do
-        expect {
+        expect do
           subject.resolve(
             **params,
             paycheck_id_to_replace: existing_paycheck.id
           )
-        }.to change(Paycheck, :count).by(1)
+        end.to change(Paycheck, :count).by(1)
         expect(Paycheck.last.name).to eq('Cache Money')
         expect(Paycheck.last.deleted_at).to be_nil
         expect(existing_paycheck.reload.deleted_at).not_to be_nil
@@ -81,7 +81,7 @@ describe Mutations::CreatePaycheckWithRule do
               }
             }
           }
-          errors { 
+          errors {
             path
             message
           }
@@ -96,16 +96,16 @@ describe Mutations::CreatePaycheckWithRule do
     it 'should return the expected response' do
       expect(response.data['createPaycheckWithRule']).to match(
         'paycheck' => {
-          'id' => Paycheck.last.id.to_s,
+          'id' => Automation.last.id.to_s,
           'name' => 'Cache Money',
-          'startsOn' => Paycheck.last.next_predicted_date.iso8601,
-          'amountInCents' => 1000_00,
+          'startsOn' => Automation.last.next_predicted_date.iso8601,
+          'amountInCents' => 100_000,
           'frequency' => 'every_other_week',
           'dayOne' => 1,
           'dayTwo' => nil,
           'paycheckRules' => [
             {
-              'id' => AutomationRule.last.id.to_s,
+              'id' => AutomationRule.last&.id.to_s,
               'paycheckCycle' => AutomationRule::DEFAULT_AUTOMATION_CYCLE,
               'disbursements' => [
                 {
