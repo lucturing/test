@@ -10,8 +10,12 @@ module PersonApplications
           id: pa.kyc_entity_token,
           data: { external_entity_id: pa.external_id }
         )
-        raise SafeJobRetryError if response.data.status_code == 429
-        return true if response.data.status_code == 200
+        if response.data.status_code == 429
+          BackfillExternalEntityIdJob.set(wait_until: rand(1..120).seconds.from_now).perform_later(id: pa.id)
+          return
+        elsif response.data.status_code == 200
+          return true
+        end
 
         ErrorLog.create(
           data: response.data,
