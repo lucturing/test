@@ -7,13 +7,16 @@ module BillPayments
                 :new_due_date,
                 :new_memo,
                 :new_name,
+                :new_status,
                 :editor
+
     delegate :bill, :transfer, to: :bill_payment
 
     def initialize(
       bill_payment:,
       amount_in_cents: nil,
       due_date: nil,
+      status: nil,
       memo: nil,
       name: nil,
       editor: ::Admin.system_account
@@ -24,6 +27,7 @@ module BillPayments
       @new_memo = memo
       @new_name = name
       @new_due_date = due_date
+      @new_status = status
       @errors = []
     end
 
@@ -33,11 +37,13 @@ module BillPayments
 
       update_params = {
         amount_in_cents: new_amount_in_cents,
+        due_date: new_due_date,
+        memo: new_memo.presence,
+        status: new_status.presence,
         user_edited_amount:
           new_amount_in_cents.present? ? editor.is_a?(User) : nil,
-        due_date: new_due_date,
         user_edited_due_date: new_due_date.present? ? editor.is_a?(User) : nil,
-        memo: new_memo.presence
+        user_edited_status: new_status.present? ? editor.is_a?(User) : bill_payment.user_edited_status
       }.compact
 
       sync_transfer if update_params.key?(:amount_in_cents)
@@ -46,7 +52,9 @@ module BillPayments
       bill_payment
         .update(update_params)
         .tap do |success|
-          unless success
+          if success
+            bill.create_upcoming_payments if update_params.key?(:status)
+          else
             bill_payment.errors.each do |err|
               errors << ({ field: err.attribute, error: err.full_message })
             end
@@ -57,6 +65,13 @@ module BillPayments
     private
 
     def validate
+      # Status can be changed if the bill payment is in an errored state (not
+      # technically editable. Therefore if only status is being updated, no
+      # need to validate anything else. BillPayment handles status validation
+      if status_only_changing? && bill_payment.valid_status_change?(new_status)
+        return true
+      end
+
       unless bill_payment.reload.editable?
         errors << {
           field: 'id',
@@ -74,14 +89,33 @@ module BillPayments
         return false
       end
 
+      if status_changing?
+        if bill_payment.trans.exists?
+          errors << {
+            field: 'status',
+            error: 'Cannot change the status of a bill payment assigned to a transaction.'
+          }
+          return false
+        end
+
+        unless bill_payment.valid_status_change?(new_status)
+          errors << {
+            field: 'status',
+            error: 'Cannot assign the bill payment an invalid status.'
+          }
+          return false
+        end
+      end
+
       if new_amount_in_cents.present? && new_amount_in_cents < 1
         errors << {
           field: 'amount_in_cents',
           error: 'Must be a positive amount.'
         }
+        return false
       end
 
-      if transfer.present? && amount_or_due_datechanging?
+      if transfer.present? && amount_or_due_date_changing?
         if limit_checker.insufficient_funds?
           errors << {
             field: 'amount_in_cents',
@@ -97,21 +131,38 @@ module BillPayments
         end
       end
 
-      if new_due_date.present? && new_due_date != bill_payment.due_date
-        if new_due_date.before?(Date.current)
-          errors << {
-            field: 'due_date',
-            error: 'Due date cannot be in the past.'
-          }
-        end
+      unless new_due_date.present? && new_due_date != bill_payment.due_date
+        return
       end
+      return unless new_due_date.before?(Date.current)
+
+      errors << {
+        field: 'due_date',
+        error: 'Due date cannot be in the past.'
+      }
     end
 
-    def amount_or_due_datechanging?
+    def status_only_changing?
+      status_changing? &&
+        !bill_properties_changing? &&
+        !amount_or_due_date_changing?
+    end
+
+    def amount_or_due_date_changing?
       (
         new_amount_in_cents.present? &&
           new_amount_in_cents != bill_payment.amount_in_cents
       ) || (new_due_date.present? && new_due_date != bill_payment.due_date)
+    end
+
+    def status_changing?
+      new_status.present? && new_status != bill_payment.status
+    end
+
+    def bill_properties_changing?
+      return false unless bill.present?
+
+      (new_name.present? && new_name != bill.name) || (new_memo.present? && new_memo != bill.notes)
     end
 
     def sync_bill
@@ -124,11 +175,12 @@ module BillPayments
     end
 
     def sync_transfer
-      if transfer.present? && !transfer.editable?
+      valid_status_change = bill_payment.error? && status_only_changing? && bill_payment.valid_status_change?(new_status)
+      if !valid_status_change && transfer.present? && !transfer.editable?
         errors << ({ field: 'new_amount_in_cents', error: <<~MSG.squish })
-            Your auto-payment has already been 
-            processed and cannot be edited at this time.
-          MSG
+          Your auto-payment has already been#{' '}
+          processed and cannot be edited at this time.
+        MSG
 
         return false
       end
@@ -156,7 +208,7 @@ module BillPayments
       return true if transfer.present?
 
       creator =
-        ::BillPayments::RelatedTransferCreator.new(bill_payment: bill_payment)
+        ::BillPayments::RelatedTransferCreator.new(bill_payment:)
       creator.process
       @errors += creator.errors if creator.errors.present?
     end

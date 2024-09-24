@@ -27,15 +27,15 @@ module Resolvers
       if filter == 'upcoming'
         bills =
           ::Bill
-            .where(account_id: account_ids_to_query)
-            .joins(:bill_payments)
-            .merge(
-              ::BillPayment.for_reserve_list(
-                include_skipped: app_version_supports_skipped_bills?,
-                timezone: current_user.timezone || User::DEFAULT_TIMEZONE
-              )
+          .where(account_id: account_ids_to_query)
+          .joins(:bill_payments)
+          .merge(
+            ::BillPayment.for_reserve_list(
+              include_skipped: app_version_supports_skipped_bills?,
+              timezone: current_user.timezone || User::DEFAULT_TIMEZONE
             )
-            .distinct(:id)
+          )
+          .distinct(:id)
       end
 
       existing_ids = bills.pluck(:id)
@@ -56,13 +56,19 @@ module Resolvers
       @app_version_supports_skipped_bills ||=
         Users::AppVersionGate.new(
           required_version: app_version_with_skip_support,
-          user_version: current_app_version
+          user_version: current_app_version,
+          max_version: app_version_with_bill_payment_history
         ).access_permitted?
+    end
+
+    def app_version_with_bill_payment_history
+      @app_version_with_bill_payment_history ||=
+        ENV.fetch('APP_VERSION_WITH_BILL_PAYMENT_HISTORY', '7.8.9')
     end
 
     def app_version_with_skip_support
       @app_version_with_skip_support ||=
-        ENV.fetch('APP_VERSION_WITH_SKIP_SUPPORT', nil)
+        ENV.fetch('APP_VERSION_WITH_SKIP_SUPPORT', '4.1.5')
     end
   end
 end
