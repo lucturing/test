@@ -21,11 +21,11 @@ module PersonApplications
                 response.data._embedded['child_entities'][0]['token']
             )
             person_application.update(submitted_payload: person_app_data)
-            Responders::Success.new(person_application: app, response: response)
-              .process
+            Responders::Success.new(person_application: app, response:)
+                               .process
           else
-            Responders::Error.new(person_application: app, response: response)
-              .process
+            Responders::Error.new(person_application: app, response:)
+                             .process
           end
         end
 
@@ -33,7 +33,9 @@ module PersonApplications
           @response ||=
             client.create(
               data: {
-                entities: [person_app_data]
+                entities: [{
+                  external_entity_id: person_application.external_id, data: person_app_data
+                }]
               },
               proxy: true,
               model: person_application.kyc_model
@@ -49,7 +51,7 @@ module PersonApplications
             Models::CompanionEntityProfile
           else
             Models::EntityProfile
-          end.new(person_application: person_application).to_h
+          end.new(person_application:).to_h
         end
       end
     end

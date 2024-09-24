@@ -20,19 +20,18 @@ module Vault
       PROXY_POST_TOTAL_TIMEOUT = POST_TOTAL_TIMEOUT + 15
 
       attr_reader :url
+
       def initialize(url:)
         @url = url
       end
 
       def format_url(path)
-        "#{path[0] == '/' ? path : "/#{path}"}".gsub(/\/{2,}/, '/')
+        "#{path[0] == '/' ? path : "/#{path}"}".gsub(%r{/{2,}}, '/')
       end
 
       def post(
         resource:,
-        data: {},
-        username:,
-        password:,
+        username:, password:, data: {},
         headers: {},
         content_type: 'application/json',
         proxy: false
@@ -61,12 +60,30 @@ module Vault
         )
       end
 
+      def patch(
+        resource:,
+        username:, password:, data: {},
+        content_type: 'application/json'
+      )
+        ::Vault::Responses::Alloy.new(
+          write_connection.patch do |req|
+            req.url format_url(resource)
+            req.headers['Content-Type'] = content_type
+            req.headers['Authorization'] =
+              "Basic #{Base64.strict_encode64("#{username}:#{password}")}"
+            req.body = data.to_json
+          end
+        )
+      rescue Faraday::ConnectionFailed, Faraday::TimeoutError
+        ::Vault::Responses::Alloy.new(
+          OpenStruct.new(status: 443, body: {}.to_json)
+        )
+      end
+
       def get(
         resource:,
-        data: {},
-        content_type: 'application/json',
-        username:,
-        password:
+        username:, password:, data: {},
+        content_type: 'application/json'
       )
         ::Vault::Responses::Alloy.new(
           read_connection.get do |req|
@@ -85,7 +102,7 @@ module Vault
 
       def read_connection
         @read_connection ||=
-          Faraday.new(url: url) do |connection|
+          Faraday.new(url:) do |connection|
             if ENV['SERVER_ENV'] != 'production'
               connection.response :logger, nil, { headers: true, bodies: true }
             end
@@ -98,7 +115,7 @@ module Vault
 
       def write_connection
         @write_connection ||=
-          Faraday.new(url: url) do |connection|
+          Faraday.new(url:) do |connection|
             if ENV['SERVER_ENV'] != 'production'
               connection.response :logger, nil, { headers: true, bodies: true }
             end
