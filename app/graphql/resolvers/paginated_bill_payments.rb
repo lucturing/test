@@ -3,8 +3,6 @@ module Resolvers
     argument :page, Integer, required: false
     argument :per_page, Integer, required: false
     argument :bill_id, ID, required: false
-    # TODO: Remove
-    argument :include_reserve_list, Boolean, required: false
     argument :historical, Boolean, required: false
 
     type Types::BillPaymentPaginationType, null: true
@@ -16,6 +14,9 @@ module Resolvers
       historical: true
     )
       return nil unless current_user
+
+      bill = current_user.bills.find_by(id: bill_id)
+      return nil if bill.nil?
 
       bill_payments =
         ::BillPayment.where(bill_id:)

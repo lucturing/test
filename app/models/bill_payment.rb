@@ -457,7 +457,7 @@ class BillPayment < ApplicationRecord
       canceled? ||
       error? ||
       expired? ||
-      due_date < 30.days.ago
+      due_date.before?(30.days.ago)
     return true unless payable?
 
     if transfer.present?

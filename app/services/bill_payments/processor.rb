@@ -34,11 +34,19 @@ module BillPayments
       return if creator.transfer&.persisted? && creator.errors.empty?
 
       @errors += creator.errors
-      msg =
-        creator.errors.first&.fetch(
-          :error,
-          'Please contact your concierge or try again.'
-        )
+
+      ErrorLog.create(
+        location: "#{self.class.name}#process",
+        message: 'Failed to create transfer for autopay bill payment',
+        source: bill_payment,
+        data: {
+          account_id: bill_payment.account_id,
+          bill_payment_id: bill_payment.id,
+          user_id: bill&.creator_id,
+          bill_id: bill&.id,
+          errors: @errors
+        }
+      )
     end
 
     def validate_bill

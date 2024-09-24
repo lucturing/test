@@ -87,10 +87,10 @@ RSpec.describe BillPayments::Processor, :include_vault_client do
           subject.process
           expect(subject.errors).to eq [
             {
-              error: 'This transfer will exceed your limit on September 16. Either edit the amount or move it to another day.',
+              error: "This transfer will exceed your limit on #{dude_date}. Either edit the amount or move it to another day.",
               field: 'amount_in_cents'
             },
-            { error: 'Because of your upcoming transfer on September 16 it exceeds your transfer limit. Either edit the amount or move it to another day.',
+            { error: "Because of your upcoming transfer on #{dude_date} it exceeds your transfer limit. Either edit the amount or move it to another day.",
               field: 'amount_in_cents' }
           ]
 
