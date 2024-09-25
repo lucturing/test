@@ -102,6 +102,7 @@ class BillPayment < ApplicationRecord
   has_one :bill_reserve, through: :bill
 
   validates_presence_of :amount_in_cents, :account_id
+  validates_uniqueness_of :bill_idempotency_key, allow_nil: true
 
   scope :not_canceled, -> { where(canceled_at: nil) }
   scope :canceled_by_user,
@@ -262,7 +263,7 @@ class BillPayment < ApplicationRecord
             )
         }
 
-  before_create :set_bill_idempotency_key
+  before_validation :set_bill_idempotency_key
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
 
@@ -421,7 +422,7 @@ class BillPayment < ApplicationRecord
         if check?
           "between #{completion_estimator.from.to_fs(:month_day_and_year)} and #{completion_estimator.to.to_fs(:month_day_and_year)}"
         else
-          "on #{completion_estimator.from.to_s(:month_day_and_year)}"
+          "on #{completion_estimator.from.to_fs(:month_day_and_year)}"
         end
       "This #{payment_method} payment is on its way.\nIt's estimated to arrive #{arrival_estimate}."
     elsif transfer.status.in?(Transfer::COMPLETED_STATUSES)
@@ -474,6 +475,8 @@ class BillPayment < ApplicationRecord
   end
 
   def set_bill_idempotency_key
+    return if bill_idempotency_key.present?
+
     self.bill_idempotency_key =
       if bill_id
         Digest::MD5.hexdigest("bill-#{bill_id}-date-#{due_date}")

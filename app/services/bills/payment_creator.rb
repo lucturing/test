@@ -22,7 +22,7 @@ module Bills
       else
         pmt = create_for(payment_schedule.first)
 
-        @payments << pmt if pmt && pmt.persisted?
+        @payments << pmt if pmt&.persisted?
       end
 
       backdate_source_trans
@@ -58,6 +58,15 @@ module Bills
          .empty?
         i = 0
         while @payments.filter { |p| p.reload.incomplete? }.empty?
+          if i >= payment_schedule.length
+            ErrorLog.create(
+              location: "#{self.class.name}#ensure_at_least_one_payment",
+              source: bill,
+              message: 'No payments created for bill',
+              data: { bill_id: bill.id, starting_from: }
+            )
+            break
+          end
           pmt = create_for(payment_schedule[i])
           @payments << pmt if pmt&.persisted?
           i += 1
@@ -128,8 +137,8 @@ module Bills
       bp =
         begin
           # due_date is set by the payment on create
-          BillPayment.create(base_bill_params.merge(due_date: d))
-        rescue ActiveRecord::RecordNotUnique
+          BillPayment.create!(base_bill_params.merge(due_date: d))
+        rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
           return nil
         end
 
