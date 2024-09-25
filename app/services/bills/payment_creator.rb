@@ -24,9 +24,7 @@ module Bills
 
         @payments << pmt if pmt && pmt.persisted?
       end
-
       # after the processing check to make sure theres at least 1 uncancelled future payment.
-
       if BillPayment
          .where(bill:)
          .where('due_date > ?', starting_from)
@@ -34,6 +32,7 @@ module Bills
          .incomplete
          .empty?
         i = 0
+
         while @payments.empty?
           pmt = create_for(payment_schedule[i])
           @payments << pmt if pmt && pmt.persisted?
@@ -95,11 +94,11 @@ module Bills
         )
 
       if matched_pmt.present?
-        bill.source.update(bill_payment_id: matched_pmt.id)
-        matched_pmt.update(transaction_appeared_at: bill.source.occurred_at)
+        bill.source.update!(bill_payment_id: matched_pmt.id)
+        matched_pmt.update!(transaction_appeared_at: bill.source.occurred_at)
       else
         bp =
-          BillPayment.create(
+          BillPayment.create!(
             base_bill_params.merge(
               due_date: bill.source.occurred_at,
               transaction_appeared_at: bill.source.occurred_at
@@ -112,17 +111,17 @@ module Bills
     def create_for(d)
       existing =
         if reissue
-          BillPayment.exists?(bill:, due_date: d, canceled_at: nil)
+          BillPayment.find_by(bill:, due_date: d, canceled_at: nil)
         else
-          BillPayment.exists?(bill:, due_date: d)
+          BillPayment.find_by(bill:, due_date: d)
         end
-      return nil if existing
+      return existing if existing.present?
 
       bp =
         begin
           # due_date is set by the payment on create
-          BillPayment.create(base_bill_params.merge(due_date: d))
-        rescue ActiveRecord::RecordNotUnique
+          BillPayment.create!(base_bill_params.merge(due_date: d))
+        rescue PG::Error, ActiveRecord::RecordNotUnique
           return nil
         end
 
@@ -141,7 +140,9 @@ module Bills
 
     def process_payments
       @payments.each do |payment|
-        BillPayments::Processor.new(bill_payment: payment).process
+        if payment.pending?
+          BillPayments::Processor.new(bill_payment: payment).process
+        end
       end
     end
   end

@@ -9,7 +9,7 @@ RSpec.describe Bills::PaymentCreator do
     build(
       :bill,
       creator: user,
-      account: account,
+      account:,
       frequency: 'monthly',
       day_one: 5,
       starts_on: date,
@@ -18,18 +18,18 @@ RSpec.describe Bills::PaymentCreator do
     )
   end
 
-  let(:subject) { described_class.new(bill: bill) }
+  let(:subject) { described_class.new(bill:) }
 
   describe '#process' do
     before do
       allow_any_instance_of(Account).to receive(:available_balance).and_return(
-        1234_56
+        123_456
       )
       allow(bill).to receive(:create_upcoming_payments).and_return true
     end
 
     context 'with a bill source' do
-      let(:tx) { create(:tran, account: account) }
+      let(:tx) { create(:tran, account:) }
 
       it 'associates the first bill payment with the source transaction if provided' do
         Timecop.freeze(Date.parse('2021-01-04').to_time) do
@@ -38,7 +38,7 @@ RSpec.describe Bills::PaymentCreator do
               :bill,
               :skip_payment_creation,
               creator: user,
-              account: account,
+              account:,
               frequency: 'monthly',
               day_one: 5,
               amount_in_cents: 12_345,
@@ -46,14 +46,14 @@ RSpec.describe Bills::PaymentCreator do
             )
 
           tx.update(occurred_at: Date.parse('2021-01-05'), bill_payment_id: nil)
-          expect { described_class.new(bill: bill).process }.to change(
+          expect { described_class.new(bill:).process }.to change(
             BillPayment,
             :count
           ).by(1)
           expect(tx.reload.bill_payment).to_not eq nil
           expect(tx.bill_payment.due_date).to eq tx.occurred_at
           expect(tx.bill_payment.transaction_appeared_at).to eq tx.occurred_at
-               .to_date
+                                                                  .to_date
           expect(tx.bill_payment.status).to eq BillPayment.statuses[:completed]
         end
       end
@@ -65,7 +65,7 @@ RSpec.describe Bills::PaymentCreator do
             :bill,
             :skip_payment_creation,
             creator: user,
-            account: account,
+            account:,
             frequency: 'monthly',
             day_one: 5,
             amount_in_cents: 12_345,
@@ -74,7 +74,7 @@ RSpec.describe Bills::PaymentCreator do
           )
 
         tx.update(occurred_at: Date.parse('2021-01-05'), bill_payment_id: nil)
-        expect { described_class.new(bill: bill).process }.to change(
+        expect { described_class.new(bill:).process }.to change(
           BillPayment,
           :count
         ).by(2)
@@ -88,7 +88,7 @@ RSpec.describe Bills::PaymentCreator do
             :bill,
             :autopay,
             creator: user,
-            account: account,
+            account:,
             frequency: 'monthly',
             day_one: 5,
             amount_in_cents: 123_45,
@@ -98,7 +98,7 @@ RSpec.describe Bills::PaymentCreator do
 
         it 'reissues new payable payments' do
           Timecop.freeze(date) do
-            expect { described_class.new(bill: bill).process }.to(
+            expect { described_class.new(bill:).process }.to(
               change { bill.reload.bill_payments.count }.by(1)
             )
             expect(bill.bill_payments.first).to have_attributes(payable: true)
@@ -107,7 +107,7 @@ RSpec.describe Bills::PaymentCreator do
 
         it 'processes these payments' do
           Timecop.freeze(date) do
-            expect { described_class.new(bill: bill).process }.to(
+            expect { described_class.new(bill:).process }.to(
               change { Transfer.count }.by(1)
             )
           end
@@ -121,7 +121,7 @@ RSpec.describe Bills::PaymentCreator do
           :bill,
           :skip_payment_creation,
           creator: user,
-          account: account,
+          account:,
           frequency: 'monthly',
           day_one: 5,
           starts_on: Date.parse('2021-01-05'),
@@ -150,7 +150,7 @@ RSpec.describe Bills::PaymentCreator do
           :autopay,
           :skip_payment_creation,
           creator: user,
-          account: account,
+          account:,
           frequency: 'monthly',
           day_one: 5,
           starts_on: Date.parse('2021-01-05'),
@@ -158,7 +158,7 @@ RSpec.describe Bills::PaymentCreator do
         )
       end
 
-      it 'creates the first payment for a monthly outside the bill reserve range' do
+      it 'creates the first payment for a monthly outside the bill reserve range',
         Timecop.freeze(Date.parse('2021-01-05').to_time) do
           expect { subject.process }.to change(BillPayment, :count).by(1)
           expect(subject.payments.length).to eq 1
@@ -171,7 +171,7 @@ RSpec.describe Bills::PaymentCreator do
     end
 
     context 'weekly payment' do
-      before { bill.update(frequency: 'weekly', day_one: 6) } #Friday
+      before { bill.update(frequency: 'weekly', day_one: 6) } # Friday
 
       it 'creates the first two payments for a weekly' do
         Timecop.freeze(Date.parse('2021-01-05').to_time) do
@@ -190,8 +190,10 @@ RSpec.describe Bills::PaymentCreator do
     end
 
     context 'yearly payment' do
-      before { bill.update(frequency: 'yearly', day_one: 6, month_one: 1) } #Friday
-
+      # Friday
+      before do
+        bill.update(frequency: 'yearly', day_one: 6, month_one: 1)
+      end
       it 'creates the first payment for a yearly' do
         Timecop.freeze(Date.parse('2021-01-05').to_time) do
           expect { subject.process }.to change(BillPayment, :count).by(1)
