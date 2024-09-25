@@ -24,23 +24,11 @@ module Bills
 
         @payments << pmt if pmt && pmt.persisted?
       end
-      # after the processing check to make sure theres at least 1 uncancelled future payment.
-      if BillPayment
-         .where(bill:)
-         .where('due_date > ?', starting_from)
-         .not_canceled
-         .incomplete
-         .empty?
-        i = 0
-
-        while @payments.empty?
-          pmt = create_for(payment_schedule[i])
-          @payments << pmt if pmt && pmt.persisted?
-          i += 1
-        end
-      end
 
       backdate_source_trans
+      # after the processing check to make sure theres at least 1 uncancelled future payment.
+      ensure_at_least_one_payment
+
       process_payments if bill.autopay?
       @payments
     end
@@ -60,6 +48,22 @@ module Bills
     end
 
     private
+
+    def ensure_at_least_one_payment
+      if BillPayment
+         .where(bill:)
+         .where('due_date > ?', starting_from)
+         .not_canceled
+         .incomplete
+         .empty?
+        i = 0
+        while @payments.filter { |p| p.reload.incomplete? }.empty?
+          pmt = create_for(payment_schedule[i])
+          @payments << pmt if pmt&.persisted?
+          i += 1
+        end
+      end
+    end
 
     def users_current_date
       # handle the case where the user tries to create a bill for today,
@@ -94,12 +98,16 @@ module Bills
         )
 
       if matched_pmt.present?
-        bill.source.update!(bill_payment_id: matched_pmt.id)
-        matched_pmt.update!(transaction_appeared_at: bill.source.occurred_at)
+        bill.source.update(bill_payment_id: matched_pmt.id)
+        matched_pmt.update(
+          status: BillPayment.statuses[:completed],
+          transaction_appeared_at: bill.source.occurred_at
+        )
       else
         bp =
-          BillPayment.create!(
+          BillPayment.create(
             base_bill_params.merge(
+              status: BillPayment.statuses[:completed],
               due_date: bill.source.occurred_at,
               transaction_appeared_at: bill.source.occurred_at
             )
@@ -111,17 +119,17 @@ module Bills
     def create_for(d)
       existing =
         if reissue
-          BillPayment.find_by(bill:, due_date: d, canceled_at: nil)
+          BillPayment.exists?(bill:, due_date: d, canceled_at: nil)
         else
-          BillPayment.find_by(bill:, due_date: d)
+          BillPayment.exists?(bill:, due_date: d)
         end
-      return existing if existing.present?
+      return nil if existing
 
       bp =
         begin
           # due_date is set by the payment on create
-          BillPayment.create!(base_bill_params.merge(due_date: d))
-        rescue PG::Error, ActiveRecord::RecordNotUnique
+          BillPayment.create(base_bill_params.merge(due_date: d))
+        rescue ActiveRecord::RecordNotUnique
           return nil
         end
 
@@ -140,9 +148,7 @@ module Bills
 
     def process_payments
       @payments.each do |payment|
-        if payment.pending?
-          BillPayments::Processor.new(bill_payment: payment).process
-        end
+        BillPayments::Processor.new(bill_payment: payment).process
       end
     end
   end
