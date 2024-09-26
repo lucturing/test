@@ -3,7 +3,6 @@ module PersonApplications
     queue_as :ultralow
 
     def perform(id: nil)
-      return true
       if id
         pa = PersonApplication.find_by(id:)
         client = Vault::Client.new
