@@ -403,6 +403,7 @@ class Transfer < ApplicationRecord
 
   def editable_by_user?(user)
     return false unless editable?
+    return true if paysomeone?
 
     # If the transfer is to or from a counterparty,
     # the user must be the creator of the counterparty
