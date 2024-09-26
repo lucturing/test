@@ -28,6 +28,7 @@
 #  transaction_appeared_at           :date
 #  user_edited_amount                :boolean          default(FALSE)
 #  user_edited_due_date              :boolean          default(FALSE), not null
+#  user_edited_status                :boolean          default(FALSE)
 #  user_skipped_at                   :datetime
 #  created_at                        :datetime         not null
 #  updated_at                        :datetime         not null
@@ -74,7 +75,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
       creator: user,
       frequency: 'monthly',
       day_one: 10.days.from_now.day,
-      account: account
+      account:
     )
   end
   let!(:bp) { bill.bill_payments.first }
@@ -132,9 +133,9 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     context 'payment in account reserve window' do
       let(:bp) do
         create :bill_payment,
-               account: account,
+               account:,
                due_date: Date.current,
-               bill: bill
+               bill:
       end
 
       it 'is true' do
@@ -145,9 +146,9 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     context 'payment prior to account reserve window' do
       let(:bp) do
         create :bill_payment,
-               account: account,
+               account:,
                due_date: 31.days.ago,
-               bill: bill
+               bill:
       end
 
       it 'is false' do
@@ -158,9 +159,9 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     context 'payment beyond end of account reserve window' do
       let(:bp) do
         create :bill_payment,
-               account: account,
+               account:,
                due_date: 15.days.from_now,
-               bill: bill
+               bill:
       end
 
       it 'is false' do
@@ -174,7 +175,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
       allow(Accounts::BalancePresenter).to receive(:new) do
         instance_double(
           'Accounts::BalancePresenter',
-          present: OpenStruct.new(checking_balance: checking_balance)
+          present: OpenStruct.new(checking_balance:)
         )
       end
     end
@@ -183,12 +184,12 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
       create(
         :bill,
         :autopay,
-        reserve_mode: reserve_mode,
+        reserve_mode:,
         creator: user,
         frequency: 'monthly',
         day_one: 10.days.from_now.mday,
-        account: account,
-        amount_in_cents: amount_in_cents
+        account:,
+        amount_in_cents:
       )
     end
     let!(:bp) { bill.bill_payments.first }
@@ -201,7 +202,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
       context 'payment in reserve window' do
         let!(:preceding_payment) do
           create :bill_payment,
-                 account: account,
+                 account:,
                  due_date: Date.current,
                  amount_in_cents: 200,
                  bill: create(:bill, :skip_payment_creation)
@@ -232,7 +233,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
           context 'due on the same day' do
             let!(:preceding_payment) do
               create :bill_payment,
-                     account: account,
+                     account:,
                      due_date: 10.days.from_now,
                      amount_in_cents: 200,
                      created_at: 1.day.ago,
@@ -266,10 +267,10 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
       context 'payment in reserve window' do
         let!(:preceding_payment) do
           create :bill_payment,
-                 account: account,
+                 account:,
                  due_date: Date.current,
                  amount_in_cents: 200,
-                 bill: bill
+                 bill:
         end
 
         context 'subaccount balance - preceding bill payment amounts is sufficient' do
@@ -312,14 +313,14 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
 
   describe 'complex scopes' do
     let!(:bill) do
-      -> do
+      lambda do
         create(
           :bill,
           :skip_payment_creation,
           creator: user,
           frequency: 'monthly',
           day_one: 10.days.from_now.day,
-          account: account
+          account:
         )
       end
     end
@@ -327,43 +328,43 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     let!(:unpaid_in_window) do
       create :bill_payment,
              due_date: 1.day.from_now,
-             account: account,
-             bill: bill.()
+             account:,
+             bill: bill.call
     end
     let!(:paid_prior_to_window) do
       create :bill_payment,
              :paid,
              due_date: 3.days.ago,
-             account: account,
-             bill: bill.()
+             account:,
+             bill: bill.call
     end
     let!(:paid_in_window) do
       create :bill_payment,
              :paid,
              due_date: 2.days.from_now,
-             account: account,
-             bill: bill.()
+             account:,
+             bill: bill.call
     end
     let!(:skipped_in_window) do
       create :bill_payment,
              :skipped,
              due_date: 2.days.from_now,
-             account: account,
-             bill: bill.()
+             account:,
+             bill: bill.call
     end
     let!(:canceled_in_window) do
       create :bill_payment,
              :canceled,
              due_date: 1.day.from_now,
-             account: account,
-             bill: bill.()
+             account:,
+             bill: bill.call
     end
     let!(:errored_in_window) do
       create :bill_payment,
              :errored,
              due_date: 2.days.ago,
-             account: account,
-             bill: bill.()
+             account:,
+             bill: bill.call
     end
 
     describe '#eligible_for_transaction_association' do
@@ -400,8 +401,8 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     end
 
     describe '#earliest' do
-      let!(:bill_1) { bill.() }
-      let!(:bill_2) { bill.() }
+      let!(:bill_1) { bill.call }
+      let!(:bill_2) { bill.call }
       let!(:in_past) do
         create :bill_payment, :paid, bill: bill_1, due_date: Date.yesterday
       end
@@ -469,7 +470,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
           creator: user,
           frequency: 'monthly',
           day_one: 10.days.from_now.day,
-          account: account
+          account:
         )
       end
 
@@ -509,12 +510,12 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
         create(
           :bill,
           :autopay,
-          payment_method: payment_method,
+          payment_method:,
           name: 'Kittens',
           creator: user,
           frequency: 'monthly',
           day_one: 10.days.from_now.day,
-          account: account
+          account:
         )
       end
       let(:payment_method) { :ach }
@@ -650,12 +651,12 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     it 'expires possible trans' do
       Timecop.freeze(Time.current.beginning_of_minute) do
         expect { bp.mark_skipped(skipped_by: user) }.to change {
-            bp
-              .prediction_items
-              .reload
-              .flat_map(&:possible_trans)
-              .pluck(:expired_at)
-          }
+                                                          bp
+                                                            .prediction_items
+                                                            .reload
+                                                            .flat_map(&:possible_trans)
+                                                            .pluck(:expired_at)
+                                                        }
           .from([nil])
           .to([Time.current])
       end
@@ -672,9 +673,9 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
       it 'returns false if transfer could not be canceled' do
         transfer.update(status: Transfer::SENT_STATUS, tp_id: 'tp_1234')
         expect(bp).to receive(:cancel_related_transfer).and_return false
-        expect {
+        expect do
           expect(bp.mark_skipped(skipped_by: user)).to be false
-        }.to_not change { transfer.reload.status }
+        end.to_not(change { transfer.reload.status })
       end
 
       it 'returns true if transfer could be canceled' do
@@ -704,12 +705,12 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
 
       Timecop.freeze(Time.current.beginning_of_minute) do
         expect { bp.mark_unskipped }.to change {
-            bp
-              .reload
-              .prediction_items
-              .flat_map(&:possible_trans)
-              .pluck(:expired_at)
-          }
+                                          bp
+                                            .reload
+                                            .prediction_items
+                                            .flat_map(&:possible_trans)
+                                            .pluck(:expired_at)
+                                        }
           .from([skipped_at])
           .to([nil])
       end
@@ -721,7 +722,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
       bp =
         build(
           :bill_payment,
-          account: account,
+          account:,
           creator: user,
           due_date: 10.days.from_now,
           bill: create(:bill, :skip_payment_creation)
@@ -745,7 +746,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     let!(:bp2) do
       create(
         :bill_payment,
-        account: account,
+        account:,
         creator: user,
         payable: false,
         due_date: 10.days.from_now,
@@ -762,7 +763,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
     it 'is called when the amount updates' do
       expect(bp2).to receive(:update_prediction_data).and_call_original
       bp2.update(amount_in_cents: 10_001)
-      expect(pt.reload.amount_in_cents).to eq -10_001
+      expect(pt.reload.amount_in_cents).to eq(-10_001)
     end
 
     it 'expires the possible trans if the transaction appeared at timestamp is set' do
@@ -795,7 +796,7 @@ RSpec.describe BillPayment, :include_vault_client, type: :model do
       context 'on create' do
         let(:bp) do
           build :bill_payment,
-                account: account,
+                account:,
                 due_date: 10.days.from_now,
                 bill: create(:bill, :skip_payment_creation)
         end

@@ -230,7 +230,7 @@ module Types
           Types::RecurringItemStreamType,
           null: true,
           description:
-            'A recurring item stream this transaction is associated with'
+            'DEPRECATED: A recurring item stream this transaction is associated with'
 
     field :related_automation_instance_id,
           ID,

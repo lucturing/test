@@ -57,6 +57,7 @@ class Types::QueryType < Types::BaseObject
   field :overview_coming_up, resolver: Resolvers::OverviewComingUp, null: true
   field :paginated_alerts, resolver: Resolvers::PaginatedAlerts, null: true
   field :paginated_bills, resolver: Resolvers::PaginatedBills
+  field :paginated_bill_payments, resolver: Resolvers::PaginatedBillPayments
   field :paginated_goals, resolver: Resolvers::PaginatedGoals, null: true
   field :paginated_transfers, resolver: Resolvers::PaginatedTransfers
   field :partner_offers, resolver: Resolvers::PartnerOffers, null: true

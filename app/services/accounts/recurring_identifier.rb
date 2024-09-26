@@ -2,19 +2,13 @@ module Accounts
   class RecurringIdentifier
     attr_reader :account, :flow
 
-    def initialize(account:, flow: 'bill')
+    def initialize(account:)
       @account = account
       @flow = flow
     end
 
     def items
-      if flow == RecurringItemStreams::Bills::FLOW
-        RecurringItemStreams::Bills.new(account:).items
-      elsif flow == RecurringItemStreams::Paychecks::FLOW
-        return [] if PaycheckStream.paychecks_enabled?
-
-        RecurringItemStreams::Paychecks.new(account:).items
-      end
+      RecurringItemStreams::Bills.new(account:).items
     end
 
     def process

@@ -299,8 +299,11 @@ class Bill < ApplicationRecord
       .unpaid
   end
 
-  def bill_payments_for_reserve_list
-    bill_payments.for_reserve_list
+  def bill_payments_for_reserve_list(include_skipped: false, timezone: nil)
+    bill_payments.for_reserve_list(
+      include_skipped:,
+      timezone:
+    )
   end
 
   def reserve_target_in_cents

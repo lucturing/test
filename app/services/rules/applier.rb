@@ -15,14 +15,13 @@ module Rules
         apply_category
       when 'spend_from_bill', 'spend_from_goal', 'spend_from_subaccount'
         apply_spend_from
-      else
-        nil
       end
       tx
     end
 
     def apply_category
       return false if tx.category_editor_id # dont override user settings
+
       effect.map do |attribute, value|
         if attribute == 'category_id'
           if Category.where(id: value).exists?
@@ -46,9 +45,7 @@ module Rules
       return false if tx.archived_at
       return false if tx.transfer&.involves_subaccount?
 
-      if tx.check_deposit && (tx.check_deposit.to.is_a?(Subaccount))
-        return false
-      end
+      return false if tx.check_deposit && tx.check_deposit.to.is_a?(Subaccount)
 
       # do an idempotency key check - purpose of which is to ensure that spend from is
       # only applied once despite race conditions
@@ -77,7 +74,7 @@ module Rules
 
     def apply_to_bill(bill_id:)
       if tx.bill_payment_id || tx.subaccount_id || tx.credit? ||
-           tx.spend_from_editor_id
+         tx.spend_from_editor_id
         return false
       end
 
@@ -86,12 +83,13 @@ module Rules
 
       bp = bill.upcoming_or_uncashed_bill_payments.order(:due_date).first
       return unless bp && bp.trans.empty?
+
       ActiveRecord::Base.transaction do
         tag_it = true
         if bill.manual_reserve? && bill.bill_reserve.active?
           adjuster =
             Transactions::SubaccountAdjuster.new(
-              tx: tx,
+              tx:,
               subaccount: bill.bill_reserve
             )
           applied = adjuster.apply(allow_credit: true)
@@ -100,6 +98,7 @@ module Rules
         end
 
         return unless tag_it
+
         begin
           tx.update(
             bill_payment_id: bp.id,
@@ -115,21 +114,23 @@ module Rules
 
     def apply_to_subaccount(subaccount_id:)
       if tx.subaccount_id || tx.bill_payment_id || tx.spend_from_editor_id ||
-           tx.amount_in_cents >= 0
+         tx.amount_in_cents >= 0
         return false
       end
+
       subaccount =
         Subaccount
-          .where(creator_id: tx.account.user_ids)
-          .find_by(id: subaccount_id)
+        .where(creator_id: tx.account.user_ids)
+        .find_by(id: subaccount_id)
       return unless subaccount && subaccount.active?
+
       li = nil
 
       ActiveRecord::Base.transaction do
         applied =
           Transactions::SubaccountAdjuster
-            .new(tx: tx, subaccount: subaccount)
-            .apply(allow_credit: true)
+          .new(tx:, subaccount:)
+          .apply(allow_credit: true)
 
         if applied
           begin

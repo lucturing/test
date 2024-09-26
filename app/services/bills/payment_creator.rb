@@ -28,10 +28,11 @@ module Bills
       # after the processing check to make sure theres at least 1 uncancelled future payment.
 
       if BillPayment
-           .where(bill: bill)
-           .where('due_date > ?', starting_from)
-           .not_canceled
-           .empty?
+         .where(bill:)
+         .where('due_date > ?', starting_from)
+         .not_canceled
+         .incomplete
+         .empty?
         i = 0
         while @payments.empty?
           pmt = create_for(payment_schedule[i])
@@ -54,9 +55,9 @@ module Bills
     def payment_schedule
       @payment_schedule ||=
         schedule_calc
-          .list
-          .select { |d| bill.autopay? ? d > starting_from : d >= starting_from }
-          .sort
+        .list
+        .select { |d| bill.autopay? ? d > starting_from : d >= starting_from }
+        .sort
     end
 
     private
@@ -74,9 +75,9 @@ module Bills
       @eligible_dates ||=
         payment_schedule.select do |d|
           if bill.autopay?
-            (d > starting_from && d <= account.bill_reserve_window_end)
+            d > starting_from && d <= account.bill_reserve_window_end
           else
-            (d >= starting_from && d <= account.bill_reserve_window_end)
+            d >= starting_from && d <= account.bill_reserve_window_end
           end
         end
     end
@@ -84,12 +85,12 @@ module Bills
     def backdate_source_trans
       need_to_backdate_source_trans =
         bill.source && bill.source.is_a?(Tran) &&
-          bill.source.bill_payment_id.nil?
+        bill.source.bill_payment_id.nil?
       return unless need_to_backdate_source_trans
 
       matched_pmt =
         BillPayment.find_by(
-          bill: bill,
+          bill:,
           due_date: bill.source.occurred_at.to_date
         )
 
@@ -111,15 +112,15 @@ module Bills
     def create_for(d)
       existing =
         if reissue
-          BillPayment.exists?(bill: bill, due_date: d, canceled_at: nil)
+          BillPayment.exists?(bill:, due_date: d, canceled_at: nil)
         else
-          BillPayment.exists?(bill: bill, due_date: d)
+          BillPayment.exists?(bill:, due_date: d)
         end
       return nil if existing
 
       bp =
         begin
-          #due_date is set by the payment on create
+          # due_date is set by the payment on create
           BillPayment.create(base_bill_params.merge(due_date: d))
         rescue ActiveRecord::RecordNotUnique
           return nil
@@ -130,7 +131,7 @@ module Bills
 
     def base_bill_params
       {
-        bill: bill,
+        bill:,
         account: bill.account,
         memo: bill.notes,
         amount_in_cents: bill.amount_in_cents,

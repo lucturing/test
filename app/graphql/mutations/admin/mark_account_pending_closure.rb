@@ -56,17 +56,17 @@ module Mutations
         AdminLog.create(
           action: 'Mutations::Admin::MarkAccountPendingClosure',
           params: {
-            id: id,
-            possible_close_date: possible_close_date,
-            closure_reason: closure_reason,
-            initiated_by: initiated_by
+            id:,
+            possible_close_date:,
+            closure_reason:,
+            initiated_by:
           },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
           browser: context.dig(:log_params, :browser)
         )
 
-        account = ::Account.find_by(id: id)
+        account = ::Account.find_by(id:)
 
         unless account
           return(
@@ -78,7 +78,7 @@ module Mutations
         end
 
         if account.last_current_balance < 0 &&
-             !admin_confirms_balance_adjustment
+           !admin_confirms_balance_adjustment
           return(
             OpenStruct.new(
               account: nil,
@@ -93,7 +93,7 @@ module Mutations
         end
 
         if account.closed_at || account.close_requested_at
-          return OpenStruct.new(account: account, errors: [])
+          return OpenStruct.new(account:, errors: [])
         end
 
         if conversation_id
@@ -125,8 +125,6 @@ module Mutations
                   .where(creator_type: 'User')
                   .order(:created_at)
                   .first
-              else
-                nil
               end
             first_user_comment ? first_user_comment&.creator : current_admin
           else
@@ -135,15 +133,15 @@ module Mutations
 
         Accounts::Closer
           .new(
-            account: account,
-            by: by,
-            conversation_id: conversation_id,
+            account:,
+            by:,
+            conversation_id:,
             cx_admin: current_admin
           )
           .mark_pending_closure(
-            possible_close_date: possible_close_date,
-            closure_reason: closure_reason,
-            initiated_by: initiated_by
+            possible_close_date:,
+            closure_reason:,
+            initiated_by:
           )
 
         if losses.present?
@@ -156,15 +154,15 @@ module Mutations
             end
         end
 
-        if initiated_by == 'fraud' || initiated_by == 'fraud with charge off'
-          Fraud::CounterpartyBlacklister.new(account: account).process
+        if ['fraud', 'fraud with charge off'].include?(initiated_by)
+          Fraud::CounterpartyBlacklister.new(account:).process
         end
 
         message = "#{current_admin.first_name} requested account closure"
         SystemLog.create(
           context: 'admin_action',
           event: 'mark_account_pending_closure',
-          message: message,
+          message:,
           source: account,
           data: {
             account_id: id

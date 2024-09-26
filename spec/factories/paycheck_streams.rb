@@ -40,6 +40,8 @@ FactoryBot.define do
     first_occurrence_at { Date.current }
     frequency { 'every_other_week' }
     last_occurrence_at { Date.current }
+    average_amount_in_cents { 100_00 }
+    latest_amount_in_cents { 100_00 }
     name { account&.users&.first&.name || Faker::Name.name }
     company_external_id { SecureRandom.uuid }
 

@@ -9,7 +9,7 @@ describe Mutations::CreateBill do
   let(:account) { create(:account, bill_reserve_window_days: 30) }
   let!(:user) { account.users.first }
   let!(:partner) { account.users.last }
-  let(:trans) { create(:tran, account: account) }
+  let(:trans) { create(:tran, account:) }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
   let!(:bill_autopay_feature) do
@@ -40,12 +40,12 @@ describe Mutations::CreateBill do
 
       it 'returns an empty response' do
         expect(subject.resolve(**args)).to eq OpenStruct.new(
-             bill: nil,
-             errors: [
-               { path: %w[attributes user], message: 'must be signed in' }
-             ],
-             source_tx: nil
-           )
+          bill: nil,
+          errors: [
+            { path: %w[attributes user], message: 'must be signed in' }
+          ],
+          source_tx: nil
+        )
       end
     end
 
@@ -70,15 +70,15 @@ describe Mutations::CreateBill do
         resp = subject.resolve(**args2)
         expect(resp.bill).to eq nil
         expect(resp.errors).to eq [
-             {
-               path: %w[attributes dayOne],
-               message: 'must be between 1 and 31'
-             }
-           ]
+          {
+            path: %w[attributes dayOne],
+            message: 'must be between 1 and 31'
+          }
+        ]
       end
 
       it 'also returns the source tx object' do
-        tx = create(:tran, account: account)
+        tx = create(:tran, account:)
         args2 = args
         args[:original_trans_id] = tx.id
         resp = subject.resolve(**args2)
@@ -125,7 +125,7 @@ describe Mutations::CreateBill do
           }
         }
       }
-      GRAPHQL
+    GRAPHQL
     let(:args) do
       {
         emoji: '🍁',
@@ -173,7 +173,10 @@ describe Mutations::CreateBill do
         'source' => {
           'id' => trans.id.to_s
         },
-        'associatableBillPayments' => [{ 'id' => bp.id.to_s }]
+        'associatableBillPayments' => [
+          { 'id' => bp2.id.to_s },
+          { 'id' => bp.id.to_s }
+        ]
       )
     end
   end
