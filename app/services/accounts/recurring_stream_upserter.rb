@@ -16,9 +16,7 @@ module Accounts
     end
 
     def process
-      if data.category == 'credit card payment' || data.flow == RecurringItemStreams::Paychecks::FLOW
-        return nil
-      end
+      return nil if data.category == 'credit card payment'
 
       RedisMutex.with_lock("account.recurring_stream_upserter.#{account.id}") do
         begin
