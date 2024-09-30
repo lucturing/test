@@ -24,10 +24,12 @@ module PersonApplications
           source: pa
         )
       else
+        wait_until = Time.current
         PersonApplication.where.not(external_id: nil).where.not(
           kyc_entity_token: nil
-        ).each do |pa|
-          BackfillExternalEntityIdJob.perform_later(id: pa.id)
+        ).each_with_index do |pa, idx|
+          wait_until += 90.seconds if (idx % 500 == 0) && (idx != 0)
+          BackfillExternalEntityIdJob.set(wait_until:).perform_later(id: pa.id)
         end
       end
     end
