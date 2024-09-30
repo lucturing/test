@@ -151,8 +151,8 @@ module Mutations
       end
 
       unless invitation.account.team.feature_enabled?(
-               TeamFeature::ADDITIONAL_OWNERS
-             )
+        TeamFeature::ADDITIONAL_OWNERS
+      )
         log_event(
           name: 'additional-owner-personal-app-submission-failed',
           source: self.class.name,
@@ -178,7 +178,7 @@ module Mutations
 
       submitter =
         AccountApplications::Creators::Additional.new(
-          person_application: person_application,
+          person_application:,
           account: invitation.account
         )
 
@@ -208,11 +208,11 @@ module Mutations
         source: self.class.name,
         data: {
           id: account_app.id,
-          invitation_id: invitation_id
+          invitation_id:
         }
       )
 
-      return OpenStruct.new(account_application: account_app, errors: [])
+      OpenStruct.new(account_application: account_app, errors: [])
     end
   end
 end
