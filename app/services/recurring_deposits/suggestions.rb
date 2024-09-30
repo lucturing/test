@@ -220,7 +220,8 @@ module RecurringDeposits
           recurring_transfer_frequency: nil,
           transfer_id: nil,
           check_deposit_id: nil,
-          recurring_item_stream_id: nil
+          recurring_item_stream_id: nil,
+          incoming_ach_datum_id: nil
         )
     end
   end
