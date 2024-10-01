@@ -250,6 +250,7 @@ module Transactions
 
         if tx.update(bill_payment_id: new_payment.id) && !new_payment.transaction_appeared_at?
           new_payment.update(transaction_appeared_at: tx.occurred_at)
+          new_payment.bill.create_upcoming_payments
         end
       end
     end

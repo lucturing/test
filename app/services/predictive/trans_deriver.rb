@@ -18,9 +18,7 @@ module Predictive
     def process
       return unless source
 
-      if source.is_a?(RecurringItemStream) && code == 'paycheck'
-        return PaycheckCreator.new(stream: source).process
-      elsif source.is_a?(PaycheckStream)
+      if source.is_a?(PaycheckStream)
         return PaycheckStreamCreator.new(stream: source).process
       end
 

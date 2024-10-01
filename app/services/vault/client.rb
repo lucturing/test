@@ -20,7 +20,7 @@ module Vault
     def treasury_adapter
       @adapter ||=
         (context == TP_FBO_KEY ? Adapters::Fbo.new : Adapters::Miser.new)
-          .adapter
+        .adapter
     end
 
     def box_adapter
@@ -75,6 +75,11 @@ module Vault
     def alloy_journey_api
       @alloy_journey_api ||=
         Interfaces::Alloy::Journey.new(client: alloy_adapter)
+    end
+
+    def alloy_entity_api
+      @alloy_entity_api ||=
+        Interfaces::Alloy::Entity.new(client: alloy_adapter)
     end
 
     def apply_api

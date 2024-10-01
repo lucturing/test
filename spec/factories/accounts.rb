@@ -188,7 +188,9 @@ FactoryBot.define do
             [u, p]
           end
         a.account_application =
-          create(:account_application, bank_client: a.bank_client)
+          create(:account_application,
+                 account_type: a.account_type,
+                 bank_client: a.bank_client)
         owners.map do |u|
           a.account_application.person_applications <<
             create(:person_application, user: u, submitted_at: Time.current)
@@ -221,13 +223,12 @@ FactoryBot.define do
           push_new_charges: true
         )
         unless e.skip_adding_members_to_household
-          a.team.household&.reload&.assign_roles_to_team_members
+          a.team&.household&.reload&.assign_roles_to_team_members
         end
       end
       Accounts::FeatureGate::Updater.new(account: a).process
-      a.reload
-      a.team.household.assign_roles_to_team_members
       a.bank_features.map(&:enable!)
+      a.reload
     end
 
     trait :miser do

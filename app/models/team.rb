@@ -82,6 +82,7 @@ class Team < ApplicationRecord
 
   def group_type
     return GROUP_TYPES[:INDIVIDUAL] if accounts.individual.exists?
+
     GROUP_TYPES[:COUPLE]
   end
 
@@ -91,6 +92,10 @@ class Team < ApplicationRecord
 
   def individual?
     group_type == GROUP_TYPES[:INDIVIDUAL]
+  end
+
+  def joint?
+    group_type == GROUP_TYPES[:COUPLE]
   end
 
   def generate_categories
@@ -106,27 +111,27 @@ class Team < ApplicationRecord
   end
 
   def instrument_update
-    if saved_change_to_name?
-      Sockets::Deliverer.new(
-        obj: self,
-        event: Sockets::Deliverer::EVENTS[:team_update]
-      ).process
-    end
+    return unless saved_change_to_name?
+
+    Sockets::Deliverer.new(
+      obj: self,
+      event: Sockets::Deliverer::EVENTS[:team_update]
+    ).process
   end
 
   def update_user_trackers
-    if saved_change_to_name?
-      members.map do |u|
-        Users::HiveSubscribeJob.perform_later(id: u.id, segments: ['user'])
-      end
+    return unless saved_change_to_name?
+
+    members.map do |u|
+      Users::HiveSubscribeJob.perform_later(id: u.id, segments: ['user'])
     end
   end
 
   def is_vip_for_month?(month: Date.today.month, year: Date.today.year)
     MonthlyAccountSnapshot.where(
       account: accounts,
-      month: month,
-      year: year,
+      month:,
+      year:,
       is_vip: true
     ).exists?
   end

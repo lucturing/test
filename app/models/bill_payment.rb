@@ -108,7 +108,11 @@ class BillPayment < ApplicationRecord
         -> { where.not(canceled_at: nil).where.not(canceler_id: nil) }
   scope :not_skipped, -> { where(user_skipped_at: nil) }
   scope :unpaid, -> { where(transaction_appeared_at: nil) }
-  scope :paid, -> { where.not(transaction_appeared_at: nil) }
+  scope :paid, lambda {
+                 where(status: COMPLETED_STATUS).or(
+                   where.not(transaction_appeared_at: nil)
+                 )
+               }
   scope :with_processed_transfer,
         -> { joins(:transfer).where.not(transfer: { tp_id: nil }) }
   scope :without_processed_transfer,
@@ -144,7 +148,11 @@ class BillPayment < ApplicationRecord
         }
   scope :payable, -> { where(payable: true) }
   scope :tracked, -> { where(payable: false) }
-  scope :incomplete, -> { where(status: [PENDING_STATUS, PROCESSED_STATUS]) }
+  scope :incomplete, lambda {
+                       where(
+                         status: [PENDING_STATUS, PROCESSED_STATUS]
+                       )
+                     }
   scope :all_complete_statuses,
         lambda {
           not_canceled.where.not(status: [PENDING_STATUS, PROCESSED_STATUS])
@@ -357,6 +365,22 @@ class BillPayment < ApplicationRecord
     transfer.present? && transfer.transaction_appeared_at?
   end
 
+  def valid_status_change?(new_status)
+    return true if error? && new_status.in?([SKIPPED_STATUS, COMPLETED_STATUS])
+    return false unless editable?
+    return false if trans.exists?
+
+    if completed? || processed?
+      new_status.in?([SKIPPED_STATUS, PENDING_STATUS])
+    elsif skipped?
+      new_status.in?([PENDING_STATUS, COMPLETED_STATUS])
+    elsif pending?
+      new_status.in?([COMPLETED_STATUS, SKIPPED_STATUS])
+    else
+      false
+    end
+  end
+
   def payment_status
     if editable?
       "You can edit this #{payment_method} payment's note."
@@ -428,7 +452,12 @@ class BillPayment < ApplicationRecord
   end
 
   def editable?
-    return false if canceled? || error? || completed? || expired?
+    return false if
+      transaction_appeared_at? ||
+      canceled? ||
+      error? ||
+      expired? ||
+      due_date.before?(30.days.ago)
     return true unless payable?
 
     if transfer.present?
@@ -451,6 +480,10 @@ class BillPayment < ApplicationRecord
       else
         SecureRandom.hex
       end
+  end
+
+  def incomplete?
+    status.in?([PENDING_STATUS, PROCESSED_STATUS])
   end
 
   def set_status
@@ -567,6 +600,7 @@ class BillPayment < ApplicationRecord
   end
 
   def underfunded_breadline?
+    return false unless in_reserve_window?
     return false unless outstanding?
     return false unless bill.manual_reserve? && bill.bill_reserve.present?
 

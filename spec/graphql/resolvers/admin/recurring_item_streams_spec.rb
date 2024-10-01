@@ -8,7 +8,7 @@ describe Resolvers::Admin::RecurringItemStreams do
     create(
       :recurring_item_stream,
       source: account,
-      flow: RecurringItemStreams::Paychecks::FLOW
+      flow: 'paycheck'
     )
   end
   let(:ctx) { { current_admin: admin } }

@@ -6,24 +6,27 @@ module ExternalAccounts
       @params = OpenStruct.new(params)
       @user = user
       @obj = find_external_account
-      raise Exception.new('User must be present') unless user.present?
-      unless @obj.present?
-        raise Exception.new(
-                "ExternalAccount with id #{@params.obj_id} could not be found"
-              )
-      end
+      raise Exception, 'User must be present' unless user.present?
+
+      return if @obj.present?
+
+      raise Exception,
+            "ExternalAccount with id #{@params.obj_id} could not be found"
     end
 
     def find_external_account
-      user.external_accounts.find_by(id: params.obj_id)
+      ExternalAccount.find_by(
+        id: params.obj_id,
+        creator_id: user.me_and_partners.map(&:id)
+      )
     end
 
     def process
-      wr = WebhookRecord.create(source: 'plaid', params: params)
+      wr = WebhookRecord.create(source: 'plaid', params:)
       at =
         PlaidApi::TokenExchanger
-          .new(keyset: 'zeta')
-          .exchange_public_token(public_token: params.public_token)
+        .new(keyset: 'zeta')
+        .exchange_public_token(public_token: params.public_token)
       obj.update(plaid_access_token: at, linked: true)
       obj
     end

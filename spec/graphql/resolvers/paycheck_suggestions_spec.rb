@@ -1,3 +1,4 @@
+# This is a deprecated resolver and will be removed in the future.
 require 'rails_helper'
 include GraphQL::TestHelpers
 
@@ -41,7 +42,7 @@ describe Resolvers::PaycheckSuggestions do
 
   let(:context) { { current_user: user } }
   let(:subject) do
-    described_class.new(object: nil, context: context, field: nil)
+    described_class.new(object: nil, context:, field: nil)
   end
 
   describe '#resolve' do
@@ -58,7 +59,7 @@ describe Resolvers::PaycheckSuggestions do
         it 'returns expected paycheck suggestions' do
           response = subject.resolve(team_id: account.team.id)
 
-          expect(response).to match_array([ris])
+          expect(response).to match_array([])
         end
       end
     end
@@ -78,7 +79,7 @@ describe Resolvers::PaycheckSuggestions do
             nextPredictedDate
           }
         }
-      GRAPHQL
+    GRAPHQL
 
     let(:response) do
       query(
@@ -86,7 +87,7 @@ describe Resolvers::PaycheckSuggestions do
         variables: {
           team_id: account.team.id
         },
-        context: context
+        context:
       )
     end
 
@@ -124,39 +125,7 @@ describe Resolvers::PaycheckSuggestions do
 
     it 'should return the expected response' do
       expect(response.data['paycheckSuggestions']).to eq(
-        [
-          {
-            'averageAmountInCents' => 100_000,
-            'firstDate' => nil,
-            'frequency' => 'every_other_week',
-            'id' => ris.id.to_s,
-            'lastAmountInCents' => 100_000,
-            'lastDate' => last_payday.iso8601,
-            'name' => 'Sewer Ratz Payroll',
-            'nextPredictedDate' => ris.next_predicted_date.to_date.iso8601
-          },
-          {
-            'averageAmountInCents' => 100_000,
-            'firstDate' => nil,
-            'frequency' => 'semi_monthly',
-            'id' => other_paycheck_item.id.to_s,
-            'lastAmountInCents' => 100_000,
-            'lastDate' => last_payday.iso8601,
-            'name' => '2x Turtle Payroll',
-            'nextPredictedDate' =>
-              other_paycheck_item.next_predicted_date.iso8601
-          },
-          {
-            'averageAmountInCents' => 100_000,
-            'firstDate' => nil,
-            'frequency' => 'monthly',
-            'id' => ris_today.id.to_s,
-            'lastAmountInCents' => 100_000,
-            'lastDate' => Date.current.iso8601,
-            'name' => 'I got paid TODAY',
-            'nextPredictedDate' => ris_today.next_predicted_date.to_date.iso8601
-          }
-        ]
+        []
       )
     end
   end

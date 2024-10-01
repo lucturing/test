@@ -7,7 +7,7 @@ module Types
       value AutomationDisbursement.name
       value PaycheckStream.name
       value RecurringTransfer.name
-      value RecurringItemStream.name
+      value RecurringItemStream.name # DEPRECATED
       value Tran.name
     end
   end

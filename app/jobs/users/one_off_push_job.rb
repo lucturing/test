@@ -4,42 +4,36 @@ module Users
 
     def perform(id: nil)
       if id
-        return if id == 7 || id == 8
-        user = User.find_by(id: id)
+        user = User.find_by(id:)
+        return unless user.push_tokens.present?
+
+        return if user.accounts.any?(&:is_vip?)
 
         PushNotifications::Creator.new(
-          user: user,
-          title: 'Free Tax Filing! 💸',
+          user:,
+          title: 'Bring the fam! 🏡',
           body:
-            'Tax season is in full swing! File your taxes for free with Zeta today.',
-          event: 'taxes_plus',
+            'With Members+ you can now add up to 5 members to your account. Share the love and simplify family budgeting with Zeta.',
+          event: 'members_plus',
           no_rollup: true,
           priority: 'high',
           meta: {
-            grouping: 'taxes_plus',
-            fte: true
+            grouping: 'zetaplus'
           }
         ).create
       else
-        AccountOwnership
-          .joins(:account)
-          .where(
-            account: {
-              status: 'open',
-              close_requested_at: nil,
-              closed_at: nil,
-              interest_eligible: true
-            }
-          )
-          .where.not(
-            user_id:
-              TaxFiling
-                .where(year: TaxFiling.current_filing_year)
-                .pluck(:user_id)
-          )
-          .distinct(:user_id)
-          .pluck(:user_id)
-          .map { |id| Users::OneOffPushJob.perform_later(id: id) }
+        account_ids = MonthlyAccountSnapshot.where(
+          month: 9, year: 2024,
+          is_vip: false
+        ).joins(:account).where(
+          account: {
+            status: 'open', close_requested_at: nil
+          }
+        ).pluck(:account_id)
+
+        AccountOwnership.where(account_id: account_ids).distinct(:user_id).pluck(:user_id).map do |id|
+          Users::OneOffPushJob.perform_later(id:)
+        end
       end
     end
   end

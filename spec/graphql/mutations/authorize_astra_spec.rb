@@ -12,11 +12,11 @@ describe Mutations::AuthorizeAstra, :include_vault_client do
 
       it 'returns an empty response' do
         expect(subject.resolve).to eq OpenStruct.new(
-             access_token: nil,
-             errors: [
-               { path: %w[attributes user], message: 'User must be signed in' }
-             ]
-           )
+          access_token: nil,
+          errors: [
+            { path: %w[attributes user], message: 'User must be signed in' }
+          ]
+        )
       end
     end
 
@@ -31,28 +31,28 @@ describe Mutations::AuthorizeAstra, :include_vault_client do
         before do
           allow(vault_client.astra_identity_api).to receive(:get_token)
             .and_return(
-            build :api_response,
-                  status: 403,
-                  data: {
-                    'code': 403,
-                    'name': 'Forbidden',
-                    'description':
-                      'Client ABC_123 is not configured for partner identity verification.'
-                  }
-          )
+              build(:api_response,
+                    status: 403,
+                    data: {
+                      'code': 403,
+                      'name': 'Forbidden',
+                      'description':
+                        'Client ABC_123 is not configured for partner identity verification.'
+                    })
+            )
         end
 
         it 'returns formatted errors' do
           expect(subject.resolve).to eq OpenStruct.new(
-               access_token: nil,
-               errors: [
-                 {
-                   path: %w[attributes message],
-                   message:
-                     'An error occurred related to loading debit card transfers. Please try again later.'
-                 }
-               ]
-             )
+            access_token: nil,
+            errors: [
+              {
+                path: %w[attributes message],
+                message:
+                  'An error occurred related to loading the Instant Transfers service. Please try again later.'
+              }
+            ]
+          )
         end
       end
     end
@@ -69,7 +69,7 @@ describe Mutations::AuthorizeAstra, :include_vault_client do
           }
         }
       }
-      GRAPHQL
+    GRAPHQL
 
     let(:response) do
       mutation(mutation_string, variables: { input: {} }, context: ctx)

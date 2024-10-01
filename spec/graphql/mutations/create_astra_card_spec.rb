@@ -2,8 +2,8 @@ require 'rails_helper'
 include GraphQL::TestHelpers
 
 describe Mutations::CreateAstraCard, :include_vault_client do
-  let(:account) { create(:account) }
-  let!(:user) { account.users.first }
+  let(:account) { user.accounts.first }
+  let!(:user) { create :user, :registered_with_astra, :with_account }
   let(:ctx) { { current_user: user } }
   let(:subject) { described_class.new(object: nil, context: ctx, field: nil) }
 
@@ -31,11 +31,11 @@ describe Mutations::CreateAstraCard, :include_vault_client do
 
       it 'returns an empty response' do
         expect(subject.resolve(**args)).to eq OpenStruct.new(
-             counterparty: nil,
-             errors: [
-               { path: %w[attributes user], message: 'must be signed in' }
-             ]
-           )
+          counterparty: nil,
+          errors: [
+            { path: %w[attributes user], message: 'must be signed in' }
+          ]
+        )
       end
     end
 
@@ -51,7 +51,25 @@ describe Mutations::CreateAstraCard, :include_vault_client do
         expect(resp.errors).to be_empty
       end
 
-      it 'returns formatted errors if present'
+      it 'returns formatted errors if present' do
+        user.update!(
+          astra_access_token: nil,
+          astra_access_token_expires_at: nil,
+          astra_id: nil,
+          astra_refresh_token: nil,
+          astra_refresh_token_expires_at: nil,
+          astra_user_intent_id: nil
+        )
+        expect(subject.resolve(**args)).to eq OpenStruct.new(
+          counterparty: nil,
+          errors: [
+            {
+              path: %w[attributes message],
+              message: 'User has not authorized with Astra'
+            }
+          ]
+        )
+      end
     end
   end
 
@@ -68,7 +86,7 @@ describe Mutations::CreateAstraCard, :include_vault_client do
           }
         }
       }
-      GRAPHQL
+    GRAPHQL
 
     let(:response) do
       mutation(mutation_string, variables: { input: args }, context: ctx)

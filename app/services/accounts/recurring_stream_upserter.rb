@@ -17,12 +17,8 @@ module Accounts
 
     def process
       return nil if data.category == 'credit card payment'
-      if data.flow == RecurringItemStreams::Paychecks::FLOW && PaycheckStream.paychecks_enabled?
-        return nil
-      end
 
       RedisMutex.with_lock("account.recurring_stream_upserter.#{account.id}") do
-        already_exists = item.persisted?
         begin
           item.update(params)
         rescue ActiveRecord::RecordNotUnique
@@ -31,7 +27,6 @@ module Accounts
               source: account,
               stream_id:
             )
-          already_exists = true
           item.update(params)
         end
         trans =

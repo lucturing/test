@@ -25,10 +25,7 @@ module Mutations
       first_name:,
       last_name:,
       street_line_1:,
-      street_line_2: nil,
-      city:,
-      state:,
-      zip_code:
+      city:, state:, zip_code:, street_line_2: nil
     )
       if current_user.nil?
         return(
@@ -42,16 +39,16 @@ module Mutations
       creator =
         Astra::Cards::Creator.new(
           user: current_user,
-          tokenized_card_number: tokenized_card_number,
+          tokenized_card_number:,
           tokenized_card_security_code: tokenized_cvv,
           expiration_date: Date.new(expiry_year, expiry_month, 1),
-          first_name: first_name,
-          last_name: last_name,
-          street_line_1: street_line_1,
-          street_line_2: street_line_2,
-          city: city,
-          state: state,
-          zip_code: zip_code,
+          first_name:,
+          last_name:,
+          street_line_1:,
+          street_line_2:,
+          city:,
+          state:,
+          zip_code:,
           added_by_user: true
         )
 
@@ -63,7 +60,12 @@ module Mutations
         OpenStruct.new(
           counterparty: nil,
           errors:
-            creator.errors.map { |e| error_response(e[:field], e[:error]) }
+            creator.errors.map do |e|
+              error_response(
+                e.keys.first,
+                e.values.first
+              )
+            end
         )
       end
     end

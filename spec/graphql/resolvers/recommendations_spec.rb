@@ -6,12 +6,17 @@ describe Resolvers::Recommendations do
   let!(:user) { account.users.first }
   let!(:partner) { account.users.last }
   let!(:team) { create :team, members: account.users, accounts: [account] }
-  let!(:feature) { create :user_feature, :affirm }
+  let!(:affirm_feature) { create :user_feature, :affirm }
+  let!(:add_owner_feature) { create :team_feature, :additional_owners }
 
   let(:context) { { current_user: user } }
 
   let(:subject) do
-    described_class.new(object: nil, context: context, field: nil)
+    described_class.new(object: nil, context:, field: nil)
+  end
+
+  before do
+    team.enable_feature(add_owner_feature.name)
   end
 
   describe '#resolve' do
@@ -28,7 +33,7 @@ describe Resolvers::Recommendations do
     context 'with an authenticated user' do
       it 'returns all the features gated by account' do
         expect(subject.resolve(team_id: team.id)).to eq ::Recommendation
-             .all_for_team(team: team, user: user)
+          .all_for_team(team:, user:)
       end
     end
   end
@@ -46,16 +51,16 @@ describe Resolvers::Recommendations do
             position
           }
         }
-      GRAPHQL
+    GRAPHQL
 
     context 'recommendation type' do
       let(:response) do
-        query(query_string, variables: { teamId: team.id }, context: context)
+        query(query_string, variables: { teamId: team.id }, context:)
       end
 
       let(:dd_tier) do
         {
-          'title' => 'Earn 2.43% APY on your account',
+          'title' => "Earn #{Account.current_vip_apy}% APY on your account",
           'body' => 'Tap to add Direct Deposit to Zeta.',
           'ctaLocation' => 'direct_deposit',
           'imgUrl' =>

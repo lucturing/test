@@ -13,8 +13,7 @@ module Cards
     def initialize(
       user:,
       account:,
-      companion: nil,
-      card_product:,
+      card_product:, companion: nil,
       template: Card.templates[:standard],
       skip_subscriber_check: false
     )
@@ -58,14 +57,12 @@ module Cards
 
       # If the user is not a Zeta Plus subscriber, they can only issue standard
       # cards (unless this check is overridden by Eng or Admin)
-      unless skip_subscriber_check
-        if template != Card.templates[:standard] && !user.has_cards_plus?
-          @errors << {
-            account:
-              'You must be a Zeta Plus subscriber to issue a non-standard card.'
-          }
-          return false
-        end
+      if !skip_subscriber_check && (template != Card.templates[:standard] && !user.has_cards_plus?)
+        @errors << {
+          account:
+            'You must be a Zeta Plus subscriber to issue a non-standard card.'
+        }
+        return false
       end
 
       if card_product.physical?
@@ -88,21 +85,21 @@ module Cards
     def should_throttle?
       CardIssueRecord.where(
         account_id: account.id,
-        user: user,
-        companion: companion,
+        user:,
+        companion:,
         created_at: REPLACEMENT_THROTTLE_MINUTES.minutes.ago..Time.current,
-        card_product: card_product
+        card_product:
       ).exists?
     end
 
     private
 
     def cards
-      @cards ||= Card.where(account: account, user: user, companion: nil)
+      @cards ||= Card.where(account:, user:, companion: nil)
     end
 
     def companion_cards
-      @companion_cards ||= Card.where(account: account, companion: companion)
+      @companion_cards ||= Card.where(account:, companion:)
     end
   end
 end

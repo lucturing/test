@@ -10,16 +10,17 @@ module Transfers
 
     def process
       return false unless transfer_data_queryable?
+
       ensure_authorization if transfer.astra_deposit?
       return unless upstream_data && upstream_data.status
 
       transfer.update(
-        effective_date: effective_date,
-        status: status,
+        effective_date:,
+        status:,
         check_number: upstream_data.check_number,
         tp_error: upstream_data.error,
-        cleared_at: cleared_at,
-        scheduled_settlement: scheduled_settlement
+        cleared_at:,
+        scheduled_settlement:
       )
       after_processing
 
@@ -33,6 +34,7 @@ module Transfers
 
     def cleared_at
       return transfer.cleared_at if transfer.cleared_at?
+
       if transfer.astra_deposit?
         transfer.trans.minimum(:clearance_processed_at)
       elsif upstream_data.status == 'cleared' && previous_status != 'cleared'
@@ -60,6 +62,7 @@ module Transfers
 
     def scheduled_settlement
       return transfer.scheduled_settlement if transfer.scheduled_settlement?
+
       upstream_data.scheduled_settlement ||
         upstream_data.estimated_clearing_date
     end
@@ -71,13 +74,13 @@ module Transfers
 
       @upstream_data ||=
         if transfer.ach? || transfer.internal_ach? || transfer.astra?
-          OpenStruct.new(HiddenTemple::Ach.new(transfer: transfer).retrieve)
+          OpenStruct.new(HiddenTemple::Ach.new(transfer:).retrieve)
         elsif transfer.external_book?
-          OpenStruct.new(HiddenTemple::Book.new(transfer: transfer).retrieve)
+          OpenStruct.new(HiddenTemple::Book.new(transfer:).retrieve)
         elsif transfer.wire?
-          OpenStruct.new(HiddenTemple::Wire.new(transfer: transfer).retrieve)
+          OpenStruct.new(HiddenTemple::Wire.new(transfer:).retrieve)
         elsif transfer.check?
-          OpenStruct.new(HiddenTemple::Check.new(transfer: transfer).retrieve)
+          OpenStruct.new(HiddenTemple::Check.new(transfer:).retrieve)
         end
     end
 
@@ -108,7 +111,9 @@ module Transfers
       elsif transfer.status.in?(%w[expired stop_payment dishonored])
         handle_check_refund
       end
-
+      if transfer.from_bill_payment?
+        transfer.source.bill&.create_upcoming_payments
+      end
       transfer.account.update_trust_level
     end
 
@@ -138,12 +143,12 @@ module Transfers
         .unprocessed
         .first
         &.mark_errored(
-        error_message:
-          (
-            transfer.returned_error_object&.message ||
-              Transfers::TransfersErrors::CANCELED_MESSAGE
-          ).sub('transfer', 'automation')
-      )
+          error_message:
+            (
+              transfer.returned_error_object&.message ||
+                Transfers::TransfersErrors::CANCELED_MESSAGE
+            ).sub('transfer', 'automation')
+        )
     end
 
     def respond_to_bad_statuses
@@ -155,14 +160,14 @@ module Transfers
     end
 
     def handle_check_clearance
-      if transfer.status == 'cleared' && previous_status != 'cleared'
-        Responders::Cleared.new(xfer: transfer).process
-      end
+      return unless transfer.status == 'cleared' && previous_status != 'cleared'
+
+      Responders::Cleared.new(xfer: transfer).process
     end
 
     def handle_check_refund
       if transfer.status.in?(%w[expired stop_payment dishonored]) &&
-           !previous_status.in?(%w[expired stop_payment dishonored])
+         !previous_status.in?(%w[expired stop_payment dishonored])
         Responders::Refunded.new(xfer: transfer).process
       end
     end

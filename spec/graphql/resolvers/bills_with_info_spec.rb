@@ -11,14 +11,14 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
   end
   let(:user) { account.users.first }
   let(:partner) { account.users.last }
-  let!(:rel) { Relationship.create_couple(user: user, partner: partner) }
-  let(:bcp) { create :bill_counterparty, creator: user, account: account }
+  let!(:rel) { Relationship.create_couple(user:, partner:) }
+  let(:bcp) { create :bill_counterparty, creator: user, account: }
 
   let!(:bill) do
     create(
       :bill,
       creator: user,
-      account: account,
+      account:,
       day_one: Date.tomorrow.mday,
       frequency: 'monthly',
       starts_on: Date.current,
@@ -32,7 +32,7 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
       :bill,
       :autopay,
       creator: user,
-      account: account,
+      account:,
       day_one: Date.tomorrow.wday,
       frequency: 'weekly',
       starts_on: Date.current,
@@ -40,19 +40,17 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
       name: 'Schmerizon'
     )
   end
-  let(:context) { { current_user: user, app_version: app_version } }
+  let(:context) { { current_user: user, app_version: } }
   let(:subject) do
-    described_class.new(object: nil, context: context, field: nil)
+    described_class.new(object: nil, context:, field: nil)
   end
-  let(:app_version) { '4.1.5' }
+  let(:app_version) { '7.9.0' }
 
   before do
-    allow(ENV).to receive(:fetch)
-      .with('APP_VERSION_WITH_SKIP_SUPPORT', nil)
-      .and_return('4.1.5')
-    allow(ENV).to receive(:fetch)
-      .with('BILL_HISTORY_MINIMUM_APP_VERSION', '4.3.2')
-      .and_return('4.3.2')
+    mock_env_key(
+      'APP_VERSION_WITH_SKIP_SUPPORT' => '4.1.5',
+      'BILL_HISTORY_MINIMUM_APP_VERSION' => '4.3.2'
+    )
   end
 
   describe '#resolve' do
@@ -76,6 +74,18 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
         expect(subject.resolve.to_a.map(&:id)).to eq %w[]
       end
 
+      context 'users app version too high to support skipped payments' do
+        let(:app_version) { '7.9.0' }
+
+        it 'does not return bills with only skipped payments' do
+          weekly_autopay_bill.bill_payments.map do |billp|
+            billp.mark_skipped(skipped_by: user)
+          end
+
+          expect(subject.resolve.to_a.map(&:id)).to eq [bill.id]
+        end
+      end
+
       context 'users app supports skipped payments' do
         let(:app_version) { '4.1.5' }
 
@@ -85,9 +95,9 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
           end
 
           expect(subject.resolve.to_a.map(&:id)).to eq [
-               bill.id,
-               weekly_autopay_bill.id
-             ]
+            bill.id,
+            weekly_autopay_bill.id
+          ]
         end
       end
 
@@ -95,12 +105,7 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
         let(:app_version) { '4.1.5' }
 
         before do
-          allow(ENV).to receive(:fetch)
-            .with('APP_VERSION_WITH_SKIP_SUPPORT', nil)
-            .and_return(nil)
-          allow(ENV).to receive(:fetch)
-            .with('BILL_HISTORY_MINIMUM_APP_VERSION', '4.3.2')
-            .and_return('4.3.2')
+          mock_env_key('APP_VERSION_WITH_SKIP_SUPPORT', nil)
         end
 
         it 'does not return bills with only skipped payments' do
@@ -214,16 +219,16 @@ describe Resolvers::BillsWithInfo, :include_vault_client do
             }
           }
         }
-      GRAPHQL
+    GRAPHQL
 
     context 'bills type' do
-      let(:response) { query(query_string, variables: {}, context: context) }
+      let(:response) { query(query_string, variables: {}, context:) }
 
       it 'should return the expected response' do
         expect(
-          response.data['billsWithInfo'].map { |bwi|
+          response.data['billsWithInfo'].map do |bwi|
             bwi.slice('id', 'name', 'amountInCents')
-          }
+          end
         ).to match_array(
           [
             {

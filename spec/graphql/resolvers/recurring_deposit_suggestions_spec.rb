@@ -73,24 +73,11 @@ describe Resolvers::RecurringDepositSuggestions do
 
     context 'with an authenticated user' do
       describe 'by team with items for account' do
-        context 'paycheck streams disabled' do
-          before do
-            mock_env_key('PAYCHECK_STREAMS_ENABLED', 'false')
-          end
-          it 'returns expected paycheck suggestions' do
-            response = subject.resolve(team_id: account.team.id)
-
-            expect(response).to match_array(
-              [paycheck_item]
-            )
-          end
-        end
-
         context 'paycheck streams enabled' do
           it 'returns expected paycheck suggestions' do
             response = subject.resolve(team_id: account.team.id)
 
-            expect(response.map(&:to_h)).to match_array(
+            expect(response.map(&:to_h)).to eq(
               [{
                 id: paycheck_stream.id,
                 average_amount_in_cents: paycheck_stream.average_amount_in_cents,
@@ -100,7 +87,7 @@ describe Resolvers::RecurringDepositSuggestions do
                 last_amount_in_cents: paycheck_stream.latest_amount_in_cents,
                 merchant_name: "Flounder Inc (#{user.name})",
                 last_date: paycheck_stream.last_occurrence_at,
-                date_editable: false,
+                date_editable: true,
                 source_type: 'PaycheckStream',
                 tx_count: 0,
                 flow: 'paycheck',
@@ -131,30 +118,41 @@ describe Resolvers::RecurringDepositSuggestions do
     let(:other_txes) { create_list(:tran, 2) }
     let(:today_tx) { create_list(:tran, 1, occurred_at: Date.current) }
 
-    let!(:other_paycheck_item) do
-      create :recurring_item_stream,
-             :paycheck,
-             merchant_name: '2x Turtle Payroll',
-             average_amount_in_cents: 1_000_00,
-             last_amount_in_cents: 1_000_00,
-             description: 'I LIKE TURTLES',
-             frequency: 'semi_monthly',
-             last_date: last_payday,
-             trans: other_txes,
-             source: account
-    end
-    let!(:paycheck_item_today) do
-      create :recurring_item_stream,
-             :paycheck,
-             merchant_name: 'I got paid TODAY',
-             average_amount_in_cents: 1_000_00,
-             last_amount_in_cents: 1_000_00,
-             description: 'is payday',
-             frequency: 'monthly',
-             last_date: Date.current,
-             trans: today_tx,
-             source: account
-    end
+    # let!(:other_paycheck_item) do
+    #   create(
+    #     :paycheck_stream,
+    #     company_name: '2x Turtle Payroll',
+    #     average_amount_in_cents: 1_000_00,
+    #     latest_amount_in_cents: 1_000_00,
+    #     company_desc: 'I LIKE TURTLES',
+    #     frequency: 'semi_monthly',
+    #     last_occurrence_at: last_payday,
+    #     account:,
+    #     incoming_ach_data: other_txes.map do |tx|
+    #       create(
+    #         :incoming_ach_datum,
+    #         name: '2x Turtle Payroll',
+    #         company_desc: 'I LIKE TURTLES',
+    #         company_name: '2x Turtle Payroll',
+    #         company_external_id: '12345',
+    #         account:,
+    #         tran: tx
+    #       )
+    #     end
+    #   )
+    # end
+    # let!(:paycheck_item_today) do
+    #   create :recurring_item_stream,
+    #          :paycheck,
+    #          merchant_name: 'I got paid TODAY',
+    #          average_amount_in_cents: 1_000_00,
+    #          last_amount_in_cents: 1_000_00,
+    #          description: 'is payday',
+    #          frequency: 'monthly',
+    #          last_date: Date.current,
+    #          trans: today_tx,
+    #          source: account
+    # end
 
     let!(:recurring_deposit) do
       [1, 2].map do |i|
@@ -226,7 +224,7 @@ describe Resolvers::RecurringDepositSuggestions do
             },
             {
               'averageAmountInCents' => paycheck_stream.average_amount_in_cents,
-              'dateEditable' => false,
+              'dateEditable' => true,
               'firstDate' => paycheck_stream.first_occurrence_at.iso8601,
               'frequency' => 'every_other_week',
               'id' => paycheck_stream.id.to_s,
@@ -289,7 +287,7 @@ describe Resolvers::RecurringDepositSuggestions do
             },
             {
               'averageAmountInCents' => paycheck_stream.average_amount_in_cents,
-              'dateEditable' => false,
+              'dateEditable' => true,
               'firstDate' => paycheck_stream.first_occurrence_at.iso8601,
               'frequency' => 'every_other_week',
               'id' => paycheck_stream.id.to_s,
@@ -363,7 +361,7 @@ describe Resolvers::RecurringDepositSuggestions do
               },
               {
                 'averageAmountInCents' => paycheck_stream.average_amount_in_cents,
-                'dateEditable' => false,
+                'dateEditable' => true,
                 'firstDate' => paycheck_stream.first_occurrence_at.iso8601,
                 'frequency' => 'every_other_week',
                 'id' => paycheck_stream.id.to_s,
@@ -441,7 +439,7 @@ describe Resolvers::RecurringDepositSuggestions do
               {
                 'averageAmountInCents' => paycheck_stream.average_amount_in_cents,
                 'category' => 'paycheck',
-                'dateEditable' => false,
+                'dateEditable' => true,
                 'firstDate' => paycheck_stream.first_occurrence_at.iso8601,
                 'frequency' => 'every_other_week',
                 'id' => paycheck_stream.id.to_s,

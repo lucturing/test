@@ -5,7 +5,11 @@ module Mutations
     argument :team_id,
              ID,
              required: false,
-             description: 'Optional ID of the team to place account in'
+             description: '[DEPRECATED] Optional ID of the team to place account in'
+    argument :household_id,
+             ID,
+             required: false,
+             description: 'Optional ID of the household to place account in. Defaults to the current user\'s oldest household'
     argument :account_type,
              Types::Enum::AccountTypeType,
              required: false,
@@ -16,7 +20,8 @@ module Mutations
     field :onboarding_status, String, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(team_id: nil, account_type: ::Account::JOINT_TYPE)
+    def resolve(team_id: nil, household_id: nil,
+                account_type: ::Account::JOINT_TYPE)
       unless current_user
         return(
           OpenStruct.new(
@@ -50,6 +55,33 @@ module Mutations
         )
       end
 
+      household = if household_id.present?
+                    user.households.find(household_id)
+                  elsif team_id.present?
+                    team = current_user.teams.find_by(id: team_id)
+                    team&.household
+                  else
+                    current_user.households.with_open_accounts.order(created_at: :asc).first
+                  end
+      team ||= if team_id.present?
+                 current_user.teams.find_by(id: team_id)
+               else
+                 household&.teams&.order(created_at: :asc)&.first
+               end
+
+      # If the user is already part of a household with the max number of accounts, return an error
+      if household&.accounts_maxed_out?
+        return(
+          OpenStruct.new(
+            account_application: nil,
+            errors: [error_response('household',
+                                    'Maximum number of accounts reached')],
+            onboarding_status: current_user.onboarding_status
+          )
+        )
+      end
+
+      # TODO: Expanded idempotency check ENG-7714
       # If theres already an application inflight, just return it
       if account_app =
            current_user
@@ -67,6 +99,7 @@ module Mutations
             ]
           }
         )
+
         return(
           OpenStruct.new(
             account_application: account_app,
@@ -126,7 +159,7 @@ module Mutations
       submitter =
         AccountApplications::Creators::Standard.new(
           person_applications:,
-          team_id:,
+          team_id: team&.id,
           account_type:,
           kyc_model:
         )
@@ -158,7 +191,6 @@ module Mutations
         user = current_user.onboarding_partner
         partner = current_user
       end
-
       if account_app&.persisted? && account_app&.in_progress?
         # we're good
         log_event(
