@@ -63,7 +63,7 @@ module AutomationInstances
         automation_instance.update(
           processed_at: Time.current,
           status: 'sent',
-          manual_processor: manual_processor
+          manual_processor:
         )
 
         if errors.present?
@@ -84,16 +84,18 @@ module AutomationInstances
     end
 
     def validate
-      if !automation.active?
+      unless automation.active?
         @errors << { automation: 'Automation is not active' }
       end
-      @errors << { status: 'Automation is not pending processing' } if !pending?
+      unless pending?
+        @errors << { status: 'Automation is not pending processing' }
+      end
       if automation_instance.processed_at.present?
         @errors << { processed_at: 'Automation has already been processed' }
       end
-      if automation_rule.deleted?
-        @errors << { automation_rule: 'Automation rule has been deleted' }
-      end
+      return unless automation_rule.deleted?
+
+      @errors << { automation_rule: 'Automation rule has been deleted' }
     end
 
     private
@@ -106,12 +108,12 @@ module AutomationInstances
     def process_lunchlady_disbursements
       internal_books, other_accounts =
         AutomationInstances::DisbursementStrategies::Lunchlady
-          .new(
-            automation_instance: automation_instance,
-            trigger_tx: automation_instance.tran
-          )
-          .disbursement_amounts
-          .partition { |da| da[:disbursement].target.is_a?(Subaccount) }
+        .new(
+          automation_instance:,
+          trigger_tx: automation_instance.tran
+        )
+        .disbursement_amounts
+        .partition { |da| da[:disbursement].target.is_a?(Subaccount) }
 
       internal_xfer =
         Transfer.create(
@@ -159,6 +161,8 @@ module AutomationInstances
       @transfers << internal_xfer.reload
 
       other_accounts.each do |da|
+        next unless da[:recommended_amount] > 0
+
         xfer =
           Transfer.create(
             from: automation.account,
@@ -200,12 +204,12 @@ module AutomationInstances
     def process_user_defined_disbursements
       internal_books, other_accounts =
         AutomationInstances::DisbursementStrategies::UserDefined
-          .new(
-            automation_instance: automation_instance,
-            trigger_tx: automation_instance.tran
-          )
-          .disbursement_amounts
-          .partition { |da| da[:disbursement].target.is_a?(Subaccount) }
+        .new(
+          automation_instance:,
+          trigger_tx: automation_instance.tran
+        )
+        .disbursement_amounts
+        .partition { |da| da[:disbursement].target.is_a?(Subaccount) }
 
       process_internal_books(internal_books)
       process_other_account_xfers(other_accounts)
@@ -213,6 +217,7 @@ module AutomationInstances
 
     def process_internal_books(disbursements)
       return unless disbursements.present?
+
       xfer =
         Transfer.create(
           from: automation.account,
@@ -278,6 +283,7 @@ module AutomationInstances
           )
           next
         end
+        next unless d[:recommended_amount] > 0
 
         xfer =
           Transfer.create(
@@ -319,6 +325,7 @@ module AutomationInstances
 
     def send_notifications
       return if skip_notifications
+
       automation
         .account
         .owners
