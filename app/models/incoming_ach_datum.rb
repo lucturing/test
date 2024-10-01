@@ -89,10 +89,11 @@ class IncomingAchDatum < ApplicationRecord
     self_and_similar_records.where.not(id:)
   end
 
-  def update_from_upstream
+  def update_from_upstream(enrichment: nil)
     IncomingAches::Upserter.new(
-      data: upstream_data,
-      account:
+      account:,
+      enrichment:,
+      data: upstream_data
     ).process
   end
 
