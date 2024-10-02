@@ -20,6 +20,11 @@ module Mutations
              required: false,
              description:
                'The ID of a bill payment to mark paid by this transaction'
+    argument :bill_id,
+             ID,
+             required: false,
+             description:
+               'The ID of a bill to associate with the transaction'
     argument :clear_bill_payment,
              Boolean,
              required: false,
@@ -55,6 +60,7 @@ module Mutations
       name: nil,
       category_id: nil,
       bill_payment_id: nil,
+      bill_id: nil,
       clear_bill_payment: nil,
       goal_id: nil,
       subaccount_id: nil,
@@ -73,9 +79,9 @@ module Mutations
 
       tx =
         Transactions::FilteredQuery
-          .new(user: current_user)
-          .transactions
-          .find_by(id: id)
+        .new(user: current_user)
+        .transactions
+        .find_by(id:)
 
       unless tx
         return(
@@ -101,14 +107,23 @@ module Mutations
         end
       end
 
+      new_bill_payment_id = if bill_payment_id.present?
+                              bill_payment_id
+                            elsif bill_id.present?
+                              ::Transactions::BillAssignment.new(
+                                transaction: tx,
+                                bill: current_user.bills.find_by(id: bill_id)
+                              ).matching_payment&.id
+                            end
+
       editor =
         Transactions::Editor.new(
-          tx: tx,
+          tx:,
           params: {
-            name: name,
-            category_id: category_id,
-            bill_payment_id: bill_payment_id,
-            clear_bill_payment: clear_bill_payment,
+            name:,
+            category_id:,
+            bill_payment_id: new_bill_payment_id,
+            clear_bill_payment:,
             subaccount_id: subaccount_id || goal_id,
             clear_subaccount: clear_subaccount || clear_goal
           },

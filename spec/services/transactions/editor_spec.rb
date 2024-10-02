@@ -9,7 +9,7 @@ describe Transactions::Editor do
   let_it_be(:new_cat) do
     create(:category, team: account.team, name: 'Bojangles')
   end
-  let_it_be(:tx) { create(:tran, account: account, amount_in_cents: -1234) }
+  let_it_be(:tx) { create(:tran, account:, amount_in_cents: -1234) }
   let_it_be(:disallowed_tx) { create(:tran) }
 
   let_it_be(:bill) do
@@ -17,13 +17,13 @@ describe Transactions::Editor do
       :bill,
       frequency: 'monthly',
       day_one: 1,
-      account: account,
+      account:,
       starts_on: 1.month.ago
     )
   end
   let(:bp) { bill.bill_payments.first }
 
-  let(:subject) { described_class.new(tx: tx, params: params, editor: user) }
+  let(:subject) { described_class.new(tx:, params:, editor: user) }
   let(:yesterday) { 1.day.ago.to_date }
 
   describe '#process' do
@@ -38,7 +38,7 @@ describe Transactions::Editor do
         let(:params) { { name: nil } }
 
         it 'doesnt modify the name' do
-          expect { subject.process }.to_not change { tx.reload.name }
+          expect { subject.process }.to_not(change { tx.reload.name })
         end
       end
 
@@ -46,7 +46,7 @@ describe Transactions::Editor do
         let(:params) { { name: '' } }
 
         it 'doesnt modify the name' do
-          expect { subject.process }.to_not change { tx.reload.name }
+          expect { subject.process }.to_not(change { tx.reload.name })
         end
       end
     end
@@ -56,7 +56,7 @@ describe Transactions::Editor do
       let!(:original_category) { tx.category }
 
       let_it_be(:rule) do
-        Rules::Creator.new(tx: tx, rule_type: 'category', user: user).create
+        Rules::Creator.new(tx:, rule_type: 'category', user:).create
       end
 
       it 'successfully updates the category when provided' do
@@ -66,8 +66,8 @@ describe Transactions::Editor do
       it 'successfully updates the category applied by a rule and clears the rule' do
         tx.update(applied_rule_ids: [rule.id])
         expect { subject.process }.to change {
-            [tx.reload.category, tx.applied_rules]
-          }
+                                        [tx.reload.category, tx.applied_rules]
+                                      }
           .from([original_category, [rule]])
           .to([new_cat, []])
       end
@@ -76,7 +76,7 @@ describe Transactions::Editor do
         let(:params) { { category_id: nil } }
 
         it 'doesnt modify the category' do
-          expect { subject.process }.to_not change { tx.reload.category }
+          expect { subject.process }.to_not(change { tx.reload.category })
         end
       end
 
@@ -84,7 +84,7 @@ describe Transactions::Editor do
         let(:params) { { category_id: '' } }
 
         it 'doesnt modify the category' do
-          expect { subject.process }.to_not change { tx.reload.category }
+          expect { subject.process }.to_not(change { tx.reload.category })
         end
       end
     end
@@ -108,18 +108,18 @@ describe Transactions::Editor do
         it 'populates an error' do
           subject.process
           expect(subject.errors).to eq [
-               {
-                 error: 'That payment could not be found',
-                 field: 'bill_payment_id'
-               }
-             ]
+            {
+              error: 'That payment could not be found',
+              field: 'bill_payment_id'
+            }
+          ]
         end
       end
 
       context 'with a flex reserve' do
         let(:params) { { bill_payment_id: bp.id } }
         let_it_be(:bill) do
-          create(:bill, creator: user, account: account, reserve_mode: 'manual')
+          create(:bill, creator: user, account:, reserve_mode: 'manual')
         end
         let_it_be(:reserve) { bill.bill_reserve }
 
@@ -171,12 +171,12 @@ describe Transactions::Editor do
           it 'populates errors' do
             subject.process
             expect(subject.errors).to eq [
-                 {
-                   error:
-                     'Cannot be associated - transaction amount exceeds bill reserve balance',
-                   field: :tx
-                 }
-               ]
+              {
+                error:
+                  'Cannot be associated - transaction amount exceeds bill reserve balance',
+                field: :tx
+              }
+            ]
           end
         end
       end
@@ -188,12 +188,12 @@ describe Transactions::Editor do
         )
         subject.process
         expect(subject.errors).to eq [
-             {
-               field: 'bill_payment_id',
-               error:
-                 'That payment was directly paid and cannot be associated manually'
-             }
-           ]
+          {
+            field: 'bill_payment_id',
+            error:
+              'That payment was directly paid and cannot be associated manually'
+          }
+        ]
         expect(tx.bill_payment_id).to eq nil
       end
 
@@ -207,7 +207,7 @@ describe Transactions::Editor do
           expect(bp.reload.trans.count).to eq 1
           editor =
             described_class.new(
-              tx: tx,
+              tx:,
               params: {
                 bill_payment_id: bp2.id
               },
@@ -227,7 +227,7 @@ describe Transactions::Editor do
             frequency: 'monthly',
             day_one: 1,
             creator: user,
-            account: account,
+            account:,
             starts_on: 1.month.ago
           )
         bp.update(due_date: 1.month.ago)
@@ -235,13 +235,13 @@ describe Transactions::Editor do
         expect(bp2.id).to_not eq bp.id
         tx.update(bill_payment_id: bp.id)
         rule =
-          Rules::Creator.new(tx: tx, rule_type: 'spend_from_bill', user: user)
-            .create
+          Rules::Creator.new(tx:, rule_type: 'spend_from_bill', user:)
+                        .create
         tx.update(applied_rule_ids: [rule.id])
         expect(bp.reload.trans.count).to eq 1
         editor =
           described_class.new(
-            tx: tx,
+            tx:,
             params: {
               bill_payment_id: bp2.id
             },
@@ -262,14 +262,14 @@ describe Transactions::Editor do
         expect(bp2.id).to_not eq bp.id
         tx.update(bill_payment_id: bp.id)
         rule =
-          Rules::Creator.new(tx: tx, rule_type: 'spend_from_bill', user: user)
-            .create
+          Rules::Creator.new(tx:, rule_type: 'spend_from_bill', user:)
+                        .create
         tx.update(applied_rule_ids: [rule.id])
         expect(bp.reload.trans.count).to eq 1
 
         editor =
           described_class.new(
-            tx: tx,
+            tx:,
             params: {
               bill_payment_id: bp2.id
             },
@@ -288,7 +288,7 @@ describe Transactions::Editor do
         expect(bp.reload.status).to eq 'completed'
         editor =
           described_class.new(
-            tx: tx,
+            tx:,
             params: {
               bill_payment_id: nil,
               clear_bill_payment: true
@@ -305,7 +305,7 @@ describe Transactions::Editor do
 
       context 'when tagged to a flex bill' do
         let_it_be(:bill) do
-          create(:bill, creator: user, account: account, reserve_mode: 'manual')
+          create(:bill, creator: user, account:, reserve_mode: 'manual')
         end
         let(:reserve) { bill.bill_reserve }
 
@@ -316,8 +316,8 @@ describe Transactions::Editor do
             ending_balance_in_cents: 10_000,
             source: account
           )
-          Transactions::SubaccountAdjuster.new(tx: tx, subaccount: reserve)
-            .apply
+          Transactions::SubaccountAdjuster.new(tx:, subaccount: reserve)
+                                          .apply
         end
 
         it 'disassociates the bill payment if specified' do
@@ -327,7 +327,7 @@ describe Transactions::Editor do
           expect do
             editor =
               described_class.new(
-                tx: tx,
+                tx:,
                 params: {
                   bill_payment_id: nil,
                   clear_bill_payment: true
@@ -337,14 +337,14 @@ describe Transactions::Editor do
             editor.process
             expect(editor.errors).to eq []
           end.to change {
-              [
-                bp.reload.status,
-                bp.transaction_appeared_at,
-                tx.reload.subaccount_id,
-                tx.bill_payment_id,
-                tx.spend_from_editor_id
-              ]
-            }
+                   [
+                     bp.reload.status,
+                     bp.transaction_appeared_at,
+                     tx.reload.subaccount_id,
+                     tx.bill_payment_id,
+                     tx.spend_from_editor_id
+                   ]
+                 }
             .from(['completed', yesterday, reserve.id, bp.id, nil])
             .to(['processed', nil, nil, nil, user.id])
         end
@@ -353,14 +353,14 @@ describe Transactions::Editor do
           tx.update(bill_payment_id: bp.id)
           bp.update(transaction_appeared_at: 1.day.ago)
           rule =
-            Rules::Creator.new(tx: tx, rule_type: 'spend_from_bill', user: user)
-              .create
+            Rules::Creator.new(tx:, rule_type: 'spend_from_bill', user:)
+                          .create
           tx.update(applied_rule_ids: [rule.id])
 
           expect do
             editor =
               described_class.new(
-                tx: tx,
+                tx:,
                 params: {
                   bill_payment_id: nil,
                   clear_bill_payment: true
@@ -370,15 +370,15 @@ describe Transactions::Editor do
             editor.process
             expect(editor.errors).to eq []
           end.to change {
-              [
-                bp.reload.status,
-                bp.transaction_appeared_at,
-                tx.reload.subaccount_id,
-                tx.bill_payment_id,
-                tx.spend_from_editor_id,
-                tx.applied_rule_ids
-              ]
-            }
+                   [
+                     bp.reload.status,
+                     bp.transaction_appeared_at,
+                     tx.reload.subaccount_id,
+                     tx.bill_payment_id,
+                     tx.spend_from_editor_id,
+                     tx.applied_rule_ids
+                   ]
+                 }
             .from(['completed', yesterday, reserve.id, bp.id, nil, [rule.id]])
             .to(['processed', nil, nil, nil, user.id, []])
         end
@@ -391,7 +391,7 @@ describe Transactions::Editor do
           )
           editor =
             described_class.new(
-              tx: tx,
+              tx:,
               params: {
                 bill_payment_id: nil,
                 clear_bill_payment: true
@@ -400,12 +400,12 @@ describe Transactions::Editor do
             )
           editor.process
           expect(editor.errors).to eq [
-               {
-                 field: 'bill_payment_id',
-                 error:
-                   'This transaction cannot be unassociated from a directly paid bill payment.'
-               }
-             ]
+            {
+              field: 'bill_payment_id',
+              error:
+                'This transaction cannot be unassociated from a directly paid bill payment.'
+            }
+          ]
           expect(tx.reload.bill_payment_id).to eq bp.id
           expect(bp.reload.transaction_appeared_at).to_not eq nil
         end
@@ -414,7 +414,7 @@ describe Transactions::Editor do
 
     describe 'engaging with a goal' do
       let_it_be(:goal) do
-        create(:goal, account: account, creator: user).tap do |g|
+        create(:goal, account:, creator: user).tap do |g|
           g.ledger_items.create!(
             source: tx,
             credit_amount_in_cents: 10_000,
@@ -426,16 +426,17 @@ describe Transactions::Editor do
       before { tx.update(amount_in_cents: -500) }
 
       it 'runs the goal adjuster apply if associating to a valid goal' do
-        ga = Transactions::SubaccountAdjuster.new(tx: tx, subaccount: goal)
+        ga = Transactions::SubaccountAdjuster.new(tx:, subaccount: goal)
         expect(ga).to receive(:apply).and_call_original
         expect(Transactions::SubaccountAdjuster).to receive(:new).with(
-          tx: tx,
+          tx:,
           subaccount: goal
         ).and_return ga
 
         expect { subject.process }.to change {
-            [tx.reload.goal_id, tx.spend_from_editor_id]
-          }
+                                        [tx.reload.goal_id,
+                                         tx.spend_from_editor_id]
+                                      }
           .from([nil, nil])
           .to([goal.id, user.id])
       end
@@ -448,25 +449,25 @@ describe Transactions::Editor do
         )
 
         expect(subject.errors).to eq [
-             {
-               field: 'subaccount_id',
-               error: 'That subaccount could not be found'
-             }
-           ]
+          {
+            field: 'subaccount_id',
+            error: 'That subaccount could not be found'
+          }
+        ]
       end
 
       it 'returns an error if the transaction is a credit' do
         tx.update(amount_in_cents: 500)
         expect(Transactions::SubaccountAdjuster).to_not receive(:new)
-        expect { subject.process }.to_not change { tx.reload.subaccount_id }
+        expect { subject.process }.to_not(change { tx.reload.subaccount_id })
 
         expect(subject.errors).to eq [
-             {
-               field: 'id',
-               error:
-                 "Credit transactions can't be applied directly to a goal. Please transfer funds instead."
-             }
-           ]
+          {
+            field: 'id',
+            error:
+              "Credit transactions can't be applied directly to a goal. Please transfer funds instead."
+          }
+        ]
       end
 
       context 'clearing a goal' do
@@ -474,10 +475,10 @@ describe Transactions::Editor do
 
         it 'unassociates a transaction with a goal' do
           tx.update(goal_id: goal.id)
-          ga = Transactions::SubaccountAdjuster.new(tx: tx, subaccount: goal)
+          ga = Transactions::SubaccountAdjuster.new(tx:, subaccount: goal)
           expect(ga).to receive(:revert).and_call_original
           expect(Transactions::SubaccountAdjuster).to receive(:new).with(
-            tx: tx,
+            tx:,
             subaccount: goal
           ).and_return ga
           expect { subject.process }.to change { tx.reload.goal_id }
@@ -489,21 +490,22 @@ describe Transactions::Editor do
           tx.update(goal_id: goal.id)
           rule =
             Rules::Creator.new(
-              tx: tx,
+              tx:,
               rule_type: 'spend_from_subaccount',
-              user: user
+              user:
             ).create
           tx.update(applied_rule_ids: [rule.id])
-          ga = Transactions::SubaccountAdjuster.new(tx: tx, subaccount: goal)
+          ga = Transactions::SubaccountAdjuster.new(tx:, subaccount: goal)
           expect(ga).to receive(:revert).and_call_original
           expect(Transactions::SubaccountAdjuster).to receive(:new).with(
-            tx: tx,
+            tx:,
             subaccount: goal
           ).and_return ga
 
           expect { subject.process }.to change {
-              [tx.reload.goal_id, tx.applied_rule_ids, tx.spend_from_editor_id]
-            }
+                                          [tx.reload.goal_id,
+                                           tx.applied_rule_ids, tx.spend_from_editor_id]
+                                        }
             .from([goal.id, [rule.id], nil])
             .to([nil, [], user.id])
         end
@@ -515,22 +517,22 @@ describe Transactions::Editor do
         before do
           tx.update(goal_id: goal.id)
 
-          ga = Transactions::SubaccountAdjuster.new(tx: tx, subaccount: goal)
+          ga = Transactions::SubaccountAdjuster.new(tx:, subaccount: goal)
           expect(ga).to receive(:revert).and_call_original
           expect(Transactions::SubaccountAdjuster).to receive(:new).with(
-            tx: tx,
+            tx:,
             subaccount: goal
           ).and_return ga
         end
 
         it 'performs the expected actions' do
           expect { subject.process }.to change {
-              [
-                tx.reload.subaccount_id,
-                tx.bill_payment_id,
-                tx.spend_from_editor_id
-              ]
-            }
+                                          [
+                                            tx.reload.subaccount_id,
+                                            tx.bill_payment_id,
+                                            tx.spend_from_editor_id
+                                          ]
+                                        }
             .from([goal.id, nil, nil])
             .to([nil, bp.id, user.id])
 
@@ -540,20 +542,20 @@ describe Transactions::Editor do
         it 'will swap from a goal a rule applied to a payment and clear the rule' do
           rule =
             Rules::Creator.new(
-              tx: tx,
+              tx:,
               rule_type: 'spend_from_subaccount',
-              user: user
+              user:
             ).create
           tx.update(applied_rule_ids: [rule.id])
 
           expect { subject.process }.to change {
-              [
-                tx.reload.subaccount_id,
-                tx.applied_rule_ids,
-                tx.bill_payment_id,
-                tx.spend_from_editor_id
-              ]
-            }
+                                          [
+                                            tx.reload.subaccount_id,
+                                            tx.applied_rule_ids,
+                                            tx.bill_payment_id,
+                                            tx.spend_from_editor_id
+                                          ]
+                                        }
             .from([goal.id, [rule.id], nil, nil])
             .to([nil, [], bp.id, user.id])
 
@@ -567,22 +569,22 @@ describe Transactions::Editor do
         before do
           tx.update(bill_payment_id: bp.id)
           bp.update(transaction_appeared_at: Time.current)
-          ga = Transactions::SubaccountAdjuster.new(tx: tx, subaccount: goal)
+          ga = Transactions::SubaccountAdjuster.new(tx:, subaccount: goal)
           expect(ga).to receive(:apply).and_call_original
           expect(Transactions::SubaccountAdjuster).to receive(:new).with(
-            tx: tx,
+            tx:,
             subaccount: goal
           ).and_return ga
         end
 
         it 'performs the expected actions' do
           expect { subject.process }.to change {
-              [
-                tx.reload.subaccount_id,
-                tx.bill_payment_id,
-                tx.spend_from_editor_id
-              ]
-            }
+                                          [
+                                            tx.reload.subaccount_id,
+                                            tx.bill_payment_id,
+                                            tx.spend_from_editor_id
+                                          ]
+                                        }
             .from([nil, bp.id, nil])
             .to([goal.id, nil, user.id])
 
@@ -591,18 +593,18 @@ describe Transactions::Editor do
 
         it 'will swap from a payment a rule applied to a goal' do
           rule =
-            Rules::Creator.new(tx: tx, rule_type: 'spend_from_bill', user: user)
-              .create
+            Rules::Creator.new(tx:, rule_type: 'spend_from_bill', user:)
+                          .create
           tx.update(applied_rule_ids: [rule.id])
 
           expect { subject.process }.to change {
-              [
-                tx.reload.subaccount_id,
-                tx.applied_rule_ids,
-                tx.bill_payment_id,
-                tx.spend_from_editor_id
-              ]
-            }
+                                          [
+                                            tx.reload.subaccount_id,
+                                            tx.applied_rule_ids,
+                                            tx.bill_payment_id,
+                                            tx.spend_from_editor_id
+                                          ]
+                                        }
             .from([nil, [rule.id], bp.id, nil])
             .to([goal.id, [], nil, user.id])
 
@@ -619,12 +621,12 @@ describe Transactions::Editor do
           expect { subject.process }.to_not(change { [tx.reload.goal_id] })
 
           expect(subject.errors).to eq [
-               {
-                 field: 'subaccount_id',
-                 error:
-                   "You can't unassociate from that goal. This transaction is from a transfer to that goal."
-               }
-             ]
+            {
+              field: 'subaccount_id',
+              error:
+                "You can't unassociate from that goal. This transaction is from a transfer to that goal."
+            }
+          ]
         end
       end
     end
@@ -632,10 +634,10 @@ describe Transactions::Editor do
     describe 'engaging with a bill reserve' do
       let(:params) { { subaccount_id: bill_reserve.id } }
       let_it_be(:original_tran) do
-        create(:tran, account: account, amount_in_cents: 100_00)
+        create(:tran, account:, amount_in_cents: 100_00)
       end
       let_it_be(:bill_reserve) do
-        create(:bill_reserve, account: account, creator: user).tap do |g|
+        create(:bill_reserve, account:, creator: user).tap do |g|
           g.ledger_items.create!(
             source: tx,
             credit_amount_in_cents: 100_00,
@@ -647,13 +649,13 @@ describe Transactions::Editor do
 
       context 'if associating to a valid bill reserve' do
         let(:adjuster) do
-          Transactions::SubaccountAdjuster.new(tx: tx, subaccount: bill_reserve)
+          Transactions::SubaccountAdjuster.new(tx:, subaccount: bill_reserve)
         end
 
         it 'runs the subaccount adjuster apply' do
           expect(adjuster).to receive(:apply).and_call_original
           expect(Transactions::SubaccountAdjuster).to receive(:new).with(
-            tx: tx,
+            tx:,
             subaccount: bill_reserve
           ).and_return adjuster
 
@@ -670,7 +672,7 @@ describe Transactions::Editor do
         let!(:existing_tagged_tx) do
           create(
             :tran,
-            account: account,
+            account:,
             bill_payment: bp,
             amount_in_cents: -0_21
           )
@@ -682,10 +684,10 @@ describe Transactions::Editor do
             create(
               :bill,
               :manual,
-              bill_reserve: bill_reserve,
+              bill_reserve:,
               frequency: 'monthly',
               day_one: 1,
-              account: account,
+              account:,
               starts_on: 1.month.ago
             )
           end
@@ -747,8 +749,8 @@ describe Transactions::Editor do
 
               expect { subject.process }.to(
                 change do
-                    [bp.reload.status, bp.tran_ids, bp.transaction_appeared_at?]
-                  end
+                  [bp.reload.status, bp.tran_ids, bp.transaction_appeared_at?]
+                end
                   .from([BillPayment::COMPLETED_STATUS, [tx.id], true])
                   .to([BillPayment::PROCESSED_STATUS, [], false])
               )
@@ -763,14 +765,14 @@ describe Transactions::Editor do
         it 'returns an error' do
           expect(Transactions::SubaccountAdjuster).to_not receive(:new)
 
-          expect { subject.process }.to_not change { tx.reload.subaccount_id }
+          expect { subject.process }.to_not(change { tx.reload.subaccount_id })
 
           expect(subject.errors).to eq [
-               {
-                 field: 'subaccount_id',
-                 error: 'That subaccount could not be found'
-               }
-             ]
+            {
+              field: 'subaccount_id',
+              error: 'That subaccount could not be found'
+            }
+          ]
         end
       end
 
@@ -779,15 +781,15 @@ describe Transactions::Editor do
 
         it 'returns an error' do
           expect(Transactions::SubaccountAdjuster).to_not receive(:new)
-          expect { subject.process }.to_not change { tx.reload.subaccount_id }
+          expect { subject.process }.to_not(change { tx.reload.subaccount_id })
 
           expect(subject.errors).to eq [
-               {
-                 field: 'id',
-                 error:
-                   "Credit transactions can't be applied directly to a bill reserve. Please transfer funds instead."
-               }
-             ]
+            {
+              field: 'id',
+              error:
+                "Credit transactions can't be applied directly to a bill reserve. Please transfer funds instead."
+            }
+          ]
         end
       end
 
@@ -798,20 +800,21 @@ describe Transactions::Editor do
           tx.update(subaccount_id: bill_reserve.id)
           ga =
             Transactions::SubaccountAdjuster.new(
-              tx: tx,
+              tx:,
               subaccount: bill_reserve
             )
           expect(ga).to receive(:revert).and_call_original
           expect(Transactions::SubaccountAdjuster).to receive(:new).with(
-            tx: tx,
+            tx:,
             subaccount: bill_reserve
           ).and_return ga
         end
 
         it 'breaks the link with the bill reserve' do
           expect { subject.process }.to change {
-              [tx.reload.subaccount_id, tx.spend_from_editor_id]
-            }
+                                          [tx.reload.subaccount_id,
+                                           tx.spend_from_editor_id]
+                                        }
             .from([bill_reserve.id, nil])
             .to([nil, user.id])
         end
@@ -819,19 +822,19 @@ describe Transactions::Editor do
         it 'disassociates the bill reserve if specified (by a rule) and clears the rule' do
           rule =
             Rules::Creator.new(
-              tx: tx,
+              tx:,
               rule_type: 'spend_from_subaccount',
-              user: user
+              user:
             ).create
 
           tx.update(applied_rule_ids: [rule.id])
           expect { subject.process }.to change {
-              [
-                tx.reload.subaccount_id,
-                tx.applied_rule_ids,
-                tx.spend_from_editor_id
-              ]
-            }
+                                          [
+                                            tx.reload.subaccount_id,
+                                            tx.applied_rule_ids,
+                                            tx.spend_from_editor_id
+                                          ]
+                                        }
             .from([bill_reserve.id, [rule.id], nil])
             .to([nil, [], user.id])
         end
@@ -844,24 +847,24 @@ describe Transactions::Editor do
           tx.update(subaccount: bill_reserve)
           ga =
             Transactions::SubaccountAdjuster.new(
-              tx: tx,
+              tx:,
               subaccount: bill_reserve
             )
           expect(ga).to receive(:revert).and_call_original
           expect(Transactions::SubaccountAdjuster).to receive(:new).with(
-            tx: tx,
+            tx:,
             subaccount: bill_reserve
           ).and_return ga
         end
 
         it 'will make the swap correctly' do
           expect { subject.process }.to change {
-              [
-                tx.reload.subaccount_id,
-                tx.bill_payment_id,
-                tx.spend_from_editor_id
-              ]
-            }
+                                          [
+                                            tx.reload.subaccount_id,
+                                            tx.bill_payment_id,
+                                            tx.spend_from_editor_id
+                                          ]
+                                        }
             .from([bill_reserve.id, nil, nil])
             .to([nil, bp.id, user.id])
 
@@ -871,21 +874,21 @@ describe Transactions::Editor do
         it 'will swap from a bill_reserve a rule applied to a payment and clear the rule' do
           rule =
             Rules::Creator.new(
-              tx: tx,
+              tx:,
               rule_type: 'spend_from_subaccount',
-              user: user
+              user:
             ).create
 
           tx.update(applied_rule_ids: [rule.id])
 
           expect { subject.process }.to change {
-              [
-                tx.reload.subaccount_id,
-                tx.applied_rule_ids,
-                tx.bill_payment_id,
-                tx.spend_from_editor_id
-              ]
-            }
+                                          [
+                                            tx.reload.subaccount_id,
+                                            tx.applied_rule_ids,
+                                            tx.bill_payment_id,
+                                            tx.spend_from_editor_id
+                                          ]
+                                        }
             .from([bill_reserve.id, [rule.id], nil, nil])
             .to([nil, [], bp.id, user.id])
 
@@ -900,12 +903,12 @@ describe Transactions::Editor do
           bp.update(transaction_appeared_at: Time.current)
           ga =
             Transactions::SubaccountAdjuster.new(
-              tx: tx,
+              tx:,
               subaccount: bill_reserve
             )
           expect(ga).to receive(:apply).and_call_original
           expect(Transactions::SubaccountAdjuster).to receive(:new).with(
-            tx: tx,
+            tx:,
             subaccount: bill_reserve
           ).and_return ga
         end
@@ -913,13 +916,13 @@ describe Transactions::Editor do
         it 'will make the swap correctly' do
           expect { subject.process }.to(
             change do
-                [
-                  tx.reload.subaccount_id,
-                  tx.spend_from_editor_id,
-                  tx.bill_payment_id,
-                  bp.reload.transaction_appeared_at
-                ]
-              end
+              [
+                tx.reload.subaccount_id,
+                tx.spend_from_editor_id,
+                tx.bill_payment_id,
+                bp.reload.transaction_appeared_at
+              ]
+            end
               .from([nil, nil, bp.id, a_kind_of(Date)])
               .to([bill_reserve.id, user.id, nil, nil])
           )
@@ -929,20 +932,20 @@ describe Transactions::Editor do
 
         it 'will swap from a payment a rule applied to a bill_reserve' do
           rule =
-            Rules::Creator.new(tx: tx, rule_type: 'spend_from_bill', user: user)
-              .create
+            Rules::Creator.new(tx:, rule_type: 'spend_from_bill', user:)
+                          .create
           tx.update(applied_rule_ids: [rule.id])
 
           expect { subject.process }.to(
             change do
-                [
-                  tx.reload.subaccount_id,
-                  tx.applied_rule_ids,
-                  tx.spend_from_editor_id,
-                  tx.bill_payment_id,
-                  bp.reload.transaction_appeared_at
-                ]
-              end
+              [
+                tx.reload.subaccount_id,
+                tx.applied_rule_ids,
+                tx.spend_from_editor_id,
+                tx.bill_payment_id,
+                bp.reload.transaction_appeared_at
+              ]
+            end
               .from([nil, [rule.id], nil, bp.id, a_kind_of(Date)])
               .to([bill_reserve.id, [], user.id, nil, nil])
           )
@@ -962,12 +965,12 @@ describe Transactions::Editor do
             change { tx.reload.subaccount_id }.from(bill_reserve.id)
           )
           expect(subject.errors).to eq [
-               {
-                 field: 'subaccount_id',
-                 error:
-                   "You can't unassociate from that bill reserve. This transaction is from a transfer to that bill reserve."
-               }
-             ]
+            {
+              field: 'subaccount_id',
+              error:
+                "You can't unassociate from that bill reserve. This transaction is from a transfer to that bill reserve."
+            }
+          ]
         end
       end
     end

@@ -145,6 +145,7 @@ class User < ApplicationRecord
   has_many :account_ownerships
   has_many :accounts, through: :account_ownerships
   has_many :bills, through: :accounts
+  has_many :bill_payments, through: :bills
   has_many :accessible_counterparties
   has_many :counterparties, through: :accessible_counterparties
   has_many :recurring_transfers, foreign_key: :creator_id
