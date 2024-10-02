@@ -34,7 +34,8 @@ module PaycheckStreams
       @stream ||= PaycheckStream.find_or_initialize_by(
         account: incoming_ach_datum.account,
         name: incoming_ach_datum.name,
-        company_external_id: incoming_ach_datum.company_external_id
+        company_external_id: incoming_ach_datum.company_external_id,
+        company_name: incoming_ach_datum.company_name
       )
     end
 
@@ -48,7 +49,6 @@ module PaycheckStreams
       {
         day_one: new_day_one,
         day_two: new_day_two,
-        company_name: incoming_ach_datum.company_name,
         company_desc: incoming_ach_datum.company_desc,
         first_occurrence_at: incoming_ach_data.minimum(:effective_date),
         frequency: new_valid_frequency,

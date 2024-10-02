@@ -23,7 +23,8 @@ module IncomingAches
       PaycheckStream.exists?(
         account: incoming_ach_datum.account,
         company_external_id: incoming_ach_datum.company_external_id,
-        name: incoming_ach_datum.name
+        name: incoming_ach_datum.name,
+        company_name: incoming_ach_datum.company_name
       )
     end
 

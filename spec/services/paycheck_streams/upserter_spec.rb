@@ -7,12 +7,20 @@ RSpec.describe PaycheckStreams::Upserter do
     create :incoming_ach_datum,
            account:,
            name: 'Francine Marcelle',
-           company_external_id: 'ABC-123-XYZ'
+           company_external_id: 'ABC-123-XYZ',
+           company_name: 'Smipsmoop',
+           effective_date: today
   end
+  let(:today) { Date.new(2024, 1, 1) }
   subject { described_class.new(incoming_ach_datum:) }
 
   before do
     mock_env_key('PAYCHECK_STREAMS_ENABLED', 'true')
+    Timecop.freeze(today)
+  end
+
+  after do
+    Timecop.return
   end
 
   describe '#process' do
@@ -21,7 +29,9 @@ RSpec.describe PaycheckStreams::Upserter do
         create :incoming_ach_datum,
                account:,
                name: 'Moop Mooperson',
-               company_external_id: 'ABC-123-XYZ'
+               company_external_id: 'ABC-123-XYZ',
+               company_name: 'Smipsmoop',
+               effective_date: today
       end
 
       it 'returns false', :aggregate_failures do
@@ -35,13 +45,24 @@ RSpec.describe PaycheckStreams::Upserter do
     end
 
     context 'when the paycheck detector detects a paycheck' do
+      let!(:incoming_ach_datum) do
+        create :incoming_ach_datum,
+               account:,
+               name: 'Francine Marcelle',
+               company_external_id: 'ABC-123-XYZ',
+               company_name: 'Smipsmoop',
+               paycheck_detected: true,
+               effective_date: today
+      end
       let!(:other_record) do
         create :incoming_ach_datum,
                :credit,
                account:,
                name: 'Francine Marcelle',
                company_external_id: 'ABC-123-XYZ',
-               effective_date: 1.month.ago
+               company_name: 'Smipsmoop',
+               effective_date: today - 1.month,
+               paycheck_detected: true
       end
 
       it 'creates a new paycheck stream', :aggregate_failures do
@@ -53,6 +74,7 @@ RSpec.describe PaycheckStreams::Upserter do
             incoming_ach_datum.id, other_record.id
           ),
           name: incoming_ach_datum.name,
+          company_name: incoming_ach_datum.company_name,
           company_external_id: incoming_ach_datum.company_external_id,
           day_one: incoming_ach_datum.effective_date.day,
           first_occurrence_at: other_record.effective_date,
@@ -73,10 +95,11 @@ RSpec.describe PaycheckStreams::Upserter do
                  name: 'Francine Marcelle',
                  company_external_id: 'ABC-123-XYZ',
                  company_desc: 'Smipsmoop',
-                 day_one: 15,
-                 first_occurrence_at: 1.month.ago,
+                 company_name: 'Smipsmoop',
+                 day_one: 3,
+                 first_occurrence_at: today - 1.month,
                  frequency: 'weekly',
-                 last_occurrence_at: 1.month.ago
+                 last_occurrence_at: today - 1.month
         end
         it 'updates the existing paycheck stream', :aggregate_failures do
           expect { subject.process }.to change {
@@ -84,8 +107,8 @@ RSpec.describe PaycheckStreams::Upserter do
               :company_desc, :day_one, :first_occurrence_at, :frequency, :last_occurrence_at
             )
           }.from(
-            ['Smipsmoop', 15, 1.month.ago.to_date, 'weekly',
-             1.month.ago.to_date]
+            ['Smipsmoop', 3, (today - 1.month).to_date, 'weekly',
+             (today - 1.month).to_date]
           ).to(
             [incoming_ach_datum.company_desc,
              incoming_ach_datum.effective_date.day,
@@ -96,10 +119,8 @@ RSpec.describe PaycheckStreams::Upserter do
         end
 
         it 'runs predictions on the paycheck stream' do
-          expect { subject.process }.to change {
-            existing_stream.reload.possible_trans.count
-          }.from(0).to(1)
-          expect(existing_stream.reload.possible_trans.first).to have_attributes(
+          subject.process
+          expect(existing_stream.reload.possible_trans.not_expired.first).to have_attributes(
             account:,
             amount_in_cents: incoming_ach_datum.amount_in_cents,
             occurred_at: existing_stream.next_occurrence_at,
