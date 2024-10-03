@@ -14,11 +14,13 @@ module Mutations
              String,
              required: false,
              description: 'A memo that a user may associate with a transfer'
+    argument :process_on, GraphQL::Types::ISO8601Date, required: false
 
     field :transfer, Types::TransferType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(id:, amount_in_cents: nil, skip: false, notes: nil, memo: nil)
+    def resolve(id:, amount_in_cents: nil, skip: false, notes: nil, memo: nil,
+                process_on: nil)
       unless current_user
         return(
           OpenStruct.new(
@@ -68,7 +70,7 @@ module Mutations
               to: xfer.to,
               limit_type: xfer.limit_type,
               date: xfer.process_on,
-              process_now: xfer.process_now,
+              process_now: process_on || xfer.process_now,
               amount_in_cents:,
               obj_id_being_edited: xfer.id
             )
@@ -124,6 +126,7 @@ module Mutations
 
         # if you get this far, amount validations should have passed.
         xfer.amount_in_cents = amount_in_cents if amount_in_cents
+        xfer.process_on = process_on if process_on
         xfer.notes = notes if notes
         xfer.memo = memo if memo
         xfer.save

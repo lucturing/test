@@ -81,18 +81,18 @@ module Rules
       bill = Bill.find_by(id: bill_id, account: tx.account)
       return unless bill && bill.active?
 
-      bp = bill.upcoming_or_uncashed_bill_payments.order(:due_date).first
+      bp = Transactions::BillAssignment.new(transaction: tx,
+                                            bill:).matching_payment
       return unless bp && bp.trans.empty?
 
       ActiveRecord::Base.transaction do
         tag_it = true
         if bill.manual_reserve? && bill.bill_reserve.active?
-          adjuster =
-            Transactions::SubaccountAdjuster.new(
-              tx:,
-              subaccount: bill.bill_reserve
-            )
-          applied = adjuster.apply(allow_credit: true)
+          editor = Transactions::Editor.new(tx:)
+          applied = editor.apply_to_subaccount(
+            subaccount: bill.bill_reserve,
+            allow_partial: true
+          )
 
           tag_it = false unless applied
         end

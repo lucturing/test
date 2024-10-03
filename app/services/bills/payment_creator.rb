@@ -41,6 +41,9 @@ module Bills
       end
 
       backdate_source_trans
+      # after the processing check to make sure theres at least 1 uncancelled future payment.
+      ensure_at_least_one_payment
+
       process_payments if bill.autopay?
       @payments
     end
@@ -60,6 +63,31 @@ module Bills
     end
 
     private
+
+    def ensure_at_least_one_payment
+      if BillPayment
+         .where(bill:)
+         .where('due_date > ?', starting_from)
+         .not_canceled
+         .incomplete
+         .empty?
+        i = 0
+        while @payments.filter { |p| p.reload.incomplete? }.empty?
+          if i >= payment_schedule.length
+            ErrorLog.create(
+              location: "#{self.class.name}#ensure_at_least_one_payment",
+              source: bill,
+              message: 'No payments created for bill',
+              data: { bill_id: bill.id, starting_from: }
+            )
+            break
+          end
+          pmt = create_for(payment_schedule[i])
+          @payments << pmt if pmt&.persisted?
+          i += 1
+        end
+      end
+    end
 
     def users_current_date
       # handle the case where the user tries to create a bill for today,
@@ -95,11 +123,15 @@ module Bills
 
       if matched_pmt.present?
         bill.source.update(bill_payment_id: matched_pmt.id)
-        matched_pmt.update(transaction_appeared_at: bill.source.occurred_at)
+        matched_pmt.update(
+          status: BillPayment.statuses[:completed],
+          transaction_appeared_at: bill.source.occurred_at
+        )
       else
         bp =
           BillPayment.create(
             base_bill_params.merge(
+              status: BillPayment.statuses[:completed],
               due_date: bill.source.occurred_at,
               transaction_appeared_at: bill.source.occurred_at
             )
@@ -120,8 +152,8 @@ module Bills
       bp =
         begin
           # due_date is set by the payment on create
-          BillPayment.create(base_bill_params.merge(due_date: d))
-        rescue ActiveRecord::RecordNotUnique => e
+          BillPayment.create!(base_bill_params.merge(due_date: d))
+        rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
           return nil
         end
 
