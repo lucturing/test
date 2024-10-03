@@ -2,7 +2,7 @@ module Transactions
   class Editor
     attr_reader :tx, :params, :errors, :editor, :legacy_for_goal
 
-    def initialize(tx:, params:, editor: nil, legacy_for_goal: false)
+    def initialize(tx:, params: {}, editor: nil, legacy_for_goal: false)
       @tx = tx
       @params = OpenStruct.new(params)
       @editor = editor
