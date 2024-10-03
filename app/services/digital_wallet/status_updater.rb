@@ -30,7 +30,8 @@ module DigitalWallet
             digital_wallet_token_id: dwt.id,
             response: response.data
           },
-          message: 'Error updating digital wallet token status'
+          message: 'Error updating digital wallet token status',
+          source: dwt
         )
         errors << { status: error_message }
         false

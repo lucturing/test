@@ -15,10 +15,9 @@ module Transfers
           next unless tx.subaccount && tx.subaccount.active? && !tx.archived?
 
           if tx.hold_released_at
-            Transactions::SubaccountAdjuster.new(
-              tx:,
-              subaccount: tx.subaccount
-            ).revert
+            Transactions::Editor.new(
+              tx:
+            ).revert_from_subaccount(subaccount: tx.subaccount)
           end
           tx.update(
             scheduled_settlement_at: nil,

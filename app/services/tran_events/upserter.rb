@@ -43,8 +43,6 @@ module TranEvents
           'chargeback-reversal-provisional'
         elsif data.desc&.downcase&.include?('- chargeback')
           'chargeback'
-        else
-          nil
         end
     end
 
@@ -56,9 +54,9 @@ module TranEvents
       # must use the modified trace id depending on chargeback vs non
       data.trace_id = modified_trace_id
 
-      unless data.trace_id.starts_with?('ach_')
+      if !data.trace_id.starts_with?('ach_') && (tran_event.persisted? && tran_event.tran)
         # no need to do an update on it, data should be immutable on tran events
-        return tran_event.tran if tran_event.persisted? && tran_event.tran
+        return tran_event.tran
       end
 
       upsert_trace_id
@@ -70,7 +68,7 @@ module TranEvents
 
       handler =
         Transactions::Handlers::Creator.new(
-          data: data,
+          data:,
           account: tran_event.account
         )
       unless tx
@@ -88,7 +86,7 @@ module TranEvents
         ErrorLog.create(
           message: 'Transaction could not persist',
           location: 'TranEvents::Upserter#process.85',
-          data: data
+          data:
         )
         return nil
       end
@@ -98,9 +96,10 @@ module TranEvents
       tran_event.processed_at = Time.current unless tran_event.processed_at
 
       # Get the updater object to pull select things off it.
-      upd = Transactions::Handlers::Updater.new(tx: tx, data: data)
+      upd = Transactions::Handlers::Updater.new(tx:, data:)
       @matched_transfer = upd.matched_transfer
       new_transfer_match = tx.transfer_id.nil? && matched_transfer.present?
+      original_amount = tx.amount_in_cents
 
       # check for updates to the ACH id
       tx.scheduled_settlement_at = matched_transfer&.scheduled_settlement
@@ -112,15 +111,9 @@ module TranEvents
 
       tx.chargeback_type = chargeback_type
 
-      # Record the updated amount and track if theres a change.
-      amount_is_changing =
-        tx.amount_in_cents != sum_of_amounts_for_trace_id_in_cents
       tx.amount_in_cents = sum_of_amounts_for_trace_id_in_cents
-
-      # Should it be pending as of right now?
       tx.pending = in_pending_state?
 
-      # Should it be archived as of right now?
       if in_archived_state?
         tx.archived_at = Time.current
         tx.archived_reason = 'hold released'
@@ -132,11 +125,11 @@ module TranEvents
       # Update metadata to the most recent events data
       clearance_or_recent =
         events_for_trace_id
-          .order(:extended_timestamp)
-          .where.not(
-            external_type: [TranEvent::HOLD_KEY, TranEvent::RELEASE_KEY]
-          )
-          .last || events_for_trace_id.order(:extended_timestamp).last
+        .order(:extended_timestamp)
+        .where.not(
+          external_type: [TranEvent::HOLD_KEY, TranEvent::RELEASE_KEY]
+        )
+        .last || events_for_trace_id.order(:extended_timestamp).last
 
       if clearance_or_recent.present?
         tx.tp_id = clearance_or_recent.external_id
@@ -149,7 +142,7 @@ module TranEvents
       unless is_new_tx
         tx_create_params =
           Transactions::Presenters::BaseParamsFromTp.new.format(
-            data: data,
+            data:,
             bank_client: tx.account.bank_client
           )
         tx.name = tx_create_params[:name] if tx.machine_name_editable?
@@ -162,41 +155,52 @@ module TranEvents
         trace.update(clearance_processed_at: Time.current) if trace
       end
 
-      # save it! raise errors if it cant save
       tran_event.save!
       tx.save!
 
-      # only handle amount changing affecting associated ledgers in
-      # the case that this is an event spawning a new TX or is an event
-      # where the amount of the tx is being updated from a new clearance,
-      # hold, or hold release event. You can have multiple of these...
       if new_transfer_match
         # This is an ACH transaction series, run the disburser,
         # it handles immediate release or holds.
-        Transfers::Disburser.new(tx: tx).process
-      elsif tx.transfer_id.nil? && is_new_tx || amount_is_changing
-        if tx.subaccount && tx.subaccount.active?
-          # the tx has been applied to a subaccount, and the subaccount is still active
-          # we need to make the ledger whole for the amount difference
-          # Goal reverting is intelligent about using the previously adjusted amount
-          # and not the current tx amount
-          @subaccount_adjuster =
-            Transactions::SubaccountAdjuster.new(
-              tx: tx,
-              subaccount: tx.subaccount
-            )
-          @subaccount_adjuster.revert
+        Transfers::Disburser.new(tx:).process
+      elsif tx.transfer_id.nil? && original_amount != tx.amount_in_cents && tx.subaccount&.active?
+        # the amount is changing while the tx has been applied to an active subaccount
+        subaccount = tx.subaccount
+        prior_envelope_amount = tx.envelope_amount_in_cents
+        was_full_applied = original_amount == prior_envelope_amount
+        amount_to_apply = if tx.credit?
+                            # full amounts on credits
+                            tx.amount_in_cents
+                          elsif was_full_applied
+                            # if it was fully applied, apply the new amount
+                            tx.amount_in_cents
+                          else
+                            # if it was partially applied, keep the old amount
+                            prior_envelope_amount
+                          end
 
-          # we must always apply to maintain the relationship to the subaccount
-          # and let the adjuster handle whether the ledger needs modified or not
-          # if it fails, unassociate the TX
-          unless @subaccount_adjuster.apply(
-                   allow_credit: true,
-                   bypass_association_check: true
-                 )
-            tx.update(subaccount_id: nil)
-          end
+        editor = Transactions::Editor.new(tx:, editor: nil)
+        # Revert the previously applied amount
+        editor.revert_from_subaccount(subaccount:)
+        # Apply the new amount
+        applied = editor.apply_to_subaccount(
+          subaccount:,
+          envelope_amount_in_cents: amount_to_apply,
+          allow_partial: true
+        )
+
+        unless applied
+          tx.update(
+            subaccount_id: nil,
+            envelope_amount_in_cents: 0
+          )
         end
+      elsif tx.transfer_id.nil? && is_new_tx && tx.subaccount&.active?
+        # the tx needs applied to a subaccount, and the subaccount is active.
+        editor = Transactions::Editor.new(tx:, editor: nil)
+        editor.apply_to_subaccount(
+          subaccount: tx.subaccount,
+          allow_partial: true
+        )
       end
 
       tx # always return the transaction object
@@ -207,36 +211,31 @@ module TranEvents
     end
 
     def update_tran_event
-      # Record the data against the initialized TranEvent object
-      # TP doesnt put the ach id in for all of the ach events in the new ledgering approach. Its hidden in the trace id
-
-      begin
-        tran_event.update(
-          account: account,
-          trace_id: modified_trace_id,
-          account_balance_in_cents: (BigDecimal(data.balance) * 100).to_i,
-          amount_in_cents: (BigDecimal(data.amount) * 100).to_i,
-          check_number: data.check_number,
-          date: data.date,
-          desc: data.desc,
-          extended_timestamp: data.extended_timestamp,
-          external_type: data.type,
-          fingerprint: data.fingerprint,
-          summary: data.summary,
-          ach_id:
-            data.trace_id.starts_with?('ach_') ? data.trace_id : data.ach_id,
-          billpay_payment_id: data.billpay_payment_id,
-          book_id: data.book_id,
-          check_id: data.check_id,
-          wire_id: data.wire_id,
-          type_source: data.type_source,
-          related_transfer_ids: data.related_transfer_ids || [],
-          chargeback_type: chargeback_type
-        )
-      rescue ActiveRecord::RecordNotUnique
-        # if race condition, stop - dont continue, the other thread is working on it
-        return nil
-      end
+      tran_event.update(
+        account:,
+        trace_id: modified_trace_id,
+        account_balance_in_cents: (BigDecimal(data.balance) * 100).to_i,
+        amount_in_cents: (BigDecimal(data.amount) * 100).to_i,
+        check_number: data.check_number,
+        date: data.date,
+        desc: data.desc,
+        extended_timestamp: data.extended_timestamp,
+        external_type: data.type,
+        fingerprint: data.fingerprint,
+        summary: data.summary,
+        ach_id:
+          data.trace_id.starts_with?('ach_') ? data.trace_id : data.ach_id,
+        billpay_payment_id: data.billpay_payment_id,
+        book_id: data.book_id,
+        check_id: data.check_id,
+        wire_id: data.wire_id,
+        type_source: data.type_source,
+        related_transfer_ids: data.related_transfer_ids || [],
+        chargeback_type:
+      )
+    rescue ActiveRecord::RecordNotUnique
+      # if race condition, stop - dont continue, the other thread is working on it
+      nil
     end
 
     private
@@ -252,6 +251,7 @@ module TranEvents
 
     def upsert_trace_id
       return nil if tran_event.trace_id.blank?
+
       trace.valid? ? nil : trace
     end
 

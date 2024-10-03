@@ -46,6 +46,10 @@ module Mutations
              required: false,
              description:
                'Should we un-associate the transaction from the attached subaccount and reverse the ledger?'
+    argument :envelope_amount_in_cents,
+             Integer,
+             required: false,
+             description: 'The amount attributed to the (optional) envelope'
 
     field :transaction, Types::TransactionType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -60,7 +64,8 @@ module Mutations
       subaccount_id: nil,
       clear_goal: nil,
       clear_subaccount: nil,
-      ikey: nil
+      ikey: nil,
+      envelope_amount_in_cents: nil
     )
       unless current_user
         return(
@@ -73,9 +78,9 @@ module Mutations
 
       tx =
         Transactions::FilteredQuery
-          .new(user: current_user)
-          .transactions
-          .find_by(id: id)
+        .new(user: current_user)
+        .transactions
+        .find_by(id:)
 
       unless tx
         return(
@@ -103,14 +108,15 @@ module Mutations
 
       editor =
         Transactions::Editor.new(
-          tx: tx,
+          tx:,
           params: {
-            name: name,
-            category_id: category_id,
-            bill_payment_id: bill_payment_id,
-            clear_bill_payment: clear_bill_payment,
+            name:,
+            category_id:,
+            bill_payment_id:,
+            clear_bill_payment:,
             subaccount_id: subaccount_id || goal_id,
-            clear_subaccount: clear_subaccount || clear_goal
+            clear_subaccount: clear_subaccount || clear_goal,
+            envelope_amount_in_cents:
           },
           editor: current_user,
           legacy_for_goal: goal_id.present? || clear_goal.present?

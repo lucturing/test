@@ -211,4 +211,8 @@ class PossibleTran < ApplicationRecord
   def is_zeta_ownership?
     zeta_ownership
   end
+
+  def envelope_amount_in_cents
+    subaccount_id ? amount_in_cents : 0
+  end
 end

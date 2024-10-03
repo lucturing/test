@@ -15,6 +15,7 @@
 #  description                    :string
 #  direct_deposit                 :boolean          default(FALSE), not null
 #  display_date                   :date
+#  envelope_amount_in_cents       :integer          default(0), not null
 #  extended_timestamp             :string
 #  fingerprint                    :string
 #  has_notes                      :boolean          default(FALSE), not null

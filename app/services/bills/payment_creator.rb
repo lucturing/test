@@ -26,7 +26,6 @@ module Bills
       end
 
       # after the processing check to make sure theres at least 1 uncancelled future payment.
-
       if BillPayment
          .where(bill:)
          .where('due_date > ?', starting_from)
@@ -122,7 +121,7 @@ module Bills
         begin
           # due_date is set by the payment on create
           BillPayment.create(base_bill_params.merge(due_date: d))
-        rescue ActiveRecord::RecordNotUnique
+        rescue ActiveRecord::RecordNotUnique => e
           return nil
         end
 

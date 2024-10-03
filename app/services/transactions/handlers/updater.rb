@@ -12,16 +12,15 @@ module Transactions
 
       def process
         run_transfer_disbursements = false
-        run_bill_payment_adjustments = false
         run_check_deposit_disbursements = false
-        update_params = Presenters::BaseParamsFromTp.new.format(data: data)
+        update_params = Presenters::BaseParamsFromTp.new.format(data:)
 
         return false if update_params[:amount_in_cents] == 0
 
         new_transfer_match =
           update_params[:tp_ach_id].present? ||
-            update_params[:tp_book_id].present? ||
-            update_params[:tp_issued_check_id].present?
+          update_params[:tp_book_id].present? ||
+          update_params[:tp_issued_check_id].present?
         tx_already_matched = tx.transfer_id.present?
 
         matched_transfer_is_different =
@@ -49,8 +48,6 @@ module Transactions
               "Tran ##{tx.id} attempt clear tp_issued_check_id from #{tx.tp_issued_check_id}",
               tx
             )
-          else
-
           end
         elsif matched_transfer_is_different
           log(
@@ -92,22 +89,20 @@ module Transactions
         if tx.card_events.present?
           update_params[:network_recurring_flagged] =
             tx
-              .card_events
-              .map(&:raw_card_event)
-              .compact
-              .map do |ce|
-                ce.raw_response.dig('networkdata', 'pos', 'is_recurring')
-              end
+            .card_events
+            .map(&:raw_card_event)
+            .compact
+            .map do |ce|
+              ce.raw_response.dig('networkdata', 'pos', 'is_recurring')
+            end
               .include?(true) || false
         end
         tx.update(update_params)
 
         if run_transfer_disbursements
-          Transfers::Disburser.new(tx: tx).process
-        elsif run_bill_payment_adjustments
-          SubaccountAdjuster.new(tx: tx, goal: tx.goal).apply
+          Transfers::Disburser.new(tx:).process
         elsif run_check_deposit_disbursements
-          CheckDeposits::Disburser.new(tx: tx).process
+          CheckDeposits::Disburser.new(tx:).process
         end
 
         tx
