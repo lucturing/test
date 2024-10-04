@@ -16,6 +16,7 @@
 #  idempotency_key                   :string           not null
 #  kyc_model                         :string           default("tp_alloy"), not null
 #  manual_review_mailers_sent_at     :datetime
+#  new_team_name                     :string
 #  original_status                   :string
 #  product                           :string           not null
 #  send_manual_review_reminders_on   :date
@@ -25,6 +26,7 @@
 #  updated_at                        :datetime         not null
 #  account_id                        :integer
 #  archiver_id                       :integer
+#  new_household_id                  :integer
 #  team_id                           :integer
 #  tp_id                             :string
 #

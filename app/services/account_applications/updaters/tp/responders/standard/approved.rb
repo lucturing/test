@@ -17,6 +17,7 @@ module AccountApplications
             def process
               return unless data.account_id && id_is_free?
               return if account_application.additional?
+
               unless account_application.original_status
                 account_application.update(
                   original_status: Treasury::Utils::APPROVED_STATUS
@@ -26,6 +27,7 @@ module AccountApplications
               # exists for V1 compat.
               account_application.person_applications.map do |pa|
                 next if pa.approved?
+
                 pa.update(kyc_status: PersonApplication::APPROVED_STATUS)
               end
 
@@ -54,52 +56,53 @@ module AccountApplications
               account.set_account_number(upstream_account_data.account_number)
 
               account_application.users.map do |user|
-                Accounts::OwnerAssigner.new(account: account, user: user)
-                  .process
+                Accounts::OwnerAssigner.new(account:, user:)
+                                       .process
                 UserFeature.set_up_for(user)
               end
               Teams::AccountApplicationHandler.new(
                 account_application,
                 account.reload
               ).assign!
-              Households::Assigner.new(team: account.reload.team).process
+              Households::Assigner.new(team: account.reload.team,
+                                       household_id: account_application.new_household_id).process
               DeferredTransfers::Processor.process_personal_account_open(
-                account: account,
+                account:,
                 async: true
               )
-              HiddenTemple::Account.new(account: account).upsert
+              HiddenTemple::Account.new(account:).upsert
             end
 
             def issue_cards
               account.owners.map do |owner|
-                Cards::VirtualIssuer.new(user: owner, account: account).process
+                Cards::VirtualIssuer.new(user: owner, account:).process
               end
               account.update(virtual_cards_issued_at: Time.current)
 
-              if account_application.automatically_issue_cards?
-                account.issue_physical_cards
-              end
+              return unless account_application.automatically_issue_cards?
+
+              account.issue_physical_cards
             end
 
             def notify_users
-              unless account_application.skip_notifications?
-                account.owners.map do |user|
-                  Accounts::OwnerOnboarder.new(account: account, user: user)
-                    .process
-                end
+              return if account_application.skip_notifications?
 
-                AccountApplications::ApprovedMailerJob
-                  .set(
-                    wait_until:
-                      if account_application.original_status ==
-                           Treasury::Utils::MANUAL_REVIEW
-                        Time.current
-                      else
-                        30.minutes.from_now
-                      end
-                  )
-                  .perform_later(id: account.id)
+              account.owners.map do |user|
+                Accounts::OwnerOnboarder.new(account:, user:)
+                                        .process
               end
+
+              AccountApplications::ApprovedMailerJob
+                .set(
+                  wait_until:
+                    if account_application.original_status ==
+                         Treasury::Utils::MANUAL_REVIEW
+                      Time.current
+                    else
+                      30.minutes.from_now
+                    end
+                )
+                .perform_later(id: account.id)
             end
 
             def finalize
@@ -117,9 +120,9 @@ module AccountApplications
             def upstream_account_data
               @upstream_account_data ||=
                 vault_client
-                  .account_api
-                  .get(account: OpenStruct.new(tp_id: data.account_id))
-                  &.data
+                .account_api
+                .get(account: OpenStruct.new(tp_id: data.account_id))
+                &.data
             end
 
             def account_creation_params
@@ -128,11 +131,11 @@ module AccountApplications
                   tp_id: upstream_account_data.id,
                   mask:
                     upstream_account_data
-                      .account_number
-                      .to_s
-                      .split('')
-                      .last(4)
-                      .join(''),
+                .account_number
+                .to_s
+                .split('')
+                .last(4)
+                .join(''),
                   last_available_balance:
                     upstream_account_data.available_balance || 0,
                   name: upstream_account_data.name,

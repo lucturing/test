@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_09_23_200406) do
+ActiveRecord::Schema[7.0].define(version: 2024_10_04_173005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -51,6 +51,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_23_200406) do
     t.string "account_type", default: "joint", null: false
     t.string "kyc_model", default: "tp_alloy", null: false
     t.string "application_type", default: "standard", null: false
+    t.string "new_team_name"
+    t.integer "new_household_id"
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
@@ -3167,6 +3169,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_23_200406) do
     t.datetime "scheduled_settlement_at"
     t.string "owner_type"
     t.boolean "has_notes", default: false, null: false
+    t.integer "envelope_amount_in_cents", default: 0, null: false
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
