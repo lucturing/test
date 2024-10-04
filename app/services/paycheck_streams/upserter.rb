@@ -68,19 +68,19 @@ module PaycheckStreams
     end
 
     def new_day_one
-      case paycheck_detector.detected_frequency
+      return paycheck_detector.day_one if paycheck_detector.schedule_qualifies?
+
+      case new_valid_frequency
       when RecurringDeposits::ScheduleDeriver::WEEKLY,
-          RecurringDeposits::ScheduleDeriver::EVERY_OTHER_WEEK,
-          RecurringDeposits::ScheduleDeriver::SEMI_MONTHLY,
-          RecurringDeposits::ScheduleDeriver::MONTHLY
-        paycheck_detector.day_one
-      else
+          RecurringDeposits::ScheduleDeriver::EVERY_OTHER_WEEK
         last_occurrence_at.wday + 1
+      else
+        last_occurrence_at.day
       end
     end
 
     def new_day_two
-      case paycheck_detector.detected_frequency
+      case new_valid_frequency
       when RecurringDeposits::ScheduleDeriver::WEEKLY,
           RecurringDeposits::ScheduleDeriver::EVERY_OTHER_WEEK
         nil
