@@ -11,12 +11,9 @@ def handle_stream(stream, dry_run: true, csv: nil)
   company_name = stream.company_name
 
   incoming_ach_data.group_by(&:company_name).each do |name, iads|
-    puts "Name: #{name}, IADs: #{iads.pluck(:id).join(',')}"
     yad = iads.max_by(&:effective_date)
-    puts "YAD: #{yad.id}, #{yad.company_name}"
     yad.update(paycheck_stream: nil)
     upserter = PaycheckStreams::Upserter.new(
-      # incoming_ach_datum: iads.order(effective_date: :desc).first
       incoming_ach_datum: iads.max_by(&:effective_date)
     )
     if dry_run
@@ -24,12 +21,9 @@ def handle_stream(stream, dry_run: true, csv: nil)
               upserter.paycheck_detector.detected?, iads.count,
               iads.maximum(:effective_date)]
     else
-      new_stream = upserter.stream
+      upserter.process
 
-      puts "Old name: #{stream.company_name}, New name: #{new_stream.company_name}"
-      iads.map { |i| i.update!(paycheck_stream_id: new_stream&.id) }
-
-      csv << [stream.id, new_stream.id, company_name, name,
+      csv << [stream.id, new_stream&.id, company_name, name,
               upserter.paycheck_detector.detected?, iads.count,
               iads.maximum(:effective_date)]
     end
