@@ -111,10 +111,11 @@ module Transactions
         handle_subaccount_to_payment_swap
       elsif payment_to_subaccount
         handle_payment_to_subaccount_swap
+      elsif !tx.bill_payment_id && params.bill_payment_id
+        # must be before subaccount
+        handle_new_payment_assignment
       elsif !tx.subaccount_id && params.subaccount_id
         handle_new_subaccount_assignment
-      elsif !tx.bill_payment_id && params.bill_payment_id
-        handle_new_payment_assignment
       elsif params.envelope_amount_in_cents != tx.envelope_amount_in_cents
         handle_envelope_amount_change
       end
