@@ -80,7 +80,8 @@ class IncomingAchDatum < ApplicationRecord
       .where(
         name:,
         company_external_id:,
-        account_id:
+        account_id:,
+        company_name:
       )
   end
 
