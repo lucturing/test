@@ -162,11 +162,15 @@ module Transactions
       if tx.subaccount.active?
         ActiveRecord::Base.transaction do
           if revert_from_subaccount(subaccount: tx.subaccount)
-            apply_to_subaccount(subaccount: new_subaccount)
+            apply_to_subaccount(
+              subaccount: new_subaccount,
+              envelope_amount_in_cents: params.envelope_amount_in_cents
+            )
           end
         end
       else
-        apply_to_subaccount(subaccount: new_subaccount)
+        apply_to_subaccount(subaccount: new_subaccount,
+                            envelope_amount_in_cents: params.envelope_amount_in_cents)
       end
 
       applied_rule = tx.applied_rules.find_by(rule_type:)
