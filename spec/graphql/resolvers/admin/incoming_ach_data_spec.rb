@@ -16,7 +16,7 @@ describe Resolvers::Admin::IncomingAchData do
 
   describe '#resolve' do
     it 'returns expected result' do
-      expect(subject.resolve(account_id: [account.id])).to eq paycheck_stream.incoming_ach_data
+      expect(subject.resolve(account_id: [account.id]).incoming_ach_data).to eq paycheck_stream.incoming_ach_data
     end
   end
 
@@ -24,8 +24,11 @@ describe Resolvers::Admin::IncomingAchData do
     let(:query_string) { <<-GRAPHQL }
       query adminIncomingAchData($accountId: ID!) {
         adminIncomingAchData(accountId: $accountId) {
-          id
-          status
+          incomingAchData {
+            id
+            status
+          }
+          pageCount
         }
       }
     GRAPHQL
@@ -38,12 +41,15 @@ describe Resolvers::Admin::IncomingAchData do
 
       expect(response.data['adminIncomingAchData']).to(
         eq(
-          [
-            {
-              'id' => paycheck_stream.incoming_ach_data.first.id.to_s,
-              'status' => paycheck_stream.incoming_ach_data.first.status
-            }
-          ]
+          {
+            'pageCount' => 1,
+            'incomingAchData' => [
+              {
+                'id' => paycheck_stream.incoming_ach_data.first.id.to_s,
+                'status' => paycheck_stream.incoming_ach_data.first.status
+              }
+            ]
+          }
         )
       )
     end
