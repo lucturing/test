@@ -24,7 +24,7 @@ module Mutations
              ID,
              required: false,
              description:
-               'The ID of a bill to associate with the transaction'
+               '[DEPRECATED] - use subaccount_id. The ID of a bill to associate with the transaction'
     argument :clear_bill_payment,
              Boolean,
              required: false,
@@ -34,12 +34,12 @@ module Mutations
              ID,
              required: false,
              description:
-               '[DEPRECATED] The ID of a goal that this transaction should adjust'
+               '[DEPRECATED] - use subaccount_id.  The ID of a goal that this transaction should adjust'
     argument :clear_goal,
              Boolean,
              required: false,
              description:
-               '[DEPRECATED] Should we un-associate the transaction from the attached goal and reverse the ledger?'
+               '[DEPRECATED] - use clear_subaccount.  Should we un-associate the transaction from the attached goal and reverse the ledger?'
     argument :ikey, ID, required: false, description: 'Idempotency key'
     argument :subaccount_id,
              ID,

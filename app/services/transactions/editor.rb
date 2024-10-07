@@ -97,7 +97,7 @@ module Transactions
       payment_to_subaccount = tx.bill_payment_id && params.subaccount_id
 
       too_much_spend_from = params.bill_payment_id && params.subaccount_id
-      if too_much_spend_from
+      if too_much_spend_from && !new_subaccount.is_a?(BillReserve)
         @errors << {
           field: 'bill_payment_id',
           error:
