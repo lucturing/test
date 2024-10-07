@@ -119,6 +119,14 @@ module Mutations
                                 transaction: tx,
                                 bill: current_user.bills.find_by(id: bill_id)
                               ).matching_payment&.id
+                            elsif subaccount_id.present?
+                              subaccount = tx.account.subaccounts.find_by(id: subaccount_id)
+                              if subaccount.is_a?(BillReserve)
+                                ::Transactions::BillAssignment.new(
+                                  transaction: tx,
+                                  bill: subaccount.bill
+                                ).matching_payment&.id
+                              end
                             end
 
       editor =
