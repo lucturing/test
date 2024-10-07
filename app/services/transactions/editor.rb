@@ -149,7 +149,10 @@ module Transactions
       validate_new_subaccount
       return false if @errors.present?
 
-      apply_to_subaccount(subaccount: new_subaccount)
+      apply_to_subaccount(
+        subaccount: new_subaccount,
+        envelope_amount_in_cents: params.envelope_amount_in_cents
+      )
     end
 
     def handle_subaccount_swap
