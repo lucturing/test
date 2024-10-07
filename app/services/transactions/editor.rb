@@ -353,21 +353,12 @@ module Transactions
       end
       return if @errors.present?
 
-      if new_payment.payable? && new_payment.paid?
-        @errors << {
-          field: 'bill_payment_id',
-          error:
-            'That payment was directly paid and cannot be associated manually'
-        }
-      end
-
-      return if @errors.present?
-
-      return if new_payment.taggable?
+      return unless new_payment.payable? && new_payment.paid?
 
       @errors << {
         field: 'bill_payment_id',
-        error: 'That payment is already associated with a transaction'
+        error:
+          'That payment was directly paid and cannot be associated manually'
       }
     end
 
