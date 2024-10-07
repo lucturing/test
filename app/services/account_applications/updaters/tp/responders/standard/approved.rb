@@ -64,8 +64,10 @@ module AccountApplications
                 account_application,
                 account.reload
               ).assign!
-              Households::Assigner.new(team: account.reload.team,
-                                       household_id: account_application.new_household_id).process
+              Households::Assigner.new(
+                team: account.reload.team,
+                household_id: account_application.new_household_id
+              ).process
               DeferredTransfers::Processor.process_personal_account_open(
                 account:,
                 async: true

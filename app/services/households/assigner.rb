@@ -2,8 +2,11 @@ module Households
   class Assigner
     attr_reader :team, :household, :create_household_fallback, :new_household_id
 
-    def initialize(team:, create_household_fallback: false,
-                   new_household_id: nil)
+    def initialize(
+      team:,
+      create_household_fallback: false,
+      new_household_id: nil
+    )
       @team = team
       @create_household_fallback = create_household_fallback
       @new_household_id = new_household_id
@@ -12,8 +15,7 @@ module Households
     def process
       return false if team.household
 
-      @household =
-        best_existing_household.presence || Household.create(name: team.name)
+      @household = best_existing_household || Household.create(name: team.name)
 
       unless household
         ErrorLog.create(
