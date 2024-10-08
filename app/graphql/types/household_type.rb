@@ -87,6 +87,14 @@ module Types
     end
 
     field :companions, [Types::CompanionType], null: true
+    field :actual_account_count,
+          Integer,
+          null: true,
+          description:
+            'The full count of the active accounts in the household regardless of current user visibility'
+    def actual_account_count
+      object.accounts.open.count
+    end
 
     field :actual_member_count,
           Integer,
