@@ -5,6 +5,14 @@ module Types
           String,
           null: true,
           description: 'The user-facing name of the household'
+    field :free_trial_max_member_count,
+          Integer,
+          null: true,
+          description:
+            'The max number of members allowed in the household during a free trial without upgrading'
+    def free_trial_max_member_count
+      ::Household::DEFAULT_UNSUBSCRIBED_MAX_MEMBERS
+    end
     field :max_member_count,
           Integer,
           null: true,
@@ -19,6 +27,14 @@ module Types
           null: true,
           description:
             'The number of remaining members that can be added to the household'
+    field :free_trial_max_account_count,
+          Integer,
+          null: true,
+          description:
+            'The max number of accounts allowed in the household during a free trial without upgrading'
+    def free_trial_max_account_count
+      ::Household::DEFAULT_MAX_ACCOUNTS
+    end
     field :max_account_count,
           Integer,
           null: true,

@@ -323,6 +323,8 @@ describe Resolvers::Household do
       query household($id: ID!) {
         household(id: $id) {
           id
+          freeTrialMaxMemberCount
+          freeTrialMaxAccountCount
           maxMemberCount
           remainingMemberSlots
           maxAccountCount
@@ -337,6 +339,8 @@ describe Resolvers::Household do
         expect(response.data['household']).to eq(
           {
             'id' => household.id.to_s,
+            'freeTrialMaxMemberCount' => 2,
+            'freeTrialMaxAccountCount' => 3,
             'maxMemberCount' => 2,
             'remainingMemberSlots' => 0,
             'maxAccountCount' => 3,
