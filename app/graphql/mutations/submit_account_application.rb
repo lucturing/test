@@ -2,14 +2,14 @@ module Mutations
   class SubmitAccountApplication < BaseMutation
     description 'Creates an account application for the logged in user'
 
-    argument :team_id,
-             ID,
-             required: false,
-             description: '[DEPRECATED] Optional ID of the team to place account in'
     argument :household_id,
              ID,
              required: false,
-             description: 'Optional ID of the household to place account in. Defaults to the current user\'s oldest household'
+             description: "Optional ID of the household to place account in. Defaults to the current user's oldest household"
+    argument :team_name,
+             String,
+             required: false,
+             description: 'The desired team name when the account opens.'
     argument :account_type,
              Types::Enum::AccountTypeType,
              required: false,
@@ -20,8 +20,11 @@ module Mutations
     field :onboarding_status, String, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(team_id: nil, household_id: nil,
-                account_type: ::Account::JOINT_TYPE)
+    def resolve(
+      team_name: nil,
+      household_id: nil,
+      account_type: ::Account::JOINT_TYPE
+    )
       unless current_user
         return(
           OpenStruct.new(
@@ -32,7 +35,31 @@ module Mutations
         )
       end
 
-      unless current_user.can_apply_for_account?
+      is_joint = account_type == Account::JOINT_TYPE
+      users =
+        if is_joint
+          [current_user, current_user.onboarding_partner]
+        else
+          [current_user]
+        end
+
+      kyc_model = ENV.fetch(
+        is_joint ? 'JOINT_KYC_MODEL' : 'SOLO_KYC_MODEL',
+        Alloy::Utils::ZETA_JOURNEY_V1
+      )
+
+      household = if household_id.present?
+                    current_user.households.find_by(id: household_id) || current_user.default_household
+                  else
+                    current_user.default_household
+                  end
+      validator = Users::NewAccountValidator.new(
+        user: current_user,
+        household:
+      )
+
+      # Stop denied users from submitting applications
+      if validator.user_is_blocked?
         log_event(
           name: 'account-app-submission-failed',
           source: 'Mutations::SubmitAccountApplication',
@@ -55,40 +82,17 @@ module Mutations
         )
       end
 
-      household = if household_id.present?
-                    user.households.find(household_id)
-                  elsif team_id.present?
-                    team = current_user.teams.find_by(id: team_id)
-                    team&.household
-                  else
-                    current_user.households.with_open_accounts.order(created_at: :asc).first
-                  end
-      team ||= if team_id.present?
-                 current_user.teams.find_by(id: team_id)
-               else
-                 household&.teams&.order(created_at: :asc)&.first
-               end
-
-      # If the user is already part of a household with the max number of accounts, return an error
-      if household&.accounts_maxed_out?
-        return(
-          OpenStruct.new(
-            account_application: nil,
-            errors: [error_response('household',
-                                    'Maximum number of accounts reached')],
-            onboarding_status: current_user.onboarding_status
-          )
-        )
-      end
-
-      # TODO: Expanded idempotency check ENG-7714
-      # If theres already an application inflight, just return it
-      if account_app =
-           current_user
-         .account_applications
-         .where(account_type:)
-         .not_archived
-         .last
+      # If theres already an application for this user for this account type
+      # inflight, just return it
+      account_app =
+        current_user
+        .account_applications
+        .standard
+        .where(account_type:)
+        .not_archived
+        .inflight
+        .last
+      if account_app.present?
         log_event(
           name: 'account-app-submission-processing',
           source: 'Mutations::SubmitAccountApplication',
@@ -109,25 +113,45 @@ module Mutations
         )
       end
 
-      person_applications = []
-      users =
-        if account_type == Account::JOINT_TYPE
-          [current_user, current_user.onboarding_partner]
-        else
-          [current_user]
-        end
+      if validator.household_at_account_max?
+        return(
+          OpenStruct.new(
+            account_application: nil,
+            errors: service_errors(validator.errors),
+            onboarding_status: current_user.onboarding_status
+          )
+        )
+      end
 
-      kyc_model =
-        if account_type == Account::JOINT_TYPE
-          ENV.fetch('JOINT_KYC_MODEL', Alloy::Utils::ZETA_JOURNEY_V1)
-        else
-          ENV.fetch('SOLO_KYC_MODEL', Alloy::Utils::ZETA_JOURNEY_V1)
+      if is_joint
+        unless validator.can_open_joint_account?(other_owners: users.select do |u|
+                                                                 u.id != current_user.id
+                                                               end)
+          return(
+            OpenStruct.new(
+              account_application: nil,
+              errors: service_errors(validator.errors),
+              onboarding_status: current_user.onboarding_status
+            )
+          )
         end
-      users.map do |user|
+      else
+        unless validator.can_open_individual_account?
+          return(
+            OpenStruct.new(
+              account_application: nil,
+              errors: service_errors(validator.errors),
+              onboarding_status: current_user.onboarding_status
+            )
+          )
+        end
+      end
+
+      person_applications = users.map do |user|
         creator =
           PersonApplications::Creator.new(user:, kyc_model:)
         creator.process
-        person_applications << creator.person_application
+        creator.person_application
       end
 
       # if any person apps dont have a TP id, fail out
@@ -159,9 +183,10 @@ module Mutations
       submitter =
         AccountApplications::Creators::Standard.new(
           person_applications:,
-          team_id: team&.id,
           account_type:,
-          kyc_model:
+          kyc_model:,
+          new_household_id: household&.id,
+          new_team_name: team_name
         )
       begin
         submitter.process

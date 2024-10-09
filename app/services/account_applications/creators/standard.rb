@@ -8,14 +8,18 @@ module AccountApplications
                   :skip_notifications,
                   :team_id,
                   :account_type,
-                  :kyc_model
+                  :kyc_model,
+                  :new_team_name,
+                  :new_household_id
 
       def initialize(
         person_applications:,
         team_id: nil,
         skip_notifications: false,
         account_type: nil,
-        kyc_model: nil
+        kyc_model: nil,
+        new_team_name: nil,
+        new_household_id: nil
 
       )
         @person_applications = person_applications
@@ -35,6 +39,8 @@ module AccountApplications
             kyc_model || ENV.fetch('IND_KYC_MODEL',
                                    Alloy::Utils::ZETA_JOURNEY_V1)
           end
+        @new_team_name = new_team_name
+        @new_household_id = new_household_id
         @errors = []
       end
 
@@ -91,7 +97,9 @@ module AccountApplications
             account_type:,
             kyc_model:,
             idempotency_key: SecureRandom.hex,
-            team_id:
+            team_id:,
+            new_team_name:,
+            new_household_id:
           )
 
         @account_application
