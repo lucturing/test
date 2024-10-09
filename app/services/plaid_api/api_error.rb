@@ -88,5 +88,9 @@ module PlaidApi
     def no_accounts?
       error_code == 'NO_ACCOUNTS' || error_code == 'NO_AUTH_ACCOUNTS'
     end
+
+    def consent_required?
+      error_code == 'ADDITIONAL_CONSENT_REQUIRED'
+    end
   end
 end
