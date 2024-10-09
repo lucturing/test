@@ -47,7 +47,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
   describe '#process' do
     it_behaves_like 'an activity that creates a push notification' do
       let(:title) { 'Bojangles' }
-      let(:body) { '- $1.23' }
+      let(:body) { '-$1.23' }
       let(:meta) { event.meta.merge(grouping: 'transaction', team_id: team.id) }
       let(:deliver_now) { true }
       let(:no_rollup) { true }
@@ -80,7 +80,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
   describe '#body' do
     it 'returns the correct body for a debit' do
       expect(subject.body).to eq <<~EOF.chomp
-        - $1.23
+        -$1.23
       EOF
     end
 
@@ -96,7 +96,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
       team2.team_memberships.create(user: user)
       user.reload
       expect(subject.body).to eq <<~EOF.chomp
-        - $1.23
+        -$1.23
         (Team booyah)
       EOF
     end
@@ -107,7 +107,7 @@ RSpec.describe Activity::Transactions::NewTransaction do
       account.update(account_type: 'individual')
       user.reload
       expect(subject.body).to eq <<~EOF.chomp
-        - $1.23
+        -$1.23
         (Personal account)
       EOF
     end
