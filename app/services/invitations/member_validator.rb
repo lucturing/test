@@ -48,15 +48,23 @@ module Invitations
       end
 
       # above 3 members requires a subscription
-      unless new_member? && household_member_count >= account.household.max_member_count
-        return
+      if new_member? && (!subscription || !subscription.has_paid?)
+        if household_member_count >= Household::DEFAULT_MAX_MEMBERS
+          @errors << {
+            household_not_subscribed:
+              is_companion ? COMPANION_DEFAULT_MESSAGE : DEFAULT_MESSAGE
+          }
+          nil
+        end
+      elsif new_member? &&
+            household_member_count >= account.household.max_member_count
+        # has been paid
+        @errors << {
+          household_max_members:
+            is_companion ? COMPANION_DEFAULT_MESSAGE : DEFAULT_MESSAGE
+        }
+        nil
       end
-
-      @errors << {
-        household_not_subscribed:
-          is_companion ? COMPANION_DEFAULT_MESSAGE : DEFAULT_MESSAGE
-      }
-      nil
     end
   end
 end
