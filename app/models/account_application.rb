@@ -77,11 +77,18 @@ class AccountApplication < ApplicationRecord
   scope :not_demo, -> { where(demo: false) }
   scope :not_archived, -> { where(archived_at: nil) }
 
+  scope :individual, -> { where(account_type: Account::INDIVIDUAL_TYPE) }
+  scope :joint, -> { where(account_type: Account::JOINT_TYPE) }
   scope :fbo, -> { where(bank_client: Vault::Client::TP_FBO_KEY) }
   scope :miser, -> { where(bank_client: Vault::Client::TP_MISER_KEY) }
   scope :standard, -> { where(application_type: STANDARD_KEY) }
   scope :additional, -> { where(application_type: ADDITIONAL_KEY) }
   scope :companion, -> { where(application_type: COMPANION_KEY) }
+  scope :inflight, lambda {
+                     where.not(status: [Treasury::Utils::APPROVED_STATUS,
+                                        Treasury::Utils::REJECTED_STATUS,
+                                        Treasury::Utils::MANUAL_REVIEW])
+                   }
 
   scope :manual_review, -> { where(status: Treasury::Utils::MANUAL_REVIEW) }
 

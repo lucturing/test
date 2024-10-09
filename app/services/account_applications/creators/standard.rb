@@ -8,21 +8,18 @@ module AccountApplications
                   :skip_notifications,
                   :team_id,
                   :account_type,
-                  :kyc_model,
-                  :async_submit
+                  :kyc_model
 
       def initialize(
         person_applications:,
         team_id: nil,
         skip_notifications: false,
-        override_ikey: false,
         account_type: nil,
-        kyc_model: nil,
-        async_submit: true
+        kyc_model: nil
+
       )
         @person_applications = person_applications
         @skip_notifications = skip_notifications
-        @override_ikey = override_ikey
         @team_id = team_id
         @account_type =
           if person_applications.one?
@@ -32,15 +29,16 @@ module AccountApplications
           end
         @kyc_model =
           if account_type == Account::JOINT_TYPE
-            kyc_model || ENV.fetch('JOINT_KYC_MODEL', Alloy::Utils::ZETA_JOURNEY_V1)
+            kyc_model || ENV.fetch('JOINT_KYC_MODEL',
+                                   Alloy::Utils::ZETA_JOURNEY_V1)
           else
-            kyc_model || ENV.fetch('IND_KYC_MODEL', Alloy::Utils::ZETA_JOURNEY_V1)
+            kyc_model || ENV.fetch('IND_KYC_MODEL',
+                                   Alloy::Utils::ZETA_JOURNEY_V1)
           end
-        @async_submit = async_submit
         @errors = []
       end
 
-      def process
+      def process(async_submit: true)
         validate
         return false if errors.present?
 
@@ -83,21 +81,17 @@ module AccountApplications
 
       def account_application
         return @account_application if @account_application
+
         @account_application =
           AccountApplication.new(
             status: 'pending',
             product: AccountApplication::PRODUCT,
             bank_client: person_applications.first.bank_client,
-            skip_notifications: skip_notifications,
-            account_type: account_type,
-            kyc_model: kyc_model,
-            idempotency_key:
-              if @override_ikey
-                SecureRandom.hex
-              else
-                "#{person_applications.map(&:user_id).join(',')}-#{AccountApplication::PRODUCT}-#{person_applications.first.bank_client}-1"
-              end,
-            team_id: team_id
+            skip_notifications:,
+            account_type:,
+            kyc_model:,
+            idempotency_key: SecureRandom.hex,
+            team_id:
           )
 
         @account_application
@@ -120,7 +114,7 @@ module AccountApplications
           errors << { user: 'missing valid person application id' }
         end
 
-        if account_application&.persisted? && account_application.tp_id
+        if account_application&.persisted? && account_application&.tp_id
           errors << { account_application: 'was already submitted' }
         end
       end

@@ -52,10 +52,9 @@ module Fake
             AccountApplications::Creators::Standard.new(
               person_applications:,
               team_id: teams.first.id,
-              account_type: ::Account::JOINT_TYPE,
-              async_submit: false
+              account_type: ::Account::JOINT_TYPE
             )
-          submitter.process
+          submitter.process(async_submit: false)
           @account_application = submitter.account_application
         end
 

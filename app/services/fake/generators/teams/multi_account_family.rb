@@ -81,10 +81,9 @@ module Fake
               person_applications:
                 first_set.map { |u| u.reload.person_applications.last },
               team_id: first_team.id,
-              account_type: ::Account::JOINT_TYPE,
-              async_submit: false
+              account_type: ::Account::JOINT_TYPE
             )
-          submitter.process
+          submitter.process(async_submit: false)
           @account_application = submitter.account_application
           poll_for_approval
           @submitter =
@@ -92,10 +91,9 @@ module Fake
               person_applications:
                 second_set.map { |u| u.reload.person_applications.last },
               team_id: second_team.id,
-              account_type: ::Account::JOINT_TYPE,
-              async_submit: false
+              account_type: ::Account::JOINT_TYPE
             )
-          submitter.process
+          submitter.process(async_submit: false)
           @account_application = submitter.account_application
           poll_for_approval
 
