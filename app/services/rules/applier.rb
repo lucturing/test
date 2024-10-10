@@ -127,10 +127,11 @@ module Rules
       li = nil
 
       ActiveRecord::Base.transaction do
-        applied =
-          Transactions::SubaccountAdjuster
-          .new(tx:, subaccount:)
-          .apply(allow_credit: true)
+        editor = Transactions::Editor.new(tx:)
+        applied = editor.apply_to_subaccount(
+          subaccount:,
+          allow_partial: true
+        )
 
         if applied
           begin
