@@ -43,7 +43,8 @@ module Activity
               meta.merge(
                 grouping:,
                 reason: decline_reason&.downcase || '',
-                card_id: card_event.card_id
+                card_id: card_event.card_id,
+                last_four: card.last_four
               ),
             team:
           )
@@ -60,6 +61,7 @@ module Activity
               grouping:,
               alert_id: alert.id,
               card_id: card_event.card_id,
+              last_four: card.last_four,
               team_id: team&.id
             },
             priority: 'high'
