@@ -56,7 +56,7 @@ class TeamFeature < Feature
       Features::Flipper.new(owner: team, feature:).enable
     end
 
-    return unless team.joint?
+    return unless team.reload.joint?
 
     ENABLED_FOR_JOINT.each do |feature_name|
       feature = find_by(name: feature_name)
