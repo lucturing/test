@@ -123,6 +123,7 @@ module AutomationInstances
             loop_count = 0
             automation_count = 0
             next_automation_on = nil
+            bill_payment_dates = []
 
             while bills_until_next_automation.zero? && loop_count < 52
               loop_count += 1
@@ -137,21 +138,21 @@ module AutomationInstances
                   next_automation_date
 
                 end
-              bills_until_next_automation =
-                bill
-                .schedule
-                .filter_map do |date|
-                  next unless date && next_automation_on
 
-                  bp = bill.bill_payments.not_canceled.find_by(due_date: date)
-                  next if bp.present? && !bp.outstanding?
+              bill_payment_dates = bill
+                                   .schedule
+                                   .filter_map do |date|
+                next unless date && next_automation_on
 
-                  d = Date.parse(date)
-                  next unless d <= next_automation_on
+                bp = bill.bill_payments.not_canceled.find_by(due_date: date)
+                next if bp.present? && !bp.outstanding?
 
-                  date
-                end
-                  .count
+                d = Date.parse(date)
+                next unless d <= next_automation_on
+
+                date
+              end
+              bills_until_next_automation = bill_payment_dates.count
 
               # Do not add to the automation count if the bill is due on
               # the same day. This is because the automation on that day
@@ -163,15 +164,17 @@ module AutomationInstances
 
             OpenStruct.new(
               bills_until_next_automation:,
-              automations_until_next_bill: automation_count
+              automations_until_next_bill: automation_count,
+              bill_payment_dates:
             )
           end
       end
 
       def obligation_at_next_due_date
-        @obligation_at_next_due_date ||=
-          bill_and_automation_counts.bills_until_next_automation *
-          bill.amount_in_cents
+        @obligation_at_next_due_date ||= bill_and_automation_counts.bill_payment_dates.sum do |date|
+          existing_payment = bill.bill_payments.not_canceled.find_by(original_due_date: date)
+          existing_payment&.amount_in_cents || bill.amount_in_cents
+        end || bill.amount_in_cents
       end
 
       def next_due_date
