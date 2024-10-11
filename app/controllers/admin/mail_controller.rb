@@ -885,6 +885,7 @@ class Admin::MailController < AdminController
             OpenStruct.new(
               :id => 1,
               :from => Counterparty.new(name: 'Bob the Builder'),
+              :to => Goal.new(nickname: 'Bobanne the Builder'),
               :creator => User.new(first_name: 'Alice'),
               :process_on => Date.current,
               :frequency => 'onetime',
