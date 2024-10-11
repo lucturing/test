@@ -83,7 +83,7 @@ module Rules
 
       bp = Transactions::BillAssignment.new(transaction: tx,
                                             bill:).matching_payment
-      return unless bp && bp.trans.empty?
+      return unless bp
 
       ActiveRecord::Base.transaction do
         tag_it = true
