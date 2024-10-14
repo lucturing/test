@@ -258,7 +258,7 @@ module Transactions
       # only allow partials on debits.
       if amt < 0 && (subaccount.balance_in_cents < amt.abs && allow_partial)
         # use whatever is left in the subaccount allowing splitting.
-        amt = subaccount.balance_in_cents
+        amt = subaccount.balance_in_cents * -1 # (debit amount)
       end
 
       applier.apply(envelope_amount_in_cents: amt)
