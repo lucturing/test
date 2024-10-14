@@ -62,10 +62,16 @@ module Rules
       effect.map do |attribute, value|
         if attribute == 'bill_id'
           apply_to_bill(bill_id: value)
-        elsif attribute.in? %w[subaccount_id goal_id]
-          # if the tx already has a subaccount, dont apply the rule
-          # let the TranEvents::Upserter and other processors handle it
+        elsif attribute == 'goal_id'
           unless tx.subaccount_id.present?
+            apply_to_subaccount(subaccount_id: value)
+          end
+        elsif attribute == 'subaccount_id'
+          # split bill vs goal
+          obj = Subaccount.find_by(id: value)
+          if obj.is_a?(BillReserve)
+            apply_to_bill(bill_id: obj.bill_id)
+          elsif obj
             apply_to_subaccount(subaccount_id: value)
           end
         end
