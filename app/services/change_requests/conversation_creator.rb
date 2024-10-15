@@ -20,14 +20,14 @@ module ChangeRequests
       request
         .create_conversation(
           chat_enabled: true,
-          subject: subject,
+          subject:,
           helpdesk: true,
           code: Conversation::SUPPORT_CODE,
           assigned_admin_id: creator.is_a?(Admin) ? creator.id : nil,
           users: [request.user]
         )
         .tap do |convo|
-          convo.comments.create(creator: creator, body: body)
+          convo.comments.create(creator:, body:)
           admin_note = <<~NOTE
             User submitted an information change request:
             [Change request ##{request.id}][#{jarvis_url}/change-request/show?id=#{request.id}]
@@ -36,6 +36,10 @@ module ChangeRequests
             creator: creator.is_a?(Admin) ? creator : Admin.system_account,
             body: admin_note
           )
+          if creator.is_a?(User)
+            responder = Conversations::Autoresponder.new(conversation: convo)
+            responder.process
+          end
         end
     end
 
