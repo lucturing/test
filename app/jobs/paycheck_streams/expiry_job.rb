@@ -21,10 +21,11 @@ module PaycheckStreams
             company_name: paycheck_stream.company_name
           }
         )
-        paycheck_stream.archive!(archiver: admin)
+        paycheck_stream.expire!(archiver: admin)
       else
         PaycheckStream
           .not_archived
+          .not_deleted
           .where('last_occurrence_at < ?', GRACE_PERIOD.days.ago)
           .pluck(:id) do |paycheck_stream_id|
           ::PaycheckStreams::ExpiryJob.perform_later(id: paycheck_stream_id)

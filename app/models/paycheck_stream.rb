@@ -91,16 +91,21 @@ class PaycheckStream < ApplicationRecord
     archived_at.present?
   end
 
-  def archive!(archiver: nil, skip_notifications: false)
+  def expire!(archiver: nil, skip_notifications: false)
+    archive!(archiver:)
+    automations.not_deleted.active.map do |a|
+      a.expire!(skip_notifications:)
+    end
+  end
+
+  def archive!(archiver: nil)
     unless archived_at
       update(
         archived_at: Time.current,
         archiver:
       )
     end
-    automations.not_deleted.active.map do |a|
-      a.deactivate!(skip_notifications:)
-    end
+
     prediction_item&.resolve
   end
 
