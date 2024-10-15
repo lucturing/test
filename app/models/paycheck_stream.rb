@@ -47,6 +47,7 @@ class PaycheckStream < ApplicationRecord
 
   belongs_to :account
   belongs_to :owner, class_name: 'User', optional: true
+  belongs_to :archiver, polymorphic: true, optional: true
   has_one :prediction_item, as: :source
   has_many :possible_trans, through: :prediction_item
   has_many :incoming_ach_data
@@ -90,13 +91,21 @@ class PaycheckStream < ApplicationRecord
     archived_at.present?
   end
 
-  def archive!
-    update(archived_at: Time.current) unless archived_at
+  def archive!(archiver: nil, skip_notifications: false)
+    unless archived_at
+      update(
+        archived_at: Time.current,
+        archiver:
+      )
+    end
+    automations.not_deleted.active.map do |a|
+      a.deactivate!(skip_notifications:)
+    end
     prediction_item&.resolve
   end
 
   def unarchive!
-    update(archived_at: nil)
+    update(archived_at: nil, archiver: nil)
     return if automated?
 
     prediction_item&.unresolve!
