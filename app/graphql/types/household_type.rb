@@ -100,7 +100,8 @@ module Types
           Integer,
           null: true,
           description:
-            'The full count of the members and companions on the team regardless of current user visibility'
+            'The full count of the members and companions on the team regardless of current user visibility',
+          method: :member_and_invitation_count
 
     field :managers,
           [Types::HouseholdMemberType],

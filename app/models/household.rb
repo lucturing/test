@@ -61,11 +61,15 @@ class Household < ApplicationRecord
   end
 
   def globally_maxed_out?
-    actual_member_count >= global_max_member_limit
+    member_and_invitation_count >= global_max_member_limit
   end
 
   def members_maxed_out?
-    actual_member_count >= max_member_count
+    member_and_invitation_count >= max_member_count
+  end
+
+  def claimed_members_maxed_out?
+    claimed_member_count >= max_member_count
   end
 
   def accounts_maxed_out?
@@ -99,13 +103,17 @@ class Household < ApplicationRecord
 
   # the count of unique identities in the household across owners and companions
   # and outstanding invitations
-  def actual_member_count
-    (members.pluck(:identity_id) + companions.pluck(:identity_id)).uniq.count +
+  def member_and_invitation_count
+    claimed_member_count +
       pending_invitations.where(is_new_to_household: true).count
   end
 
+  def claimed_member_count
+    (members.pluck(:identity_id) + companions.pluck(:identity_id)).uniq.count
+  end
+
   def remaining_member_slots
-    ct = max_member_count - actual_member_count
+    ct = max_member_count - member_and_invitation_count
     ct.negative? ? 0 : ct
   end
 
