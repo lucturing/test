@@ -14,6 +14,8 @@ module Types
           method: :is_vip?,
           description: 'DEPRECATED'
     field :is_vip, Boolean, null: true, method: :is_vip?
+    field :is_zeta_plus_subscribed, Boolean, null: true,
+                                             method: :zeta_plus_subscribed?
     field :abilities,
           [String],
           null: true,

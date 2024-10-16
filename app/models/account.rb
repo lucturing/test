@@ -504,6 +504,10 @@ class Account < ApplicationRecord
       (next_month_snapshot&.is_vip? || false)
   end
 
+  def zeta_plus_subscribed?
+    household&.zeta_plus_subscribed?
+  end
+
   def max_earnable_apy_string
     '%.2f' % max_earnable_apy
   end
