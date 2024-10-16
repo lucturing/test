@@ -10,7 +10,7 @@ describe Resolvers::Accounts do
   end
   let(:context) { { current_user: user } }
   let(:subject) do
-    described_class.new(object: nil, context: context, field: nil)
+    described_class.new(object: nil, context:, field: nil)
   end
 
   describe '#resolve' do
@@ -78,6 +78,7 @@ describe Resolvers::Accounts do
             maxEarnableApy
             virtualCardIssuancesLeft
             zetaPayEligible
+            isZetaPlusSubscribed
             zetaPayLimits {
               id
               amountInCents
@@ -91,7 +92,7 @@ describe Resolvers::Accounts do
             }
           }
         }
-      GRAPHQL
+    GRAPHQL
 
     context 'account type' do
       before do
@@ -100,7 +101,7 @@ describe Resolvers::Accounts do
         Limits::Upserter.new(limited_object: account).process
       end
 
-      let(:response) { query(query_string, variables: {}, context: context) }
+      let(:response) { query(query_string, variables: {}, context:) }
 
       it 'should return the expected response' do
         expect(response.data['accounts']).to eq(
@@ -119,6 +120,8 @@ describe Resolvers::Accounts do
                 'billReserveUnderfunded' => false
               },
               'fees' => [
+                { 'amountInCents' => 0,
+                  'id' => 'astra_ach_credit_fee_percent' },
                 { 'amountInCents' => 500, 'id' => 'card_replacement_fee' },
                 { 'amountInCents' => 200, 'id' => 'check_issue_fee' },
                 { 'amountInCents' => 2000, 'id' => 'premium_taxes_fee' },
@@ -140,10 +143,11 @@ describe Resolvers::Accounts do
               'virtualCards' => [],
               'physicalCards' => [],
               'teamId' => account.team.id.to_s,
-              'apy' => '%.2f' % account.apy.to_s,
-              'maxEarnableApy' => account.max_earnable_apy.round(2).to_s,
+              'apy' => format('%.2f', account.apy.to_s),
+              'maxEarnableApy' => account.max_earnable_apy_string,
               'virtualCardIssuancesLeft' => 1,
               'zetaPayEligible' => false,
+              'isZetaPlusSubscribed' => false,
               'zetaPayLimits' =>
                 account
                   .limit_restrictions
