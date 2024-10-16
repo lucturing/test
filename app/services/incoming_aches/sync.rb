@@ -32,7 +32,7 @@ module IncomingAches
         dd = OpenStruct.new(d)
         OpenStruct.new(
           id: dd.id,
-          original_name: "#{dd.company_name} #{dd.company_desc}",
+          original_name: "#{dd.company_name} #{dd.sec_code} #{dd.company_desc}",
           amount_in_cents: dollars_to_cents_int(dd.amount)
         )
       end
