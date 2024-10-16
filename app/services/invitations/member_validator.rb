@@ -19,12 +19,7 @@ module Invitations
     end
 
     def household_member_count
-      account.household.members.count +
-        account
-        .companions
-        .active
-        .where.not(user: account.household.members)
-        .count
+      account.household.actual_member_count
     end
 
     def account_member_count
@@ -48,23 +43,13 @@ module Invitations
       end
 
       # above 3 members requires a subscription
-      if new_member? && (!subscription || !subscription.has_paid?)
-        if household_member_count >= Household::DEFAULT_MAX_MEMBERS
-          @errors << {
-            household_not_subscribed:
-              is_companion ? COMPANION_DEFAULT_MESSAGE : DEFAULT_MESSAGE
-          }
-          nil
-        end
-      elsif new_member? &&
-            household_member_count >= account.household.max_member_count
-        # has been paid
+      if household_member_count > Household::DEFAULT_UNSUBSCRIBED_MAX_MEMBERS && !subscription
         @errors << {
-          household_max_members:
+          household_not_subscribed:
             is_companion ? COMPANION_DEFAULT_MESSAGE : DEFAULT_MESSAGE
         }
-        nil
       end
+      nil
     end
   end
 end
