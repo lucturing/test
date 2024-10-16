@@ -29,12 +29,7 @@ module IncomingAches
       return @enrichment_data if @enrichment_data
 
       iad_data = data.map do |d|
-        dd = OpenStruct.new(d)
-        OpenStruct.new(
-          id: dd.id,
-          original_name: "#{dd.company_name} #{dd.sec_code} #{dd.company_desc}",
-          amount_in_cents: dollars_to_cents_int(dd.amount)
-        )
+        ::IncomingAchDatum.to_enrichment_data(d)
       end
 
       @enrichment_data = Transactions::Bureau.new.enrich(data: iad_data)&.data
