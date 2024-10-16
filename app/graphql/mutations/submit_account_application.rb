@@ -117,6 +117,25 @@ module Mutations
           [current_user]
         end
 
+      # if this account will push the member count over the limit, return an error
+      if household.present?
+        net_new_members = users.reject do |u|
+          household.includes_member?(user: u)
+        end
+        if net_new_members.count > household.remaining_member_slots
+          return(
+            OpenStruct.new(
+              account_application: nil,
+              errors: [error_response(
+                'household',
+                'Maximum number of members reached'
+              )],
+              onboarding_status: current_user.onboarding_status
+            )
+          )
+        end
+      end
+
       kyc_model =
         if account_type == Account::JOINT_TYPE
           ENV.fetch('JOINT_KYC_MODEL', Alloy::Utils::ZETA_JOURNEY_V1)

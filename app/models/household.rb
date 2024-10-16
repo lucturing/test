@@ -8,7 +8,13 @@
 #  updated_at :datetime         not null
 #
 class Household < ApplicationRecord
-  DEFAULT_MAX_MEMBERS = 3
+  DEFAULT_SUBSCRIBED_MAX_MEMBERS = ENV.fetch(
+    'DEFAULT_SUBSCRIBED_MAX_MEMBERS',
+    5
+  ).to_i
+  DEFAULT_UNSUBSCRIBED_MAX_MEMBERS = ENV.fetch(
+    'DEFAULT_UNSUBSCRIBED_MAX_MEMBERS', 2
+  ).to_i
   DEFAULT_MAX_ACCOUNTS = 3
   LEADS_ID = 8608
   LEADS_MAX = 10
@@ -51,11 +57,15 @@ class Household < ApplicationRecord
   def global_max_member_limit
     return LEADS_MAX if id == LEADS_ID
 
-    active_subscription_plans.first&.member_limit || 4
+    active_subscription_plans.first&.member_limit || DEFAULT_SUBSCRIBED_MAX_MEMBERS
   end
 
   def globally_maxed_out?
     actual_member_count >= global_max_member_limit
+  end
+
+  def members_maxed_out?
+    actual_member_count >= max_member_count
   end
 
   def accounts_maxed_out?
@@ -65,8 +75,8 @@ class Household < ApplicationRecord
   def max_member_count
     return LEADS_MAX if id == LEADS_ID
 
-    if subscriptions.active.count.zero?
-      DEFAULT_MAX_MEMBERS
+    if active_subscription_plans.count.zero?
+      DEFAULT_UNSUBSCRIBED_MAX_MEMBERS
     else
       active_subscription_plans.first.member_limit
     end

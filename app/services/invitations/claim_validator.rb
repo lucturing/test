@@ -15,7 +15,7 @@ module Invitations
       return if invitation.new_joint?
 
       if invitation.claimed? && invitation.claimer_id &&
-           invitation.claimer_id != user&.id
+         invitation.claimer_id != user&.id
         @errors << {
           invitation: 'Sorry, this invitation has already been claimed.'
         }
@@ -27,22 +27,22 @@ module Invitations
 
       if account
         AccountValidator
-          .new(account: account, user: existing_user)
+          .new(account:, user: existing_user)
           .errors
           .each { |error| @errors << error }
 
         MemberValidator
-          .new(account: account, user: existing_user)
+          .new(account:, user: existing_user)
           .errors
           .each { |error| @errors << error }
       end
 
-      if existing_user
-        FraudValidator
-          .new(user: existing_user)
-          .errors
-          .each { |error| @errors << error }
-      end
+      return unless existing_user
+
+      FraudValidator
+        .new(user: existing_user)
+        .errors
+        .each { |error| @errors << error }
     end
   end
 end
