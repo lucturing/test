@@ -38,7 +38,7 @@ module Invitations
         return
       end
 
-      if new_member? && account.household.members_maxed_out?
+      if new_member? && account.household.claimed_members_maxed_out?
         if subscription.present? && subscription.has_paid?
           @errors << {
             account_max_owners:
