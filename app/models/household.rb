@@ -15,7 +15,8 @@ class Household < ApplicationRecord
   DEFAULT_UNSUBSCRIBED_MAX_MEMBERS = ENV.fetch(
     'DEFAULT_UNSUBSCRIBED_MAX_MEMBERS', 2
   ).to_i
-  DEFAULT_MAX_ACCOUNTS = 3
+  DEFAULT_UNSUBSCRIBED_MAX_ACCOUNTS = 3
+  DEFAULT_SUBSCRIBED_MAX_ACCOUNTS = 5
   LEADS_ID = 8608
   LEADS_MAX = 10
 
@@ -76,6 +77,12 @@ class Household < ApplicationRecord
     accounts.open.count >= max_account_count
   end
 
+  def global_max_account_limit
+    return LEADS_MAX if id == LEADS_ID
+
+    active_subscription_plans.first&.account_limit || DEFAULT_SUBSCRIBED_MAX_ACCOUNTS
+  end
+
   def max_member_count
     return LEADS_MAX if id == LEADS_ID
 
@@ -90,7 +97,7 @@ class Household < ApplicationRecord
     return LEADS_MAX if id == LEADS_ID
 
     if subscriptions.active.count.zero?
-      DEFAULT_MAX_ACCOUNTS
+      DEFAULT_UNSUBSCRIBED_MAX_ACCOUNTS
     else
       active_subscription_plans.first.account_limit
     end

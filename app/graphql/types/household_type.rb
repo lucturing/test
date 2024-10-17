@@ -33,8 +33,14 @@ module Types
           description:
             'The max number of accounts allowed in the household during a free trial without upgrading'
     def free_trial_max_account_count
-      ::Household::DEFAULT_MAX_ACCOUNTS
+      ::Household::DEFAULT_UNSUBSCRIBED_MAX_ACCOUNTS
     end
+    field :global_max_account_limit,
+          Integer,
+          null: true,
+          description:
+            'The absolute max number of accounts allowed in the household if subscribed'
+
     field :max_account_count,
           Integer,
           null: true,
