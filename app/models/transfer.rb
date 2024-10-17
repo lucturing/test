@@ -623,6 +623,7 @@ class Transfer < ApplicationRecord
         amount_in_cents:
           amount_type == 'credit' ? amount_in_cents : -amount_in_cents,
         display_date: completion_estimate,
+        occurred_at: completion_estimate,
         expire_on: completion_estimate
       }
       if saved_change_to_amount_in_cents?
