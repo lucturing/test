@@ -46,6 +46,7 @@
 #  index_incoming_ach_data_on_status                         (status)
 #
 class IncomingAchDatum < ApplicationRecord
+  include ApplicationHelper
   belongs_to :account
   belongs_to :paycheck_stream, optional: true
   has_one :tran
