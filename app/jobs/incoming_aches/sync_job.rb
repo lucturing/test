@@ -7,11 +7,11 @@ module IncomingAches
         incoming = ::IncomingAchDatum.find_by(id:)
         return if incoming.blank?
 
-        enrichment = Transactions::Bureau.new.enrich(data: [OpenStruct.new(
-          id:,
-          amount_in_cents: incoming.amount_in_cents,
-          original_name: "#{incoming.company_name} #{incoming.company_desc}"
-        )])
+        enrichment = Transactions::Bureau.new.enrich(
+          data: [
+            ::IncomingAchDatum.to_enrichment_data(incoming)
+          ]
+        )
         incoming.update_from_upstream(
           enrichment:
         )
