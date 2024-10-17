@@ -49,10 +49,12 @@ class Recommendation
       }
     end
 
-    def additional_owner
+    def additional_owner(team:)
       {
         title: 'Add members on your account',
-        body: 'Up to 4 members can share access.',
+        body: "Up to #{
+          team.household.max_member_count
+        } members can share access.",
         cta_location: 'addAdditionalOwner',
         img_url:
           'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/additionalowner.png',
@@ -64,28 +66,29 @@ class Recommendation
     def should_show_stay_in_sync?(user:, team:)
       return true unless user.push_tokens.present?
 
-      !team.push_updates_to?(user: user, type: :push_balance_updates) &&
-        !team.push_updates_to?(user: user, type: :push_new_charges) &&
-        !team.push_updates_to?(user: user, type: :push_partner_alerts)
+      !team.push_updates_to?(user:, type: :push_balance_updates) &&
+        !team.push_updates_to?(user:, type: :push_new_charges) &&
+        !team.push_updates_to?(user:, type: :push_partner_alerts)
     end
 
     def needs_dd_tier?(team:)
       return false if team.accounts.interest_ineligible.present?
       if team.is_vip_for_month?(
-           month: Date.today.month,
-           year: Date.today.year
-         ) ||
-           team.is_vip_for_month?(
-             month: 1.month.from_now.month,
-             year: 1.month.from_now.year
-           )
+        month: Date.today.month,
+        year: Date.today.year
+      ) ||
+         team.is_vip_for_month?(
+           month: 1.month.from_now.month,
+           year: 1.month.from_now.year
+         )
         return false
       end
+
       true
     end
 
     def should_show_additional_owner?(team:)
-      return false if !team.accounts.open.first.initially_funded_at
+      return false unless team.accounts.open.first.initially_funded_at
       return false unless team.feature_enabled?(TeamFeature::ADDITIONAL_OWNERS)
 
       # maxed out
@@ -93,15 +96,16 @@ class Recommendation
 
       # not on individual account teams
       return false if team.accounts.one? && team.accounts.first.individual?
+
       true
     end
 
     def all_for_team(team:, user:, app_version: nil)
       recommendations = []
 
-      recommendations << need_dd_tier if needs_dd_tier?(team: team)
-      if should_show_additional_owner?(team: team)
-        recommendations << additional_owner
+      recommendations << need_dd_tier if needs_dd_tier?(team:)
+      if should_show_additional_owner?(team:)
+        recommendations << additional_owner(team:)
       end
       if team.members.where.not(id: user.id).present?
         recommendations <<
@@ -109,9 +113,7 @@ class Recommendation
             team.members.where.not(id: user.id).map(&:first_name).to_sentence
           )
       end
-      if should_show_stay_in_sync?(user: user, team: team)
-        recommendations << stay_in_sync
-      end
+      recommendations << stay_in_sync if should_show_stay_in_sync?(user:, team:)
 
       recommendations << get_help
 
