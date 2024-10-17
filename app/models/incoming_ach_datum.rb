@@ -46,7 +46,6 @@
 #  index_incoming_ach_data_on_status                         (status)
 #
 class IncomingAchDatum < ApplicationRecord
-  include ApplicationHelper
   belongs_to :account
   belongs_to :paycheck_stream, optional: true
   has_one :tran
@@ -68,20 +67,24 @@ class IncomingAchDatum < ApplicationRecord
   scope :credit, -> { where(direction: INCOMING_DIRECTION) }
   scope :pending, -> { where(status: PENDING_STATUS) }
 
-  def self.to_enrichment_data(d)
-    if d.is_a?(IncomingAchDatum)
-      OpenStruct.new(
-        id: d.id,
-        original_name: "#{d.company_name} #{d.company_desc} #{d.sec_code}",
-        amount_in_cents:
-      )
-    else
-      dd = OpenStruct.new(d)
-      OpenStruct.new(
-        id: dd.id,
-        original_name: "#{dd.company_name} #{dd.company_desc} #{dd.sec_code}",
-        amount_in_cents: dollars_to_cents_int(dd.amount)
-      )
+  class << self
+    include ApplicationHelper
+
+    def to_enrichment_data(d)
+      if d.is_a?(IncomingAchDatum)
+        OpenStruct.new(
+          id: d.id,
+          original_name: "#{d.company_name} #{d.company_desc} #{d.sec_code}",
+          amount_in_cents:
+        )
+      else
+        dd = OpenStruct.new(d)
+        OpenStruct.new(
+          id: dd.id,
+          original_name: "#{dd.company_name} #{dd.company_desc} #{dd.sec_code}",
+          amount_in_cents: dollars_to_cents_int(dd.amount)
+        )
+      end
     end
   end
 
