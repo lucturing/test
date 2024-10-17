@@ -113,7 +113,7 @@ class Account < ApplicationRecord
   JOINT_TYPE = 'joint'
   INDIVIDUAL_TYPE = 'individual'
   ACCOUNT_TYPES = [JOINT_TYPE, INDIVIDUAL_TYPE]
-  MAX_PARTICIPANTS = 4
+  MAX_PARTICIPANTS = 5
   LEADS_ID = 9867
   LEADS_MAX = 10
 
