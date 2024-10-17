@@ -73,7 +73,7 @@ class IncomingAchDatum < ApplicationRecord
       OpenStruct.new(
         id: d.id,
         original_name: "#{d.company_name} #{d.company_desc} #{d.sec_code}",
-        amount_in_cents: dollars_to_cents_int(d.amount)
+        amount_in_cents:
       )
     else
       dd = OpenStruct.new(d)
