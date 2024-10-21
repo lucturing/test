@@ -67,6 +67,8 @@ module Transactions
     end
 
     def clear_bill_payment
+      return if tx.reload.bill_payment.blank?
+
       if tx.bill_payment.paid?
         @errors << {
           field: 'bill_payment_id',
