@@ -98,7 +98,9 @@ module Fake
           submitter.process
           @account_application = submitter.account_application
           poll_for_approval
-
+          teams.each do |team|
+            TeamFeature.set_up_for(team)
+          end
           Households::TeamAdder.new(
             household: first_team.reload.household,
             team: second_team.reload

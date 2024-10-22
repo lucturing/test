@@ -131,6 +131,8 @@ module Mutations
         xfer.memo = memo if memo
         xfer.save
 
+        xfer.update_completion_estimate if process_on
+
         if xfer.recurring_transfer
           xfer.recurring_transfer.update(amount_in_cents:)
         end

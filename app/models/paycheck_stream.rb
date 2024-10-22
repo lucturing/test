@@ -24,11 +24,11 @@
 #
 # Indexes
 #
-#  index_paycheck_streams_on_account_id                          (account_id)
-#  index_paycheck_streams_on_archived_at                         (archived_at)
-#  index_paycheck_streams_on_archiver                            (archiver_type,archiver_id)
-#  index_paycheck_streams_on_company_id_and_name_and_account_id  (company_external_id,name,account_id) UNIQUE
-#  index_paycheck_streams_on_owner_id                            (owner_id)
+#  index_paycheck_streams_on_account_id                       (account_id)
+#  index_paycheck_streams_on_archived_at                      (archived_at)
+#  index_paycheck_streams_on_archiver                         (archiver_type,archiver_id)
+#  index_paycheck_streams_on_company_and_name_and_account_id  (company_external_id,name,company_name,account_id) UNIQUE
+#  index_paycheck_streams_on_owner_id                         (owner_id)
 #
 class PaycheckStream < ApplicationRecord
   AUTOMATABLE_FREQUENCIES = [

@@ -38,7 +38,8 @@ module Transactions
         else
           tx.account.team.new_or_existing_category(
             name: requested_category.name,
-            grouping: requested_category.grouping
+            grouping: requested_category.grouping,
+            custom: requested_category.custom
           )
         end
       return false unless new_category&.persisted?
@@ -63,6 +64,8 @@ module Transactions
     end
 
     def clear_bill_payment
+      return if tx.reload.bill_payment.blank?
+
       if tx.bill_payment.paid?
         @errors << {
           field: 'bill_payment_id',

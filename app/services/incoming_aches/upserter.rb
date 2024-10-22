@@ -48,15 +48,17 @@ module IncomingAches
         trace_number: data.trace_number,
         transaction_code: data.transaction_code,
         nacha_body: data.nacha_body || {},
-        paycheck_detected: enrichment&.dd_payroll || false,
-        enriched_at: enrichment&.id ? Time.current : nil,
-        vendor_id: enrichment&.vendor_id,
-        vendor_matcher_id: enrichment&.vendor_matcher_id,
-        vendor_name: enrichment&.vendor_name
+        paycheck_detected: enrichment&.dd_payroll || record.paycheck_detected || false,
+        enriched_at: enrichment&.id ? Time.current : record.enriched_at,
+        vendor_id: enrichment&.vendor_id || record.vendor_id,
+        vendor_matcher_id: enrichment&.vendor_matcher_id || record.vendor_matcher_id,
+        vendor_name: enrichment&.vendor_name || record.vendor_name
       )
 
       IdentityMatcher.new(record:).process if is_new_record
-      if is_new_record || record.saved_change_to_status?
+      if is_new_record ||
+         record.saved_change_to_status? ||
+         record.saved_change_to_paycheck_detected?
         paycheck_detector = IncomingAches::PaycheckDetector.new(incoming_ach_datum: record)
         if paycheck_detector.detected?
           upserter = PaycheckStreams::Upserter.new(

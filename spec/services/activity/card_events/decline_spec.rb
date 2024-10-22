@@ -5,14 +5,14 @@ RSpec.describe Activity::CardEvents::Decline do
   let_it_be(:account) { create :account }
   let_it_be(:user_team) { account.team }
   let_it_be(:user) { account.users.first }
-  let_it_be(:push_token) { create(:device_token, user: user) }
-  let_it_be(:card) { create :card, account: account, user: user }
+  let_it_be(:push_token) { create(:device_token, user:) }
+  let_it_be(:card) { create :card, account:, user: }
 
   let_it_be(:card_event) do
     create(
       :card_event,
       :decline,
-      card: card,
+      card:,
       amount_in_cents: -30_00,
       trace_id: '123abc',
       clean_name: 'Amazon'
@@ -21,7 +21,7 @@ RSpec.describe Activity::CardEvents::Decline do
 
   let(:event) do
     ActivityEvent.new(
-      user: user,
+      user:,
       event: 'card_declined',
       meta: {
         id: card_event.id
@@ -64,7 +64,8 @@ RSpec.describe Activity::CardEvents::Decline do
           event.meta.merge(
             grouping: subject.grouping,
             reason: 'nsf',
-            card_id: card.id
+            card_id: card.id,
+            last_four: card.last_four
           )
         end
         let(:team) { user_team }
@@ -74,14 +75,14 @@ RSpec.describe Activity::CardEvents::Decline do
     it 'creates a push notification for the decline reason' do
       creator =
         PushNotifications::Creator.new(
-          user: user,
+          user:,
           title: '',
           body: '',
           event: ''
         )
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
-        user: user,
+        user:,
         title: subject.title,
         body: subject.body,
         event: 'card_declined',
@@ -91,6 +92,7 @@ RSpec.describe Activity::CardEvents::Decline do
           grouping: subject.grouping,
           alert_id: a_kind_of(Integer),
           card_id: card.id,
+          last_four: card.last_four,
           team_id: account.team.id
         },
         priority: 'high'
@@ -163,7 +165,7 @@ RSpec.describe Activity::CardEvents::Decline do
       merchant = create(:merchant, mcc: '5542')
       card_event.update(
         decline_reason: 'Denied By Card Controls: Blocked Merchant',
-        merchant: merchant
+        merchant:
       )
       expect(
         subject.body

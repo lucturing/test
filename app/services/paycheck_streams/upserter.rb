@@ -34,7 +34,8 @@ module PaycheckStreams
       @stream ||= PaycheckStream.find_or_initialize_by(
         account: incoming_ach_datum.account,
         name: incoming_ach_datum.name,
-        company_external_id: incoming_ach_datum.company_external_id
+        company_external_id: incoming_ach_datum.company_external_id,
+        company_name: incoming_ach_datum.company_name
       )
     end
 
@@ -48,7 +49,6 @@ module PaycheckStreams
       {
         day_one: new_day_one,
         day_two: new_day_two,
-        company_name: incoming_ach_datum.company_name,
         company_desc: incoming_ach_datum.company_desc,
         first_occurrence_at: incoming_ach_data.minimum(:effective_date),
         frequency: new_valid_frequency,
@@ -68,19 +68,19 @@ module PaycheckStreams
     end
 
     def new_day_one
-      case paycheck_detector.detected_frequency
+      return paycheck_detector.day_one if paycheck_detector.schedule_qualifies?
+
+      case new_valid_frequency
       when RecurringDeposits::ScheduleDeriver::WEEKLY,
-          RecurringDeposits::ScheduleDeriver::EVERY_OTHER_WEEK,
-          RecurringDeposits::ScheduleDeriver::SEMI_MONTHLY,
-          RecurringDeposits::ScheduleDeriver::MONTHLY
-        paycheck_detector.day_one
-      else
+          RecurringDeposits::ScheduleDeriver::EVERY_OTHER_WEEK
         last_occurrence_at.wday + 1
+      else
+        last_occurrence_at.day
       end
     end
 
     def new_day_two
-      case paycheck_detector.detected_frequency
+      case new_valid_frequency
       when RecurringDeposits::ScheduleDeriver::WEEKLY,
           RecurringDeposits::ScheduleDeriver::EVERY_OTHER_WEEK
         nil

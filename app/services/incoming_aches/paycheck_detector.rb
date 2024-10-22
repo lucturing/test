@@ -1,15 +1,17 @@
 module IncomingAches
   class PaycheckDetector
-    attr_reader :incoming_ach_datum
+    attr_reader :incoming_ach_datum, :force_detection
 
     delegate :earliest_date, :latest_date, :day_one, :day_two,
              to: :schedule_deriver
 
-    def initialize(incoming_ach_datum:)
+    def initialize(incoming_ach_datum:, force_detection: false)
       @incoming_ach_datum = incoming_ach_datum
+      @force_detection = force_detection
     end
 
     def detected?
+      return true if force_detection
       return false if incoming_ach_datum.debit?
       return true if incoming_ach_datum.paycheck_stream.present?
       return true if paycheck_stream_exists?
@@ -23,7 +25,8 @@ module IncomingAches
       PaycheckStream.exists?(
         account: incoming_ach_datum.account,
         company_external_id: incoming_ach_datum.company_external_id,
-        name: incoming_ach_datum.name
+        name: incoming_ach_datum.name,
+        company_name: incoming_ach_datum.company_name
       )
     end
 

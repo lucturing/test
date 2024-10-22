@@ -6,13 +6,17 @@ module Mutations
              ID,
              required: true,
              description: 'Idempotency key'
+    argument :team_name, String, required: false,
+                                 description: 'The desired team name when the account opens.'
+    argument :household_id, ID, required: false,
+                                description: 'The household ID to associate with the account.'
 
     field :errors, [Types::ErrorType], null: true
     field :account_application, Types::AccountApplicationType, null: true
 
     attr_reader :idempotency_key
 
-    def resolve(idempotency_key:)
+    def resolve(idempotency_key:, team_name: nil, household_id: nil)
       unless current_user.present?
         return(
           OpenStruct.new(
@@ -58,6 +62,8 @@ module Mutations
       creator.process
 
       account_app = creator.account_application
+      account_app.update(new_team_name: team_name,
+                         new_household_id: household_id)
 
       if account_app&.persisted?
         OpenStruct.new(account_application: account_app, errors: [])

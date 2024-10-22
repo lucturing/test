@@ -17,7 +17,7 @@ module Sam
 
     def respond_with_default
       Conversations::Autoresponder.new(conversation: comment.conversation)
-        .respond_with_default
+                                  .respond_with_default
     end
 
     def process
@@ -38,7 +38,9 @@ module Sam
       end
 
       if data.llm_response&.downcase == 'human'
-        respond_with_default
+        unless conversation.comments.where(creator_type: Admin.name).any?
+          respond_with_default
+        end
         comment.update(
           sam_responded: true,
           receipt_verification_run_at: Time.current
@@ -64,12 +66,11 @@ module Sam
       )
 
       # Show disclaimer on first SAM comment back.
-      if should_show_disclaimer
-        if disclaimer_comment.save
-          # show FAQs if the first SAM comment doesnt include links to FAQs
-          faqs_comment.save if should_show_faqs
-        end
-      end
+      return unless should_show_disclaimer
+      return unless disclaimer_comment.save
+
+      # show FAQs if the first SAM comment doesnt include links to FAQs
+      faqs_comment.save if should_show_faqs
     end
 
     def response
@@ -84,9 +85,9 @@ module Sam
       @response_comment ||=
         Comment.new(
           body: data.llm_response,
-          comment_type: comment_type,
+          comment_type:,
           creator: Admin.sam,
-          conversation: conversation,
+          conversation:,
           external_api_log:
             ExternalApiLog.new(
               code: 'sam-feedback',
@@ -102,7 +103,7 @@ module Sam
           body:
             "Just a heads up, I'm still being trained for accuracy and attitude. All of my answers are reviewed by one of our human Concierges.",
           creator: Admin.system_account,
-          conversation: conversation
+          conversation:
         )
     end
 
@@ -111,7 +112,7 @@ module Sam
         Comment.new(
           body: 'See our FAQs.',
           creator: Admin.system_account,
-          conversation: conversation,
+          conversation:,
           link_target: 'https://www.askzeta.com/help'
         )
     end
