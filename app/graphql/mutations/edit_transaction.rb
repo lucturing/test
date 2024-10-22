@@ -24,7 +24,7 @@ module Mutations
              ID,
              required: false,
              description:
-               'The ID of a bill to associate with the transaction'
+               '[DEPRECATED] - use subaccount_id. The ID of a bill to associate with the transaction'
     argument :clear_bill_payment,
              Boolean,
              required: false,
@@ -34,12 +34,12 @@ module Mutations
              ID,
              required: false,
              description:
-               '[DEPRECATED] The ID of a goal that this transaction should adjust'
+               '[DEPRECATED] - use subaccount_id.  The ID of a goal that this transaction should adjust'
     argument :clear_goal,
              Boolean,
              required: false,
              description:
-               '[DEPRECATED] Should we un-associate the transaction from the attached goal and reverse the ledger?'
+               '[DEPRECATED] - use clear_subaccount.  Should we un-associate the transaction from the attached goal and reverse the ledger?'
     argument :ikey, ID, required: false, description: 'Idempotency key'
     argument :subaccount_id,
              ID,
@@ -51,6 +51,10 @@ module Mutations
              required: false,
              description:
                'Should we un-associate the transaction from the attached subaccount and reverse the ledger?'
+    argument :envelope_amount_in_cents,
+             Integer,
+             required: false,
+             description: 'The amount attributed to the (optional) envelope'
 
     field :transaction, Types::TransactionType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -66,7 +70,8 @@ module Mutations
       subaccount_id: nil,
       clear_goal: nil,
       clear_subaccount: nil,
-      ikey: nil
+      ikey: nil,
+      envelope_amount_in_cents: nil
     )
       unless current_user
         return(
@@ -114,6 +119,14 @@ module Mutations
                                 transaction: tx,
                                 bill: current_user.bills.find_by(id: bill_id)
                               ).matching_payment&.id
+                            elsif subaccount_id.present?
+                              subaccount = tx.account.subaccounts.find_by(id: subaccount_id)
+                              if subaccount.is_a?(BillReserve)
+                                ::Transactions::BillAssignment.new(
+                                  transaction: tx,
+                                  bill: subaccount.bill
+                                ).matching_payment&.id
+                              end
                             end
 
       editor =
@@ -125,7 +138,8 @@ module Mutations
             bill_payment_id: new_bill_payment_id,
             clear_bill_payment:,
             subaccount_id: subaccount_id || goal_id,
-            clear_subaccount: clear_subaccount || clear_goal
+            clear_subaccount: clear_subaccount || clear_goal,
+            envelope_amount_in_cents:
           },
           editor: current_user,
           legacy_for_goal: goal_id.present? || clear_goal.present?

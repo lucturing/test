@@ -22,7 +22,22 @@ module Bills
       else
         pmt = create_for(payment_schedule.first)
 
-        @payments << pmt if pmt&.persisted?
+        @payments << pmt if pmt && pmt.persisted?
+      end
+
+      # after the processing check to make sure theres at least 1 uncancelled future payment.
+      if BillPayment
+         .where(bill:)
+         .where('due_date > ?', starting_from)
+         .not_canceled
+         .incomplete
+         .empty?
+        i = 0
+        while @payments.empty?
+          pmt = create_for(payment_schedule[i])
+          @payments << pmt if pmt && pmt.persisted?
+          i += 1
+        end
       end
 
       backdate_source_trans

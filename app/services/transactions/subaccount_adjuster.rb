@@ -14,9 +14,12 @@ module Transactions
       tx.account_id == subaccount.account_id
     end
 
-    def apply(allow_credit: false, bypass_association_check: false)
+    def apply(allow_credit: false, bypass_association_check: false,
+              envelope_amount_in_cents: nil)
       RedisMutex.with_lock("SubaccountAdjuster.apply.#{subaccount.id}") do
         @subaccount = subaccount.reload
+        amount_to_apply = envelope_amount_in_cents || tx.amount_in_cents
+
         unless valid?
           @errors << {
             subaccount.type.underscore.to_sym =>
@@ -48,9 +51,9 @@ module Transactions
           return false
         end
 
-        unless tx.archived? || tx.amount_in_cents == 0
+        unless tx.archived? || amount_to_apply.zero?
           if tx.debit?
-            if tx.amount_in_cents.abs > subaccount.balance_in_cents
+            if amount_to_apply.abs > subaccount.balance_in_cents
               @errors << {
                 tx:
                   "Cannot be associated - transaction amount exceeds #{subaccount_type} balance"
@@ -58,8 +61,7 @@ module Transactions
               return false
             end
 
-            # reload the subaccount just to make super sure about the balance
-            if (subaccount.reload.balance_in_cents - amount_in_cents.abs) < 0
+            if (subaccount.reload.balance_in_cents - amount_to_apply.abs) < 0
               @errors << {
                 tx:
                   "Cannot be associated - #{subaccount_type} balance would be in the negative after applying"
@@ -67,9 +69,9 @@ module Transactions
               return false
             end
 
-            apply_debit
+            apply_debit(amount_to_apply:)
           else
-            apply_credit
+            apply_credit(amount_to_apply:)
           end
         end
 
@@ -113,7 +115,7 @@ module Transactions
           finder_count += 1
         end
 
-        # if theres no existing LI to re dvert, dont do anything
+        # if theres no existing LI to revert, dont do anything
         unless li_to_revert
           @errors << {
             tx: "There is no ledger item to revert for Tx ##{tx.id}"
@@ -131,7 +133,7 @@ module Transactions
             li_to_revert.credit_amount_in_cents
           else
             li_to_revert.debit_amount_in_cents
-          end
+          end.abs
 
         if amount_to_revert == 0
           @errors << { tx: "Cannot revert a $0 amount for Tx ##{tx.id}" }
@@ -139,20 +141,20 @@ module Transactions
         end
 
         if li_to_revert.credit_amount_in_cents != 0
-          remainder = subaccount.balance_in_cents - amount_to_revert.abs
+          remainder = subaccount.balance_in_cents - amount_to_revert
           subaccount.ledger_items.create!(
             source: tx,
             credit_amount_in_cents: 0,
-            debit_amount_in_cents: amount_to_revert.abs,
+            debit_amount_in_cents: amount_to_revert,
             ending_balance_in_cents: remainder < 0 ? 0 : remainder,
             originated_from: 'SubaccountAdjuster#revert.credit',
             notes: "Reverts #{li_to_revert.id}"
           )
         else
-          remainder = subaccount.balance_in_cents + amount_to_revert.abs
+          remainder = subaccount.balance_in_cents + amount_to_revert
           subaccount.ledger_items.create!(
             source: tx,
-            credit_amount_in_cents: amount_to_revert.abs,
+            credit_amount_in_cents: amount_to_revert,
             debit_amount_in_cents: 0,
             ending_balance_in_cents: remainder,
             originated_from: 'SubaccountAdjuster#revert.debit',
@@ -160,7 +162,7 @@ module Transactions
           )
         end
 
-        tx.update(subaccount_id: nil)
+        tx.update(subaccount_id: nil, envelope_amount_in_cents: 0)
       end
     rescue RedisMutex::LockError
       @errors << {
@@ -170,26 +172,28 @@ module Transactions
       false
     end
 
-    def apply_credit
+    def apply_credit(amount_to_apply:)
       subaccount.ledger_items.create!(
         source: tx,
-        credit_amount_in_cents: amount_in_cents.abs,
+        credit_amount_in_cents: amount_to_apply.abs,
         debit_amount_in_cents: 0,
         ending_balance_in_cents:
-          subaccount.balance_in_cents + amount_in_cents.abs,
+          subaccount.balance_in_cents + amount_to_apply.abs,
         originated_from: 'SubaccountAdjuster#apply_credit'
       )
+      tx.update(envelope_amount_in_cents: amount_to_apply.abs) # must be positive
     end
 
-    def apply_debit
-      remainder = subaccount.balance_in_cents - amount_in_cents.abs
+    def apply_debit(amount_to_apply:)
+      remainder = subaccount.balance_in_cents - amount_to_apply.abs
       subaccount.ledger_items.create!(
         source: tx,
         credit_amount_in_cents: 0,
-        debit_amount_in_cents: amount_in_cents.abs,
+        debit_amount_in_cents: amount_to_apply.abs,
         ending_balance_in_cents: remainder < 0 ? 0 : remainder,
         originated_from: 'SubaccountAdjuster#apply_debit'
       )
+      tx.update(envelope_amount_in_cents: amount_to_apply) # let this be negative.
     end
 
     def subaccount_type

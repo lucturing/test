@@ -62,10 +62,16 @@ module Rules
       effect.map do |attribute, value|
         if attribute == 'bill_id'
           apply_to_bill(bill_id: value)
-        elsif attribute.in? %w[subaccount_id goal_id]
-          # if the tx already has a subaccount, dont apply the rule
-          # let the TranEvents::Upserter and other processors handle it
+        elsif attribute == 'goal_id'
           unless tx.subaccount_id.present?
+            apply_to_subaccount(subaccount_id: value)
+          end
+        elsif attribute == 'subaccount_id'
+          # split bill vs goal
+          obj = Subaccount.find_by(id: value)
+          if obj.is_a?(BillReserve)
+            apply_to_bill(bill_id: obj.bill_id)
+          elsif obj
             apply_to_subaccount(subaccount_id: value)
           end
         end
@@ -81,18 +87,18 @@ module Rules
       bill = Bill.find_by(id: bill_id, account: tx.account)
       return unless bill && bill.active?
 
-      bp = bill.upcoming_or_uncashed_bill_payments.order(:due_date).first
-      return unless bp && bp.trans.empty?
+      bp = Transactions::BillAssignment.new(transaction: tx,
+                                            bill:).matching_payment
+      return unless bp
 
       ActiveRecord::Base.transaction do
         tag_it = true
         if bill.manual_reserve? && bill.bill_reserve.active?
-          adjuster =
-            Transactions::SubaccountAdjuster.new(
-              tx:,
-              subaccount: bill.bill_reserve
-            )
-          applied = adjuster.apply(allow_credit: true)
+          editor = Transactions::Editor.new(tx:)
+          applied = editor.apply_to_subaccount(
+            subaccount: bill.bill_reserve,
+            allow_partial: true
+          )
 
           tag_it = false unless applied
         end
@@ -127,10 +133,11 @@ module Rules
       li = nil
 
       ActiveRecord::Base.transaction do
-        applied =
-          Transactions::SubaccountAdjuster
-          .new(tx:, subaccount:)
-          .apply(allow_credit: true)
+        editor = Transactions::Editor.new(tx:)
+        applied = editor.apply_to_subaccount(
+          subaccount:,
+          allow_partial: true
+        )
 
         if applied
           begin

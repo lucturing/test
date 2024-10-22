@@ -103,6 +103,11 @@ module Types
           null: true,
           description: 'The date for display in ISO8601'
 
+    field :envelope_amount_in_cents,
+          Integer,
+          null: true,
+          description: 'The amount of this transaction that is attributed to the associated subaccount (envelope)'
+
     field :goal,
           Types::GoalType,
           null: true,

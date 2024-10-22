@@ -6,7 +6,7 @@ RSpec.describe Rules::Applier do
   let(:category) do
     create(:category, name: 'test', grouping: 'spend', team: account.team)
   end
-  let(:tx) { create(:tran, account: account, amount_in_cents: 1234) }
+  let(:tx) { create(:tran, account:, amount_in_cents: 1234) }
   let(:rule) do
     create(
       :rule,
@@ -20,7 +20,7 @@ RSpec.describe Rules::Applier do
     )
   end
 
-  let(:subject) { described_class.new(tx: tx, rule: rule) }
+  let(:subject) { described_class.new(tx:, rule:) }
 
   describe '#new' do
     it 'requires arguments' do
@@ -57,7 +57,7 @@ RSpec.describe Rules::Applier do
       end
 
       context 'for a card category rule' do
-        let(:card) { create(:card, :virtual, account: account, user: user) }
+        let(:card) { create(:card, :virtual, account:, user:) }
 
         let(:rule) do
           create(
@@ -90,7 +90,7 @@ RSpec.describe Rules::Applier do
     end
 
     context 'for a goal rule' do
-      let(:goal) { create(:goal, creator: user, account: account) }
+      let(:goal) { create(:goal, creator: user, account:) }
       before do
         rule.update(
           effect: {
@@ -127,7 +127,7 @@ RSpec.describe Rules::Applier do
           it 'applies a debit transaction to the goal (if enough balance) and adjusts balance' do
             subject.process
             expect(tx.reload.goal_id).to eq goal.id
-            expect(goal.reload.balance_in_cents).to eq (10_000 - 1234)
+            expect(goal.reload.balance_in_cents).to eq(10_000 - 1234)
           end
 
           it 'doesnt apply if the transaction is from a transfer to a subaccount' do
@@ -181,7 +181,7 @@ RSpec.describe Rules::Applier do
 
     context 'for a manual (flex) bills rule' do
       let(:bill) do
-        create(:bill, creator: user, account: account, reserve_mode: 'manual')
+        create(:bill, creator: user, account:, reserve_mode: 'manual')
       end
 
       before do
@@ -218,17 +218,17 @@ RSpec.describe Rules::Applier do
           subject.process
           expect(tx.reload.subaccount_id).to eq bill.bill_reserve.id
           expect(tx.bill_payment_id).to eq bill.bill_payments.first.id
-          expect(bill.bill_reserve.reload.balance_in_cents).to eq (
-               10_000 - 1234
-             )
+          expect(bill.bill_reserve.reload.balance_in_cents).to eq(
+            10_000 - 1234
+          )
         end
 
-        it 'doesnt apply a debit to the bill_reserve w/o enough balance' do
+        it 'applies a debit to the bill_reserve w/o enough balance' do
           expect(bill.bill_reserve.balance_in_cents).to eq 0
           expect(tx.subaccount_id).to eq nil
           subject.process
-          expect(tx.reload.subaccount_id).to eq nil
-          expect(tx.bill_payment_id).to eq nil
+          expect(tx.reload.subaccount_id).to eq bill.bill_reserve.id
+          expect(tx.bill_payment_id).to eq bill.bill_payments.first.id
           expect(bill.bill_reserve.reload.balance_in_cents).to eq 0
         end
 
@@ -246,12 +246,12 @@ RSpec.describe Rules::Applier do
 
     context 'for a bill rule' do
       let!(:bcp) do
-        create(:bill_counterparty, creator: user, account: account, tp_id: nil)
+        create(:bill_counterparty, creator: user, account:, tp_id: nil)
       end
       let(:bill) do
         create(
           :bill,
-          account: account,
+          account:,
           creator: user,
           starts_on: Date.current,
           amount_in_cents: 10_000,
@@ -300,7 +300,7 @@ RSpec.describe Rules::Applier do
         end
 
         it 'doesnt try to apply if the bill is deleted' do
-          Bills::Destroyer.new(bill: bill, user: user).process
+          Bills::Destroyer.new(bill:, user:).process
           subject.process
           expect(tx.reload.bill_payment_id).to eq nil
         end

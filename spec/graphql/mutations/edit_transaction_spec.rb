@@ -442,20 +442,20 @@ describe Mutations::EditTransaction do
           tx:,
           subaccount: goal
         ).and_return ga
-        r = subject.resolve(id: tx.id, goal_id: goal.id)
-        expect(r.transaction.goal_id).to eq goal.id
+        r = subject.resolve(id: tx.id, subaccount_id: goal.id)
+        expect(r.transaction.subaccount_id).to eq goal.id
         expect(tx.reload.spend_from_editor_id).to eq user.id
       end
 
       it 'returns an error if the goal doesnt belong to the users the account is associated with' do
         goal.update(account: create(:account))
         expect(Transactions::SubaccountAdjuster).to_not receive(:new)
-        r = subject.resolve(id: tx.id, goal_id: goal.id)
+        r = subject.resolve(id: tx.id, subaccount_id: goal.id)
         expect(r.transaction.id).to eq tx.id
         expect(r.errors).to eq [
           {
-            path: %w[attributes goalId],
-            message: 'That goal could not be found'
+            path: %w[attributes subaccountId],
+            message: 'That subaccount could not be found'
           }
         ]
       end
@@ -463,7 +463,7 @@ describe Mutations::EditTransaction do
       it 'returns an error if the transaction is a credit' do
         tx.update(amount_in_cents: 500)
         expect(Transactions::SubaccountAdjuster).to_not receive(:new)
-        r = subject.resolve(id: tx.id, goal_id: goal.id)
+        r = subject.resolve(id: tx.id, subaccount_id: goal.id)
         expect(r.transaction.id).to eq tx.id
         expect(r.errors).to eq [
           {
@@ -483,12 +483,12 @@ describe Mutations::EditTransaction do
           subaccount: goal
         ).and_return ga
         r = subject.resolve(id: tx.id, clear_goal: true)
-        expect(r.transaction.goal_id).to eq nil
+        expect(r.transaction.subaccount_id).to eq nil
         expect(tx.reload.spend_from_editor_id).to eq user.id
       end
 
       it 'disassociates the goal if specified (by a rule) and clears the rule' do
-        tx.update(goal_id: goal.id)
+        tx.update(subaccount_id: goal.id)
         rule =
           Rules::Creator.new(tx:, rule_type: 'spend_from_goal', user:)
                         .create
@@ -501,7 +501,7 @@ describe Mutations::EditTransaction do
         ).and_return ga
         expect(tx.reload.applied_rule_ids).to eq [rule.id]
         r = subject.resolve(id: tx.id, clear_goal: true)
-        expect(r.transaction.goal_id).to eq nil
+        expect(r.transaction.subaccount_id).to eq nil
         expect(tx.reload.applied_rule_ids).to eq []
         expect(tx.reload.spend_from_editor_id).to eq user.id
       end
@@ -516,13 +516,13 @@ describe Mutations::EditTransaction do
         ).and_return ga
         r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
         expect(r.errors).to eq []
-        expect(r.transaction.goal_id).to eq nil
+        expect(r.transaction.subaccount_id).to eq nil
         expect(r.transaction.bill_payment_id).to eq bp.id
         expect(tx.reload.spend_from_editor_id).to eq user.id
       end
 
       it 'will swap from a goal a rule applied to a payment and clear the rule' do
-        tx.update(goal_id: goal.id)
+        tx.update(subaccount_id: goal.id)
         rule =
           Rules::Creator.new(tx:, rule_type: 'spend_from_goal', user:)
                         .create
@@ -536,7 +536,7 @@ describe Mutations::EditTransaction do
         expect(tx.reload.applied_rule_ids).to eq [rule.id]
         r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
         expect(r.errors).to eq []
-        expect(r.transaction.goal_id).to eq nil
+        expect(r.transaction.subaccount_id).to eq nil
         expect(r.transaction.bill_payment_id).to eq bp.id
         expect(tx.reload.applied_rule_ids).to eq []
         expect(tx.reload.spend_from_editor_id).to eq user.id
@@ -551,9 +551,9 @@ describe Mutations::EditTransaction do
           tx:,
           subaccount: goal
         ).and_return ga
-        r = subject.resolve(id: tx.id, goal_id: goal.id)
+        r = subject.resolve(id: tx.id, subaccount_id: goal.id)
         expect(r.errors).to eq []
-        expect(r.transaction.goal_id).to eq goal.id
+        expect(r.transaction.subaccount_id).to eq goal.id
         expect(r.transaction.bill_payment_id).to eq nil
         expect(bp.reload.transaction_appeared_at).to eq nil
         expect(tx.reload.spend_from_editor_id).to eq user.id
@@ -573,9 +573,9 @@ describe Mutations::EditTransaction do
           subaccount: goal
         ).and_return ga
         expect(tx.reload.applied_rule_ids).to eq [rule.id]
-        r = subject.resolve(id: tx.id, goal_id: goal.id)
+        r = subject.resolve(id: tx.id, subaccount_id: goal.id)
         expect(r.errors).to eq []
-        expect(r.transaction.goal_id).to eq goal.id
+        expect(r.transaction.subaccount_id).to eq goal.id
         expect(r.transaction.bill_payment_id).to eq nil
         expect(bp.reload.transaction_appeared_at).to eq nil
         expect(tx.reload.applied_rule_ids).to eq []
@@ -583,11 +583,11 @@ describe Mutations::EditTransaction do
       end
 
       it 'doesnt unassociate a transaction from a goal thats from a transfer' do
-        tx.update(goal_id: goal.id, transfer_id: 123)
+        tx.update(subaccount_id: goal.id, transfer_id: 123)
         expect(Transactions::SubaccountAdjuster).to_not receive(:new)
         r = subject.resolve(id: tx.id, clear_goal: true)
         expect(r.transaction.id).to eq tx.id
-        expect(r.transaction.goal_id).to eq goal.id
+        expect(r.transaction.subaccount_id).to eq goal.id
         expect(r.errors).to eq [
           {
             path: %w[attributes goalId],
