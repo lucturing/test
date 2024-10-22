@@ -29,12 +29,13 @@ module Teams
       primary_user = account.users.first
       creator =
         Teams::Creator.new(
-          name:
-            if account.individual?
-              primary_user.first_name
-            else
-              primary_user.team_name
-            end,
+          name: if application.new_team_name.present?
+                  application.new_team_name
+                elsif account.individual?
+                  primary_user.first_name
+                else
+                  primary_user.team_name
+                end,
           accounts: [account],
           members: account.individual? ? account.users : application.users,
           creator: primary_user
