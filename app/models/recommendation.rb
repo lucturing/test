@@ -53,7 +53,7 @@ class Recommendation
       {
         title: 'Add members on your account',
         body: "Up to #{
-          team.household.max_member_count
+          team.household.global_max_member_limit
         } members can share access.",
         cta_location: 'addAdditionalOwner',
         img_url:
