@@ -69,7 +69,11 @@ module Transactions
           return false
         end
 
-        if editor.apply_to_subaccount(subaccount:)
+        if editor.apply_to_subaccount(
+          subaccount:,
+          bypass_association_check: true,
+          allow_partial: true
+        )
           tx.update(hold_released_at: Time.current, pending: false)
         else
           ErrorLog.create(
