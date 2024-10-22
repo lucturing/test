@@ -33,7 +33,7 @@ class Statement < ApplicationRecord
     year:,
     skip_notifications: false
   )
-    start_of_cycle = Date.parse("#{year}-#{month}-01")
+    start_of_cycle = Date.parse("#{year}-#{month}-01").to_time
 
     Team
       .active
@@ -47,9 +47,9 @@ class Statement < ApplicationRecord
       .map do |t_id|
         Statements::GenerateJob.perform_later(
           team_id: t_id,
-          month: month,
-          year: year,
-          skip_notifications: skip_notifications
+          month:,
+          year:,
+          skip_notifications:
         )
       end
   end
@@ -66,6 +66,7 @@ class Statement < ApplicationRecord
     unless needs_proxied?
       return SecureFiles::StatementsUploader.get_url_for(url)
     end
+
     host = ENV.fetch('HOST')
     unless host.include?('http')
       host = host.include?('localhost') ? "http://#{host}" : "https://#{host}"
