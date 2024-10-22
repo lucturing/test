@@ -252,7 +252,8 @@ module Transactions
     def apply_to_subaccount(
       subaccount:,
       envelope_amount_in_cents: nil,
-      allow_partial: false
+      allow_partial: false,
+      bypass_association_check: false
     )
       applier =
         Transactions::SubaccountAdjuster.new(tx:, subaccount:)
@@ -264,7 +265,8 @@ module Transactions
         amt = subaccount.balance_in_cents * -1 # (debit amount)
       end
 
-      applier.apply(envelope_amount_in_cents: amt)
+      applier.apply(envelope_amount_in_cents: amt,
+                    bypass_association_check:, allow_credit: true)
       if applier.errors.present?
         handle_adjuster_error(applier)
         false
