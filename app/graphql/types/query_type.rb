@@ -174,6 +174,8 @@ class Types::QueryType < Types::BaseObject
   field :admin_goal, resolver: Resolvers::Admin::Goal
   field :admin_household, resolver: Resolvers::Admin::Household
   field :admin_households, resolver: Resolvers::Admin::Households
+  field :admin_incoming_ach_data,
+        resolver: Resolvers::Admin::IncomingAchData
   field :admin_info_change_request,
         resolver: Resolvers::Admin::InfoChangeRequest
   field :admin_info_change_requests,

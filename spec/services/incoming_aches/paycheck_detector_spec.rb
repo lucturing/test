@@ -13,18 +13,18 @@ RSpec.describe IncomingAches::PaycheckDetector do
       end
     end
 
-    context 'when the incoming_ach_data has an ignored description' do
+    context 'when the incoming_ach_data is not a paycheck' do
       let(:incoming_ach_datum) do
-        create :incoming_ach_datum, company_desc: 'Cash App Bobbo McGee'
+        create :incoming_ach_datum, paycheck_detected: false
       end
       it 'returns false' do
         expect(subject.detected?).to eq false
       end
     end
 
-    context 'when the incoming_ach_data has a paycheck description' do
+    context 'when the incoming_ach_data is a paycheck' do
       let(:incoming_ach_datum) do
-        create :incoming_ach_datum, company_desc: 'Apple Cash DirDep'
+        create :incoming_ach_datum, paycheck_detected: true
       end
 
       it 'returns true' do
@@ -37,8 +37,11 @@ RSpec.describe IncomingAches::PaycheckDetector do
         create :paycheck_stream, account:
       end
       let(:incoming_ach_datum) do
-        create :incoming_ach_datum, company_desc: 'A_DESC',
-                                    paycheck_stream: stream
+        create :incoming_ach_datum,
+               company_desc: 'A_DESC',
+               paycheck_stream: stream,
+               company_name: 'A_COMPANY_NAME',
+               name: 'A_NAME'
       end
 
       it 'returns true' do
@@ -48,17 +51,19 @@ RSpec.describe IncomingAches::PaycheckDetector do
 
     context 'when the incoming_ach_data has a matching paycheck stream already' do
       let!(:stream) do
-        create :paycheck_stream, account: account,
-                                  name: 'A_NAME',
-                                  company_external_id: 'A_COMPANY'
+        create :paycheck_stream, account:,
+                                 name: 'A_NAME',
+                                 company_name: 'A_COMPANY_NAME',
+                                 company_external_id: 'A_COMPANY'
       end
 
       let(:incoming_ach_datum) do
-        create :incoming_ach_datum, 
-          account: account,
-          company_desc: 'A_DESC',
-          name: 'A_NAME',
-          company_external_id: 'A_COMPANY'
+        create :incoming_ach_datum,
+               account:,
+               company_desc: 'A_DESC',
+               company_name: 'A_COMPANY_NAME',
+               name: 'A_NAME',
+               company_external_id: 'A_COMPANY'
       end
 
       it 'returns true' do
@@ -99,9 +104,9 @@ RSpec.describe IncomingAches::PaycheckDetector do
         expect(subject.detected?).to eq false
       end
 
-      context 'but the incoming_ach_data has a paycheck description' do
+      context 'but the incoming_ach_data is a paycheck' do
         let(:incoming_ach_datum) do
-          create :incoming_ach_datum, company_desc: 'Apple Cash DirDep'
+          create :incoming_ach_datum, paycheck_detected: true
         end
 
         it 'returns true' do

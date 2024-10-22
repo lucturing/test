@@ -296,7 +296,8 @@ class Types::MutationType < Types::BaseObject
   field :admin_release_ssn, mutation: Mutations::Admin::RevokeSsnIdempotency
   field :admin_create_revenue_data,
         mutation: Mutations::Admin::CreateRevenueData
-
+  field :admin_promote_incoming_ach_datum,
+        mutation: Mutations::Admin::PromoteIncomingAchDatum
   field :admin_send_notification, mutation: Mutations::Admin::SendNotification
   field :admin_resubmit_account_application,
         mutation: Mutations::Admin::ResubmitAccountApplication

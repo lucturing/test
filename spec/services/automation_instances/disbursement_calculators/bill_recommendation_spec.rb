@@ -76,6 +76,31 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
           it 'returns the bill amount' do
             expect(subject.amount_in_cents).to eq(10_00)
           end
+
+          context 'the bill has a $0.00 amount' do
+            let(:bill) do
+              create :bill,
+                     :manual,
+                     :skip_payment_creation,
+                     frequency: bill_frequency,
+                     day_one: bill_day_one,
+                     day_two: bill_day_two,
+                     month_one: bill_month_one,
+                     month_two: bill_month_two,
+                     starts_on: today,
+                     amount_in_cents: 0_00,
+                     account:
+            end
+            let!(:payment) do
+              create :bill_payment,
+                     bill:,
+                     amount_in_cents: 1234,
+                     due_date: today
+            end
+            it 'relies on the bill payment amount' do
+              expect(subject.amount_in_cents).to eq(1234)
+            end
+          end
         end
 
         context 'when the bill has enough for just the next due date' do
@@ -180,6 +205,31 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
               it 'returns the bill amount * 2' do
                 expect(subject.amount_in_cents).to eq(20_00)
               end
+
+              context 'the bill has a $0.00 amount' do
+                let(:bill) do
+                  create :bill,
+                         :manual,
+                         :skip_payment_creation,
+                         frequency: bill_frequency,
+                         day_one: bill_day_one,
+                         day_two: bill_day_two,
+                         month_one: bill_month_one,
+                         month_two: bill_month_two,
+                         starts_on: today,
+                         amount_in_cents: 0_00,
+                         account:
+                end
+                let!(:payment) do
+                  create :bill_payment,
+                         bill:,
+                         amount_in_cents: 1234,
+                         due_date: today
+                end
+                it 'relies on the bill payment amount' do
+                  expect(subject.amount_in_cents).to eq(1234)
+                end
+              end
             end
 
             context 'when the bill has enough for just the next due date' do
@@ -245,6 +295,31 @@ RSpec.describe AutomationInstances::DisbursementCalculators::BillRecommendation 
           context 'when the bill has no $ in the reserve' do
             it 'returns the amount the bill will need by the next automation date + 2 business days' do
               expect(subject.amount_in_cents).to eq(60_00)
+            end
+
+            context 'the bill has a $0.00 amount' do
+              let(:bill) do
+                create :bill,
+                       :manual,
+                       :skip_payment_creation,
+                       frequency: bill_frequency,
+                       day_one: bill_day_one,
+                       day_two: bill_day_two,
+                       month_one: bill_month_one,
+                       month_two: bill_month_two,
+                       starts_on: today,
+                       amount_in_cents: 0_00,
+                       account:
+              end
+              let!(:payment) do
+                create :bill_payment,
+                       bill:,
+                       amount_in_cents: 1234,
+                       due_date: today
+              end
+              it 'relies on the bill payment amount' do
+                expect(subject.amount_in_cents).to eq(1234)
+              end
             end
           end
 

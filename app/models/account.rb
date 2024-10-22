@@ -113,7 +113,7 @@ class Account < ApplicationRecord
   JOINT_TYPE = 'joint'
   INDIVIDUAL_TYPE = 'individual'
   ACCOUNT_TYPES = [JOINT_TYPE, INDIVIDUAL_TYPE]
-  MAX_PARTICIPANTS = 4
+  MAX_PARTICIPANTS = 5
   LEADS_ID = 9867
   LEADS_MAX = 10
 
@@ -502,6 +502,10 @@ class Account < ApplicationRecord
   def is_vip?
     (current_month_snapshot&.is_vip? || false) ||
       (next_month_snapshot&.is_vip? || false)
+  end
+
+  def zeta_plus_subscribed?
+    household&.zeta_plus_subscribed?
   end
 
   def max_earnable_apy_string

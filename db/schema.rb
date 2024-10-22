@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_10_04_173005) do
+ActiveRecord::Schema[7.0].define(version: 2024_10_07_140433) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -2213,7 +2213,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_04_173005) do
     t.index ["account_id"], name: "index_paycheck_streams_on_account_id"
     t.index ["archived_at"], name: "index_paycheck_streams_on_archived_at"
     t.index ["archiver_type", "archiver_id"], name: "index_paycheck_streams_on_archiver"
-    t.index ["company_external_id", "name", "account_id"], name: "index_paycheck_streams_on_company_id_and_name_and_account_id", unique: true
+    t.index ["company_external_id", "name", "company_name", "account_id"], name: "index_paycheck_streams_on_company_and_name_and_account_id", unique: true
     t.index ["owner_id"], name: "index_paycheck_streams_on_owner_id"
   end
 

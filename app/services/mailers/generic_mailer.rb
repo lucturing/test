@@ -33,7 +33,7 @@ module Mailers
         if no_symbol
           "$" + formatted
         else
-          "- $" + formatted
+          "-$" + formatted
         end
       end
     end
