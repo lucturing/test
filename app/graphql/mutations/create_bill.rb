@@ -85,6 +85,10 @@ module Mutations
              String,
              required: false,
              description: 'The category chosen for the bill'
+    argument :bureau_vendor_id,
+             ID,
+             required: false,
+             description: 'The ID of the bureau vendor of this bill merchant'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -124,7 +128,7 @@ module Mutations
             id: bill.id
           }
         )
-        OpenStruct.new(bill: bill.reload, errors: [], source_tx: source_tx)
+        OpenStruct.new(bill: bill.reload, errors: [], source_tx:)
       else
         log_event(
           name: 'bill-creation-failed',
