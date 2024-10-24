@@ -15,7 +15,7 @@ module PaycheckStreams
           message: 'Archiving expired paycheck stream',
           data: {
             account_id: paycheck_stream.account_id,
-            paycheck_stream_id:,
+            paycheck_stream_id: id,
             company_external_id: paycheck_stream.company_external_id,
             name: paycheck_stream.name,
             company_name: paycheck_stream.company_name
