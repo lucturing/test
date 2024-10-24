@@ -81,10 +81,11 @@ module Transactions
             location: "#{self.class}#process",
             data: {
               id: tx.id,
-              goal_id: subaccount.id
+              goal_id: subaccount.id,
+              editor_errors: editor.errors
             },
             message:
-              'Funds release on a debit transaction could not be applied to goal'
+              'Funds release on a transaction could not be applied to goal'
           )
         end
       end
