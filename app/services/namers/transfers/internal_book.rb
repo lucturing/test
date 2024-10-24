@@ -5,13 +5,14 @@ module Namers
 
       def from_line
         return '' unless from.present?
+
         if from.is_a?(Account)
           'ATS'
         elsif from.is_a?(Counterparty)
           # this happens from Transfers::Disbursers::*
           "#{from.nickname.first(6)}"
         else
-          "#{from.emoji} #{from.nickname.first(4)}"
+          "#{from.emoji} #{from.nickname.first(6)}"
         end
       end
 
@@ -29,7 +30,7 @@ module Namers
               location =
                 transfer.account.subaccounts.find_by(id: effect['to_id'])
               if location
-                "#{location.emoji} #{location.nickname.first(4)}"
+                "#{location.emoji} #{location.nickname}"
               else
                 'multiple locations'
               end
@@ -40,7 +41,7 @@ module Namers
             'multiple locations'
           end
         else
-          to.is_a?(Account) ? 'ATS' : "#{to.emoji} #{to.nickname.first(4)}"
+          to.is_a?(Account) ? 'ATS' : "#{to.emoji} #{to.nickname}"
         end
       end
 
