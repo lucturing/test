@@ -116,10 +116,8 @@ module Transactions
 
         # if theres no existing LI to revert, dont do anything
         unless li_to_revert
-          @errors << {
-            tx: "There is no ledger item to revert for Tx ##{tx.id}"
-          }
-          return false
+          tx.update(subaccount_id: nil, envelope_amount_in_cents: 0)
+          return true
         end
 
         if li_to_revert.notes.to_s.downcase.include?('revert')

@@ -142,6 +142,7 @@ module Rules
         if applied
           begin
             tx.update(
+              subaccount:, # be sure that its associated.
               applied_rule_ids:
                 (tx.applied_rule_ids.map(&:to_i) + [rule.id]).uniq.compact
             )
