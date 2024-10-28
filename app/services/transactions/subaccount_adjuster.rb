@@ -73,9 +73,8 @@ module Transactions
           else
             apply_credit(amount_to_apply:)
           end
+          tx.update(subaccount_id: subaccount.id)
         end
-
-        tx.update(subaccount_id: subaccount.id)
       end
     rescue RedisMutex::LockError
       @errors << {
@@ -173,6 +172,8 @@ module Transactions
     end
 
     def apply_credit(amount_to_apply:)
+      return false if amount_to_apply.zero?
+
       subaccount.ledger_items.create!(
         source: tx,
         credit_amount_in_cents: amount_to_apply.abs,
@@ -185,6 +186,8 @@ module Transactions
     end
 
     def apply_debit(amount_to_apply:)
+      return false if amount_to_apply.zero?
+
       remainder = subaccount.balance_in_cents - amount_to_apply.abs
       subaccount.ledger_items.create!(
         source: tx,
