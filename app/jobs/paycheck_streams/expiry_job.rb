@@ -28,7 +28,7 @@ module PaycheckStreams
           .where(id: PaycheckStream.not_archived.select(:id))
           .or(PaycheckStream.where(id: PaycheckStream.promoted.select(:id)))
           .where('last_occurrence_at < ?', GRACE_PERIOD.days.ago)
-          .pluck(:id) do |paycheck_stream_id|
+          .pluck(:id).map do |paycheck_stream_id|
           ::PaycheckStreams::ExpiryJob.perform_later(id: paycheck_stream_id)
         end
 
