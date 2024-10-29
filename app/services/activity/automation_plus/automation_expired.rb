@@ -14,8 +14,6 @@ module Activity
       end
 
       def process
-        return false unless automation&.active?
-
         last_occurred = if automation.source.is_a?(PaycheckStream)
                           automation.source.last_occurrence_at
                         else
