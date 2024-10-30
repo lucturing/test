@@ -59,7 +59,8 @@ module Transactions
       return unless revert_from_subaccount(subaccount: tx.subaccount)
 
       tx.update(spend_from_editor: editor) if editor
-      applied_rule = tx.applied_rules.find_by(rule_type:)
+      applied_rule = tx.applied_rules.find_by(rule_type: %w[spend_from_goal
+                                                            spend_from_subaccount spend_from_bill])
       tx.remove_rule(applied_rule) if applied_rule
     end
 
@@ -177,7 +178,8 @@ module Transactions
                             envelope_amount_in_cents: params.envelope_amount_in_cents)
       end
 
-      applied_rule = tx.applied_rules.find_by(rule_type:)
+      applied_rule = tx.applied_rules.find_by(rule_type: %w[spend_from_goal
+                                                            spend_from_subaccount])
       unless applied_rule && applied_rule.result_object&.id != new_subaccount.id
         return
       end
@@ -377,7 +379,8 @@ module Transactions
         end
       end
 
-      applied_rule = tx.applied_rules.find_by(rule_type:)
+      applied_rule = tx.applied_rules.find_by(rule_type: %w[spend_from_goal
+                                                            spend_from_subaccount])
       tx.remove_rule(applied_rule) if applied_rule
     end
 
@@ -407,10 +410,6 @@ module Transactions
       return 'goal_id' if legacy_for_goal
 
       'subaccount_id'
-    end
-
-    def rule_type
-      tx.subaccount.is_a?(Goal) ? 'spend_from_goal' : 'spend_from_subaccount'
     end
 
     def handle_adjuster_error(adjuster)
