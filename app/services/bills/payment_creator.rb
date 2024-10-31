@@ -153,7 +153,7 @@ module Bills
       rule_creator = Rules::Creator.new(
         tx: bill.source,
         rule_type: 'spend_from_bill',
-        user: bill.source.card?.user || account.owners.first
+        user: bill.source.card&.user || account.owners.first
       )
       rule_creator.create
       return unless rule_creator.rule.persisted?
