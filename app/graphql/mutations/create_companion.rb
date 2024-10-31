@@ -124,6 +124,21 @@ module Mutations
         profile[:date_of_birth] = existing_user.profile.date_of_birth
       end
 
+      if identity_id == current_user.identity_id
+        return(
+          OpenStruct.new(
+            companion: nil,
+            account_application: nil,
+            errors: [
+              error_response(
+                'identity_id',
+                "Sorry, you can't add yourself as a companion."
+              )
+            ]
+          )
+        )
+      end
+
       if existing_companion_id.present?
         existing_companion =
           account.household.companions.find_by(id: existing_companion_id)
@@ -183,9 +198,9 @@ module Mutations
       creator =
         Companions::Creator.new(
           host: current_user,
-          account: account,
-          identity_id: identity_id,
-          profile: profile
+          account:,
+          identity_id:,
+          profile:
         )
       creator.process
 
@@ -193,11 +208,11 @@ module Mutations
         ErrorLog.create(
           message: 'Create Companion failed',
           data: {
-            profile: profile,
+            profile:,
             errors: creator.errors,
-            existing_user_id: existing_user_id,
-            identity_id: identity_id,
-            account_id: account_id
+            existing_user_id:,
+            identity_id:,
+            account_id:
           }
         )
         OpenStruct.new(

@@ -132,10 +132,36 @@ module Companions
         }
       end
 
-      return unless existing_user.person_applications.denied.any?
+      if existing_user.person_applications.denied.any?
+
+        errors << {
+          email: 'Sorry, this person cannot be added as a companion.'
+        }
+      end
+
+      if existing_user.profile.date_of_birth != companion.date_of_birth
+
+        errors << {
+          email: "Sorry, that doesnt match what we have on file for #{existing_user.email}."
+        }
+      end
+
+      if existing_user.last_name.downcase.strip != companion.last_name.downcase.strip
+
+        errors << {
+          email: "Sorry, that doesnt match what we have on file for #{existing_user.email}."
+        }
+      end
+
+      # matching is a good thing
+      first_name_matches = Comparators::String.mostly_match?(
+        companion.first_name.downcase.strip,
+        existing_user.legal_first_name.downcase.strip
+      )
+      return if first_name_matches
 
       errors << {
-        email: 'Sorry, this person cannot be added as a companion.'
+        email: "Sorry, that doesnt match what we have on file for #{existing_user.email}."
       }
     end
 
@@ -177,7 +203,9 @@ module Companions
     end
 
     def validate_account
-      errors << { account_id: 'Sorry, this account is closed.' } if account.closed?
+      if account.closed?
+        errors << { account_id: 'Sorry, this account is closed.' }
+      end
 
       return unless account.close_requested_at.present?
 
