@@ -76,6 +76,19 @@ module Transactions
           bypass_association_check: true,
           allow_partial: true
         )
+          if tx.reload.subaccount_id != subaccount.id
+            ErrorLog.create(
+              source: tx,
+              location: "#{self.class}#process",
+              data: {
+                id: tx.id,
+                subaccount_id: subaccount.id,
+                editor_errors: editor.errors
+              },
+              message:
+                'Transaction was not assigned to the correct subaccount'
+            )
+          end
           tx.update(hold_released_at: Time.current, pending: false)
         else
           ErrorLog.create(

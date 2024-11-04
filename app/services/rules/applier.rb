@@ -100,7 +100,20 @@ module Rules
             allow_partial: true
           )
 
-          tag_it = false unless applied
+          unless applied
+            ErrorLog.create(
+              source: tx,
+              location: "#{self.class}#apply_to_bill",
+              data: {
+                id: tx.id,
+                subaccount_id: bill.bill_reserve.id,
+                editor_errors: editor.errors
+              },
+              message:
+                'Transaction was not assigned to the correct subaccount'
+            )
+            tag_it = false
+          end
         end
 
         return unless tag_it
@@ -150,6 +163,17 @@ module Rules
             li.destroy
           end
         else
+          ErrorLog.create(
+            source: tx,
+            location: "#{self.class}#apply_to_subaccount",
+            data: {
+              id: tx.id,
+              subaccount_id: subaccount.id,
+              editor_errors: editor.errors
+            },
+            message:
+              'Transaction was not assigned to the correct subaccount'
+          )
           false
         end
       end

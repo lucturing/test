@@ -150,6 +150,20 @@ module Mutations
       # need to totally re-instantiate to make sure the memoized rule data is reloaded
       # normal tx.reload doesnt reload it
       tx = Tran.find_by(id: tx.id)
+
+      if subaccount_id.present? && tx.subaccount_id != subaccount_id
+        ErrorLog.create(
+          source: tx,
+          location: "#{self.class}#resolve",
+          data: {
+            id: tx.id,
+            subaccount_id:,
+            editor_errors: editor.errors
+          },
+          message: 'Transaction was not assigned to the correct subaccount'
+        )
+      end
+
       if editor.errors.empty?
         OpenStruct.new(transaction: tx, errors: [])
       else
