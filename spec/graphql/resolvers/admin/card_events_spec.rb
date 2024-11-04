@@ -6,12 +6,12 @@ describe Resolvers::Admin::CardEvents do
   let(:admin) { create(:admin) }
   let(:context) { { current_admin: admin } }
 
-  let!(:card) { create(:card, account: account) }
+  let!(:card) { create(:card, account:) }
   let!(:card_event) do
     create(
       :card_event,
       :auth_request,
-      card: card,
+      card:,
       currency: 'USD',
       merchant: create(:merchant)
     )
@@ -19,7 +19,7 @@ describe Resolvers::Admin::CardEvents do
   let(:args) { { card_id: card.id } }
 
   let(:subject) do
-    described_class.new(object: nil, context: context, field: nil)
+    described_class.new(object: nil, context:, field: nil)
   end
 
   let(:resolve) { subject.resolve(**args) }
@@ -51,11 +51,18 @@ describe Resolvers::Admin::CardEvents do
       )
     end
 
+    it 'handles a user_id argument' do
+      expect(subject.resolve(user_id: card.user.id)).to have_attributes(
+        card_events: [card_event],
+        page_count: 1
+      )
+    end
+
     it 'returns an empty collect if the card being queried doesnt exist' do
       expect(subject.resolve(card_id: 1337)).to eq OpenStruct.new(
-           card_events: CardEvent.none,
-           page_count: 0
-         )
+        card_events: CardEvent.none,
+        page_count: 0
+      )
     end
 
     it 'creates an admin log' do
@@ -78,11 +85,11 @@ describe Resolvers::Admin::CardEvents do
             }
           }
         }
-        GRAPHQL
+    GRAPHQL
 
     context 'card event type' do
       let(:response) do
-        query(query_string, variables: { card_id: card.id }, context: context)
+        query(query_string, variables: { card_id: card.id }, context:)
       end
 
       it 'should return the expected response' do
