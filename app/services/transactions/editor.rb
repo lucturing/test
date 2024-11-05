@@ -229,7 +229,7 @@ module Transactions
     end
 
     def revert_from_subaccount(subaccount:)
-      if tx.transfer_id || tx.credit?
+      if tx.transfer_id || (tx.credit? && !tx.amount_in_cents.zero?)
         existing_type = tx.subaccount&.type&.for_user_messaging || 'subaccount'
         @errors << {
           field: new_subaccount_id_field,
