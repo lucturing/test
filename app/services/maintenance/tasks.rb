@@ -198,6 +198,7 @@ module Maintenance
       Users::BirthdayJob.perform_later
       Users::AnniversaryJob.perform_later
 
+      PaycheckStreams::ExpiryJob.perform_later
       PaySomeone::ReminderJob.perform_later
       PendingDisbursements::ApplyJob.perform_later
       PersonApplications::ReviewUpdaterJob.perform_later
