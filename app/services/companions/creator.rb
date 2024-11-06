@@ -156,9 +156,13 @@ module Companions
       # matching is a good thing
       first_name_matches = Comparators::String.mostly_match?(
         companion.first_name.downcase.strip,
+        existing_user.first_name.downcase.strip
+      )
+      legal_first_name_matches = Comparators::String.mostly_match?(
+        companion.first_name.downcase.strip,
         existing_user.legal_first_name.downcase.strip
       )
-      return if first_name_matches
+      return if first_name_matches || legal_first_name_matches
 
       errors << {
         email: "Sorry, that doesnt match what we have on file for #{existing_user.email}."
