@@ -71,7 +71,7 @@ module Kyc
           "Automatically triggered by manual review for PersonApplication #{pa.id}"
 
         Kyc::ManualReview::FileRequestGenerator.new(doc_req).process
-        Kyc::ManualReview::ConversationGenerator.new(doc_req).process
+        Kyc::ManualReview::ConversationGenerator.new(doc_req:).process
         if doc_req.reload.file_request_link.present?
           DocumentationRequestMailer.application_manual_review(
             user: pa.user,
