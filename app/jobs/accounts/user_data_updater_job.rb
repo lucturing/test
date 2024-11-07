@@ -1,5 +1,5 @@
 module Accounts
-  class UpdaterJob < ActiveJob::Base
+  class UserDataUpdaterJob < ActiveJob::Base
     queue_as :low
 
     def perform(id:)
