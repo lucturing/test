@@ -5,6 +5,7 @@
 #  id                                        :bigint           not null, primary key
 #  account_number_archive                    :string
 #  account_type                              :string           default("joint"), not null
+#  account_type_updated_at                   :datetime
 #  ach_trusted_at                            :datetime
 #  bank_client                               :string           default("miser"), not null
 #  bill_reserve_target_in_cents              :integer          default(0), not null
@@ -52,6 +53,7 @@
 #  name                                      :string
 #  nickname                                  :string           default("Available to Spend"), not null
 #  notification_meta                         :jsonb            not null
+#  original_account_type                     :string
 #  pause_source_updates                      :boolean          default(FALSE)
 #  possible_close_date                       :date
 #  product_code                              :string           default("personal_checking"), not null
