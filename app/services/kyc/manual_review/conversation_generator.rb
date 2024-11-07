@@ -45,7 +45,8 @@ module Kyc
             convo.update(
               subject: SUBJECT,
               status: 'unread',
-              users: [doc_req.user]
+              users: [doc_req.user],
+              code: ::Conversation::SUPPORT_CODE
             )
             category = ConversationCategory.find_by(name: CATEGORY)
             conversation.conversation_categories << category
