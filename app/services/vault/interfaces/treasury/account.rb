@@ -16,6 +16,15 @@ module Vault
           client.get(resource: "#{RESOURCE}/#{account.tp_id}")
         end
 
+        def update_user_data(account:, data:)
+          client.patch(
+            resource: "#{RESOURCE}/#{account.tp_id}",
+            data: {
+              userdata: data
+            }
+          )
+        end
+
         def request_unlock(account:)
           if LOGGING_ON && account.try(:persisted?)
             ExternalApiLog.create(
@@ -44,7 +53,7 @@ module Vault
             resource: "#{RESOURCE}/#{account.tp_id}",
             data: {
               locked: true,
-              reason: reason
+              reason:
             }
           )
         end
