@@ -149,7 +149,9 @@ module AccountApplications
                   bank_client: account_application.bank_client,
                   bank:
                     Bank.find_by(bank_client: account_application.bank_client),
-                  account_type: account_application.account_type
+                  account_type: account_application.account_type,
+                  original_account_type: account_application.account_type,
+                  account_type_updated_at: Time.current
                 }
             end
           end
