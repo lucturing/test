@@ -13,9 +13,9 @@ container
       p
         b Please include all of the documents below:
         - if @user.email != @companion.email
-          == @doc_req.rendered_docs.gsub(" you ", ' they ')
+          == @doc_req.html_docs.gsub(" you ", ' they ')
         - else
-          == @doc_req.rendered_docs
+          == @doc_req.html_docs
       spacer{size="16"}
       p Feel free to reply to this message if you need any help.
 

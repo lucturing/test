@@ -470,12 +470,12 @@ class Admin::MailController < AdminController
           doc_req:
             OpenStruct.new(
               file_request_link: 'https://placekitten.com/',
-              rendered_docs:
+              html_docs:
                 DocumentationRequest.new(
                   requested_documents: [
                     Kyc::ManualReview::OutcomeMapper::ADDRESS_AND_SSN_COPY
                   ]
-                ).rendered_docs,
+                ).html_docs,
               source:
                 OpenStruct.new(
                   account_applications: [OpenStruct.new(joint?: true)]
@@ -488,12 +488,12 @@ class Admin::MailController < AdminController
           doc_req:
             OpenStruct.new(
               file_request_link: 'https://placekitten.com/',
-              rendered_docs:
+              html_docs:
                 DocumentationRequest.new(
                   requested_documents: [
                     Kyc::ManualReview::OutcomeMapper::ADDRESS_AND_SSN_COPY
                   ]
-                ).rendered_docs,
+                ).html_docs,
               source:
                 OpenStruct.new(
                   account_applications: [
@@ -521,12 +521,12 @@ class Admin::MailController < AdminController
           doc_req:
             OpenStruct.new(
               file_request_link: 'https://placekitten.com/',
-              rendered_docs:
+              html_docs:
                 DocumentationRequest.new(
                   requested_documents: [
                     Kyc::ManualReview::OutcomeMapper::ADDRESS_AND_SSN_COPY
                   ]
-                ).rendered_docs,
+                ).html_docs,
               source:
                 OpenStruct.new(
                   account_applications: [

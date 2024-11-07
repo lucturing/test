@@ -42,6 +42,7 @@ class ConversationCategory < ApplicationRecord
     'Interest',
     'Limits',
     'Log in',
+    'Manual Review',
     'Mobile check deposit',
     'Notifications',
     'Onboarding',

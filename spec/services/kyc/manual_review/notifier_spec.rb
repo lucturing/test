@@ -17,7 +17,6 @@ RSpec.describe Kyc::ManualReview::Notifier do
   let!(:account_app) do
     create(:account_application, status: 'manual_review').tap do |obj|
       obj.update(person_applications: [person_app, partner_app])
-      obj
     end
   end
 
@@ -32,7 +31,7 @@ RSpec.describe Kyc::ManualReview::Notifier do
   describe '#process' do
     before do
       allow_any_instance_of(Vault::Adapters::Box).to receive(:post).and_return(
-        build :box_api_response, body: { url: 'a link!' }
+        build(:box_api_response, body: { url: 'a link!' })
       )
     end
 

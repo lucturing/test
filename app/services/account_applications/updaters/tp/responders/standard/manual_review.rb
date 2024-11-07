@@ -16,6 +16,7 @@ module AccountApplications
 
             def process
               return unless data.status == Treasury::Utils::MANUAL_REVIEW
+
               account_application.update(
                 status: data.status,
                 original_status: Treasury::Utils::MANUAL_REVIEW
