@@ -20,11 +20,8 @@ module Accounts
     end
 
     def response
-      @response ||= client.update_user_data(account:, data: user_data)
-    end
-
-    def client
-      @client ||= account.vault_client
+      @response ||= account.vault_client.account_api.update_user_data(account:,
+                                                                      data: user_data)
     end
 
     def user_data
