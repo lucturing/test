@@ -45,6 +45,8 @@ class PersonApplication < ApplicationRecord
   belongs_to :kyced_parent, class_name: 'PersonApplication', optional: true
   has_one :kyc_datum
   has_one :documentation_request, as: :source
+  has_one :documentation_conversation, through: :documentation_request,
+                                       source: :conversation
   has_many :account_person_applications
   has_many :account_applications, through: :account_person_applications
 

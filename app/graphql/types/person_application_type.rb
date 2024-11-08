@@ -6,6 +6,7 @@ module Types
     field :kyc_status, String, null: true
     field :submitted_at, GraphQL::Types::ISO8601DateTime, null: true
     field :awaiting_documentation, Boolean, null: true
+    field :documentation_conversation_id, ID, null: true
     field :applicant,
           Types::Union::TransactionOwnerType,
           null: true,
