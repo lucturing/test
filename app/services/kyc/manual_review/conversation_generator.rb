@@ -46,7 +46,8 @@ module Kyc
               subject: SUBJECT,
               status: 'unread',
               users: [doc_req.user],
-              code: ::Conversation::SUPPORT_CODE
+              code: ::Conversation::SUPPORT_CODE,
+              helpdesk: true
             )
             category = ConversationCategory.find_by(name: CATEGORY)
             conversation.conversation_categories << category
