@@ -32,16 +32,11 @@ module Conversations
       ENV['SAM_ONLINE'] == 'true'
     end
 
-    def sam_conversational_enabled?
-      true # global enabled on 1/4/2024
-      # last_user_comment.creator.team_member? || last_user_comment.creator.is_cab
-    end
-
     # If Any admin (system or real zeta employee) has commented within the last N hours,
     # dont send an auto responder.
     def in_admin_control?
       if last_admin_comment &&
-           last_admin_comment.created_at.after?(12.hours.ago)
+         last_admin_comment.created_at.after?(12.hours.ago)
         true
       else
         false
@@ -50,9 +45,9 @@ module Conversations
 
     def process
       unless conversation.helpdesk &&
-               conversation.code.in?(
-                 [Conversation::SUPPORT_CODE, Conversation::LOCKED_CODE]
-               )
+             conversation.code.in?(
+               [Conversation::SUPPORT_CODE, Conversation::LOCKED_CODE]
+             )
         return false
       end
 
@@ -60,15 +55,11 @@ module Conversations
 
       if sam_online?
         return false if conversation.sam_disabled_at.present?
-        if sam_conversational_enabled?
-          send_to_sam
-        else
-          return false if in_admin_control?
-          send_to_sam
-          conversation.update(received_helpdesk_autoresponse: Time.current)
-        end
+
+        send_to_sam
       else
         return false if in_admin_control?
+
         respond_with_default
         conversation.update(received_helpdesk_autoresponse: Time.current)
       end

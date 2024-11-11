@@ -35,6 +35,9 @@ module Fake
           submit_person_applications
           submit_account_application
           poll_for_approval
+          teams.each do |team|
+            TeamFeature.set_up_for(team)
+          end
         end
 
         def create_users

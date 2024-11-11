@@ -22,7 +22,22 @@ module Bills
       else
         pmt = create_for(payment_schedule.first)
 
-        @payments << pmt if pmt&.persisted?
+        @payments << pmt if pmt && pmt.persisted?
+      end
+
+      # after the processing check to make sure theres at least 1 uncancelled future payment.
+      if BillPayment
+         .where(bill:)
+         .where('due_date > ?', starting_from)
+         .not_canceled
+         .incomplete
+         .empty?
+        i = 0
+        while @payments.empty?
+          pmt = create_for(payment_schedule[i])
+          @payments << pmt if pmt && pmt.persisted?
+          i += 1
+        end
       end
 
       backdate_source_trans
@@ -107,7 +122,11 @@ module Bills
         )
 
       if matched_pmt.present?
-        bill.source.update(bill_payment_id: matched_pmt.id)
+        bill.source.update(
+          bill_payment_id: matched_pmt.id,
+          subaccount_id: bill.bill_reserve&.id,
+          envelope_amount_in_cents: bill.source.amount_in_cents
+        )
         matched_pmt.update(
           status: BillPayment.statuses[:completed],
           transaction_appeared_at: bill.source.occurred_at
@@ -121,8 +140,29 @@ module Bills
               transaction_appeared_at: bill.source.occurred_at
             )
           )
-        bill.source.update(bill_payment_id: bp.id)
+        bill.source.update(
+          bill_payment_id: bp.id,
+          subaccount_id: bill.bill_reserve&.id,
+          envelope_amount_in_cents: bill.source.amount_in_cents
+        )
+
       end
+
+      return unless bill.source.bill_payment_id
+
+      rule_creator = Rules::Creator.new(
+        tx: bill.source,
+        rule_type: 'spend_from_bill',
+        user: bill.source.card&.user || account.owners.first
+      )
+      rule_creator.create
+      return unless rule_creator.rule.persisted?
+
+      bill.source.update(
+        applied_rule_ids: (
+          bill.source.applied_rule_ids + [rule_creator.rule.id]
+        ).uniq.compact
+      )
     end
 
     def create_for(d)

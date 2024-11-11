@@ -196,6 +196,7 @@ describe Mutations::SubmitAccountApplication, :include_vault_client do
           end
 
           it 'returns the expected error' do
+            expect_any_instance_of(Household).to receive(:remaining_member_slots).and_return(10)
             expect(subject.resolve).to eq OpenStruct.new(
               account_application: nil,
               errors: [

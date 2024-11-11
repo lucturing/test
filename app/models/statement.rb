@@ -30,28 +30,21 @@ class Statement < ApplicationRecord
 
   def self.enqueue_all_account_monthly_statements(
     month:,
-    year:,
-    skip_notifications: false
+    year:
   )
-    start_of_cycle = Date.parse("#{year}-#{month}-01")
+    start_of_cycle = DateTime.parse("#{year}-#{month}-01").beginning_of_month
 
-    Team
-      .active
-      .with_open_accounts
-      .where('accounts.created_at <= ?', start_of_cycle.end_of_month)
-      .where(
-        'accounts.closed_at is null OR accounts.closed_at >= ?',
-        start_of_cycle.beginning_of_month
+    Account.where(
+      'accounts.created_at <= ?', start_of_cycle.end_of_month
+    ).where(
+      'accounts.closed_at is null OR accounts.closed_at >= ?', start_of_cycle
+    ).pluck(:id).map do |account_id|
+      Statements::GenerateJob.perform_later(
+        account_id:,
+        month:,
+        year:
       )
-      .pluck(:id)
-      .map do |t_id|
-        Statements::GenerateJob.perform_later(
-          team_id: t_id,
-          month: month,
-          year: year,
-          skip_notifications: skip_notifications
-        )
-      end
+    end
   end
 
   def set_access_token
@@ -66,6 +59,7 @@ class Statement < ApplicationRecord
     unless needs_proxied?
       return SecureFiles::StatementsUploader.get_url_for(url)
     end
+
     host = ENV.fetch('HOST')
     unless host.include?('http')
       host = host.include?('localhost') ? "http://#{host}" : "https://#{host}"

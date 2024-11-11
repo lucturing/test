@@ -4,15 +4,15 @@ module Transactions
       def enqueue_hold_releases
         ids =
           Tran
-            .where(hold_released_at: nil)
-            .where('scheduled_settlement_at <= ?', Time.current)
-            .pluck(:id)
+          .where(hold_released_at: nil)
+          .where('scheduled_settlement_at <= ?', Time.current)
+          .pluck(:id)
 
-        ids.map { |id| HoldReleaserJob.perform_later(id: id) }
+        ids.map { |id| HoldReleaserJob.perform_later(id:) }
       end
     end
 
-    attr_reader :tx, :ledger_item
+    attr_reader :tx
 
     delegate :subaccount, :amount_in_cents, to: :tx
 
@@ -20,18 +20,18 @@ module Transactions
       @tx = tx
     end
 
-    def adjuster
-      @adjuster ||= SubaccountAdjuster.new(tx: tx, subaccount: subaccount)
+    def editor
+      @editor ||= Editor.new(tx:)
     end
 
     def eligible_for_release
       if tx.debit? && amount_in_cents.abs > subaccount.balance_in_cents
-        false
-      else
-        # Dont adjust if the transaction has already applied, or if the transaction
-        # parent has been applied to the subaccount.
-        subaccount.ledger_items.reload.where(source: [tx, tx.parent]).empty?
+        return false
       end
+
+      # Dont adjust if the transaction has already applied, or if the transaction
+      # parent has been applied to the subaccount.
+      subaccount.ledger_items.reload.where(source: [tx, tx.parent]).empty?
     end
 
     def process
@@ -42,7 +42,9 @@ module Transactions
     end
 
     def handle_release
-      RedisMutex.with_lock("HoldReleaser.#{tx.id}") do
+      # lock this on a per-account basis to prevent multi-subaccount release
+      # race conditions.
+      RedisMutex.with_lock("HoldReleaser.#{tx.account_id}") do
         unless subaccount
           tx.update(hold_released_at: Time.current, pending: false)
           return
@@ -59,31 +61,34 @@ module Transactions
           return
         end
 
-        unless ledger_item
-          if subaccount && subaccount.active?
-            @ledger_item =
-              tx.credit? ? adjuster.apply_credit : adjuster.apply_debit
-          else
-            tx.update(
-              archived_at: Time.current,
-              archived_reason:
-                'Target subaccount archived before hold was released',
-              scheduled_settlement_at: nil
-            )
+        unless subaccount&.active?
+          tx.update(
+            archived_at: Time.current,
+            archived_reason:
+              'Target subaccount archived before hold was released',
+            scheduled_settlement_at: nil
+          )
+          return false
+        end
+
+        if editor.apply_to_subaccount(
+          subaccount:,
+          bypass_association_check: true,
+          allow_partial: true
+        )
+          if tx.reload.subaccount_id != subaccount.id
             ErrorLog.create(
               source: tx,
               location: "#{self.class}#process",
               data: {
                 id: tx.id,
-                goal_id: subaccount.id
+                subaccount_id: subaccount.id,
+                editor_errors: editor.errors
               },
               message:
-                'Subaccount Held transaction due for hold release but goal is nil or inactive'
+                'Transaction was not assigned to the correct subaccount'
             )
           end
-        end
-
-        if ledger_item
           tx.update(hold_released_at: Time.current, pending: false)
         else
           ErrorLog.create(
@@ -91,10 +96,11 @@ module Transactions
             location: "#{self.class}#process",
             data: {
               id: tx.id,
-              goal_id: subaccount.id
+              goal_id: subaccount.id,
+              editor_errors: editor.errors
             },
             message:
-              'Funds release on a debit transaction could not be applied to goal'
+              'Funds release on a transaction could not be applied to goal'
           )
         end
       end

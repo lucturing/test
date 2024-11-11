@@ -40,6 +40,9 @@ module Fake
           submit_joint_account_application
           poll_for_approval
           submit_personal_account_applications if include_individual_accounts
+          teams.each do |team|
+            TeamFeature.set_up_for(team)
+          end
         end
 
         def create_users

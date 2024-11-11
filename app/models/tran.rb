@@ -15,6 +15,7 @@
 #  description                    :string
 #  direct_deposit                 :boolean          default(FALSE), not null
 #  display_date                   :date
+#  envelope_amount_in_cents       :integer          default(0), not null
 #  extended_timestamp             :string
 #  fingerprint                    :string
 #  has_notes                      :boolean          default(FALSE), not null
@@ -142,6 +143,7 @@ class Tran < ApplicationRecord
              optional: true,
              foreign_key: :subaccount_id
   belongs_to :subaccount, optional: true
+  has_many :ledger_items, as: :source
   belongs_to :check_deposit, optional: true
   belongs_to :bill_payment, optional: true
   has_one :bill, through: :bill_payment

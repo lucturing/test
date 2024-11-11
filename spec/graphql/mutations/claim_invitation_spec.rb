@@ -87,14 +87,14 @@ describe Mutations::ClaimInvitation do
           verification_code: invitation.verification_code
         )
       ).to eq OpenStruct.new(
-           user: nil,
-           auth_token: nil,
-           errors: [
-             { path: %w[attributes claimToken], message: 'does not exist' }
-           ],
-           temp_pass: nil,
-           invitation: nil
-         )
+        user: nil,
+        auth_token: nil,
+        errors: [
+          { path: %w[attributes claimToken], message: 'does not exist' }
+        ],
+        temp_pass: nil,
+        invitation: nil
+      )
     end
 
     it 'returns an error response if the verification code doesnt match the invitation' do
@@ -104,20 +104,20 @@ describe Mutations::ClaimInvitation do
           verification_code: '1234'
         )
       ).to eq OpenStruct.new(
-           user: nil,
-           auth_token: nil,
-           errors: [
-             { path: %w[attributes verificationCode], message: 'is invalid' }
-           ],
-           temp_pass: nil,
-           invitation: nil
-         )
+        user: nil,
+        auth_token: nil,
+        errors: [
+          { path: %w[attributes verificationCode], message: 'is invalid' }
+        ],
+        temp_pass: nil,
+        invitation: nil
+      )
     end
 
     it 'returns an error response if the invitation is for an email that is already an account and has a partner' do
       user = create(:user, email: invitation.email)
       partner = create(:user)
-      Relationship.create_couple(user: user, partner: partner)
+      Relationship.create_couple(user:, partner:)
 
       expect(
         subject.resolve(
@@ -125,46 +125,46 @@ describe Mutations::ClaimInvitation do
           verification_code: invitation.verification_code
         )
       ).to eq OpenStruct.new(
-           user: nil,
-           auth_token: nil,
-           errors: [
-             {
-               path: %w[attributes claimToken],
-               message: "#{invitation.email} already has a partner"
-             }
-           ],
-           temp_pass: nil,
-           invitation: nil
-         )
+        user: nil,
+        auth_token: nil,
+        errors: [
+          {
+            path: %w[attributes claimToken],
+            message: "#{invitation.email} already has a partner"
+          }
+        ],
+        temp_pass: nil,
+        invitation: nil
+      )
     end
 
     it 'returns an error if for some reason the sender is nil' do
       invitation.sender.destroy
       expect(resolve).to eq OpenStruct.new(
-           user: nil,
-           auth_token: nil,
-           errors: [
-             {
-               path: %w[attributes claimToken],
-               message: 'is invalid, sender doesnt exist'
-             }
-           ],
-           temp_pass: nil,
-           invitation: nil
-         )
+        user: nil,
+        auth_token: nil,
+        errors: [
+          {
+            path: %w[attributes claimToken],
+            message: 'is invalid, sender doesnt exist'
+          }
+        ],
+        temp_pass: nil,
+        invitation: nil
+      )
     end
 
     it 'returns an error if the invitation is already claimed' do
       invitation.update(claimed_at: Time.current)
       expect(resolve).to eq OpenStruct.new(
-           user: nil,
-           auth_token: nil,
-           errors: [
-             { path: %w[attributes claimToken], message: 'is already claimed' }
-           ],
-           temp_pass: nil,
-           invitation: nil
-         )
+        user: nil,
+        auth_token: nil,
+        errors: [
+          { path: %w[attributes claimToken], message: 'is already claimed' }
+        ],
+        temp_pass: nil,
+        invitation: nil
+      )
     end
 
     context 'user is already signed in and claiming' do

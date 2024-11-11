@@ -44,6 +44,7 @@ module Transactions
         description: tx.description,
         direct_deposit: tx.direct_deposit,
         display_date: tx.display_date,
+        envelope_amount_in_cents: tx.envelope_amount_in_cents,
         goal: tx.goal,
         subaccount: tx.subaccount,
         interest: tx.interest,

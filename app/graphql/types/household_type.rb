@@ -5,6 +5,14 @@ module Types
           String,
           null: true,
           description: 'The user-facing name of the household'
+    field :free_trial_max_member_count,
+          Integer,
+          null: true,
+          description:
+            'The max number of members allowed in the household during a free trial without upgrading'
+    def free_trial_max_member_count
+      ::Household::DEFAULT_UNSUBSCRIBED_MAX_MEMBERS
+    end
     field :max_member_count,
           Integer,
           null: true,
@@ -19,6 +27,20 @@ module Types
           null: true,
           description:
             'The number of remaining members that can be added to the household'
+    field :free_trial_max_account_count,
+          Integer,
+          null: true,
+          description:
+            'The max number of accounts allowed in the household during a free trial without upgrading'
+    def free_trial_max_account_count
+      ::Household::DEFAULT_UNSUBSCRIBED_MAX_ACCOUNTS
+    end
+    field :global_max_account_limit,
+          Integer,
+          null: true,
+          description:
+            'The absolute max number of accounts allowed in the household if subscribed'
+
     field :max_account_count,
           Integer,
           null: true,
@@ -71,12 +93,21 @@ module Types
     end
 
     field :companions, [Types::CompanionType], null: true
+    field :actual_account_count,
+          Integer,
+          null: true,
+          description:
+            'The full count of the active accounts in the household regardless of current user visibility'
+    def actual_account_count
+      object.accounts.open.count
+    end
 
     field :actual_member_count,
           Integer,
           null: true,
           description:
-            'The full count of the members and companions on the team regardless of current user visibility'
+            'The full count of the members and companions on the team regardless of current user visibility',
+          method: :member_and_invitation_count
 
     field :managers,
           [Types::HouseholdMemberType],

@@ -6,5 +6,9 @@ module Types
     field :mask, String, null: true
     field :purpose, String, null: true
     field :external_id, String, null: true
+    field :transferrable_type, String, null: true
+    def transferrable_type
+      'InternalAccount'
+    end
   end
 end

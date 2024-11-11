@@ -2,7 +2,7 @@ module Transactions
   class Editor
     attr_reader :tx, :params, :errors, :editor, :legacy_for_goal
 
-    def initialize(tx:, params:, editor:, legacy_for_goal: false)
+    def initialize(tx:, params: {}, editor: nil, legacy_for_goal: false)
       @tx = tx
       @params = OpenStruct.new(params)
       @editor = editor
@@ -23,30 +23,28 @@ module Transactions
     end
 
     def update_name
-      tx.update(name: params.name, name_editor_id: editor.id)
+      tx.update(name: params.name, name_editor_id: editor&.id)
     end
 
     def update_category
       requested_category =
-        Category.for_user(editor).find_by(id: params.category_id)
+        Category.for_user(editor || tx.account.owners.first).find_by(id: params.category_id)
 
       return false unless requested_category.present?
 
-      # This remains for backward-compatibility - if a user tries to apply Team A's category
-      # to Team B's transaction, we either find or create that category on Team B. Will be
-      # obsolete after the mobile category migration work is completed & universally adopted.
       new_category =
         if tx.account.team.id == requested_category.team_id
           requested_category
         else
           tx.account.team.new_or_existing_category(
             name: requested_category.name,
-            grouping: requested_category.grouping
+            grouping: requested_category.grouping,
+            custom: requested_category.custom
           )
         end
       return false unless new_category&.persisted?
 
-      tx.update(category: new_category, category_editor_id: editor.id)
+      tx.update(category: new_category, category_editor_id: editor&.id)
 
       applied_rule =
         tx.applied_rules.where(rule_type: %w[category card_category]).first
@@ -60,12 +58,15 @@ module Transactions
     def clear_subaccount
       return unless revert_from_subaccount(subaccount: tx.subaccount)
 
-      tx.update(spend_from_editor: editor)
-      applied_rule = tx.applied_rules.find_by(rule_type:)
+      tx.update(spend_from_editor: editor) if editor
+      applied_rule = tx.applied_rules.find_by(rule_type: %w[spend_from_goal
+                                                            spend_from_subaccount spend_from_bill])
       tx.remove_rule(applied_rule) if applied_rule
     end
 
     def clear_bill_payment
+      return if tx.reload.bill_payment.blank?
+
       if tx.bill_payment.paid?
         @errors << {
           field: 'bill_payment_id',
@@ -79,9 +80,11 @@ module Transactions
           end
           tx.update(bill_payment_id: nil, spend_from_editor: editor)
         end
+
         if tx.subaccount&.active?
           revert_from_subaccount(subaccount: tx.subaccount)
         end
+
         applied_rule = tx.applied_rules.find_by(rule_type: 'spend_from_bill')
         tx.remove_rule(applied_rule) if applied_rule
       end
@@ -98,7 +101,7 @@ module Transactions
       payment_to_subaccount = tx.bill_payment_id && params.subaccount_id
 
       too_much_spend_from = params.bill_payment_id && params.subaccount_id
-      if too_much_spend_from
+      if too_much_spend_from && !new_subaccount.is_a?(BillReserve)
         @errors << {
           field: 'bill_payment_id',
           error:
@@ -112,10 +115,13 @@ module Transactions
         handle_subaccount_to_payment_swap
       elsif payment_to_subaccount
         handle_payment_to_subaccount_swap
+      elsif !tx.bill_payment_id && params.bill_payment_id
+        # must be before subaccount
+        handle_new_payment_assignment
       elsif !tx.subaccount_id && params.subaccount_id
         handle_new_subaccount_assignment
-      elsif !tx.bill_payment_id && params.bill_payment_id
-        handle_new_payment_assignment
+      elsif params.envelope_amount_in_cents != tx.envelope_amount_in_cents
+        handle_envelope_amount_change
       end
       tx.update(spend_from_editor: editor)
     end
@@ -148,7 +154,10 @@ module Transactions
       validate_new_subaccount
       return false if @errors.present?
 
-      apply_to_subaccount(subaccount: new_subaccount)
+      apply_to_subaccount(
+        subaccount: new_subaccount,
+        envelope_amount_in_cents: params.envelope_amount_in_cents
+      )
     end
 
     def handle_subaccount_swap
@@ -158,14 +167,19 @@ module Transactions
       if tx.subaccount.active?
         ActiveRecord::Base.transaction do
           if revert_from_subaccount(subaccount: tx.subaccount)
-            apply_to_subaccount(subaccount: new_subaccount)
+            apply_to_subaccount(
+              subaccount: new_subaccount,
+              envelope_amount_in_cents: params.envelope_amount_in_cents
+            )
           end
         end
       else
-        apply_to_subaccount(subaccount: new_subaccount)
+        apply_to_subaccount(subaccount: new_subaccount,
+                            envelope_amount_in_cents: params.envelope_amount_in_cents)
       end
 
-      applied_rule = tx.applied_rules.find_by(rule_type:)
+      applied_rule = tx.applied_rules.find_by(rule_type: %w[spend_from_goal
+                                                            spend_from_subaccount])
       unless applied_rule && applied_rule.result_object&.id != new_subaccount.id
         return
       end
@@ -173,8 +187,49 @@ module Transactions
       tx.remove_rule(applied_rule)
     end
 
+    # subaccount isnt changing but contribution amount is.
+    def handle_envelope_amount_change
+      subaccount = tx.subaccount.reload
+      old_amt = tx.envelope_amount_in_cents
+      new_amt = params.envelope_amount_in_cents
+      return unless tx.subaccount.active?
+
+      ActiveRecord::Base.transaction do
+        if new_amt < 0
+          # this is a debit
+          if new_amt.abs > old_amt.abs
+            # we are going to debit more so need to balance check
+            if subaccount.balance_in_cents < (new_amt.abs - old_amt.abs)
+              # there arent enough funds in the subaccount to cover the change.
+              @errors << {
+                field: 'envelope_amount_in_cents',
+                error: 'This subaccount does not have enough funds to cover the change.'
+              }
+              return
+            end
+          else
+            # we are debiting less so its not an issue on balance check.
+          end
+        else
+          # its a zero-amount or a credit so no need to balance check.
+        end
+
+        if revert_from_subaccount(subaccount:)
+          if new_amt.zero?
+            # no need to apply a new amount - we're just unassigning.
+            return
+          end
+
+          apply_to_subaccount(
+            subaccount:,
+            envelope_amount_in_cents: params.envelope_amount_in_cents
+          )
+        end
+      end
+    end
+
     def revert_from_subaccount(subaccount:)
-      if tx.transfer_id || tx.credit?
+      if tx.transfer_id || (tx.credit? && !tx.amount_in_cents.zero?)
         existing_type = tx.subaccount&.type&.for_user_messaging || 'subaccount'
         @errors << {
           field: new_subaccount_id_field,
@@ -196,10 +251,24 @@ module Transactions
       end
     end
 
-    def apply_to_subaccount(subaccount:)
+    def apply_to_subaccount(
+      subaccount:,
+      envelope_amount_in_cents: nil,
+      allow_partial: false,
+      bypass_association_check: false
+    )
       applier =
         Transactions::SubaccountAdjuster.new(tx:, subaccount:)
-      applier.apply
+      amt = envelope_amount_in_cents || tx.amount_in_cents
+
+      # only allow partials on debits.
+      if amt < 0 && (subaccount.balance_in_cents < amt.abs && allow_partial)
+        # use whatever is left in the subaccount allowing splitting.
+        amt = subaccount.balance_in_cents * -1 # (debit amount)
+      end
+
+      applier.apply(envelope_amount_in_cents: amt,
+                    bypass_association_check:, allow_credit: true)
       if applier.errors.present?
         handle_adjuster_error(applier)
         false
@@ -211,7 +280,7 @@ module Transactions
     def new_subaccount
       return nil unless params.subaccount_id
 
-      @subaccount ||= editor.subaccounts.find_by(id: params.subaccount_id)
+      @subaccount ||= tx.account.subaccounts.find_by(id: params.subaccount_id)
     end
 
     def new_payment
@@ -219,7 +288,7 @@ module Transactions
 
       @bill_payment ||=
         BillPayment.find_by(
-          account: editor.accounts,
+          account: tx.account,
           id: params.bill_payment_id
         )
     end
@@ -233,19 +302,12 @@ module Transactions
         bill = new_payment.bill
 
         if bill&.manual_reserve? && bill&.bill_reserve&.active?
-          adjuster =
-            Transactions::SubaccountAdjuster.new(
-              tx:,
-              subaccount: bill.bill_reserve
-            )
-          applied = adjuster.apply(allow_credit: true)
-
-          tag_it = false unless applied
-        end
-
-        unless tag_it
-          handle_adjuster_error(adjuster)
-          return
+          applied = apply_to_subaccount(
+            subaccount: bill.bill_reserve,
+            envelope_amount_in_cents: params.envelope_amount_in_cents || tx.amount_in_cents
+          )
+          # if we couldnt apply to the flex reserve account, dont tag the trans to the payment
+          return unless applied
         end
 
         if tx.update(bill_payment_id: new_payment.id) && !new_payment.transaction_appeared_at?
@@ -298,21 +360,12 @@ module Transactions
       end
       return if @errors.present?
 
-      if new_payment.payable? && new_payment.paid?
-        @errors << {
-          field: 'bill_payment_id',
-          error:
-            'That payment was directly paid and cannot be associated manually'
-        }
-      end
-
-      return if @errors.present?
-
-      return if new_payment.taggable?
+      return unless new_payment.payable? && new_payment.paid?
 
       @errors << {
         field: 'bill_payment_id',
-        error: 'That payment is already associated with a transaction'
+        error:
+          'That payment was directly paid and cannot be associated manually'
       }
     end
 
@@ -326,7 +379,8 @@ module Transactions
         end
       end
 
-      applied_rule = tx.applied_rules.find_by(rule_type:)
+      applied_rule = tx.applied_rules.find_by(rule_type: %w[spend_from_goal
+                                                            spend_from_subaccount])
       tx.remove_rule(applied_rule) if applied_rule
     end
 
@@ -356,10 +410,6 @@ module Transactions
       return 'goal_id' if legacy_for_goal
 
       'subaccount_id'
-    end
-
-    def rule_type
-      tx.subaccount.is_a?(Goal) ? 'spend_from_goal' : 'spend_from_subaccount'
     end
 
     def handle_adjuster_error(adjuster)

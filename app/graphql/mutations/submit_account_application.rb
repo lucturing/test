@@ -74,6 +74,25 @@ module Mutations
                     current_user.default_household
                   end
 
+      # if this account will push the member count over the limit, return an error
+      if household.present?
+        net_new_members = users.reject do |u|
+          household.includes_member?(user: u)
+        end
+        if net_new_members.count > household.remaining_member_slots
+          return(
+            OpenStruct.new(
+              account_application: nil,
+              errors: [error_response(
+                'household',
+                'Maximum number of members reached'
+              )],
+              onboarding_status: current_user.onboarding_status
+            )
+          )
+        end
+      end
+
       # Lock mutex to the household if there is one. If there isnt, lock it to the user ids.
       mutex_key = household.present? ? "open-account.#{household.id}" : "open-account.#{users.map(&:id).join(',')}"
 
@@ -107,7 +126,6 @@ module Mutations
             )
           )
         end
-
         # If theres already an application for this user for this account type
         # inflight, just return it
         account_app =
@@ -154,22 +172,22 @@ module Mutations
                                                                    u.id != current_user.id
                                                                  end)
             return(
-  OpenStruct.new(
-    account_application: nil,
-    errors: service_errors(validator.errors),
-    onboarding_status: current_user.onboarding_status
-  )
-)
+              OpenStruct.new(
+                account_application: nil,
+                errors: service_errors(validator.errors),
+                onboarding_status: current_user.onboarding_status
+              )
+            )
           end
         else
           unless validator.can_open_individual_account?
             return(
-  OpenStruct.new(
-    account_application: nil,
-    errors: service_errors(validator.errors),
-    onboarding_status: current_user.onboarding_status
-  )
-)
+              OpenStruct.new(
+                account_application: nil,
+                errors: service_errors(validator.errors),
+                onboarding_status: current_user.onboarding_status
+              )
+            )
           end
         end
 

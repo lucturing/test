@@ -50,7 +50,11 @@ module Mutations
           )
         end
 
-        archived ? paycheck_stream.archive! : paycheck_stream.unarchive!
+        if archived
+          paycheck_stream.archive!(archiver: current_admin)
+        else
+          paycheck_stream.unarchive!
+        end
 
         OpenStruct.new(
           ok: true,

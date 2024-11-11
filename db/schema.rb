@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_10_07_140433) do
+ActiveRecord::Schema[7.0].define(version: 2024_11_07_194542) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -51,6 +51,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_07_140433) do
     t.string "account_type", default: "joint", null: false
     t.string "kyc_model", default: "tp_alloy", null: false
     t.string "application_type", default: "standard", null: false
+    t.string "new_team_name"
+    t.integer "new_household_id"
     t.index ["account_id"], name: "index_account_applications_on_account_id"
     t.index ["archived_at"], name: "index_account_applications_on_archived_at"
     t.index ["demo"], name: "index_account_applications_on_demo"
@@ -176,6 +178,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_07_140433) do
     t.boolean "has_had_goal", default: false
     t.boolean "has_had_transfer", default: false
     t.integer "current_balance_in_cents_at_close"
+    t.string "original_account_type"
+    t.datetime "account_type_updated_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -837,8 +841,10 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_07_140433) do
     t.jsonb "cached_schedule", default: []
     t.string "emoji", default: "🦄", null: false
     t.string "category"
+    t.integer "bureau_vendor_id"
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
+    t.index ["bureau_vendor_id"], name: "index_bills_on_bureau_vendor_id"
     t.index ["cached_schedule"], name: "index_bills_on_cached_schedule", using: :gin
     t.index ["counterparty_id"], name: "index_bills_on_counterparty_id"
     t.index ["deleted_at"], name: "index_bills_on_deleted_at"
@@ -3167,6 +3173,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_07_140433) do
     t.datetime "scheduled_settlement_at"
     t.string "owner_type"
     t.boolean "has_notes", default: false, null: false
+    t.integer "envelope_amount_in_cents", default: 0, null: false
+    t.integer "bureau_vendor_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"

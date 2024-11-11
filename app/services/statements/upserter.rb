@@ -1,54 +1,58 @@
 module Statements
   class Upserter
-    attr_reader :account, :month, :year, :skip_notifications, :midmonth
+    attr_reader :account, :month, :year, :midmonth, :statement, :response
 
     def initialize(
       account:,
       month:,
       year:,
-      skip_notifications: false,
       midmonth: false
     )
       @account = account
       @month = month
       @year = year
       @midmonth = midmonth
-      @skip_notifications = skip_notifications
     end
 
     def statement_date
       Date.parse("#{year}-#{month}-01")
     end
 
-    def process
-      return nil if account.closed?
+    def process(notify_owners: true)
+      return false if account.closed?
       if Statement.exists?(
-           account: account,
-           date: statement_date,
-           scope: 'monthly_statement'
-         )
-        return nil
+        account:,
+        date: statement_date,
+        scope: 'monthly_statement'
+      )
+        return false
       end
+
       write_temp_file
-      response = uploader.process
-      if response
-        statement =
-          Statement.create(
-            account: account,
-            date: statement_date,
-            scope: 'monthly_statement',
-            url: file_name,
-            name: statement_date.strftime('%b - %Y')
-          )
-      else
-        nil
+      @response = uploader.process
+      return false unless response
+
+      @statement =
+        Statement.create(
+          account:,
+          date: statement_date,
+          scope: 'monthly_statement',
+          url: file_name,
+          name: statement_date.strftime('%b - %Y')
+        )
+
+      return false unless statement.persisted?
+      return true unless notify_owners
+
+      account.owners.each do |user|
+        AccountMailer.monthly_statement(user:, date: statement_date).deliver
       end
     end
 
     def uploader
       SecureFiles::StatementsUploader.new(
         file: File.open(file_path),
-        file_name: file_name
+        file_name:
       )
     end
 
@@ -69,10 +73,10 @@ module Statements
     def html_data
       @html_data ||=
         Generator.new(
-          account: account,
+          account:,
           start_date: statement_date.beginning_of_month,
           end_date: statement_date.end_of_month,
-          midmonth: midmonth
+          midmonth:
         ).html_data
     end
 

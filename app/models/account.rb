@@ -5,6 +5,7 @@
 #  id                                        :bigint           not null, primary key
 #  account_number_archive                    :string
 #  account_type                              :string           default("joint"), not null
+#  account_type_updated_at                   :datetime
 #  ach_trusted_at                            :datetime
 #  bank_client                               :string           default("miser"), not null
 #  bill_reserve_target_in_cents              :integer          default(0), not null
@@ -52,6 +53,7 @@
 #  name                                      :string
 #  nickname                                  :string           default("Available to Spend"), not null
 #  notification_meta                         :jsonb            not null
+#  original_account_type                     :string
 #  pause_source_updates                      :boolean          default(FALSE)
 #  possible_close_date                       :date
 #  product_code                              :string           default("personal_checking"), not null
@@ -113,7 +115,7 @@ class Account < ApplicationRecord
   JOINT_TYPE = 'joint'
   INDIVIDUAL_TYPE = 'individual'
   ACCOUNT_TYPES = [JOINT_TYPE, INDIVIDUAL_TYPE]
-  MAX_PARTICIPANTS = 4
+  MAX_PARTICIPANTS = 5
   LEADS_ID = 9867
   LEADS_MAX = 10
 
@@ -502,6 +504,10 @@ class Account < ApplicationRecord
   def is_vip?
     (current_month_snapshot&.is_vip? || false) ||
       (next_month_snapshot&.is_vip? || false)
+  end
+
+  def zeta_plus_subscribed?
+    household&.zeta_plus_subscribed?
   end
 
   def max_earnable_apy_string

@@ -67,6 +67,27 @@ class IncomingAchDatum < ApplicationRecord
   scope :credit, -> { where(direction: INCOMING_DIRECTION) }
   scope :pending, -> { where(status: PENDING_STATUS) }
 
+  class << self
+    include ApplicationHelper
+
+    def to_enrichment_data(d)
+      if d.is_a?(IncomingAchDatum)
+        OpenStruct.new(
+          id: d.id,
+          original_name: "#{d.company_name} #{d.company_desc} #{d.sec_code}",
+          amount_in_cents: d.amount_in_cents
+        )
+      else
+        dd = OpenStruct.new(d)
+        OpenStruct.new(
+          id: dd.id,
+          original_name: "#{dd.company_name} #{dd.company_desc} #{dd.sec_code}",
+          amount_in_cents: dollars_to_cents_int(dd.amount)
+        )
+      end
+    end
+  end
+
   def credit?
     direction == INCOMING_DIRECTION
   end
@@ -89,10 +110,11 @@ class IncomingAchDatum < ApplicationRecord
     self_and_similar_records.where.not(id:)
   end
 
-  def update_from_upstream
+  def update_from_upstream(enrichment: nil)
     IncomingAches::Upserter.new(
-      data: upstream_data,
-      account:
+      account:,
+      enrichment:,
+      data: upstream_data
     ).process
   end
 

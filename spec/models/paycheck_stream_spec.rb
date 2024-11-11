@@ -96,4 +96,54 @@ RSpec.describe PaycheckStream, type: :model do
       end
     end
   end
+
+  describe '#expire!' do
+    before { mock_env_key('PAYCHECK_STREAMS_ENABLED', 'true') }
+
+    let!(:paycheck_stream) do
+      create(
+        :paycheck_stream,
+        latest_amount_in_cents: 100_000,
+        frequency: RecurringDeposits::ScheduleDeriver::WEEKLY
+      )
+        .tap(&:run_predictions)
+    end
+
+    it 'archives the paycheck stream' do
+      expect { paycheck_stream.expire! }.to(
+        change do
+          paycheck_stream.reload.archived_at
+        end.from(nil)
+      )
+    end
+
+    it 'resolves prediction item' do
+      expect { paycheck_stream.expire! }.to(
+        change { paycheck_stream.reload.prediction_item.resolved_at }.from(nil)
+      )
+    end
+
+    context 'with an automation' do
+      let!(:related_automation) do
+        create :automation, source: paycheck_stream, activated_at: Time.current
+      end
+
+      it 'archives related automations' do
+        expect { paycheck_stream.reload.expire! }.to(
+          change { related_automation.reload.activated_at }.to(nil)
+        )
+      end
+
+      it 'sends notifications' do
+        expect { paycheck_stream.expire! }.to(
+          change do
+            ActivityEvent.where(
+              user: related_automation.account.owners,
+              event: Activity::AutomationPlus::AutomationExpired::EVENT
+            ).count
+          end.by(2)
+        )
+      end
+    end
+  end
 end

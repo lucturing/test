@@ -9,16 +9,18 @@ module Transfers
 
       def process
         unless xfer.context == PaySomeone::Query::CONTEXT &&
-                 xfer.creator.is_a?(User)
+               xfer.creator.is_a?(User)
           return
         end
+
+        xfer.update(cleared_at: Time.current) # set this to the actual valid date now
 
         xfer
           .account
           .users
           .each do |user|
             ActivityEvent.create(
-              user: user,
+              user:,
               event: Activity::PaySomeone::CheckIssue::Cleared::EVENT,
               meta: {
                 id: xfer.id,
