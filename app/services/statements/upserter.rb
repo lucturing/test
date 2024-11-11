@@ -45,7 +45,7 @@ module Statements
       return true unless notify_owners
 
       account.owners.each do |user|
-        AccountMailer.monthly_statement(user:, date:).deliver
+        AccountMailer.monthly_statement(user:, date: statement_date).deliver
       end
     end
 
