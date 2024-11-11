@@ -52,8 +52,15 @@ module AccountApplications
               Teams::Updater.new(account.team, members: [user]).update
 
               account.reload # ensure account object is updated
-              account.household.assign_roles_to_team_members # ensure user is added to household
+              if account.individual?
+                # someone new is getting added! Convert to joint.
+                Accounts::TypeConverter.new(
+                  account:,
+                  new_account_type: Account::JOINT_TYPE
+                ).process
+              end
 
+              account.household.assign_roles_to_team_members # ensure user is added to household
               account_application.update(
                 status: Treasury::Utils::APPROVED_STATUS,
                 final_decisioned_at: Time.current,
