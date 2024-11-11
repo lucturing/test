@@ -1,6 +1,6 @@
 module Kyc
   module ManualReview
-    class ConversationGenerator
+    class ConversationCreator
       CATEGORY = 'Manual Review'.freeze
       SUBJECT = 'COMPLETE YOUR APPLICATION'.freeze
 
@@ -15,8 +15,7 @@ module Kyc
       def process
         if convo_exists
           errors << {
-            field: 'conversation_id',
-            error: 'Conversation already exists'
+            conversation_id: 'Conversation already exists'
           }
           SystemLog.create(
             context: 'info',
@@ -64,6 +63,7 @@ module Kyc
           Please send us the all of the documents below to review so we can complete your application:
 
           #{doc_req.markdown_docs}
+
           Feel free to reply to this message if you need any help.
         COMMENT
       end

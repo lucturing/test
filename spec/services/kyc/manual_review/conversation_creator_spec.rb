@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Kyc::ManualReview::ConversationGenerator do
+RSpec.describe Kyc::ManualReview::ConversationCreator do
   let(:doc_req) do
     create :documentation_request,
            requested_documents: ['**A picture of your dog**']
@@ -21,8 +21,11 @@ RSpec.describe Kyc::ManualReview::ConversationGenerator do
       subject.process
       expected_body = <<~BODY
         Before we can open your Zeta Joint Account, it looks like we need a little more documentation.
+
         Please send us the all of the documents below to review so we can complete your application:
+
         **A picture of your dog**
+
         Feel free to reply to this message if you need any help.
       BODY
       expect(doc_req.reload.conversation).to have_attributes(
