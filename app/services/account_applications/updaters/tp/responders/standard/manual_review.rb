@@ -23,12 +23,10 @@ module AccountApplications
               )
               unless account_application.manual_review_mailers_sent_at.present?
                 account_application.person_applications.map do |pa|
-                  PersonApplications::KycJob.perform_later(id: pa.id)
+                  PersonApplications::KycJob.perform_now(id: pa.id)
                 end
               end
-              ::Kyc::NotifierJob
-                .set(wait_until: 2.minutes.from_now)
-                .perform_later(account_application_id: account_application.id)
+              ::Kyc::NotifierJob.perform_now(account_application_id: account_application.id)
             end
           end
         end
