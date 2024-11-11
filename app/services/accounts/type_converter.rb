@@ -11,8 +11,6 @@ module Accounts
       return false if account.account_type == new_account_type
       return false unless new_account_type.in?(Account::ACCOUNT_TYPES)
 
-      Accounts::UserDataUpdaterJob.perform_later(id: account.id)
-
       SystemLog.create(
         creator: Admin.system_account,
         context: 'account_action',
@@ -30,6 +28,7 @@ module Accounts
         account_type: new_account_type,
         account_type_updated_at: Time.current
       )
+      Accounts::UserDataUpdaterJob.perform_later(id: account.id)
     end
   end
 end
