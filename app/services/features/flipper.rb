@@ -12,7 +12,8 @@ module Features
     def enable
       return true if enabled?
       return false if restricted_feature?
-      record = feature_accesses.create_or_find_by(owner: owner)
+
+      record = feature_accesses.create_or_find_by(owner:)
       record.update(activated_at: Time.current)
       if owner.is_a?(Team)
         Sockets::Deliverer.new(
@@ -24,7 +25,7 @@ module Features
     end
 
     def disable
-      record = feature_accesses.create_or_find_by(owner: owner)
+      record = feature_accesses.create_or_find_by(owner:)
       record.update(activated_at: nil)
       if owner.is_a?(Team)
         Sockets::Deliverer.new(
@@ -48,27 +49,27 @@ module Features
     def disabler
       @disabler ||=
         if feature.name == TeamFeature::PAYCHECK_AUTOMATION
-          Disablers::AutomationPlus.new(owner: owner)
+          Disablers::AutomationPlus.new(owner:)
         elsif feature.name == TeamFeature::CARDS_PLUS
-          Disablers::CardsPlus.new(owner: owner)
+          Disablers::CardsPlus.new(owner:)
         elsif feature.name == TeamFeature::ADDITIONAL_OWNERS
-          Disablers::AdditionalOwners.new(owner: owner)
+          Disablers::AdditionalOwners.new(owner:)
         end
     end
 
     def enabler
       @enabler ||=
         if feature.name == TeamFeature::PAYCHECK_AUTOMATION
-          Enablers::AutomationPlus.new(owner: owner)
+          Enablers::AutomationPlus.new(owner:)
         end
     end
 
     def restricted_feature?
-      if feature.name == TeamFeature::ADDITIONAL_OWNERS
-        owner.accounts.joint.empty?
-      else
-        return false
-      end
+      # if feature.name == TeamFeature::ADDITIONAL_OWNERS
+      #   owner.accounts.joint.empty?
+      # else
+      false
+      # end
     end
   end
 end
