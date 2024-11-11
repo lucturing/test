@@ -96,4 +96,45 @@ describe Mutations::CreatePersonApplicationConversation do
       end
     end
   end
+
+  describe 'integration' do
+    let(:mutation_string) { <<-GRAPHQL }
+      mutation createPersonApplicationConversation($input: CreatePersonApplicationConversationInput!) {
+        createPersonApplicationConversation(input: $input) {
+          conversation {
+            id
+          }
+
+          errors {
+            path
+            message
+          }
+        }
+      }
+    GRAPHQL
+
+    let(:response) do
+      mutation(
+        mutation_string,
+        variables: {
+          input: {
+            person_application_id: person_application.id
+          }
+        },
+        context: ctx
+      )
+    end
+
+    it 'should return the expected response' do
+      puts response.inspect if response.errors.present?
+
+      expect(
+        response.data.dig(
+          'createPersonApplicationConversation',
+          'conversation',
+          'id'
+        )
+      ).to be_present
+    end
+  end
 end
