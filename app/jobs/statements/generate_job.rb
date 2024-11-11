@@ -3,49 +3,21 @@ module Statements
     queue_as :low
 
     def perform(
-      team_id: nil,
+      account_id: nil,
       month: 1.month.ago.month,
-      year: 1.month.ago.year,
-      skip_notifications: false
+      year: 1.month.ago.year
     )
-      if team_id
-        team = Team.find(team_id)
-        team
-          .accounts
-          .open
-          .not_demo
-          .not_pending_closure
-          .each do |account|
-            statement =
-              Statements::Upserter.new(
-                account: account,
-                month: month,
-                year: year,
-                skip_notifications: skip_notifications
-              ).process
-          end
-        date = Date.parse("#{year}-#{month}-01")
-        team.members.each do |user|
-          ikey =
-            begin
-              IdempotencyKey.create(
-                key:
-                  "#{self.class.name}.#{date.strftime('%Y-%m-%d')}.#{user.id}",
-                location: self.class.name
-              )
-            rescue ActiveRecord::RecordNotUnique
-              nil
-            end
-
-          if ikey&.persisted?
-            AccountMailer.monthly_statement(user: user, date: date).deliver
-          end
-        end
+      if account_id
+        account = Account.find(account_id)
+        Statements::Upserter.new(
+          account:,
+          month:,
+          year:
+        ).process
       else
         Statement.enqueue_all_account_monthly_statements(
-          month: month,
-          year: year,
-          skip_notifications: skip_notifications
+          month:,
+          year:
         )
       end
     end
