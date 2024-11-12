@@ -279,10 +279,10 @@ class Transfer < ApplicationRecord
         process_on:
           (
             process_on.to_date -
-              AutomationInstances::ProcessingQualifier::BUFFER_DAYS
+              (AutomationInstances::ProcessingQualifier::BUFFER_DAYS + 3).days
           )..(
             process_on.to_date +
-              AutomationInstances::ProcessingQualifier::BUFFER_DAYS
+              (AutomationInstances::ProcessingQualifier::BUFFER_DAYS + 3).days
           )
       )
       .order(
