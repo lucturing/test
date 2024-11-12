@@ -144,6 +144,7 @@ class Tran < ApplicationRecord
              optional: true,
              foreign_key: :subaccount_id
   belongs_to :subaccount, optional: true
+  has_many :ledger_items, as: :source
   belongs_to :check_deposit, optional: true
   belongs_to :bill_payment, optional: true
   has_one :bill, through: :bill_payment

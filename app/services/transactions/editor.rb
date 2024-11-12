@@ -59,7 +59,8 @@ module Transactions
       return unless revert_from_subaccount(subaccount: tx.subaccount)
 
       tx.update(spend_from_editor: editor) if editor
-      applied_rule = tx.applied_rules.find_by(rule_type:)
+      applied_rule = tx.applied_rules.find_by(rule_type: %w[spend_from_goal
+                                                            spend_from_subaccount spend_from_bill])
       tx.remove_rule(applied_rule) if applied_rule
     end
 
@@ -177,7 +178,8 @@ module Transactions
                             envelope_amount_in_cents: params.envelope_amount_in_cents)
       end
 
-      applied_rule = tx.applied_rules.find_by(rule_type:)
+      applied_rule = tx.applied_rules.find_by(rule_type: %w[spend_from_goal
+                                                            spend_from_subaccount])
       unless applied_rule && applied_rule.result_object&.id != new_subaccount.id
         return
       end
@@ -227,7 +229,20 @@ module Transactions
     end
 
     def revert_from_subaccount(subaccount:)
-      if tx.transfer_id || tx.credit?
+      allowed = if tx.transfer_id
+                  false
+                elsif tx.check_deposit_id
+                  # because of the incremental release cycle it has to revert
+                  # # need this case above credit? below.
+                  true
+                elsif tx.credit?
+                  # $0 amounts are allowed to revert their prior amounts
+                  tx.amount_in_cents.zero?
+                else
+                  true
+                end
+
+      unless allowed
         existing_type = tx.subaccount&.type&.for_user_messaging || 'subaccount'
         @errors << {
           field: new_subaccount_id_field,
@@ -377,7 +392,8 @@ module Transactions
         end
       end
 
-      applied_rule = tx.applied_rules.find_by(rule_type:)
+      applied_rule = tx.applied_rules.find_by(rule_type: %w[spend_from_goal
+                                                            spend_from_subaccount])
       tx.remove_rule(applied_rule) if applied_rule
     end
 
@@ -407,10 +423,6 @@ module Transactions
       return 'goal_id' if legacy_for_goal
 
       'subaccount_id'
-    end
-
-    def rule_type
-      tx.subaccount.is_a?(Goal) ? 'spend_from_goal' : 'spend_from_subaccount'
     end
 
     def handle_adjuster_error(adjuster)

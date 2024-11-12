@@ -42,7 +42,9 @@ module Transactions
     end
 
     def handle_release
-      RedisMutex.with_lock("HoldReleaser.#{tx.id}") do
+      # lock this on a per-account basis to prevent multi-subaccount release
+      # race conditions.
+      RedisMutex.with_lock("HoldReleaser.#{tx.account_id}") do
         unless subaccount
           tx.update(hold_released_at: Time.current, pending: false)
           return
@@ -74,6 +76,19 @@ module Transactions
           bypass_association_check: true,
           allow_partial: true
         )
+          if tx.reload.subaccount_id != subaccount.id
+            ErrorLog.create(
+              source: tx,
+              location: "#{self.class}#process",
+              data: {
+                id: tx.id,
+                subaccount_id: subaccount.id,
+                editor_errors: editor.errors
+              },
+              message:
+                'Transaction was not assigned to the correct subaccount'
+            )
+          end
           tx.update(hold_released_at: Time.current, pending: false)
         else
           ErrorLog.create(
@@ -81,10 +96,11 @@ module Transactions
             location: "#{self.class}#process",
             data: {
               id: tx.id,
-              goal_id: subaccount.id
+              goal_id: subaccount.id,
+              editor_errors: editor.errors
             },
             message:
-              'Funds release on a debit transaction could not be applied to goal'
+              'Funds release on a transaction could not be applied to goal'
           )
         end
       end

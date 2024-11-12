@@ -47,8 +47,8 @@ class PendingDisbursement < ApplicationRecord
     def enqueue_eligible_disbursements
       for_today_processing
         .group_by(&:target_id)
-        .map do |target_id, pds|
-          PendingDisbursements::ApplyJob.perform_later(target_id: target_id)
+        .map do |target_id, _pds|
+          PendingDisbursements::ApplyJob.perform_later(target_id:)
         end
     end
 
@@ -63,6 +63,7 @@ class PendingDisbursement < ApplicationRecord
 
   def parent_successful?
     return true if transfer&.status == 'sent'
+
     case source_type
     when CheckDeposit.name
       !source.status.in?(CheckDeposit::FAILED_STATUSES)
@@ -73,6 +74,7 @@ class PendingDisbursement < ApplicationRecord
 
   def process
     return false if processed_at
+
     if affects_subaccount? && !target.archived? && parent_successful?
       apply_to_subaccount
     end
@@ -113,5 +115,7 @@ class PendingDisbursement < ApplicationRecord
         originated_from: 'PendingDisbursement#apply_to_subaccount'
       )
     end
+    tran.update(subaccount_id: target.id,
+                envelope_amount_in_cents: amount_in_cents)
   end
 end

@@ -32,5 +32,5 @@ p
   br
 
   span{style="font-weight:500;"} Transfer Date:
-  span #{transfer.processed_at&.strftime(' %m/%d/%Y')}
+  span #{(transfer.processed_at || transfer.canceled_at)&.strftime(' %m/%d/%Y')}
   

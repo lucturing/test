@@ -28,6 +28,7 @@ module Activity
       astra_review_rejected: Activity::Astra::ReviewRejected,
       automation_rule_created: Activity::AutomationPlus::AutomationRuleCreated,
       automation_delayed: Activity::AutomationPlus::AutomationDelayed,
+      automation_expired: Activity::AutomationPlus::AutomationExpired,
       automation_failed: Activity::AutomationPlus::AutomationFailed,
       automation_reminder: Activity::AutomationPlus::AutomationReminder,
       automation_succeeded: Activity::AutomationPlus::AutomationSucceeded,
@@ -133,7 +134,10 @@ module Activity
     end
 
     def process(skip_async: false)
-      raise NotImplementedError, "Handler not implemented for #{event}" unless PROCESSORS[event.to_sym].present?
+      unless PROCESSORS[event.to_sym].present?
+        raise NotImplementedError,
+              "Handler not implemented for #{event}"
+      end
 
       PROCESSORS[event.to_sym]
         .new(activity_event:)

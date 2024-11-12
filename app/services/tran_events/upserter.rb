@@ -189,6 +189,18 @@ module TranEvents
         )
 
         unless applied
+          ErrorLog.create(
+            source: tx,
+            location: "#{self.class}#process",
+            data: {
+              condition: 'the amount is changing while the tx has been applied to an active subaccount',
+              id: tx.id,
+              subaccount_id: subaccount.id,
+              editor_errors: editor.errors
+            },
+            message:
+              'Transaction was not assigned to the correct subaccount'
+          )
           tx.update(
             subaccount_id: nil,
             envelope_amount_in_cents: 0
@@ -201,6 +213,20 @@ module TranEvents
           subaccount: tx.subaccount,
           allow_partial: true
         )
+        if tx.reload.subaccount_id.nil?
+          ErrorLog.create(
+            source: tx,
+            location: "#{self.class}#process",
+            data: {
+              condition: 'the tx needs applied to a subaccount, and the subaccount is active.',
+              id: tx.id,
+              subaccount_id: subaccount.id,
+              editor_errors: editor.errors
+            },
+            message:
+              'Transaction was not assigned to the correct subaccount'
+          )
+        end
       end
 
       tx # always return the transaction object

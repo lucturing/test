@@ -170,6 +170,8 @@ class RecurringSchedule
         2.years.from_now
       elsif frequency == 'yearly'
         10.years.from_now
+      elsif date_one && date_one > 6.months.from_now
+        2.years.from_now
       else
         1.year.from_now
       end

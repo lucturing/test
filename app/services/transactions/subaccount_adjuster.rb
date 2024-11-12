@@ -73,9 +73,8 @@ module Transactions
           else
             apply_credit(amount_to_apply:)
           end
+          tx.update(subaccount_id: subaccount.id)
         end
-
-        tx.update(subaccount_id: subaccount.id)
       end
     rescue RedisMutex::LockError
       @errors << {
@@ -117,10 +116,8 @@ module Transactions
 
         # if theres no existing LI to revert, dont do anything
         unless li_to_revert
-          @errors << {
-            tx: "There is no ledger item to revert for Tx ##{tx.id}"
-          }
-          return false
+          tx.update(subaccount_id: nil, envelope_amount_in_cents: 0)
+          return true
         end
 
         if li_to_revert.notes.to_s.downcase.include?('revert')
@@ -162,7 +159,13 @@ module Transactions
           )
         end
 
-        tx.update(subaccount_id: nil, envelope_amount_in_cents: 0)
+        if tx.amount_in_cents.zero?
+          # if the tx amount is zero, then we can retain the envelope amount
+          # in cents for the possibility of a clearance event
+          tx.update(subaccount_id: nil)
+        else
+          tx.update(subaccount_id: nil, envelope_amount_in_cents: 0)
+        end
       end
     rescue RedisMutex::LockError
       @errors << {
@@ -173,6 +176,8 @@ module Transactions
     end
 
     def apply_credit(amount_to_apply:)
+      return false if amount_to_apply.zero?
+
       subaccount.ledger_items.create!(
         source: tx,
         credit_amount_in_cents: amount_to_apply.abs,
@@ -185,6 +190,8 @@ module Transactions
     end
 
     def apply_debit(amount_to_apply:)
+      return false if amount_to_apply.zero?
+
       remainder = subaccount.balance_in_cents - amount_to_apply.abs
       subaccount.ledger_items.create!(
         source: tx,

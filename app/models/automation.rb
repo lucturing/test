@@ -69,6 +69,7 @@ class Automation < ApplicationRecord
            through: :automation_instances,
            class_name: 'AutomationDisbursement',
            source: :automation_disbursements
+  has_many :trans, through: :automation_instances
 
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :deleted, -> { where.not(deleted_at: nil) }
@@ -121,6 +122,23 @@ class Automation < ApplicationRecord
 
   def recurring_deposit?
     type == RecurringDeposit.name
+  end
+
+  def expire!(skip_notifications: false)
+    deactivate!
+    return if skip_notifications
+
+    account.owners.each do |user|
+      ActivityEvent.create(
+        event: Activity::AutomationPlus::AutomationExpired::EVENT,
+        user:,
+        meta: {
+          async: true,
+          automation_id: id,
+          team_id: account.team.id
+        }
+      )
+    end
   end
 
   def deactivate!
