@@ -131,7 +131,7 @@ class PaycheckStream < ApplicationRecord
   end
 
   def suggested_automation_name
-    "#{company_name.presence || company_desc} (#{name})"
+    "#{company_name.presence || company_desc} (#{owner.present? ? owner.first_name : name})"
   end
 
   def recurring_schedule

@@ -39,5 +39,6 @@ module Types
     def flow
       object.try(:flow).presence || 'other_deposit'
     end
+    field :owner, Types::UserType, null: true
   end
 end

@@ -16,6 +16,8 @@ module Types
     field :account_id, ID, null: true
     field :company_external_id, String, null: true
     field :owner_id, ID, null: true
+    field :owner, Types::UserType, null: true,
+                                   description: 'The owner associated with this stream (optional)'
     field :recurring_deposit_id, ID, null: true
     field :average_amount_in_cents, Integer, null: true
     field :latest_amount_in_cents, Integer, null: true
