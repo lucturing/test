@@ -44,7 +44,7 @@ module Mutations
           ).real
         ).process
 
-        if start_date < Time.current.beginning_of_month
+        if start_date.beginning_of_day.before?(Time.current.beginning_of_month)
           # check last month VIP also in case new DDs were
           # detected from enriching last month.
           Tiers::Vip.new(
