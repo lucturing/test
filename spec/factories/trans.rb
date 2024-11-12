@@ -49,6 +49,7 @@
 #  updated_at                     :datetime         not null
 #  account_id                     :integer          not null
 #  bill_payment_id                :integer
+#  bureau_vendor_id               :integer
 #  card_event_id                  :integer
 #  card_id                        :bigint
 #  category_editor_id             :integer
