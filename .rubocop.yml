@@ -24,6 +24,12 @@ Style/Documentation:
 Layout/LineLength:
   Max: 80
 
+Layout/MultilineMethodArgumentLineBreaks:
+  Enabled: true
+
+Layout/MultilineMethodParameterLineBreaks:
+  Enabled: true
+
 # Allow currency-formatted numbers (e.g. 1_000_00)
 Style/NumericLiterals:
   Strict: false
