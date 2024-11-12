@@ -55,7 +55,7 @@ module Mutations
         )
       end
 
-      change_request = current_user.info_change_requests.find_by(id: id)
+      change_request = current_user.info_change_requests.find_by(id:)
       unless change_request.present?
         return(
           OpenStruct.new(
@@ -98,16 +98,16 @@ module Mutations
         ::Users::ProfileUpdater.new(
           user: current_user,
           params: {
-            city: city,
-            state: state,
-            street_address_1: street_address_1,
-            street_address_2: street_address_2,
-            zipcode: zipcode,
-            mailing_city: mailing_city,
-            mailing_state: mailing_state,
-            mailing_street_address_1: mailing_street_address_1,
-            mailing_street_address_2: mailing_street_address_2,
-            mailing_zipcode: mailing_zipcode,
+            city:,
+            state:,
+            street_address_1:,
+            street_address_2:,
+            zipcode:,
+            mailing_city:,
+            mailing_state:,
+            mailing_street_address_1:,
+            mailing_street_address_2:,
+            mailing_zipcode:,
             skip_address_verify: true
           }
         )
@@ -126,11 +126,11 @@ module Mutations
 
       if asset[:key].present?
         if Asset.create(
-             key: asset[:key],
-             format: asset[:type],
-             parent: change_request,
-             creator: current_user
-           )
+          key: asset[:key],
+          format: asset[:type],
+          parent: change_request,
+          creator: current_user
+        )
           change_request.submitted!
           change_request.send_change_requested_email
         else
@@ -149,22 +149,22 @@ module Mutations
       end
 
       if change_request.update(
-           {
-             city: city&.strip&.presence,
-             state: state&.strip&.presence,
-             street_address_1: street_address_1&.strip&.presence,
-             street_address_2: street_address_2&.strip&.presence,
-             zipcode: zipcode&.strip&.presence,
-             mailing_city: mailing_city&.strip&.presence,
-             mailing_state: mailing_state&.strip&.presence,
-             mailing_street_address_1:
-               mailing_street_address_1&.strip&.presence,
-             mailing_street_address_2:
-               mailing_street_address_2&.strip&.presence,
-             mailing_zipcode: mailing_zipcode&.strip&.presence,
-             apply_to: apply_to&.presence
-           }.compact
-         )
+        {
+          city: city&.strip&.presence,
+          state: state&.strip&.presence,
+          street_address_1: street_address_1&.strip&.presence,
+          street_address_2: street_address_2&.strip&.presence,
+          zipcode: zipcode&.strip&.presence,
+          mailing_city: mailing_city&.strip&.presence,
+          mailing_state: mailing_state&.strip&.presence,
+          mailing_street_address_1:
+            mailing_street_address_1&.strip&.presence,
+          mailing_street_address_2:
+            mailing_street_address_2&.strip&.presence,
+          mailing_zipcode: mailing_zipcode&.strip&.presence,
+          apply_to: apply_to&.presence
+        }.compact
+      )
         OpenStruct.new(info_change_request: change_request.reload, errors: [])
       else
         OpenStruct.new(

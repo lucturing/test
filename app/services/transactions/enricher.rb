@@ -42,6 +42,7 @@ module Transactions
       assign_card_events
       apply_rules
       process_payday_rules
+      check_bill_vendors
     end
 
     def apply_rules
@@ -226,6 +227,7 @@ module Transactions
           category: new_category,
           original_category: new_category&.name,
           vendor_matcher_id: t_data.vendor_matcher_id,
+          bureau_vendor_id: t_data.vendor_id,
           direct_deposit: t_data.dd_payroll
         )
       end
@@ -236,6 +238,34 @@ module Transactions
         next if tx.external_trace_id.blank?
 
         CardEvents::AssignToTransaction.new(tx:).process
+      end
+    end
+
+    def check_bill_vendors
+      eligible_trans = transactions.select do |tx|
+        tx.subaccount_id.nil? && tx.bill_payment_id.nil? && tx.bureau_vendor_id.present?
+      end
+      eligible_trans.map do |tx|
+        matching_bills = tx.account.bills.active.where(bureau_vendor_id: tx.bureau_vendor_id)
+        next unless matching_bills.present?
+
+        matching_payment = matching_bills.map do |b|
+          Transactions::BillAssignment.new(transaction: tx,
+                                           bill: b).matching_payment
+        end.sort_by(&:due_date).first
+        next unless matching_payment
+
+        editor = Transactions::Editor.new(
+          tx:,
+          params: { bill_payment_id: matching_payment.id }
+        )
+        editor.process
+        next unless tx.reload.bill_payment.present?
+
+        Rules::Creator.new(
+          tx:, rule_type: 'spend_from_bill',
+          user: tx.card?.user || account.owners.first
+        ).create
       end
     end
   end

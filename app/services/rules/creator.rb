@@ -12,12 +12,13 @@ module Rules
 
     def build
       return @rule if @rule
+
       @rule =
         Rule.new(
           account_ids: [tx.account_id],
           name_criteria: tx.name.downcase.gsub('*', ''),
           name_match_type: 'regexp',
-          rule_type: rule_type,
+          rule_type:,
           source: tx,
           creator: user
         )
@@ -31,10 +32,10 @@ module Rules
           Rule
             .active
             .for_account(tx.account)
-            .find_by(name_criteria: tx.name.downcase, rule_type: rule_type)
+            .find_by(name_criteria: tx.name.downcase, rule_type:)
         elsif rule_type.in?(
-              %w[spend_from_bill spend_from_goal spend_from_subaccount]
-            )
+          %w[spend_from_bill spend_from_goal spend_from_subaccount]
+        )
           Rule
             .active
             .for_account(tx.account)
@@ -51,6 +52,7 @@ module Rules
 
     def create
       return nil if errors.present?
+
       ActiveRecord::Base.transaction do
         if existing_rule_to_archive
           existing_rule_to_archive.update(deleted_at: Time.current)
@@ -99,7 +101,7 @@ module Rules
     end
 
     def build_goal_effect
-      goal = user.goals.find_by(id: tx.goal_id)
+      goal = tx.account.goals.find_by(id: tx.goal_id)
 
       if goal&.active?
         @rule.effect = { goal_id: tx.goal_id }
@@ -111,7 +113,7 @@ module Rules
     end
 
     def build_subaccount_effect
-      subaccount = user.subaccounts.find_by(id: tx.subaccount_id)
+      subaccount = tx.account.subaccounts.find_by(id: tx.subaccount_id)
 
       if subaccount&.active?
         @rule.effect = { subaccount_id: tx.subaccount_id }
