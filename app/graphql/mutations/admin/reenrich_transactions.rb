@@ -22,8 +22,11 @@ module Mutations
       field :ok, Boolean, null: false
       field :errors, [Types::ErrorType], null: true
 
-      def resolve(id:, start_date: 1.month.ago.beginning_of_month.to_date,
-                  end_date: Time.current.to_date)
+      def resolve(
+        id:,
+        start_date: 1.month.ago.beginning_of_month.to_date,
+        end_date: Time.current.to_date
+      )
         unless current_admin
           return(
             OpenStruct.new(
