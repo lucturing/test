@@ -246,7 +246,7 @@ module Transactions
         tx.subaccount_id.nil? && tx.bill_payment_id.nil? && tx.bureau_vendor_id.present?
       end
       eligible_trans.map do |tx|
-        matching_bills = tx.account.bills.flex.active.where(bureau_vendor_id: tx.bureau_vendor_id)
+        matching_bills = tx.account.bills.active.where(bureau_vendor_id: tx.bureau_vendor_id)
         next unless matching_bills.present?
 
         matching_payment = matching_bills.map do |b|
