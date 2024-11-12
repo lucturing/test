@@ -229,7 +229,20 @@ module Transactions
     end
 
     def revert_from_subaccount(subaccount:)
-      if tx.transfer_id || (tx.credit? && !tx.amount_in_cents.zero?)
+      allowed = if tx.transfer_id
+                  false
+                elsif tx.check_deposit_id
+                  # because of the incremental release cycle it has to revert
+                  # # need this case above credit? below.
+                  true
+                elsif tx.credit?
+                  # $0 amounts are allowed to revert their prior amounts
+                  tx.amount_in_cents.zero?
+                else
+                  true
+                end
+
+      unless allowed
         existing_type = tx.subaccount&.type&.for_user_messaging || 'subaccount'
         @errors << {
           field: new_subaccount_id_field,
