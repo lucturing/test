@@ -151,7 +151,7 @@ module Mutations
       # normal tx.reload doesnt reload it
       tx = Tran.find_by(id: tx.id)
 
-      if subaccount_id.present? && tx.subaccount_id != subaccount_id
+      if subaccount_id.present? && tx.subaccount_id.to_s != subaccount_id.to_s
         ErrorLog.create(
           source: tx,
           location: "#{self.class}#resolve",
