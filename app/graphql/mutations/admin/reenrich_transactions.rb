@@ -23,7 +23,7 @@ module Mutations
       field :errors, [Types::ErrorType], null: true
 
       def resolve(
-        id:,
+        account_id:,
         start_date: 1.month.ago.beginning_of_month.to_date,
         end_date: Time.current.to_date
       )
@@ -36,7 +36,7 @@ module Mutations
           )
         end
 
-        account = Account.find(id)
+        account = Account.find(account_id)
         Transactions::Enricher.new(
           account:,
           transactions: account.trans.where(
