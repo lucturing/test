@@ -39,7 +39,8 @@ module RecurringDeposits
           source_type:,
           tx_count:,
           category:,
-          flow:
+          flow:,
+          owner:
         }
       end
 
@@ -51,6 +52,12 @@ module RecurringDeposits
         return 'paycheck' if source.is_a?(PaycheckStream)
 
         'other_deposit'
+      end
+
+      def owner
+        return unless source.is_a?(PaycheckStream)
+
+        source.owner
       end
 
       def name
