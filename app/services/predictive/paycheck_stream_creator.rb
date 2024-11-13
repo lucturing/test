@@ -38,48 +38,56 @@ module Predictive
       return unless prediction_item.persisted?
       return unless stream.automatable?
 
-      next_date = stream.next_occurrence_at
+      d = stream.next_occurrence_at
+      predictable_dates = [].tap do |dates|
+        while d.present? && d.before?(account.bill_reserve_window_end)
+          dates << d if d == Date.current || d.after?(Date.current)
+          d = stream.recurring_schedule.date_after(date: d)
+        end
+      end
 
-      # No need to create a possible transaction if the next date is in the past
-      return if next_date&.before?(Date.current)
-      return unless next_date&.before?(account.bill_reserve_window_end)
+      predictable_dates.each do |date|
+        # No need to create a possible transaction if the next date is in the past
+        next if date&.before?(Date.current)
+        next unless date&.before?(account.bill_reserve_window_end)
 
-      pt =
-        PossibleTran.find_by(
-          account:,
-          prediction_item:,
-          occurred_at: next_date
-        )
-      if pt.present?
-        pt.update(expired_at: nil)
-      else
-        begin
-          pt =
-            PossibleTran.create(
-              account:,
-              prediction_item:,
-              occurred_at: next_date,
-              expire_on: next_date + 1.day,
-              name: stream.company_name,
-              amount_in_cents: stream.latest_amount_in_cents,
-              description: stream.company_desc,
-              owner_id: stream.owner_id,
-              zeta_ownership: false,
-              category: ::Category.create_new_or_find_existing(
-                name: 'paycheck'
+        pt =
+          PossibleTran.find_by(
+            account:,
+            prediction_item:,
+            occurred_at: date
+          )
+        if pt.present?
+          pt.update(expired_at: nil)
+        else
+          begin
+            pt =
+              PossibleTran.create(
+                account:,
+                prediction_item:,
+                occurred_at: date,
+                expire_on: date + 1.day,
+                name: stream.company_name,
+                amount_in_cents: stream.latest_amount_in_cents,
+                description: stream.company_desc,
+                owner_id: stream.owner_id,
+                zeta_ownership: false,
+                category: ::Category.create_new_or_find_existing(
+                  name: 'paycheck'
+                )
               )
-            )
-        rescue ActiveRecord::RecordNotUnique
-          pt =
-            PossibleTran.find_by(
-              account:,
-              prediction_item:,
-              occurred_at: next_date
-            )
+          rescue ActiveRecord::RecordNotUnique
+            pt =
+              PossibleTran.find_by(
+                account:,
+                prediction_item:,
+                occurred_at: date
+              )
 
-          unless pt.persisted?
-            @errors << pt.errors.full_messages
-            nil
+            unless pt.persisted?
+              @errors << pt.errors.full_messages
+              nil
+            end
           end
         end
       end
