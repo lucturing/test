@@ -295,18 +295,26 @@ class Transfer < ApplicationRecord
       )
   end
 
+  def failed?
+    status.in?(FAILED_STATUSES)
+  end
+
+  def completed?
+    status.in?(COMPLETED_STATUSES)
+  end
+
   def astra_deposit_fee_eligible?
     return false unless astra_deposit?
     return false if fee_adjustments.exists?
 
-    !status.in?(FAILED_STATUSES)
+    !failed?
   end
 
   def astra_withdrawal_fee_eligible?
     return false unless astra_withdrawal?
     return false if fee_adjustments.exists?
 
-    !status.in?(FAILED_STATUSES)
+    !failed?
   end
 
   def fee_eligible?
@@ -398,7 +406,7 @@ class Transfer < ApplicationRecord
   end
 
   def editable?
-    processed_at.blank? && tp_id.blank? && !status.in?(FAILED_STATUSES)
+    processed_at.blank? && tp_id.blank? && !failed?
   end
 
   def editable_by_user?(user)

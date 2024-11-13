@@ -8,9 +8,11 @@ module AutomationInstances
 
     def process
       unless automation_instance.pending? &&
-               automation_instance.processed_at.nil?
+             automation_instance.processed_at.nil? &&
+             !automation_trigger_pending_settlement?
         return false
       end
+
       automation_instance.update(status: AutomationInstance::EXPIRED)
       automation_instance.automation_rule.create_automation_instances
       send_notifications
@@ -24,7 +26,7 @@ module AutomationInstances
         .each do |user|
           ActivityEvent.create(
             event: Activity::AutomationPlus::AutomationFailed::EVENT,
-            user: user,
+            user:,
             meta: {
               async: true,
               automation_instance_id: automation_instance.id,
@@ -32,6 +34,24 @@ module AutomationInstances
             }
           )
         end
+    end
+
+    def automation_trigger_pending_settlement?
+      unless automation_instance.automation.source.is_a?(RecurringTransfer)
+        return false
+      end
+
+      transfer = AutomationInstances::RecurringTransferLookup.new(
+        automation_instance:
+      ).result
+
+      return false unless transfer
+
+      if transfer.scheduled_settlement.present?
+        Time.current.before?(transfer.scheduled_settlement)
+      else
+        !transfer.completed? && !transfer.failed?
+      end
     end
   end
 end

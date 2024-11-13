@@ -23,7 +23,13 @@ module AutomationInstances
         .where(
           # do not return any transfer that has already had an automation
           # instance associated with its transactions
-          'NOT EXISTS (SELECT 1 FROM automation_instances WHERE source_type = ? AND source_id = transfers.id)',
+          <<~SQL,
+            NOT EXISTS (
+              SELECT 1 FROM trans
+              WHERE related_automation_instance_id IS NOT NULL
+              AND trans.transfer_id = transfers.id
+            )
+          SQL
           Transfer.name
         ).where(process_on: process_range)
         .order(
