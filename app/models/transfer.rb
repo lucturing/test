@@ -279,10 +279,10 @@ class Transfer < ApplicationRecord
         process_on:
           (
             process_on.to_date -
-              (AutomationInstances::ProcessingQualifier::BUFFER_DAYS + 3).days
+              AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
           )..(
             process_on.to_date +
-              (AutomationInstances::ProcessingQualifier::BUFFER_DAYS + 3).days
+              AutomationInstances::ProcessingQualifier::BUFFER_DAYS.days
           )
       )
       .order(
@@ -297,10 +297,6 @@ class Transfer < ApplicationRecord
 
   def failed?
     status.in?(FAILED_STATUSES)
-  end
-
-  def completed?
-    status.in?(COMPLETED_STATUSES)
   end
 
   def astra_deposit_fee_eligible?

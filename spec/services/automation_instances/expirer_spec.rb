@@ -34,6 +34,7 @@ RSpec.describe AutomationInstances::Expirer do
 
       let(:transfer) do
         create(:transfer,
+               status: Transfer::SENT_STATUS,
                recurring_transfer:,
                process_on: automation_instance.process_on,
                scheduled_settlement: 2.days.from_now)
@@ -45,6 +46,30 @@ RSpec.describe AutomationInstances::Expirer do
           subject.automation_instance,
           :status
         )
+      end
+    end
+
+    context 'when the automation triggering transfer is errored' do
+      let(:automation) do
+        create(:automation, account:, source: recurring_transfer)
+      end
+      let(:recurring_transfer) do
+        create(:recurring_transfer, :skip_create_next_transfer)
+      end
+
+      let!(:transfer) do
+        create(:transfer,
+               status: Transfer::ERRORED_STATUS,
+               recurring_transfer:,
+               process_on: automation_instance.process_on,
+               scheduled_settlement: 2.days.from_now)
+      end
+
+      it 'expires the automation instance' do
+        expect { subject.process }.to change(
+          subject.automation_instance,
+          :status
+        ).from('pending').to('expired')
       end
     end
 

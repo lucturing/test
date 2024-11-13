@@ -46,11 +46,12 @@ module AutomationInstances
       ).result
 
       return false unless transfer
+      return false if transfer.failed?
 
       if transfer.scheduled_settlement.present?
         Time.current.before?(transfer.scheduled_settlement)
       else
-        !transfer.completed? && !transfer.failed?
+        false
       end
     end
   end
