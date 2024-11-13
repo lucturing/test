@@ -55,12 +55,14 @@ class PaycheckStream < ApplicationRecord
   has_many :automations, as: :source
 
   scope :not_archived, -> { where(archived_at: nil) }
-  scope :promoted, lambda {
-                     joins(:automations).merge(Automation.not_deleted.active)
-                   }
-  scope :not_promoted, lambda {
-                         not_archived.where.not(id: promoted.select(:id))
-                       }
+  scope :promoted,
+        lambda {
+          joins(:automations).merge(Automation.not_deleted.active)
+        }
+  scope :not_promoted,
+        lambda {
+          not_archived.where.not(id: promoted.select(:id))
+        }
   scope :with_automatable_frequency,
         lambda {
           where(

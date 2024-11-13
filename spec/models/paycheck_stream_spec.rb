@@ -41,9 +41,11 @@ RSpec.describe PaycheckStream, type: :model do
 
   describe 'predictive items' do
     context 'when paychecks are enabled' do
+      let(:account) { create(:account) }
       let(:paycheck_stream) do
         build(:paycheck_stream,
               :with_incoming_ach_datum,
+              account:,
               latest_amount_in_cents: 1000)
       end
 
@@ -51,6 +53,40 @@ RSpec.describe PaycheckStream, type: :model do
 
       it 'predicts paychecks' do
         expect { paycheck_stream.save }.to change(PredictionItem, :count).by(1)
+      end
+
+      context 'when multiple paychecks are expected within the bill reserve window' do
+        before do
+          Timecop.freeze(Date.new(2024, 11, 1))
+        end
+        after do
+          Timecop.return
+        end
+
+        let(:account) do
+          create(:account,
+                 bill_reserve_window_days: 30)
+        end
+        let(:paycheck_stream) do
+          build(:paycheck_stream,
+                :with_incoming_ach_datum,
+                frequency: 'weekly',
+                day_one: 3,
+                first_occurrence_at: Date.new(2024, 10, 29),
+                last_occurrence_at: Date.new(2024, 10, 29),
+                account:,
+                latest_amount_in_cents: 1000)
+        end
+
+        it 'predicts all paychecks' do
+          expect do
+            paycheck_stream.save
+          end.to(
+            change do
+              paycheck_stream.persisted? ? paycheck_stream.prediction_item.reload.possible_trans.count : 0
+            end.to(4)
+          )
+        end
       end
     end
 
