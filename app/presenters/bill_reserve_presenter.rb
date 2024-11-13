@@ -54,22 +54,19 @@ class BillReservePresenter
     account&.balances&.bill_reserve_target_balance
   end
 
-  def schedule
+  def schedule(include_paychecks: false)
     @schedule ||=
       if account.blank?
         []
       else
-        account
-          .bills
-          .not_deleted
-          .includes(:bill_payments)
-          .where.not(bill_payments: { status: BillPayment::CANCELED_STATUS })
+        bills
           .flat_map do |bill|
             bill.schedule.map do |date|
               if !app_version_supports_past_bill_payments? &&
-                   date.to_date < Date.current
+                 date.to_date < Date.current
                 next
               end
+
               {
                 bill_id: bill.id,
                 due_date: date,
@@ -81,6 +78,22 @@ class BillReservePresenter
           .compact
           .sort_by { |s| s[:due_date] }
       end
+  end
+
+  def bills
+    account
+      .bills
+      .not_deleted
+      .includes(:bill_payments)
+      .where.not(bill_payments: { status: BillPayment::CANCELED_STATUS })
+  end
+
+  def paycheck_streams
+    account.paycheck_streams.not_archived.not_promoted.with_automatable_frequency
+  end
+
+  def automations
+    account.automations.active.not_deleted
   end
 
   def smart_reserve
@@ -119,7 +132,7 @@ class BillReservePresenter
   def smart_bill_payments_in_reserve_window
     @smart_bill_payments_in_reserve_window ||=
       account&.bill_payments&.smart_reserve&.for_reserve_list.presence ||
-        BillPayment.none
+      BillPayment.none
   end
 
   def status_for(bill, date)
@@ -128,7 +141,7 @@ class BillReservePresenter
   end
 
   def has_payment_in_window?(bill)
-    bill.bill_payments.next_in_window(timezone: timezone).present?
+    bill.bill_payments.next_in_window(timezone:).present?
   end
 
   def app_version_supports_past_bill_payments?
