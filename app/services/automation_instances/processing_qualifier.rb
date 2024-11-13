@@ -20,6 +20,13 @@ module AutomationInstances
 
     def matching_instances
       return [] if AutomationInstance.exists?(tran_id: tx.id)
+      if tx.transfer&.recurring_transfer_id.present? &&
+         Automation.not_deleted.active.exists?(
+           source: tx.transfer.recurring_transfer
+         )
+        return [tx.transfer.spawned_automation_instances.first].compact
+      end
+
       return @matching_instances if @matching_instances
       return [] unless matching_automations.any?
 

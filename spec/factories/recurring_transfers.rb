@@ -35,6 +35,9 @@
 
 FactoryBot.define do
   factory :recurring_transfer do
+    transient do
+      skip_create_next_transfer { false }
+    end
     frequency { 'monthly' }
     amount_in_cents { 10_000 }
     from { create(:counterparty) }
@@ -42,5 +45,15 @@ FactoryBot.define do
     day_one { 1 }
     month_one { 1 }
     creator { create(:user) }
+    trait :skip_create_next_transfer do
+      skip_create_next_transfer { true }
+    end
+    before(:create) do |recurring_transfer, evaluator|
+      if evaluator.skip_create_next_transfer
+        recurring_transfer.define_singleton_method(:create_next_transfer) do
+          nil
+        end
+      end
+    end
   end
 end

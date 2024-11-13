@@ -341,12 +341,9 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
           expect(subject.matching_instances).to eq [automation_instance]
         end
 
-        it 'doesnt return the instance unless the tx is for enough money' do
+        it 'returns the instance even if the tx isnt for enough money' do
           tx.update(amount_in_cents: 500_00)
-          expect(subject.matching_instances).to eq []
-          expect(
-            automation_instance.reload.matched_nsf_tran_ids
-          ).to contain_exactly(tx.id.to_s)
+          expect(subject.matching_instances).to eq [automation_instance]
         end
       end
     end
