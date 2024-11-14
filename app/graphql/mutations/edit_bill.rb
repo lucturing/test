@@ -46,6 +46,10 @@ module Mutations
              required: false,
              description:
                '[DEPRECATED] The type of the account or subaccount to issue autopay payments from'
+    argument :bureau_vendor_id,
+             ID,
+             required: false,
+             description: 'The ID of the bureau vendor of this bill merchant'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -60,7 +64,7 @@ module Mutations
         )
       end
 
-      bill = Bill.find_by(id: id, account_id: current_user.accounts.pluck(:id))
+      bill = Bill.find_by(id:, account_id: current_user.accounts.pluck(:id))
 
       unless bill
         return(
@@ -86,7 +90,7 @@ module Mutations
       end
 
       editor =
-        Bills::Editor.new(bill: bill, data: args.to_h, user: current_user)
+        Bills::Editor.new(bill:, data: args.to_h, user: current_user)
       editor.process
 
       if editor.errors.present?
@@ -119,7 +123,7 @@ module Mutations
           &.next_in_window(timezone: current_user.timezone)
           &.reload
         bill.next_autopay_bill_payment&.reload
-        OpenStruct.new(bill: bill, errors: [])
+        OpenStruct.new(bill:, errors: [])
       end
     end
   end
