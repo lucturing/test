@@ -138,6 +138,18 @@ class PaycheckStream < ApplicationRecord
     "#{company_name.presence || company_desc} (#{owner.present? ? owner.first_name : name})"
   end
 
+  def status_for(date)
+    if incoming_ach_data.exists?(effective_date: date)
+      incoming_ach_data.find_by(effective_date: date).status
+    else
+      'not_yet_created'
+    end
+  end
+
+  def schedule
+    recurring_schedule.list
+  end
+
   def recurring_schedule
     RecurringSchedule.new(
       obj:

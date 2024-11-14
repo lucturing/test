@@ -1,7 +1,7 @@
 class BillReservePresenter
   BILL_HISTORY_MINIMUM_APP_VERSION =
     ENV.fetch('BILL_HISTORY_MINIMUM_APP_VERSION', '4.3.2')
-  attr_accessor :account, :app_version, :timezone
+  attr_accessor :account, :app_version, :timezone, :include_paychecks
 
   self::Result =
     Struct.new(
@@ -19,10 +19,14 @@ class BillReservePresenter
       :upcoming_bills
     )
 
-  def initialize(account:, app_version: nil, timezone: nil)
+  def initialize(account:,
+                 app_version: nil,
+                 timezone: nil,
+                 include_paychecks: false)
     @app_version = app_version
     @account = account
     @timezone = timezone || User::DEFAULT_TIMEZONE
+    @include_paychecks = include_paychecks
   end
 
   def to_h
@@ -54,7 +58,7 @@ class BillReservePresenter
     account&.balances&.bill_reserve_target_balance
   end
 
-  def schedule(include_paychecks: false)
+  def schedule
     @schedule ||=
       if account.blank?
         []
@@ -68,15 +72,51 @@ class BillReservePresenter
               end
 
               {
-                bill_id: bill.id,
+                bill_id: bill.id, # for backwards compatibility
+                item_type: Bill.name,
+                id: bill.id,
                 due_date: date,
                 emoji: bill.emoji,
                 status: status_for(bill, date)
               }
             end
           end
-          .compact
-          .sort_by { |s| s[:due_date] }
+          .concat(
+            include_paychecks ? paycheck_streams.flat_map do |stream|
+              stream.schedule.map do |date|
+                {
+                  item_type: PaycheckStream.name,
+                  id: stream.id,
+                  due_date: date.to_fs(:db),
+                  emoji: '💰',
+                  status: stream.status_for(date)
+                }
+              end
+            end : []
+          ).concat(
+            if include_paychecks
+              automations.flat_map do |automation|
+                automation.schedule.map do |date|
+                  existing_instance = automation.automation_instances.find_by(process_on: date)
+                  {
+                    item_type: if existing_instance.present?
+                                 AutomationInstance.name
+                               else
+                                 Automation.name
+                               end,
+                    id: existing_instance&.id || automation.id,
+                    due_date: date.to_fs(:db),
+                    emoji: '🍆',
+                    status: automation.status_for(date)
+                  }
+                end
+              end
+            else
+              []
+            end
+          )
+           .compact
+           .sort_by { |s| s[:due_date] }
       end
   end
 

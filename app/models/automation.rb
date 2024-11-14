@@ -100,6 +100,14 @@ class Automation < ApplicationRecord
       .distinct
   end
 
+  def status_for(date)
+    if automation_instances.exists?(process_on: date)
+      automation_instances.find_by(process_on: date).status
+    else
+      'not_yet_created'
+    end
+  end
+
   def set_default_disbursement_strategy
     return if disbursement_strategy.present?
 
@@ -164,6 +172,17 @@ class Automation < ApplicationRecord
         status: AutomationInstance::CANCELED
       )
     end
+  end
+
+  def schedule
+    existing_dates = automation_instances.not_canceled.where(
+      'process_on >= ?',
+      1.month.ago.beginning_of_month
+    ).pluck(:process_on).map do |d|
+      d.to_date
+    end
+    scheduled_dates = derived_schedule_dates(force_include_today: true)
+    existing_dates | scheduled_dates
   end
 
   def derived_schedule_dates(force_include_today: false)
