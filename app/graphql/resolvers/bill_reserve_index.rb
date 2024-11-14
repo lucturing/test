@@ -9,17 +9,25 @@ module Resolvers
 
       account =
         current_user
-          .accounts
-          .includes(:bill_payments, bills: :bill_payments)
-          .find_by(id: account_id)
+        .accounts
+        .includes(:bill_payments, bills: :bill_payments)
+        .find_by(id: account_id)
 
       BillReservePresenter.new(
-        account: account,
+        account:,
         timezone: current_user.timezone,
-        app_version: current_app_version
+        app_version: current_app_version,
+        include_paychecks: should_include_paychecks?
       ).to_h
     end
 
     private
+
+    def should_include_paychecks?
+      ::Users::AppVersionGate.new(
+        required_version: Users::AppVersionGate::PAYCHECKS_ON_BILL_CALENDAR_REQUIRED_VERSION,
+        user_version: current_app_version
+      ).access_permitted?
+    end
   end
 end

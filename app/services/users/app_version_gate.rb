@@ -1,6 +1,7 @@
 module Users
   class AppVersionGate
     MOBILE_USER_EVENTS_REQUIRED_VERSION = '7.6.0'
+    PAYCHECKS_ON_BILL_CALENDAR_REQUIRED_VERSION = '8.1.0'
 
     attr_reader :required_version, :user_version, :max_version
 
