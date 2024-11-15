@@ -62,75 +62,19 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
         )
       end
 
-      it 'returns bills due on a future date' do
+      it 'returns bills due on a future date', :aggregate_failures do
         result = subject.resolve(
           account_id: account.id,
           due_date: today + 1.month
         )
-        expect(result[1].item).to have_attributes(
-          bill:,
-          bill_payment:
-            OpenStruct.new(
-              id: nil,
-              due_date: today + 1.month,
-              amount_in_cents: bill.amount_in_cents,
-              reserved_in_cents: 0,
-              underfunded?: false,
-              status: 'not_yet_created'
-            ),
-          item: an_object_having_attributes(
-            amount_in_cents: bill.amount_in_cents,
-            autopay: false,
-            category: bill.category,
-            due_date: today + 1.month,
-            emoji: bill.emoji,
-            id: bill.id,
-            item_type: 'Bill',
-            name: bill.name,
-            reserved_in_cents: 0,
-            reserve_mode: 'smart',
-            status: 'not_yet_created',
-            underfunded: false
-          )
-        )
 
-        #   expect(
-        #     result
-        # ).to(
-        #     match(
-        #       [
-        #         an_object_having_attributes
-
-        #         ,
-        #         an_object_having_attributes(
-        #           bill: flex_bill,
-        #           bill_payment:
-        #             OpenStruct.new(
-        #               id: nil,
-        #               due_date: today + 1.month,
-        #               amount_in_cents: flex_bill.amount_in_cents,
-        #               reserved_in_cents: 0,
-        #               underfunded?: false,
-        #               status: 'not_yet_created'
-        #             ),
-        #           item: an_object_having_attributes(
-        #             amount_in_cents: flex_bill.amount_in_cents,
-        #             autopay: true,
-        #             category: flex_bill.category,
-        #             due_date: today + 1.month,
-        #             emoji: flex_bill.emoji,
-        #             id: flex_bill.id,
-        #             item_type: 'BillPayment',
-        #             name: flex_bill.name,
-        #             reserved_in_cents: 0,
-        #             reserve_mode: 'manual',
-        #             status: 'not_yet_created',
-        #             underfunded: false
-        #           )
-        #         )
-        #       ]
-        # )
-        # )
+        expect(result.map do |r|
+                 [r.bill.id, r.bill_payment.id]
+               end).to contain_exactly(
+                 [bill.id, nil],
+                 [flex_bill.id,
+                  flex_bill.bill_payments.find_by(due_date: today + 1.month).id]
+               )
       end
 
       context 'no bills due on this date' do
@@ -162,6 +106,20 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
             underfunded
             status
           }
+          item {
+            amountInCents
+            autopay
+            category
+            dueDate
+            emoji
+            id
+            itemType
+            name
+            reservedInCents
+            reserveMode
+            status
+            underfunded
+          }
         }
       }
     GRAPHQL
@@ -182,7 +140,9 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
     # Delete one BP so we can test serialization of scheduled-only
     before { bp.destroy! }
     it 'returns expected data in the right format' do
-      items = response.data['billsByDueDate']
+      items = response.data['billsByDueDate'].sort_by do |item|
+        item['bill']['id']
+      end
       expected = [
         {
           'bill' => {
@@ -197,6 +157,20 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
             'dueDate' => today.iso8601,
             'id' => nil,
             'reservedInCents' => 0,
+            'status' => 'not_yet_created',
+            'underfunded' => false
+          },
+          'item' => {
+            'amountInCents' => bill.amount_in_cents,
+            'autopay' => false,
+            'category' => bill.category,
+            'dueDate' => today.iso8601,
+            'emoji' => bill.emoji,
+            'id' => bill.id.to_s,
+            'itemType' => 'Bill',
+            'name' => bill.name,
+            'reservedInCents' => 0,
+            'reserveMode' => 'smart',
             'status' => 'not_yet_created',
             'underfunded' => false
           }
@@ -216,10 +190,24 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
             'reservedInCents' => 0,
             'status' => flex_bp.status,
             'underfunded' => true
+          },
+          'item' => {
+            'amountInCents' => flex_bill.amount_in_cents,
+            'autopay' => true,
+            'category' => flex_bill.category,
+            'dueDate' => today.iso8601,
+            'emoji' => flex_bill.emoji,
+            'id' => flex_bill.bill_payments.first.id.to_s,
+            'itemType' => 'BillPayment',
+            'name' => flex_bill.name,
+            'reservedInCents' => 0,
+            'reserveMode' => 'manual',
+            'status' => flex_bp.status,
+            'underfunded' => true
           }
         }
-      ]
-      expect(items).to contain_exactly(*expected)
+      ].sort_by { |item| item['bill']['id'] }
+      expect(items).to eq(expected)
     end
   end
 end
