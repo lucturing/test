@@ -3,7 +3,13 @@ class BillSuggestion
 
   attr_reader :item
 
-  delegate :id, :source, to: :item
+  delegate :id,
+           :source,
+           :bureau_vendor_id,
+           :bureau_vendor_matcher_id,
+           :bureau_category,
+           :bureau_emoji,
+           to: :item
 
   def initialize(plaid_recurring_stream:)
     @item = plaid_recurring_stream
@@ -54,6 +60,10 @@ class BillSuggestion
     else
       DEFAULT_CATEGORY
     end
+  end
+
+  def emoji
+    billpay_emoji || emoji_map[zeta_category_map[item.category.first]] || emoji_map[DEFAULT_CATEGORY]
   end
 
   def frequency
@@ -111,6 +121,24 @@ class BillSuggestion
   private
 
   def modifier
-    RecurringSchedule.new(obj: OpenStruct.new(frequency: frequency)).modifier
+    RecurringSchedule.new(obj: OpenStruct.new(frequency:)).modifier
+  end
+
+  def emoji_map
+    {
+      'Rent' => '🛏️',
+      'Mortgage' => '🏡',
+      'Utilities' => '🔋',
+      'Health' => '🚑',
+      'Kids' => '🍼',
+      'Subscriptions' => '🎟️',
+      'Insurance' => '🌂',
+      'Loans' => '💰',
+      'Credit cards' => '💳',
+      'Food' => '🍽',
+      'Taxes' => '💵',
+      'Other' => '💸',
+      'Custom' => '🦄'
+    }
   end
 end

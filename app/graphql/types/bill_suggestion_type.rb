@@ -7,6 +7,16 @@ module Types
           Integer,
           null: true,
           description: 'The suggested amount'
+    field :bureau_vendor_id,
+          ID,
+          null: true,
+          description: 'The bureau ID of the vendor that matches this.'
+    field :bureau_category,
+          String,
+          null: true,
+          description: 'The bureau category of the vendor that matches this.'
+
+    field :emoji, String, null: true
     field :name, String, null: true
     field :last_date, GraphQL::Types::ISO8601Date, null: true
     field :frequency, String, null: true

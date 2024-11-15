@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_11_07_194542) do
+ActiveRecord::Schema[7.0].define(version: 2024_11_15_185314) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -2550,6 +2550,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_11_07_194542) do
     t.integer "result_id"
     t.string "flow", default: "bill", null: false
     t.string "result_type"
+    t.integer "bureau_vendor_id"
+    t.integer "bureau_vendor_matcher_id"
+    t.string "bureau_category"
+    t.string "bureau_emoji"
+    t.datetime "bureau_enriched_at"
     t.index ["archived_at"], name: "index_recurring_item_streams_on_archived_at"
     t.index ["flow"], name: "index_recurring_item_streams_on_flow"
     t.index ["promoted_at"], name: "index_recurring_item_streams_on_promoted_at"
