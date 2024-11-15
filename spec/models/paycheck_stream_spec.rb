@@ -216,7 +216,7 @@ RSpec.describe PaycheckStream, type: :model do
             Date.new(2025, 9, 1),
             Date.new(2025, 10, 1),
             Date.new(2025, 11, 1)
-          ]
+          ].map(&:to_s)
         )
       end
     end
@@ -241,9 +241,22 @@ RSpec.describe PaycheckStream, type: :model do
             Date.new(2025, 9, 1),
             Date.new(2025, 10, 1),
             Date.new(2025, 11, 1)
-          ]
+          ].map(&:to_s)
         )
       end
+    end
+  end
+
+  describe '#cached_schedule' do
+    it 'is populated on save' do
+      paycheck_stream = build(:paycheck_stream)
+      expect { paycheck_stream.save }.to(
+        change do
+          paycheck_stream.cached_schedule
+        end.from([]).to(
+          paycheck_stream.historical_and_upcoming_schedule.map(&:to_s)
+        )
+      )
     end
   end
 end

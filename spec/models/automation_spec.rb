@@ -56,24 +56,38 @@ RSpec.describe Automation, type: :model do
       :with_rules,
       activated_at: nil,
       creator: user,
-      account: account
+      account:
     )
+  end
+
+  describe 'after_create' do
   end
 
   describe 'after_save' do
     context 'activated_at' do
       context 'when not activated' do
+        it 'does not populate the cached_schedule' do
+          expect(automation.cached_schedule).to be_blank
+        end
         it 'does not send a notification to the team' do
-          expect { automation.update(name: 'new name') }.not_to change {
+          expect { automation.update(name: 'new name') }.not_to(change do
             ActivityEvent.where(
               event: Activity::AutomationPlus::AutomationRuleCreated::EVENT,
               user: teammate
             ).count
-          }
+          end)
         end
       end
 
       context 'when activated' do
+        it 'populates the cached_schedule' do
+          expect do
+            automation.update(activated_at: Time.current)
+          end
+            .to change {
+              automation.reload.cached_schedule
+            }.from([]).to(automation.historical_and_upcoming_schedule.map(&:to_s))
+        end
         it 'sends a notification to the team' do
           expect { automation.update(activated_at: Time.current) }.to change {
             ActivityEvent.where(

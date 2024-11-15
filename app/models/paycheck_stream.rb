@@ -33,6 +33,7 @@
 #  index_paycheck_streams_on_owner_id                         (owner_id)
 #
 class PaycheckStream < ApplicationRecord
+  include CachedSchedulable
   AUTOMATABLE_FREQUENCIES = [
     RecurringDeposits::ScheduleDeriver::WEEKLY,
     RecurringDeposits::ScheduleDeriver::EVERY_OTHER_WEEK,
@@ -72,6 +73,7 @@ class PaycheckStream < ApplicationRecord
           )
         }
   after_create :run_predictions
+  after_save :refresh_cached_schedule, if: :should_refresh_cached_schedule?
 
   def self.paychecks_enabled?
     ENV.fetch(
@@ -146,8 +148,20 @@ class PaycheckStream < ApplicationRecord
     end
   end
 
-  def schedule
-    recurring_schedule.list
+  def historical_and_upcoming_schedule
+    existing_dates = incoming_ach_data
+                     .where(effective_date: 1.month.ago.beginning_of_month..2.weeks.from_now)
+                     .pluck(:effective_date)
+    scheduled_dates = recurring_schedule.list
+    (existing_dates | scheduled_dates).sort
+  end
+
+  def should_refresh_cached_schedule?
+    saved_change_to_first_occurrence_at? ||
+      saved_change_to_last_occurrence_at? ||
+      saved_change_to_frequency? ||
+      saved_change_to_day_one? ||
+      saved_change_to_day_two?
   end
 
   def recurring_schedule

@@ -44,6 +44,7 @@
 #  fk_rails_...  (owner_id => users.id)
 #
 class Automation < ApplicationRecord
+  include CachedSchedulable
   USER_DEFINED = 'user_defined'.freeze
   LUNCH_LADY = 'lunchlady'.freeze
 
@@ -82,6 +83,7 @@ class Automation < ApplicationRecord
   after_save :handle_automation_instances,
              if: :should_update_automation_instances?
   after_save :run_predictions, if: :should_run_predictions?
+  after_save :refresh_cached_schedule, if: :should_run_predictions?
   after_save :notify_team, if: :saved_change_to_activated_at?
   after_save :ensure_rules_are_deleted, if: :saved_change_to_deleted_at?
   before_validation :set_default_disbursement_strategy
@@ -174,7 +176,7 @@ class Automation < ApplicationRecord
     end
   end
 
-  def schedule
+  def historical_and_upcoming_schedule
     existing_dates = automation_instances.not_canceled.where(
       'process_on >= ?',
       1.month.ago.beginning_of_month
@@ -182,7 +184,7 @@ class Automation < ApplicationRecord
       d.to_date
     end
     scheduled_dates = derived_schedule_dates(force_include_today: true)
-    existing_dates | scheduled_dates
+    (existing_dates | scheduled_dates).sort
   end
 
   def derived_schedule_dates(force_include_today: false)
