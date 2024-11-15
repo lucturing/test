@@ -63,7 +63,7 @@ class BillSuggestion
   end
 
   def emoji
-    billpay_emoji || emoji_map[zeta_category_map[item.category.first]] || emoji_map[DEFAULT_CATEGORY]
+    bureau_emoji || emoji_map[zeta_category_map[item.category.first]] || emoji_map[DEFAULT_CATEGORY]
   end
 
   def frequency
