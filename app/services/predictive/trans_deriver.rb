@@ -65,7 +65,7 @@ module Predictive
       # used for sign reversal for credit vs debit
       amount_multiplier = if source.to.is_a?(Counterparty)
                             -1
-                          elsif source.is_a?(Account) && source.id == account.id
+                          elsif source.from.is_a?(Account) && source.id == account.id
                             -1
                           else
                             1
