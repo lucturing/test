@@ -75,24 +75,28 @@ class BillReservePresenter
                 bill_id: bill.id, # for backwards compatibility
                 item_type: Bill.name,
                 id: bill.id,
-                due_date: date,
+                due_date: date.is_a?(Date) ? date.to_fs(:db) : date,
                 emoji: bill.emoji,
                 status: status_for(bill, date)
               }
             end
           end
           .concat(
-            include_paychecks ? paycheck_streams.flat_map do |stream|
-              stream.schedule.map do |date|
-                {
-                  item_type: PaycheckStream.name,
-                  id: stream.id,
-                  due_date: date.to_fs(:db),
-                  emoji: '💰',
-                  status: stream.status_for(date)
-                }
+            if include_paychecks
+              paycheck_streams.flat_map do |stream|
+                stream.schedule.map do |date|
+                  {
+                    item_type: PaycheckStream.name,
+                    id: stream.id,
+                    due_date: date.is_a?(Date) ? date.to_fs(:db) : date,
+                    emoji: '💰',
+                    status: stream.status_for(date)
+                  }
+                end
               end
-            end : []
+            else
+              []
+            end
           ).concat(
             if include_paychecks
               automations.flat_map do |automation|
@@ -105,8 +109,8 @@ class BillReservePresenter
                                  Automation.name
                                end,
                     id: existing_instance&.id || automation.id,
-                    due_date: date.to_fs(:db),
-                    emoji: '🍆',
+                    due_date: date.is_a?(Date) ? date.to_fs(:db) : date,
+                    emoji: '💰',
                     status: automation.status_for(date)
                   }
                 end
