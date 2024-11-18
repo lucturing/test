@@ -67,6 +67,8 @@ module Predictive
                             -1
                           elsif source.from.is_a?(Account) && source.from.id == account.id
                             -1
+                          elsif source.from.is_a?(Subaccount) && source.from.id.in?(account.subaccounts.map(&:id))
+                            -1
                           else
                             1
                           end
