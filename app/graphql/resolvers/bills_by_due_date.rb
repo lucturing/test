@@ -24,11 +24,13 @@ module Resolvers
 
     attr_reader :account, :due_date, :include_paychecks
 
-    def resolve(account_id:,
-                due_date:,
-                page: 1,
-                per_page: 3,
-                include_paychecks: false)
+    def resolve(
+      account_id:,
+      due_date:,
+      page: nil, # rubocop:disable Lint/UnusedMethodArgument - Deprecated.
+      per_page: nil, # rubocop:disable Lint/UnusedMethodArgument - Deprecated.
+      include_paychecks: false
+    )
       return nil unless current_user
 
       @due_date = due_date
@@ -45,7 +47,9 @@ module Resolvers
 
     def items
       generated_bill_payment_items +
-        ungenerated_bill_payment_items
+        ungenerated_bill_payment_items +
+        paycheck_stream_items +
+        automation_items
     end
 
     def generated_bill_payment_items
@@ -113,7 +117,57 @@ module Resolvers
     def paycheck_stream_items
       return [] unless include_paychecks
 
-      account.paycheck_streams
+      account
+        .paycheck_streams
+        .where('cached_schedule ? :due_date', due_date:)
+        .map do |ps|
+          BillAndPayment.new(
+            nil,
+            nil,
+            Item.new(
+              ps.latest_amount_in_cents, # :amount_in_cents,
+              false, # :autopay,
+              'paycheck', # :category,
+              due_date, # :due_date,
+              '💰', # :emoji,
+              ps.id, # :id,
+              ps.class.name, # :item_type,
+              ps.suggested_automation_name, # :name,
+              nil, # :reserved_in_cents,
+              nil, # :reserve_mode,
+              ps.status_for(due_date), # :status,
+              false # :underfunded
+            )
+          )
+        end
+    end
+
+    def automation_items
+      return [] unless include_paychecks
+
+      account
+        .automations
+        .where('cached_schedule ? :due_date', due_date:)
+        .map do |a|
+        BillAndPayment.new(
+          nil,
+          nil,
+          Item.new(
+            a.amount_in_cents, # :amount_in_cents,
+            false, # :autopay,
+            nil, # :category,
+            due_date, # :due_date,
+            '💰', # :emoji,
+            a.id, # :id,
+            'Automation', # :item_type,
+            a.name, # :name,
+            nil, # :reserved_in_cents,
+            nil, # :reserve_mode,
+            a.status_for(due_date), # :status,
+            false # :underfunded
+          )
+        )
+      end
     end
 
     def bill_payments

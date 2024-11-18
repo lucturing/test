@@ -141,11 +141,7 @@ class PaycheckStream < ApplicationRecord
   end
 
   def status_for(date)
-    if incoming_ach_data.exists?(effective_date: date)
-      incoming_ach_data.find_by(effective_date: date).status
-    else
-      'not_yet_created'
-    end
+    incoming_ach_data.find_by(effective_date: date)&.status || 'not_yet_created'
   end
 
   def historical_and_upcoming_schedule

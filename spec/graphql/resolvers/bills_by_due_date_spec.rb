@@ -7,6 +7,28 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
   let(:yesterday) { today - 1.day }
   let(:today) { Date.current }
 
+  let!(:paycheck_stream) do
+    create(
+      :paycheck_stream,
+      account:,
+      frequency: 'monthly',
+      day_one: today.day,
+      first_occurrence_at: 1.month.ago,
+      last_occurrence_at: 1.month.ago
+    )
+  end
+
+  let!(:automation) do
+    create(
+      :automation,
+      account:,
+      activated_at: yesterday,
+      frequency: 'monthly',
+      day_one: today.day,
+      starts_on: yesterday
+    )
+  end
+
   let!(:bill) do
     Timecop.freeze(yesterday) do
       create(
@@ -89,8 +111,8 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-      query billsByDueDate($accountId: ID!, $dueDate: ISO8601Date!) {
-        billsByDueDate(accountId: $accountId, dueDate: $dueDate) {
+      query billsByDueDate($accountId: ID!, $dueDate: ISO8601Date!, $includePaychecks: Boolean) {
+        billsByDueDate(accountId: $accountId, dueDate: $dueDate, includePaychecks: $includePaychecks) {
           bill {
             id
             emoji
@@ -208,6 +230,69 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
         }
       ].sort_by { |item| item['bill']['id'] }
       expect(items).to eq(expected)
+    end
+
+    context 'with automations and paycheck streams' do
+      before do
+        [bill, flex_bill].each do |b|
+          b.update(deleted_at: Time.current, deleter: user)
+          b.cancel_upcoming_payments(user:)
+        end
+      end
+      let(:response) do
+        query(
+          query_string,
+          variables: {
+            include_paychecks: true,
+            account_id: account.id,
+            due_date: today.iso8601
+          },
+          context: ctx
+        )
+      end
+
+      it 'returns expected data in the right format' do
+        expect(response.data['billsByDueDate']).to eq(
+          [
+            {
+              'bill' => nil,
+              'billPayment' => nil,
+              'item' => {
+                'amountInCents' => paycheck_stream.latest_amount_in_cents,
+                'autopay' => false,
+                'category' => 'paycheck',
+                'dueDate' => today.iso8601,
+                'emoji' => '💰',
+                'id' => paycheck_stream.id.to_s,
+                'itemType' => 'PaycheckStream',
+                'name' => paycheck_stream.suggested_automation_name,
+                'reservedInCents' => nil,
+                'reserveMode' => nil,
+                'status' => paycheck_stream.status_for(today),
+                'underfunded' => false
+              }
+            },
+            {
+              'bill' => nil,
+              'billPayment' => nil,
+              'item' => {
+                'amountInCents' => automation.amount_in_cents,
+                'autopay' => false,
+                'category' => nil,
+                'dueDate' => today.iso8601,
+                'emoji' => '💰',
+                'id' => automation.id.to_s,
+                'itemType' => 'Automation',
+                'name' => automation.name,
+                'reservedInCents' => nil,
+                'reserveMode' => nil,
+                'status' => automation.status_for(today),
+                'underfunded' => false
+              }
+            }
+          ]
+        )
+      end
     end
   end
 end

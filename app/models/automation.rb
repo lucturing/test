@@ -83,7 +83,7 @@ class Automation < ApplicationRecord
   after_save :handle_automation_instances,
              if: :should_update_automation_instances?
   after_save :run_predictions, if: :should_run_predictions?
-  after_save :refresh_cached_schedule, if: :should_run_predictions?
+  after_save :refresh_cached_schedule, if: :should_refresh_cached_schedule?
   after_save :notify_team, if: :saved_change_to_activated_at?
   after_save :ensure_rules_are_deleted, if: :saved_change_to_deleted_at?
   before_validation :set_default_disbursement_strategy
@@ -278,6 +278,12 @@ class Automation < ApplicationRecord
       saved_change_to_day_one? || saved_change_to_day_two? ||
       saved_change_to_name? || saved_change_to_deleted_at? ||
       saved_change_to_recurring_item_stream_id?
+  end
+
+  def should_refresh_cached_schedule?
+    saved_change_to_activated_at? || saved_change_to_starts_on? ||
+      saved_change_to_frequency? || saved_change_to_day_one? ||
+      saved_change_to_day_two?
   end
 
   def run_predictions
