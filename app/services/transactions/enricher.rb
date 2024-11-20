@@ -265,7 +265,7 @@ module Transactions
         Rules::Creator.new(
           tx:,
           rule_type: 'spend_from_bill',
-          user: tx.card?.user || account.owners.first
+          user: tx.card&.user || account.owners.first
         ).create
       end
     end
