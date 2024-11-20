@@ -13,8 +13,10 @@ RSpec.describe AccountApplications::Updaters::Tp::Responders::Standard::Approved
   end
   let!(:virtual_card_product) { create(:card_product, modality: 'virtual') }
   let(:pa) { aa.person_applications.last }
+  let(:doc_request) { create(:documentation_request, source: pa) }
+  let!(:convo) { create(:conversation, source: doc_request, users: [pa.user]) }
   let(:data) { OpenStruct.new(account_id: 'acc_123', status: 'approved') }
-  let(:subject) { described_class.new(account_application: aa, data: data) }
+  let(:subject) { described_class.new(account_application: aa, data:) }
   let(:account_data) do
     OpenStruct.new(
       id: data.account_id,
@@ -27,13 +29,13 @@ RSpec.describe AccountApplications::Updaters::Tp::Responders::Standard::Approved
   describe '#process' do
     it 'does nothing if there is no account id in the data' do
       allow(subject).to receive(:upstream_account_data).and_return OpenStruct
-                                                   .new
-      expect {
+        .new
+      expect do
         described_class.new(
           account_application: aa,
           data: OpenStruct.new(status: 'approved')
         ).process
-      }.to_not change(Account, :count)
+      end.to_not change(Account, :count)
       subject.process
     end
 
@@ -60,7 +62,7 @@ RSpec.describe AccountApplications::Updaters::Tp::Responders::Standard::Approved
           tp_locked: nil,
           status: 'open',
           bank_client: 'fbo',
-          bank: bank,
+          bank:,
           account_type: 'joint'
         )
       end
@@ -69,6 +71,14 @@ RSpec.describe AccountApplications::Updaters::Tp::Responders::Standard::Approved
         expect(aa.account).to eq nil
         subject.process
         expect(aa.account).to_not eq nil
+      end
+
+      it 'archives the documentation request' do
+        expect { subject.process }.to(
+          change do
+            convo.user_conversations.reload.map(&:deleted_at)
+          end.from([nil]).to(be_present)
+        )
       end
 
       context 'with a stubbed account' do
@@ -90,10 +100,10 @@ RSpec.describe AccountApplications::Updaters::Tp::Responders::Standard::Approved
         end
 
         it 'assigns account owners' do
-          a = Accounts::OwnerAssigner.new(account: account, user: pa.user)
+          a = Accounts::OwnerAssigner.new(account:, user: pa.user)
           expect(a).to receive(:process)
           expect(Accounts::OwnerAssigner).to receive(:new).with(
-            account: account,
+            account:,
             user: pa.user
           ).and_return a
           subject.process
@@ -115,7 +125,7 @@ RSpec.describe AccountApplications::Updaters::Tp::Responders::Standard::Approved
         end
 
         it 'issues virtual cards' do
-          issuer = Cards::VirtualIssuer.new(user: pa.user, account: account)
+          issuer = Cards::VirtualIssuer.new(user: pa.user, account:)
           expect(issuer).to receive(:process)
             .at_least(account.users.count)
             .times
@@ -127,10 +137,10 @@ RSpec.describe AccountApplications::Updaters::Tp::Responders::Standard::Approved
 
         it 'notifies the account owners' do
           onboarding =
-            Accounts::OwnerOnboarder.new(account: account, user: pa.user)
+            Accounts::OwnerOnboarder.new(account:, user: pa.user)
           expect(onboarding).to receive(:process)
           expect(Accounts::OwnerOnboarder).to receive(:new).with(
-            account: account,
+            account:,
             user: pa.user
           ).and_return onboarding
           expect(
