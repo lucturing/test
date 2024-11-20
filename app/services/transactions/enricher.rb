@@ -243,7 +243,7 @@ module Transactions
 
     def check_bill_vendors
       eligible_trans = transactions.select do |tx|
-        tx.subaccount_id.nil? && tx.bill_payment_id.nil? && tx.bureau_vendor_id.present?
+        tx.spend_from_editor_id.nil? && tx.subaccount_id.nil? && tx.bill_payment_id.nil? && tx.bureau_vendor_id.present?
       end
       eligible_trans.map do |tx|
         matching_bills = tx.account.bills.active.where(bureau_vendor_id: tx.bureau_vendor_id)
@@ -263,7 +263,8 @@ module Transactions
         next unless tx.reload.bill_payment.present?
 
         Rules::Creator.new(
-          tx:, rule_type: 'spend_from_bill',
+          tx:,
+          rule_type: 'spend_from_bill',
           user: tx.card?.user || account.owners.first
         ).create
       end
