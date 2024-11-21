@@ -3,15 +3,25 @@ module Fake
     class BillSuggestions
       attr_reader :source
 
+      BUREAU_BILL_NAMES = [
+        'vz wireless',
+        'comcast',
+        'agi renters',
+        'tmobile auto pay',
+        'netflix',
+        'Nissan Web',
+        'aaa mbrshp'
+      ].freeze
+
       def initialize(source:)
         @source = source
       end
 
       def process
-        rand(4..12).times do
+        records = rand(4..12).times do |n|
           d = rand(1..31).days.ago
           RecurringItemStream.create(
-            source: source,
+            source:,
             average_amount_in_cents: rand(1000..100_000),
             category: %w[Custom Kids Pets Utilities Subscriptions].sample,
             first_date: d,
@@ -20,12 +30,13 @@ module Fake
             is_active: true,
             last_amount_in_cents: rand(1000..100_000),
             last_date: d,
-            merchant_name: Faker::Company.name,
+            merchant_name: n.odd? ? BUREAU_BILL_NAMES.sample : Faker::Company.name,
             status: 'active',
             transaction_ids: [],
             stream_id: SecureRandom.hex
           )
         end
+        RecurringItemStreams::Enricher.new(items: records).process
       end
     end
   end
