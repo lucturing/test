@@ -3,7 +3,7 @@ module Kyc
     class ConversationArchiver
       attr_reader :doc_req, :errors
 
-      delegate :conversation, to: :doc_req
+      delegate :conversation, to: :doc_req, allow_nil: true
 
       def initialize(doc_req:)
         @doc_req = doc_req
