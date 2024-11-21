@@ -31,21 +31,9 @@ module AccountApplications
                 end
 
                 # Handle closing out manual review conversations
-                conversation = pa.documentation_request&.conversation
-                next unless conversation.present?
-
-                # close convo for user
-                conversation.user_conversations.map do |user_convo|
-                  user_convo.update(deleted_at: Time.now.utc)
-                end
-                # mark read & resolved for admin
-                conversation.update(
-                  resolved_at: Time.current,
-                  resolved_by_id: Admin.system_account.id,
-                  sam_disabled_at: Time.current,
-                  helpdesk_status: 'resolved',
-                  status: 'closed'
-                )
+                Kyc::ManualReview::ConversationArchiver.new(
+                  doc_req: pa.documentation_request
+                ).process
               end
 
               @account =

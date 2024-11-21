@@ -45,8 +45,9 @@ class PersonApplication < ApplicationRecord
   belongs_to :kyced_parent, class_name: 'PersonApplication', optional: true
   has_one :kyc_datum
   has_one :documentation_request, as: :source
-  has_one :documentation_conversation, through: :documentation_request,
-                                       source: :conversation
+  has_one :documentation_conversation,
+          through: :documentation_request,
+          source: :conversation
   has_many :account_person_applications
   has_many :account_applications, through: :account_person_applications
 
@@ -65,6 +66,7 @@ class PersonApplication < ApplicationRecord
   scope :valid, -> { where(invalidated_at: nil) }
 
   after_save :unset_kyc_required, if: :saved_change_to_kyc_status?
+  after_save :archive_conversation, if: :saved_change_to_kyc_status?
 
   validates :user_type, presence: true, inclusion: { in: %w[User Companion] }
 
@@ -77,8 +79,21 @@ class PersonApplication < ApplicationRecord
   end
 
   def unset_kyc_required
-    update(kyc_required: false) if kyc_status.in?([APPROVED_STATUS,
-                                                   DENIED_STATUS, MANUAL_REVIEW_STATUS])
+    update(kyc_required: false) if kyc_status.in?(
+      [
+        APPROVED_STATUS,
+        DENIED_STATUS,
+        MANUAL_REVIEW_STATUS
+      ]
+    )
+  end
+
+  def archive_conversation
+    return if kyc_status == MANUAL_REVIEW_STATUS
+
+    Kyc::ManualReview::ConversationArchiver.new(
+      doc_req: self
+    ).process
   end
 
   def vault_client
