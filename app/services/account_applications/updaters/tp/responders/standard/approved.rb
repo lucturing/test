@@ -24,11 +24,13 @@ module AccountApplications
                 )
               end
 
-              # exists for V1 compat.
               account_application.person_applications.map do |pa|
-                next if pa.approved?
+                # exists for V1 compat.
+                unless pa.approved?
+                  pa.update(kyc_status: PersonApplication::APPROVED_STATUS)
+                end
 
-                pa.update(kyc_status: PersonApplication::APPROVED_STATUS)
+                # Handle closing out manual review conversations
                 conversation = pa.documentation_request&.conversation
                 next unless conversation.present?
 
