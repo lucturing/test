@@ -52,18 +52,19 @@ class BillSuggestion
 
   # needs kept in sync w/ expected mobile categories
   def category
-    if item.category_id
-      cat = PlaidCategory.find_by_id(item.category_id)
-      cat ? cat['bill_type'] || DEFAULT_CATEGORY : DEFAULT_CATEGORY
-    elsif item.category&.first
-      zeta_category_map[item.category.first] || DEFAULT_CATEGORY
-    else
-      DEFAULT_CATEGORY
-    end
+    bureau_category ||
+      if item.category_id
+        cat = PlaidCategory.find_by_id(item.category_id)
+        cat ? cat['bill_type'] || DEFAULT_CATEGORY : DEFAULT_CATEGORY
+      elsif item.category&.first
+        zeta_category_map[item.category.first] || DEFAULT_CATEGORY
+      else
+        DEFAULT_CATEGORY
+      end
   end
 
   def emoji
-    bureau_emoji || emoji_map[zeta_category_map[item.category.first]] || emoji_map[DEFAULT_CATEGORY]
+    bureau_emoji || emoji_map[zeta_category_map[category]] || emoji_map[DEFAULT_CATEGORY]
   end
 
   def frequency
