@@ -73,7 +73,7 @@ RSpec.describe AccountApplications::Updaters::Tp::Responders::Standard::Approved
         expect(aa.account).to_not eq nil
       end
 
-      it 'archives the documentation request' do
+      it 'archives the documentation request conversation' do
         expect { subject.process }.to(
           change do
             convo.user_conversations.reload.map(&:deleted_at)
@@ -94,6 +94,7 @@ RSpec.describe AccountApplications::Updaters::Tp::Responders::Standard::Approved
           a = Households::Assigner.new(team: account.team)
           expect(a).to receive(:process)
           expect(Households::Assigner).to receive(:new).with(
+            new_household_id: nil,
             team: account.team
           ).and_return a
           subject.process
@@ -139,6 +140,7 @@ RSpec.describe AccountApplications::Updaters::Tp::Responders::Standard::Approved
           onboarding =
             Accounts::OwnerOnboarder.new(account:, user: pa.user)
           expect(onboarding).to receive(:process)
+          allow(Accounts::OwnerOnboarder).to receive(:new).and_call_original
           expect(Accounts::OwnerOnboarder).to receive(:new).with(
             account:,
             user: pa.user

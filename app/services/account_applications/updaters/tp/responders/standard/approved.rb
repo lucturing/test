@@ -29,15 +29,21 @@ module AccountApplications
                 next if pa.approved?
 
                 pa.update(kyc_status: PersonApplication::APPROVED_STATUS)
-                next unless pa.documentation_request&.conversation.present?
+                conversation = pa.documentation_request&.conversation
+                next unless conversation.present?
 
                 # close convo for user
-                pa
-                  .documentation_request
-                  .conversation
-                  .user_conversations.map do |user_convo|
+                conversation.user_conversations.map do |user_convo|
                   user_convo.update(deleted_at: Time.now.utc)
                 end
+                # mark read & resolved for admin
+                conversation.update(
+                  resolved_at: Time.current,
+                  resolved_by_id: Admin.system_account.id,
+                  sam_disabled_at: Time.current,
+                  helpdesk_status: 'resolved',
+                  status: 'closed'
+                )
               end
 
               @account =
