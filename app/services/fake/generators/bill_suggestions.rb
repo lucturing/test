@@ -18,7 +18,7 @@ module Fake
       end
 
       def process
-        records = rand(4..12).times do |n|
+        records = rand(4..12).times.map do |n|
           d = rand(1..31).days.ago
           RecurringItemStream.create(
             source:,

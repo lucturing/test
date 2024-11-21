@@ -27,11 +27,12 @@ module RecurringItemStreams
 
     def enrichable_data
       items.map do |item|
-        {
+        OpenStruct.new(
           id: item.id,
           name: item.merchant_name,
+          original_name: item.merchant_name,
           amount_in_cents: item.average_amount_in_cents
-        }
+        )
       end
     end
   end
