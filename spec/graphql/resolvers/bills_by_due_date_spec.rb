@@ -141,6 +141,8 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
             reserveMode
             status
             underfunded
+            frequency
+            owner
           }
         }
       }
@@ -194,7 +196,9 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
             'reservedInCents' => 0,
             'reserveMode' => 'smart',
             'status' => 'not_yet_created',
-            'underfunded' => false
+            'underfunded' => false,
+            'frequency' => bill.frequency,
+            'owner' => user.name
           }
         },
         {
@@ -219,13 +223,15 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
             'category' => flex_bill.category,
             'dueDate' => today.iso8601,
             'emoji' => flex_bill.emoji,
-            'id' => flex_bill.bill_payments.first.id.to_s,
-            'itemType' => 'BillPayment',
+            'id' => flex_bill.id.to_s,
+            'itemType' => 'Bill',
             'name' => flex_bill.name,
             'reservedInCents' => 0,
             'reserveMode' => 'manual',
             'status' => flex_bp.status,
-            'underfunded' => true
+            'underfunded' => true,
+            'frequency' => flex_bill.frequency,
+            'owner' => user.name
           }
         }
       ].sort_by { |item| item['bill']['id'] }
@@ -269,7 +275,9 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
                 'reservedInCents' => nil,
                 'reserveMode' => nil,
                 'status' => paycheck_stream.status_for(today),
-                'underfunded' => false
+                'underfunded' => false,
+                'frequency' => paycheck_stream.frequency,
+                'owner' => nil
               }
             },
             {
@@ -287,7 +295,9 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
                 'reservedInCents' => nil,
                 'reserveMode' => nil,
                 'status' => automation.status_for(today),
-                'underfunded' => false
+                'underfunded' => false,
+                'frequency' => automation.frequency,
+                'owner' => user.name
               }
             }
           ]

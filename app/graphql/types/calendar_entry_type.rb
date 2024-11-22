@@ -15,6 +15,8 @@ module Types
       field :reserve_mode, String, null: true
       field :status, String, null: true
       field :underfunded, Boolean, null: true
+      field :frequency, String, null: true
+      field :owner, String, null: true
     end
 
     field :bill, Types::BillType, null: true

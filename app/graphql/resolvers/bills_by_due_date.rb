@@ -19,7 +19,9 @@ module Resolvers
       :reserved_in_cents,
       :reserve_mode,
       :status,
-      :underfunded
+      :underfunded,
+      :frequency,
+      :owner
     )
 
     attr_reader :account, :due_date, :include_paychecks
@@ -69,7 +71,9 @@ module Resolvers
             bp.reserved_in_cents,
             bp.bill.reserve_mode,
             bp.status,
-            bp.underfunded?
+            bp.underfunded?,
+            bp.bill.frequency,
+            bp.bill.creator.name
           )
         )
       end
@@ -108,7 +112,9 @@ module Resolvers
             end,
             bill.reserve_mode,
             'not_yet_created',
-            false
+            false,
+            bill.frequency,
+            bill.creator.name
           )
         )
       end
@@ -136,7 +142,9 @@ module Resolvers
               nil, # :reserved_in_cents,
               nil, # :reserve_mode,
               ps.status_for(due_date), # :status,
-              false # :underfunded
+              false, # :underfunded,
+              ps.frequency, # :frequency,
+              ps.owner&.name # :owner
             )
           )
         end
@@ -164,7 +172,9 @@ module Resolvers
             nil, # :reserved_in_cents,
             nil, # :reserve_mode,
             a.status_for(due_date), # :status,
-            false # :underfunded
+            false, # :underfunded
+            a.frequency, # :frequency
+            a.creator.name # :owner
           )
         )
       end
