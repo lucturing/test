@@ -103,11 +103,14 @@ class Automation < ApplicationRecord
   end
 
   def status_for(date)
-    if automation_instances.exists?(process_on: date)
-      automation_instances.find_by(process_on: date).status
-    else
+    instance_for(date)&.status ||
       'not_yet_created'
-    end
+  end
+
+  def instance_for(date)
+    automation_instances
+      .not_canceled
+      .find_by(process_on: date)
   end
 
   def set_default_disbursement_strategy

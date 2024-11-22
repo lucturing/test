@@ -162,6 +162,7 @@ module Resolvers
         .active
         .where('cached_schedule ? :due_date', due_date:)
         .map do |a|
+        instance = a.instance_for(due_date)
         BillAndPayment.new(
           nil,
           nil,
@@ -171,12 +172,12 @@ module Resolvers
             nil, # :category,
             due_date, # :due_date,
             '💰', # :emoji,
-            a.id, # :id,
-            'Automation', # :item_type,
+            instance&.id || a.id, # :id,
+            instance.present? ? ::AutomationInstance.name : ::Automation.name, # :item_type,
             a.name, # :name,
             nil, # :reserved_in_cents,
             nil, # :reserve_mode,
-            a.status_for(due_date), # :status,
+            instance&.status || 'not_yet_created', # :status,
             false, # :underfunded
             a.frequency, # :frequency
             a.creator.name # :owner
