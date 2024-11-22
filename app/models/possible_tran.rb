@@ -194,6 +194,8 @@ class PossibleTran < ApplicationRecord
       subaccount.type
     elsif prediction_item.source.is_a?(AutomationInstance)
       'AutomationInstance'
+    elsif prediction_item.source.is_a?(PaycheckStream)
+      'PaycheckStream'
     else
       prediction_item.code == 'paycheck' ? 'DirectDeposit' : 'Transaction'
     end
