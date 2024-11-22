@@ -146,6 +146,8 @@ class PossibleTran < ApplicationRecord
       prediction_item.source.frequency
     elsif prediction_item.source.is_a?(AutomationInstance)
       prediction_item.source.automation&.frequency
+    elsif prediction_item.source.is_a?(PaycheckStream)
+      prediction_item.source.frequency
     end
   end
 
