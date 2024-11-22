@@ -84,7 +84,7 @@ module Mutations
       validator =
         Invitations::MemberValidator.new(
           account: invitation.account,
-          user: current_user
+          identity_id: current_user.identity_id
         )
       unless validator.errors.empty?
         log_event(

@@ -218,7 +218,11 @@ module Companions
 
     def validate_household_member
       validator =
-        Invitations::MemberValidator.new(account:, user: existing_user)
+        Invitations::MemberValidator.new(
+          account:,
+          identity_id:,
+          is_companion: true
+        )
       validator.validate
 
       return unless validator.errors.present?
