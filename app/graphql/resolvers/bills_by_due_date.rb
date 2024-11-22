@@ -125,6 +125,9 @@ module Resolvers
 
       account
         .paycheck_streams
+        .not_promoted
+        .not_archived
+        .with_automatable_frequency
         .where('cached_schedule ? :due_date', due_date:)
         .map do |ps|
           BillAndPayment.new(
@@ -155,6 +158,8 @@ module Resolvers
 
       account
         .automations
+        .not_deleted
+        .active
         .where('cached_schedule ? :due_date', due_date:)
         .map do |a|
         BillAndPayment.new(
