@@ -202,6 +202,7 @@ class User < ApplicationRecord
            source: :feature
   has_many :app_review_requests
   has_many :tax_filings
+  has_many :paycheck_streams, through: :accounts
   has_many :automations, through: :accounts
   has_many :automation_rules, through: :automations
   has_many :automation_instances, through: :automation_rules

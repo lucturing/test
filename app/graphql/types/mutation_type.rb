@@ -93,7 +93,7 @@ class Types::MutationType < Types::BaseObject
   field :delete_external_account, mutation: Mutations::DeleteExternalAccount
   field :delete_goal, mutation: Mutations::DeleteGoal
   field :delete_invitation, mutation: Mutations::DeleteInvitation
-
+  field :delete_paycheck_stream, mutation: Mutations::DeletePaycheckStream
   field :delete_recurring_transfer, mutation: Mutations::DeleteRecurringTransfer
   field :delete_rule, mutation: Mutations::DeleteRule
   field :dismiss_notification, mutation: Mutations::DismissNotification
