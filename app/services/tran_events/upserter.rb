@@ -185,7 +185,8 @@ module TranEvents
         applied = editor.apply_to_subaccount(
           subaccount:,
           envelope_amount_in_cents: amount_to_apply,
-          allow_partial: true
+          allow_partial: true,
+          bypass_association_check: true
         )
 
         unless applied
