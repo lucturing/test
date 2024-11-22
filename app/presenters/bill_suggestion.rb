@@ -127,6 +127,7 @@ class BillSuggestion
 
   def emoji_map
     {
+      'Entertainment' => '📺',
       'Rent' => '🛏️',
       'Mortgage' => '🏡',
       'Utilities' => '🔋',
