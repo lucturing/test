@@ -86,7 +86,7 @@ module TranEvents
         ErrorLog.create(
           message: 'Transaction could not persist',
           location: 'TranEvents::Upserter#process.85',
-          data: data.merge(error: tx&.errors&.full_messages)
+          data: data.to_h.merge(error: tx&.errors&.full_messages)
         )
         return nil
       end
