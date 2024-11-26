@@ -31,7 +31,7 @@ module RecurringItemStreams
           id: item.id,
           name: item.merchant_name,
           original_name: item.merchant_name,
-          amount_in_cents: item.average_amount_in_cents
+          amount_in_cents: item.average_amount_in_cents * (item.bill? ? -1 : 1)
         )
       end
     end
