@@ -24,14 +24,7 @@ module Users
     end
 
     def can_open_individual_account?
-      return false if household_at_account_max?
-
-      if user.accounts.individual.open.empty?
-        true
-      else
-        @errors << { owner: 'Owner already has an open personal account' }
-        false
-      end
+      !household_at_account_max?
     end
 
     def can_open_joint_account?(other_owners: [])
