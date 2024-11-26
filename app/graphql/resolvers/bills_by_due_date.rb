@@ -141,7 +141,7 @@ module Resolvers
               '💰', # :emoji,
               ps.id, # :id,
               ps.class.name, # :item_type,
-              ps.suggested_automation_name, # :name,
+              ps.company_name, # :name,
               nil, # :reserved_in_cents,
               nil, # :reserve_mode,
               ps.status_for(due_date), # :status,
