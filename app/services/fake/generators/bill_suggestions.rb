@@ -4,13 +4,13 @@ module Fake
       attr_reader :source
 
       BUREAU_BILL_NAMES = [
-        'vz wireless',
-        'comcast',
-        'agi renters',
-        'tmobile auto pay',
-        'netflix',
+        'Vz wireless',
+        'Comcast',
+        'AGI renters',
+        'T-Mobile auto pay',
+        'Netflix',
         'Nissan Web',
-        'aaa mbrshp'
+        'AAA mbrshp'
       ].freeze
 
       def initialize(source:)
