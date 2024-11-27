@@ -5,6 +5,9 @@
 #  id                                 :bigint           not null, primary key
 #  archived_at                        :datetime
 #  average_amount_in_cents            :integer
+#  bureau_category                    :string
+#  bureau_emoji                       :string
+#  bureau_enriched_at                 :datetime
 #  category                           :text             default([]), not null, is an Array
 #  description                        :string           not null
 #  first_date                         :date
@@ -24,6 +27,8 @@
 #  created_at                         :datetime         not null
 #  updated_at                         :datetime         not null
 #  account_id                         :string
+#  bureau_vendor_id                   :integer
+#  bureau_vendor_matcher_id           :integer
 #  category_id                        :integer
 #  result_id                          :integer
 #  source_id                          :integer          not null

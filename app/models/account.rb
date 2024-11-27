@@ -109,7 +109,7 @@ class Account < ApplicationRecord
   include Automatable
 
   DEFAULT_INTEREST_RATE = 0.00 # 0%
-  DD_TIER_INTEREST_RATE = 0.0218 # 2.18%
+  DD_TIER_INTEREST_RATE = 0.0208 # 2.08% APR
   VIP_AVG_BALANCE_THRESHOLD = Tiers::Vip::AVG_BALANCE_MINIMUM_IN_CENTS
 
   JOINT_TYPE = 'joint'
