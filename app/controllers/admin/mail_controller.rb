@@ -1239,7 +1239,7 @@ class Admin::MailController < AdminController
           )
         IncomingAchDataMailer.failed(
           user:,
-          iad: IncomingAchDatum.new(
+          iad: OpenStruct.new(
             company_name: 'WartCo',
             external_created_at: 1.day.ago,
             account:
