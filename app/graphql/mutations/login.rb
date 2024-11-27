@@ -36,7 +36,9 @@ module Mutations
     field :errors, [Types::ErrorType], null: false
 
     def resolve(
-      email:, password:, app_version: nil,
+      email:,
+      password:,
+      app_version: nil,
       platform: 'mobile',
       global_tracking_id: nil,
       duuid: nil,
@@ -49,8 +51,8 @@ module Mutations
       user = User.find_by_email(email)
 
       pending_invitation =
-        Invitation.new_account.unclaimed.not_expired.find_by(email: email.downcase) ||
-        Invitation.additional.not_expired.full_claim_eligible.find_by(
+        Invitation.new_account.unclaimed.not_deleted.not_expired.find_by(email: email.downcase) ||
+        Invitation.additional.full_claim_eligible.not_deleted.not_expired.find_by(
           email: email.downcase
         )
       unless user
