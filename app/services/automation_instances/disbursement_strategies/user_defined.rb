@@ -21,32 +21,34 @@ module AutomationInstances
                 amount = recommended_amount(disbursement, available_amount)
                 available_amount -= amount
                 t = disbursement.target
+
                 if t.is_a?(Goal) && t.completed? && !t.autosave_after_completed
-                  return {
+                  {
                     disbursement:,
                     requested_amount: 0,
                     recommended_amount: 0,
                     priority: disbursement.priority,
                     fulfillment_status: AutomationDisbursement::FULFILLED
                   }
-                end
+                else
+                  nsf = amount.zero?
+                  partial = amount != 0 && amount < disbursement.amount_in_cents
+                  {
+                    disbursement:,
+                    requested_amount: disbursement.amount_in_cents,
+                    recommended_amount: amount,
+                    priority: disbursement.priority,
+                    fulfillment_status:
+                      if nsf
+                        AutomationDisbursement::ERROR
+                      elsif partial
+                        AutomationDisbursement::PARTIALLY_FULFILLED
+                      else
+                        AutomationDisbursement::FULFILLED
+                      end
+                  }
 
-                nsf = amount.zero?
-                partial = amount != 0 && amount < disbursement.amount_in_cents
-                {
-                  disbursement:,
-                  requested_amount: disbursement.amount_in_cents,
-                  recommended_amount: amount,
-                  priority: disbursement.priority,
-                  fulfillment_status:
-                    if nsf
-                      AutomationDisbursement::ERROR
-                    elsif partial
-                      AutomationDisbursement::PARTIALLY_FULFILLED
-                    else
-                      AutomationDisbursement::FULFILLED
-                    end
-                }
+                end
               end
           end
       end
