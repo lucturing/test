@@ -26,7 +26,7 @@ module Activity
           user:,
           title:,
           body:
-            "#{iad.account.team.name} ACH transaction to #{iad.company_name} initated on #{iad.external_created_at.strftime('%B %d, %Y')} was unsuccessful.",
+            "#{iad.account.team.name} ACH transaction to #{iad.company_name} initiated on #{iad.external_created_at.strftime('%B %d, %Y')} was unsuccessful.",
           event: EVENT,
           meta: meta.merge(grouping: 'messages',
                            subject: "ACH transaction failed with #{iad.company_name}"),
