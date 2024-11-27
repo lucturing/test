@@ -83,6 +83,7 @@ module Activity
       holiday_new_years_day: Activity::Holidays::NewYearsDay,
       holiday_valentines_day: Activity::Holidays::ValentinesDay,
       holiday_fund_reminder: Activity::Holidays::FundReminder,
+      incoming_ach_data_failed: Activity::IncomingAchData::Failed,
       interest_payout: Activity::Transactions::InterestPayout,
       link_micro_deposits: Activity::Counterparties::VerificationReminder,
       user_login_failed: Activity::Users::LoginFailed,
