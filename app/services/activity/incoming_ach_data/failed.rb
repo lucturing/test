@@ -9,7 +9,7 @@ module Activity
       end
 
       def process
-        return unless iad.exists?
+        return unless iad.present?
 
         alert =
           Alert.create(
