@@ -14,17 +14,27 @@ module AutomationInstances
           begin
             available_amount =
               trigger_tx&.amount_in_cents ||
-                instance.account.last_available_balance
+              instance.account.last_available_balance
             validated_disbursements
               .sort_by(&:priority)
               .map do |disbursement|
                 amount = recommended_amount(disbursement, available_amount)
                 available_amount -= amount
+                t = disbursement.target
+                if t.is_a?(Goal) && t.completed? && !t.autosave_after_completed
+                  return {
+                    disbursement:,
+                    requested_amount: 0,
+                    recommended_amount: 0,
+                    priority: disbursement.priority,
+                    fulfillment_status: AutomationDisbursement::FULFILLED
+                  }
+                end
 
                 nsf = amount.zero?
                 partial = amount != 0 && amount < disbursement.amount_in_cents
                 {
-                  disbursement: disbursement,
+                  disbursement:,
                   requested_amount: disbursement.amount_in_cents,
                   recommended_amount: amount,
                   priority: disbursement.priority,
