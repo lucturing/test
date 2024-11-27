@@ -26,8 +26,6 @@ module IncomingAches
 
       is_new_record = record.new_record?
 
-      initial_status = record.status
-
       record.update(
         account:,
         amount_in_cents: amt,
@@ -74,7 +72,7 @@ module IncomingAches
       if record.status.in?(
         %w[failed
            returned]
-      ) && initial_status != record.status
+      ) && record.saved_change_to_status?
         account.owners.map do |owner|
           ActivityEvent.create(
             user: owner,
