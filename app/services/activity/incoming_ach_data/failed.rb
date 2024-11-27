@@ -19,7 +19,7 @@ module Activity
             meta: meta.merge(grouping: 'messages',
                              subject: "ACH transaction failed with #{iad.company_name}"),
             event: EVENT,
-            team: account&.team
+            team: iad.account.team
           )
 
         PushNotifications::Creator.new(
