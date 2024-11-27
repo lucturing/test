@@ -1,0 +1,12 @@
+container
+  row
+    columns
+      = render partial: 'mailer_shared/transactional_header', locals: {image_path: 'transactionalv2/twoCoins.png', title: 'Your ACH transaction failed'}
+      p
+        | #{@user.first_name},
+        spacer{size="16"}
+        | We wanted to let you know that your recent ACH transaction to #{@iad.company_name} initiated on #{@iad.external_created_at.strftime("%B %d, %Y")} was unsuccessful.
+        spacer{size="16"}
+        | In most cases, this may be due to insufficient funds in your Zeta Account at the time of processing. We recommend retrying the payment once you have sufficient funds. If you believe this is in error, please contact your concierge using the Zeta app.
+         
+      = render partial: 'mailer_shared/concierge_signoff' 
