@@ -5,7 +5,7 @@ module Activity
       EVENT = 'incoming_ach_data_failed'
 
       def iad
-        @iad ||= IncomingAchData.find_by(id: meta['id'])
+        @iad ||= IncomingAchDatum.find_by(id: meta['id'])
       end
 
       def process
