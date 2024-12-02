@@ -9,7 +9,7 @@
 #  ach_trusted_at                            :datetime
 #  bank_client                               :string           default("miser"), not null
 #  bill_reserve_target_in_cents              :integer          default(0), not null
-#  bill_reserve_window_days                  :integer          default(14), not null
+#  bill_reserve_window_days                  :integer          default(31), not null
 #  cards_issued_at                           :datetime
 #  category                                  :string           default("checking"), not null
 #  close_requested_at                        :datetime

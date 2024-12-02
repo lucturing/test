@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_11_27_154118) do
+ActiveRecord::Schema[7.0].define(version: 2024_12_02_162020) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -133,7 +133,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_11_27_154118) do
     t.string "closer_type"
     t.string "closure_reason"
     t.date "possible_close_date"
-    t.integer "bill_reserve_window_days", default: 14, null: false
+    t.integer "bill_reserve_window_days", default: 31, null: false
     t.boolean "closed_for_fraud", default: false, null: false
     t.datetime "first_ach_deposit_processed_at", precision: nil
     t.datetime "first_ach_deposit_posted_at", precision: nil
