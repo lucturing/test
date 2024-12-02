@@ -51,11 +51,15 @@ module Bills
           autopay_enabled_at: data.autopay ? Time.current : nil,
           counterparty: Counterparty.find_by(id: data.counterparty_id),
           starts_on: schedule_changing ? starting_from : nil,
-          split_data:
-            data.split_data.present? ? JSON.parse(data.split_data) : nil,
-          bureau_vendor_id: data.clear_bureau_vendor_id ? nil : data.bureau_vendor_id.presence
+          split_data: data.split_data.present? ? JSON.parse(data.split_data) : nil
         }.compact
       )
+
+      if data.bureau_vendor_id
+        bill.bureau_vendor_id = data.bureau_vendor_id
+      elsif data.clear_bureau_vendor_id
+        bill.bureau_vendor_id = nil
+      end
 
       validate_schedule
       validate_amount
