@@ -250,14 +250,17 @@ module Transactions
         next unless matching_bills.present?
 
         matching_payment = matching_bills.map do |b|
-          Transactions::BillAssignment.new(transaction: tx,
-                                           bill: b).matching_payment
-        end.sort_by(&:due_date).first
+          Transactions::BillAssignment.new(
+            transaction: tx,
+            bill: b
+          ).matching_payment
+        end.min_by(&:due_date)
         next unless matching_payment
 
         editor = Transactions::Editor.new(
           tx:,
-          params: { bill_payment_id: matching_payment.id }
+          params: { bill_payment_id: matching_payment.id },
+          allow_partial_tagging: true
         )
         editor.process
         next unless tx.reload.bill_payment.present?
