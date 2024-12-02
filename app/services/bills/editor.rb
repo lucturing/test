@@ -15,24 +15,24 @@ module Bills
     end
 
     def should_validate_schedule
-      data.day_one != nil || data.day_two != nil || data.month_one != nil ||
-        data.month_two != nil
+      !data.day_one.nil? || !data.day_two.nil? || !data.month_one.nil? ||
+        !data.month_two.nil?
     end
 
     def process
       amount_changing =
-        data.amount_in_cents != nil &&
-          bill.amount_in_cents != data.amount_in_cents
+        !data.amount_in_cents.nil? &&
+        bill.amount_in_cents != data.amount_in_cents
       schedule_changing =
         should_validate_schedule &&
-          (
-            bill.day_one != data.day_one || bill.day_two != data.day_two ||
-              bill.month_one != data.month_one ||
-              bill.month_two != data.month_two
-          )
+        (
+          bill.day_one != data.day_one || bill.day_two != data.day_two ||
+            bill.month_one != data.month_one ||
+            bill.month_two != data.month_two
+        )
       amount_basis_changing =
-        data.amount_basis != nil && bill.amount_basis != data.amount_basis
-      autopay_changing = data.autopay != nil && bill.autopay != data.autopay
+        !data.amount_basis.nil? && bill.amount_basis != data.amount_basis
+      autopay_changing = !data.autopay.nil? && bill.autopay != data.autopay
 
       bill.assign_attributes(
         {
@@ -52,7 +52,8 @@ module Bills
           counterparty: Counterparty.find_by(id: data.counterparty_id),
           starts_on: schedule_changing ? starting_from : nil,
           split_data:
-            data.split_data.present? ? JSON.parse(data.split_data) : nil
+            data.split_data.present? ? JSON.parse(data.split_data) : nil,
+          bureau_vendor_id: data.bureau_vendor_id.presence
         }.compact
       )
 
@@ -70,12 +71,12 @@ module Bills
         end
 
         if amount_changing &&
-             !(autopay_changing || amount_basis_changing || schedule_changing)
+           !(autopay_changing || amount_basis_changing || schedule_changing)
           results =
             bill.update_amount_for_upcoming_payments(
               amount_in_cents: bill.amount_in_cents,
-              user: user,
-              starting_from: starting_from
+              user:,
+              starting_from:
             )
           if results.any? { |r| !r }
             @errors << {
@@ -97,8 +98,8 @@ module Bills
 
         if autopay_changing || amount_basis_changing || schedule_changing
           bill.reissue_upcoming_payments(
-            user: user,
-            starting_from: starting_from
+            user:,
+            starting_from:
           )
         end
       else
