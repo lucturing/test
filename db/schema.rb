@@ -133,7 +133,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_12_02_162020) do
     t.string "closer_type"
     t.string "closure_reason"
     t.date "possible_close_date"
-    t.integer "bill_reserve_window_days", default: 14, null: false
+    t.integer "bill_reserve_window_days", default: 31, null: false
     t.boolean "closed_for_fraud", default: false, null: false
     t.datetime "first_ach_deposit_processed_at", precision: nil
     t.datetime "first_ach_deposit_posted_at", precision: nil
