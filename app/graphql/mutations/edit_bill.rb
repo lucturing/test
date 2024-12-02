@@ -50,6 +50,10 @@ module Mutations
              ID,
              required: false,
              description: 'The ID of the bureau vendor of this bill merchant'
+    argument :clear_bureau_vendor_id,
+             Boolean,
+             required: false,
+             description: 'If you want to nullify the Bureau Vendor ID'
 
     field :bill, Types::BillType, null: true
     field :errors, [Types::ErrorType], null: true
