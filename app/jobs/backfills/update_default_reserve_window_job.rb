@@ -1,6 +1,6 @@
 module Backfills
   class UpdateDefaultReserveWindowJob < ActiveJob::Base
-    queue_as :low
+    queue_as :ultralow
     # Smart Reserve users can customize their Bill Reserve range options.
     # Their current selection should be respected and should not change.
     # Accounts not subscribed to Smart Reserve and defaulted to 14 days
