@@ -43,8 +43,21 @@ class MonthlyAccountSnapshot < ApplicationRecord
   before_save :zero_interest_if_interest_disabled
   before_create :set_range_start
 
+  def self.sync_future_vip_interest_rates
+    [Time.current.to_date, 1.month.from_now.to_date].map do |d|
+      MonthlyAccountSnapshot.where(
+        month: d.month, year: d.year, is_vip: true
+      ).where.not(
+        account_id: Account.where(interest_eligible: false).pluck(:id)
+      ).update_all(
+        interest_rate: Account::DD_TIER_INTEREST_RATE, updated_at: Time.current
+      )
+    end
+  end
+
   def zero_interest_if_interest_disabled
     return if account.interest_eligible
+
     self.interest_amount_in_cents = 0
     self.interest_rate = 0
   end
@@ -59,6 +72,7 @@ class MonthlyAccountSnapshot < ApplicationRecord
 
   def interest_subcode
     return InternalAdjustment::VIP_SUBCODE if dd_payroll
+
     InternalAdjustment::STD_SUBCODE
   end
 end

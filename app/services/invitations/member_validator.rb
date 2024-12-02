@@ -4,11 +4,11 @@ module Invitations
       "Sorry, you can't currently join this account. Please contact your Concierge."
     COMPANION_DEFAULT_MESSAGE =
       "Sorry, you can't currently add this companion. Please contact your Concierge."
-    attr_reader :account, :user, :errors, :is_companion
+    attr_reader :account, :identity_id, :errors, :is_companion
 
-    def initialize(account:, user:, is_companion: false)
+    def initialize(account:, identity_id:, is_companion: false)
       @account = account
-      @user = user
+      @identity_id = identity_id
       @is_companion = is_companion
       @errors = []
       validate
@@ -22,10 +22,10 @@ module Invitations
       account.owners.count + account.companions.active.count
     end
 
-    def new_member?
-      return true unless user
+    def new_household_member?
+      return true if identity_id.nil?
 
-      !account.household.member_ids.include?(user.id)
+      account.household.unique_identity_ids.exclude?(identity_id)
     end
 
     def validate
@@ -38,7 +38,7 @@ module Invitations
         return
       end
 
-      if new_member? && account.household.claimed_members_maxed_out?
+      if new_household_member? && account.household.claimed_members_maxed_out?
         if subscription.present? && subscription.has_paid?
           @errors << {
             account_max_owners:

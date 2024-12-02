@@ -159,13 +159,11 @@ module Transactions
           )
         end
 
-        if tx.amount_in_cents.zero?
-          # if the tx amount is zero, then we can retain the envelope amount
-          # in cents for the possibility of a clearance event
-          tx.update(subaccount_id: nil)
-        else
-          tx.update(subaccount_id: nil, envelope_amount_in_cents: 0)
-        end
+        # if the tx amount is zero, then we can retain the envelope amount
+        # and subaccount in cents for the possibility of a clearance event
+        return true if tx.amount_in_cents.zero?
+
+        tx.update(subaccount_id: nil, envelope_amount_in_cents: 0)
       end
     rescue RedisMutex::LockError
       @errors << {

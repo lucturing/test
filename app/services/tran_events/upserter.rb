@@ -86,7 +86,7 @@ module TranEvents
         ErrorLog.create(
           message: 'Transaction could not persist',
           location: 'TranEvents::Upserter#process.85',
-          data:
+          data: data.to_h.merge(error: tx&.errors&.full_messages)
         )
         return nil
       end
@@ -185,7 +185,8 @@ module TranEvents
         applied = editor.apply_to_subaccount(
           subaccount:,
           envelope_amount_in_cents: amount_to_apply,
-          allow_partial: true
+          allow_partial: true,
+          bypass_association_check: true
         )
 
         unless applied

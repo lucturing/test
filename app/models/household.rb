@@ -38,9 +38,10 @@ class Household < ApplicationRecord
            through: :household_users,
            source: :user
 
-  scope :with_open_accounts, lambda {
-    joins(teams: :accounts).merge(Account.open)
-  }
+  scope :with_open_accounts,
+        lambda {
+          joins(teams: :accounts).merge(Account.open)
+        }
 
   def pending_invitations
     additional_owner_invitations.full_claim_eligible
@@ -116,7 +117,11 @@ class Household < ApplicationRecord
   end
 
   def claimed_member_count
-    (members.pluck(:identity_id) + companions.pluck(:identity_id)).uniq.count
+    unique_identity_ids.count
+  end
+
+  def unique_identity_ids
+    (members.pluck(:identity_id) + companions.pluck(:identity_id)).uniq
   end
 
   def remaining_member_slots

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_11_15_185314) do
+ActiveRecord::Schema[7.0].define(version: 2024_11_27_154118) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -568,7 +568,9 @@ ActiveRecord::Schema[7.0].define(version: 2024_11_15_185314) do
     t.bigint "source_id"
     t.string "disbursement_strategy", default: "user_defined", null: false
     t.boolean "deleted_by_feature_disabler", default: false, null: false
+    t.jsonb "cached_schedule", default: []
     t.index ["account_id"], name: "index_automations_on_account_id"
+    t.index ["cached_schedule"], name: "index_automations_on_cached_schedule", using: :gin
     t.index ["creator_id"], name: "index_automations_on_creator_id"
     t.index ["deleted_at"], name: "index_automations_on_deleted_at"
     t.index ["owner_id"], name: "index_automations_on_owner_id"
@@ -2214,9 +2216,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_11_15_185314) do
     t.integer "latest_amount_in_cents"
     t.string "archiver_type"
     t.bigint "archiver_id"
+    t.jsonb "cached_schedule", default: []
     t.index ["account_id"], name: "index_paycheck_streams_on_account_id"
     t.index ["archived_at"], name: "index_paycheck_streams_on_archived_at"
     t.index ["archiver_type", "archiver_id"], name: "index_paycheck_streams_on_archiver"
+    t.index ["cached_schedule"], name: "index_paycheck_streams_on_cached_schedule", using: :gin
     t.index ["company_external_id", "name", "company_name", "account_id"], name: "index_paycheck_streams_on_company_and_name_and_account_id", unique: true
     t.index ["owner_id"], name: "index_paycheck_streams_on_owner_id"
   end

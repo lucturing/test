@@ -6,6 +6,7 @@
 #  archived_at             :datetime
 #  archiver_type           :string
 #  average_amount_in_cents :integer
+#  cached_schedule         :jsonb
 #  company_desc            :string           not null
 #  company_name            :string
 #  day_one                 :integer          not null
@@ -27,6 +28,7 @@
 #  index_paycheck_streams_on_account_id                       (account_id)
 #  index_paycheck_streams_on_archived_at                      (archived_at)
 #  index_paycheck_streams_on_archiver                         (archiver_type,archiver_id)
+#  index_paycheck_streams_on_cached_schedule                  (cached_schedule) USING gin
 #  index_paycheck_streams_on_company_and_name_and_account_id  (company_external_id,name,company_name,account_id) UNIQUE
 #  index_paycheck_streams_on_owner_id                         (owner_id)
 #

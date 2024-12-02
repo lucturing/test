@@ -5,6 +5,7 @@
 #  id                          :bigint           not null, primary key
 #  activated_at                :datetime
 #  amount_in_cents             :integer
+#  cached_schedule             :jsonb
 #  day_one                     :integer          not null
 #  day_two                     :integer
 #  deleted_at                  :datetime
@@ -28,6 +29,7 @@
 # Indexes
 #
 #  index_automations_on_account_id                 (account_id)
+#  index_automations_on_cached_schedule            (cached_schedule) USING gin
 #  index_automations_on_creator_id                 (creator_id)
 #  index_automations_on_deleted_at                 (deleted_at)
 #  index_automations_on_owner_id                   (owner_id)

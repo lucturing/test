@@ -9,14 +9,7 @@ class ZetaPlusMailer < ApplicationMailer
 
     headers['X-MC-Tags'] = 'zeta-plus-trial-end-reminder'
 
-    if user.is_a? User
-      EmailLog.create(
-        user: user,
-        email: user.email,
-        mailer_class: self.class.name,
-        mailer: __callee__
-      )
-    end
+    log_email(__callee__)
 
     mail(
       to: user.email,
@@ -50,7 +43,7 @@ class ZetaPlusMailer < ApplicationMailer
 
     headers['X-MC-Tags'] = 'zeta-plus-enabled'
 
-    log_email(user: user, mailer: __callee__)
+    log_email(__callee__)
 
     mail(
       to: user.email,
@@ -61,16 +54,7 @@ class ZetaPlusMailer < ApplicationMailer
 
   def _TEMP_correction_mailer(user:)
     @user = user
-
-    if user.is_a? User
-      EmailLog.create(
-        user: user,
-        email: user.email,
-        mailer_class: self.class.name,
-        mailer: __callee__
-      )
-    end
-
+    log_email(__callee__)
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
