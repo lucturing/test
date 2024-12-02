@@ -1,12 +1,23 @@
 module Transactions
   class Editor
-    attr_reader :tx, :params, :errors, :editor, :legacy_for_goal
+    attr_reader :tx,
+                :params,
+                :errors,
+                :editor,
+                :legacy_for_goal,
+                :allow_partial_tagging
 
-    def initialize(tx:, params: {}, editor: nil, legacy_for_goal: false)
+    def initialize(tx:,
+                   params: {},
+                   editor: nil,
+                   legacy_for_goal: false,
+                   allow_partial_tagging: false)
+
       @tx = tx
       @params = OpenStruct.new(params)
       @editor = editor
       @legacy_for_goal = legacy_for_goal
+      @allow_partial_tagging = allow_partial_tagging
       @errors = []
     end
 
@@ -267,7 +278,7 @@ module Transactions
     def apply_to_subaccount(
       subaccount:,
       envelope_amount_in_cents: nil,
-      allow_partial: false,
+      allow_partial: allow_partial_tagging,
       bypass_association_check: false
     )
       applier =
@@ -281,7 +292,8 @@ module Transactions
       end
 
       applier.apply(envelope_amount_in_cents: amt,
-                    bypass_association_check:, allow_credit: true)
+                    bypass_association_check:,
+                    allow_credit: true)
       if applier.errors.present?
         handle_adjuster_error(applier)
         false
