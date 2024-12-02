@@ -12,9 +12,14 @@ module Accounts
     end
 
     def process
+      records = []
       items.map do |item|
-        RecurringStreamUpserter.new(account:, data: item).process
+        up = RecurringStreamUpserter.new(account:, data: item)
+        up.process
+        records << up.item if up.item.persisted?
       end
+
+      RecurringItemStreams::Enricher.new(items: records).process
     end
   end
 end
