@@ -184,4 +184,79 @@ RSpec.describe PaycheckStream, type: :model do
       end
     end
   end
+
+  describe '#schedule' do
+    before do
+      Timecop.freeze(Date.new(2024, 11, 1))
+    end
+    after do
+      Timecop.return
+    end
+    let(:paycheck_stream) do
+      create(:paycheck_stream,
+             frequency: RecurringDeposits::ScheduleDeriver::MONTHLY,
+             day_one: 1,
+             first_occurrence_at: Date.new(2024, 10, 1),
+             last_occurrence_at: Date.new(2024, 10, 1))
+    end
+    context 'with no future/pending incoming ACH data' do
+      it 'returns the expected schedule for the next year' do
+        expect(paycheck_stream.schedule).to eq(
+          [
+            Date.new(2024, 11, 1),
+            Date.new(2024, 12, 1),
+            Date.new(2025, 1, 1),
+            Date.new(2025, 2, 1),
+            Date.new(2025, 3, 1),
+            Date.new(2025, 4, 1),
+            Date.new(2025, 5, 1),
+            Date.new(2025, 6, 1),
+            Date.new(2025, 7, 1),
+            Date.new(2025, 8, 1),
+            Date.new(2025, 9, 1),
+            Date.new(2025, 10, 1),
+            Date.new(2025, 11, 1)
+          ].map(&:to_s)
+        )
+      end
+    end
+
+    context 'with a completed incoming ACH data for today' do
+      it 'returns the expected schedule for the next year' do
+        create(:incoming_ach_datum,
+               paycheck_stream:,
+               effective_date: Date.new(2024, 11, 1))
+        expect(paycheck_stream.schedule).to eq(
+          [
+            Date.new(2024, 11, 1),
+            Date.new(2024, 12, 1),
+            Date.new(2025, 1, 1),
+            Date.new(2025, 2, 1),
+            Date.new(2025, 3, 1),
+            Date.new(2025, 4, 1),
+            Date.new(2025, 5, 1),
+            Date.new(2025, 6, 1),
+            Date.new(2025, 7, 1),
+            Date.new(2025, 8, 1),
+            Date.new(2025, 9, 1),
+            Date.new(2025, 10, 1),
+            Date.new(2025, 11, 1)
+          ].map(&:to_s)
+        )
+      end
+    end
+  end
+
+  describe '#cached_schedule' do
+    it 'is populated on save' do
+      paycheck_stream = build(:paycheck_stream)
+      expect { paycheck_stream.save }.to(
+        change do
+          paycheck_stream.cached_schedule
+        end.from([]).to(
+          paycheck_stream.historical_and_upcoming_schedule.map(&:to_s)
+        )
+      )
+    end
+  end
 end

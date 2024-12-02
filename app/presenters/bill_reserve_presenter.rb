@@ -1,7 +1,7 @@
 class BillReservePresenter
   BILL_HISTORY_MINIMUM_APP_VERSION =
     ENV.fetch('BILL_HISTORY_MINIMUM_APP_VERSION', '4.3.2')
-  attr_accessor :account, :app_version, :timezone
+  attr_accessor :account, :app_version, :timezone, :include_paychecks
 
   self::Result =
     Struct.new(
@@ -19,10 +19,14 @@ class BillReservePresenter
       :upcoming_bills
     )
 
-  def initialize(account:, app_version: nil, timezone: nil)
+  def initialize(account:,
+                 app_version: nil,
+                 timezone: nil,
+                 include_paychecks: false)
     @app_version = app_version
     @account = account
     @timezone = timezone || User::DEFAULT_TIMEZONE
+    @include_paychecks = include_paychecks
   end
 
   def to_h
@@ -59,28 +63,81 @@ class BillReservePresenter
       if account.blank?
         []
       else
-        account
-          .bills
-          .not_deleted
-          .includes(:bill_payments)
-          .where.not(bill_payments: { status: BillPayment::CANCELED_STATUS })
+        bills
           .flat_map do |bill|
             bill.schedule.map do |date|
               if !app_version_supports_past_bill_payments? &&
-                   date.to_date < Date.current
+                 date.to_date < Date.current
                 next
               end
+
               {
-                bill_id: bill.id,
-                due_date: date,
+                bill_id: bill.id, # for backwards compatibility
+                item_type: Bill.name,
+                id: bill.id,
+                due_date: date.is_a?(Date) ? date.to_fs(:db) : date,
                 emoji: bill.emoji,
                 status: status_for(bill, date)
               }
             end
           end
-          .compact
-          .sort_by { |s| s[:due_date] }
+          .concat(
+            if include_paychecks
+              paycheck_streams.flat_map do |stream|
+                stream.schedule.map do |date|
+                  {
+                    item_type: PaycheckStream.name,
+                    id: stream.id,
+                    due_date: date.is_a?(Date) ? date.to_fs(:db) : date,
+                    emoji: '💰',
+                    status: stream.status_for(date)
+                  }
+                end
+              end
+            else
+              []
+            end
+          ).concat(
+            if include_paychecks
+              automations.flat_map do |automation|
+                automation.schedule.map do |date|
+                  existing_instance = automation.automation_instances.find_by(process_on: date)
+                  {
+                    item_type: if existing_instance.present?
+                                 AutomationInstance.name
+                               else
+                                 Automation.name
+                               end,
+                    id: existing_instance&.id || automation.id,
+                    due_date: date.is_a?(Date) ? date.to_fs(:db) : date,
+                    emoji: '💰',
+                    status: automation.status_for(date)
+                  }
+                end
+              end
+            else
+              []
+            end
+          )
+           .compact
+           .sort_by { |s| s[:due_date] }
       end
+  end
+
+  def bills
+    account
+      .bills
+      .not_deleted
+      .includes(:bill_payments)
+      .where.not(bill_payments: { status: BillPayment::CANCELED_STATUS })
+  end
+
+  def paycheck_streams
+    account.paycheck_streams.not_archived.not_promoted.with_automatable_frequency
+  end
+
+  def automations
+    account.automations.active.not_deleted
   end
 
   def smart_reserve
@@ -119,7 +176,7 @@ class BillReservePresenter
   def smart_bill_payments_in_reserve_window
     @smart_bill_payments_in_reserve_window ||=
       account&.bill_payments&.smart_reserve&.for_reserve_list.presence ||
-        BillPayment.none
+      BillPayment.none
   end
 
   def status_for(bill, date)
@@ -128,7 +185,7 @@ class BillReservePresenter
   end
 
   def has_payment_in_window?(bill)
-    bill.bill_payments.next_in_window(timezone: timezone).present?
+    bill.bill_payments.next_in_window(timezone:).present?
   end
 
   def app_version_supports_past_bill_payments?

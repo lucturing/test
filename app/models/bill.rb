@@ -49,6 +49,7 @@
 #
 class Bill < ApplicationRecord
   include Migratable
+  include CachedSchedulable
 
   SMART_RESERVE_SETUP_FTE = 'billReserveSetup'
   FLEX_RESERVE_SETUP_FTE = 'flexReserveSetup'
@@ -251,10 +252,8 @@ class Bill < ApplicationRecord
       )
   end
 
-  def refresh_cached_schedule
-    return unless valid? && active?
-
-    update(cached_schedule: historical_and_upcoming_schedule)
+  def should_refresh_cached_schedule?
+    valid? && active?
   end
 
   # To be used to show dates to the user in the app.
