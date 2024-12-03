@@ -550,8 +550,6 @@ class User < ApplicationRecord
         30_582, # hannah
         31_175, # capen
         31_177, # evelyn
-        548, # mike
-        549, # danika
         1367, # anna
         1373, # dennis
         57_752, # alexis,
