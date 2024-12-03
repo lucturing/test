@@ -44,13 +44,13 @@ RSpec.describe PersonApplication, type: :model do
 
     it 'changes the requirement when the status moves to approved' do
       expect(pa.kyc_required).to eq true
-      pa.update(kyc_status: 'approved')
+      pa.update(kyc_status: PersonApplication::APPROVED_STATUS)
       expect(pa.kyc_required).to eq false
     end
 
     it 'doesnt unset the requirement when the status hits a different one' do
       expect(pa.kyc_required).to eq true
-      pa.update(kyc_status: 'manual_review')
+      pa.update(kyc_status: PersonApplication::MANUAL_REVIEW_STATUS)
       expect(pa.kyc_required).to eq true
     end
   end

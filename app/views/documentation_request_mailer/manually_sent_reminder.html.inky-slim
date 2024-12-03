@@ -19,7 +19,7 @@ container
         | to upload your documents. That way, your information will stay 
         | safe and sound.
  
-      == @doc_req.rendered_docs
+      == @doc_req.html_docs
 
       p 
         | Once you submit this documentation, we'll process your application 

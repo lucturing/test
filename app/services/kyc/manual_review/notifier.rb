@@ -2,6 +2,7 @@ module Kyc
   module ManualReview
     class Notifier
       attr_reader :account_application
+
       delegate :person_applications, :id, to: :account_application
 
       def initialize(account_application:)
@@ -13,25 +14,24 @@ module Kyc
 
         # until i can find the source of these notifiers.
         return if account_application.created_at.before?(10.days.ago)
+
         RedisMutex.with_lock("#{self.class.name}.handle_manual_review.#{id}") do
-          unless force_resend
-            if account_application.reload.manual_review_mailers_sent_at.present?
-              return true
-            end
+          if !force_resend && account_application.reload.manual_review_mailers_sent_at.present?
+            return true
           end
 
           person_applications.map do |pa|
-            notify_person_app(pa: pa, force_resend: force_resend)
+            notify_person_app(pa:, force_resend:)
           end
 
           if account_application.additional? &&
-               account_application.result_account.present?
+             account_application.result_account.present?
             account_application
               .result_account
               .users
               .map do |user|
                 ActivityEvent.create(
-                  user: user,
+                  user:,
                   event:
                     Activity::AdditionalOwners::ManualReviewOwnerNotifier::EVENT,
                   meta: {
@@ -53,7 +53,7 @@ module Kyc
           unless account_application.additional?
             DocumentationRequestMailer.partner_manual_review(
               user: pa.user,
-              account_application: account_application
+              account_application:
             ).deliver
           end
           return
@@ -61,7 +61,7 @@ module Kyc
 
         doc_req =
           DocumentationRequest.find_or_initialize_by(user: pa.user, source: pa)
-        return if doc_req.sent_at.present? unless force_resend
+        return if !force_resend && doc_req.sent_at.present?
 
         doc_req.requested_documents =
           Kyc::ManualReview::OutcomeMapper.new(
@@ -71,11 +71,10 @@ module Kyc
           "Automatically triggered by manual review for PersonApplication #{pa.id}"
 
         Kyc::ManualReview::FileRequestGenerator.new(doc_req).process
-
         if doc_req.reload.file_request_link.present?
           DocumentationRequestMailer.application_manual_review(
             user: pa.user,
-            doc_req: doc_req
+            doc_req:
           ).deliver
 
           doc_req.update(sent_at: Time.current)
@@ -90,7 +89,7 @@ module Kyc
               person_application_ids: person_applications.map(&:id)
             }
           )
-          raise SafeJobRetryError.new
+          raise SafeJobRetryError
         end
       end
     end

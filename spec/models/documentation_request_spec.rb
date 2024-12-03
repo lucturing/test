@@ -27,7 +27,7 @@
 require 'rails_helper'
 
 RSpec.describe DocumentationRequest, type: :model do
-  describe '#rendered_docs' do
+  describe '#html_docs' do
     pending
   end
   describe '#can_send_reminder?' do

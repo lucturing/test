@@ -32,6 +32,8 @@ class Types::MutationType < Types::BaseObject
   field :create_invitation, mutation: Mutations::CreateInvitation
   field :create_link_log, mutation: Mutations::CreateLinkLog
   field :create_note, mutation: Mutations::CreateNote
+  field :create_person_application_conversation,
+        mutation: Mutations::CreatePersonApplicationConversation
 
   # START Automation
   field :create_paycheck, mutation: Mutations::CreatePaycheck # DEPRECATED

@@ -30,11 +30,16 @@ class DocumentationRequest < ApplicationRecord
   belongs_to :user
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :companion, optional: true
+  has_one :conversation, as: :source
 
-  def rendered_docs
+  def html_docs
     Redcarpet::Markdown
       .new(Redcarpet::Render::HTML, hard_wrap: true)
-      .render(requested_documents.join(''))
+      .render(markdown_docs)
+  end
+
+  def markdown_docs
+    requested_documents.join('')
   end
 
   def can_send_reminder?
@@ -68,8 +73,8 @@ class DocumentationRequest < ApplicationRecord
     if source.is_a?(PersonApplication)
       account_app = source.account_applications.last
       if account_app.blank? ||
-           account_app.status != Treasury::Utils::MANUAL_REVIEW ||
-           account_app.archived_at.present? || account_app&.account.present?
+         account_app.status != Treasury::Utils::MANUAL_REVIEW ||
+         account_app.archived_at.present? || account_app&.account.present?
         update(completed_at: account_app.updated_at)
         true
       else
@@ -93,6 +98,6 @@ class DocumentationRequest < ApplicationRecord
 
   def upstream_folder_info
     @upstream_folder_info ||=
-      DocumentationRequests::Folder.new(folder_id: folder_id).fetch
+      DocumentationRequests::Folder.new(folder_id:).fetch
   end
 end

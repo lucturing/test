@@ -13,6 +13,10 @@ module Types
     field :kyced_at, GraphQL::Types::ISO8601DateTime, null: true
     field :account_application_ids, [ID], null: true
     field :awaiting_documentation, Boolean, null: true
+    field :documentation_conversation_id, ID, null: true
+    def documentation_conversation_id
+      object.documentation_conversation&.id
+    end
 
     # Don't want to break current functionality, so not doing a union type here
     field :user, Types::AdminUserType, null: true

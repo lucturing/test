@@ -41,6 +41,8 @@ describe Resolvers::Admin::User do
             activeCardLimitOverride
             personApplications {
               id
+              awaitingDocumentation
+              documentationConversationId
             }
             accounts {
               id
@@ -124,7 +126,7 @@ describe Resolvers::Admin::User do
             }
           }
         }
-      GRAPHQL
+    GRAPHQL
     let(:response) do
       query(query_string, variables: { id: user.id }, context: ctx)
     end
@@ -222,6 +224,7 @@ describe Resolvers::Admin::User do
               invalidatedAt
               accountApplicationIds
               awaitingDocumentation
+              documentationConversationId
             }
           }
         }
@@ -230,7 +233,7 @@ describe Resolvers::Admin::User do
       let!(:person_application) do
         create(
           :person_application,
-          user: user,
+          user:,
           account_applications: [account_application]
         )
       end
@@ -255,6 +258,7 @@ describe Resolvers::Admin::User do
               'accountApplicationIds' => [account_application.id.to_s],
               'alloyEntityToken' => nil,
               'awaitingDocumentation' => false,
+              'documentationConversationId' => nil,
               'id' => person_application.id.to_s,
               'initialKycStatus' => nil,
               'invalidatedAt' => nil,
