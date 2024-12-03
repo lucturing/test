@@ -26,6 +26,7 @@
 #  created_at                      :datetime         not null
 #  updated_at                      :datetime         not null
 #  account_id                      :integer          not null
+#  bureau_vendor_id                :integer
 #  counterparty_id                 :bigint
 #  creator_id                      :integer          not null
 #  deleter_id                      :integer
@@ -38,6 +39,7 @@
 #
 #  index_bills_on_account_id                 (account_id)
 #  index_bills_on_autopay_enabled_at         (autopay_enabled_at)
+#  index_bills_on_bureau_vendor_id           (bureau_vendor_id)
 #  index_bills_on_cached_schedule            (cached_schedule) USING gin
 #  index_bills_on_counterparty_id            (counterparty_id)
 #  index_bills_on_deleted_at                 (deleted_at)

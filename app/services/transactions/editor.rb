@@ -1,12 +1,23 @@
 module Transactions
   class Editor
-    attr_reader :tx, :params, :errors, :editor, :legacy_for_goal
+    attr_reader :tx,
+                :params,
+                :errors,
+                :editor,
+                :legacy_for_goal,
+                :allow_partial_tagging
 
-    def initialize(tx:, params: {}, editor: nil, legacy_for_goal: false)
+    def initialize(tx:,
+                   params: {},
+                   editor: nil,
+                   legacy_for_goal: false,
+                   allow_partial_tagging: false)
+
       @tx = tx
       @params = OpenStruct.new(params)
       @editor = editor
       @legacy_for_goal = legacy_for_goal
+      @allow_partial_tagging = allow_partial_tagging
       @errors = []
     end
 
@@ -229,7 +240,20 @@ module Transactions
     end
 
     def revert_from_subaccount(subaccount:)
-      if tx.transfer_id || (tx.credit? && !tx.amount_in_cents.zero?)
+      allowed = if tx.transfer_id
+                  false
+                elsif tx.check_deposit_id
+                  # because of the incremental release cycle it has to revert
+                  # # need this case above credit? below.
+                  true
+                elsif tx.credit?
+                  # $0 amounts are allowed to revert their prior amounts
+                  tx.amount_in_cents.zero?
+                else
+                  true
+                end
+
+      unless allowed
         existing_type = tx.subaccount&.type&.for_user_messaging || 'subaccount'
         @errors << {
           field: new_subaccount_id_field,
@@ -254,7 +278,7 @@ module Transactions
     def apply_to_subaccount(
       subaccount:,
       envelope_amount_in_cents: nil,
-      allow_partial: false,
+      allow_partial: allow_partial_tagging,
       bypass_association_check: false
     )
       applier =
@@ -268,7 +292,8 @@ module Transactions
       end
 
       applier.apply(envelope_amount_in_cents: amt,
-                    bypass_association_check:, allow_credit: true)
+                    bypass_association_check:,
+                    allow_credit: true)
       if applier.errors.present?
         handle_adjuster_error(applier)
         false

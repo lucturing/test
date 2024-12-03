@@ -3,6 +3,8 @@ module Types
     description 'Data needed to render top-level info about a users reserved bills'
 
     class BillReserveIndexScheduleType < BaseObject
+      field :id, ID, null: true
+      field :item_type, String, null: true
       field :bill_id, ID, null: true
       field :emoji, String, null: true
       field :due_date, GraphQL::Types::ISO8601Date, null: true

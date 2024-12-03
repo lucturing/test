@@ -17,8 +17,6 @@ module Bills
           attrs[:starts_on] =
             attrs[:starts_on] ? Date.parse(attrs[:starts_on]) : Date.current
 
-          # @TODO - remove this once 4.0.3 is the dominant version
-          attrs[:deprecated_bill_counterparty_id] = attrs[:bill_counterparty_id]
           Bill
             .new(
               attrs.except(
@@ -29,7 +27,7 @@ module Bills
               )
             )
             .tap do |b|
-              if (attrs[:original_trans_id])
+              if attrs[:original_trans_id]
                 tx =
                   Tran.find_by(
                     id: attrs[:original_trans_id],
@@ -56,7 +54,7 @@ module Bills
 
       bill.save if bill.valid?
 
-      if !bill.persisted?
+      unless bill.persisted?
         bill
           .errors
           .messages
@@ -111,8 +109,9 @@ module Bills
 
     def backfill_smart_feature
       return unless bill.smart_reserve?
+
       feature = TeamFeature.find_by(name: TeamFeature::SMART_BILLS)
-      Features::Flipper.new(owner: bill.account.team, feature: feature).enable
+      Features::Flipper.new(owner: bill.account.team, feature:).enable
     end
   end
 end

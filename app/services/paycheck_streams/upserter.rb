@@ -55,8 +55,23 @@ module PaycheckStreams
         last_occurrence_at: incoming_ach_data.maximum(:effective_date),
         latest_amount_in_cents: incoming_ach_datum.amount_in_cents,
         average_amount_in_cents: incoming_ach_data.average(:amount_in_cents),
-        incoming_ach_datum_ids: incoming_ach_data.pluck(:id)
+        incoming_ach_datum_ids: incoming_ach_data.pluck(:id),
+        owner: matching_owner
       }
+    end
+
+    def matching_owner
+      best_user_id_match = ((incoming_ach_datum.confidence_scores || {}).map do |set|
+        [set['id'], set['total']]
+      end.select do |arr|
+        arr[1] > 0
+      end.sort_by do |a|
+        a[1]
+      end.last || [])[0]
+
+      return nil unless best_user_id_match
+
+      incoming_ach_datum.account.users.find_by(id: best_user_id_match)
     end
 
     def incoming_ach_data

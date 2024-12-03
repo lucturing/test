@@ -884,9 +884,13 @@ class Admin::MailController < AdminController
           transfer:
             OpenStruct.new(
               :id => 1,
-              :from => Counterparty.new(name: 'Bob the Builder'),
+              :from => Counterparty.new(name: 'Bob the Builder',
+                                        plaid_institution_name: 'Bob Bank', mask: '1234'),
+              :to => Goal.new(nickname: 'Bobanne the Builder'),
+              :account => OpenStruct.new(team: Team.new(name: 'Bingo')),
               :creator => User.new(first_name: 'Alice'),
               :process_on => Date.current,
+              :processed_at => Time.current,
               :frequency => 'onetime',
               :amount_in_cents => 12_345,
               :cancelation_code => params[:code],

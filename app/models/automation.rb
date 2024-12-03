@@ -5,6 +5,7 @@
 #  id                          :bigint           not null, primary key
 #  activated_at                :datetime
 #  amount_in_cents             :integer
+#  cached_schedule             :jsonb
 #  day_one                     :integer          not null
 #  day_two                     :integer
 #  deleted_at                  :datetime
@@ -28,6 +29,7 @@
 # Indexes
 #
 #  index_automations_on_account_id                 (account_id)
+#  index_automations_on_cached_schedule            (cached_schedule) USING gin
 #  index_automations_on_creator_id                 (creator_id)
 #  index_automations_on_deleted_at                 (deleted_at)
 #  index_automations_on_owner_id                   (owner_id)
@@ -42,6 +44,7 @@
 #  fk_rails_...  (owner_id => users.id)
 #
 class Automation < ApplicationRecord
+  include CachedSchedulable
   USER_DEFINED = 'user_defined'.freeze
   LUNCH_LADY = 'lunchlady'.freeze
 
@@ -80,6 +83,7 @@ class Automation < ApplicationRecord
   after_save :handle_automation_instances,
              if: :should_update_automation_instances?
   after_save :run_predictions, if: :should_run_predictions?
+  after_save :refresh_cached_schedule, if: :should_refresh_cached_schedule?
   after_save :notify_team, if: :saved_change_to_activated_at?
   after_save :ensure_rules_are_deleted, if: :saved_change_to_deleted_at?
   before_validation :set_default_disbursement_strategy
@@ -96,6 +100,17 @@ class Automation < ApplicationRecord
     joins(:automation_rule_disbursements)
       .where(automation_rule_disbursements: { target: })
       .distinct
+  end
+
+  def status_for(date)
+    instance_for(date)&.status ||
+      'not_yet_created'
+  end
+
+  def instance_for(date)
+    automation_instances
+      .not_canceled
+      .find_by(process_on: date)
   end
 
   def set_default_disbursement_strategy
@@ -162,6 +177,17 @@ class Automation < ApplicationRecord
         status: AutomationInstance::CANCELED
       )
     end
+  end
+
+  def historical_and_upcoming_schedule
+    existing_dates = automation_instances.not_canceled.where(
+      'process_on >= ?',
+      1.month.ago.beginning_of_month
+    ).pluck(:process_on).map do |d|
+      d.to_date
+    end
+    scheduled_dates = derived_schedule_dates(force_include_today: true)
+    (existing_dates | scheduled_dates).sort
   end
 
   def derived_schedule_dates(force_include_today: false)
@@ -255,6 +281,12 @@ class Automation < ApplicationRecord
       saved_change_to_day_one? || saved_change_to_day_two? ||
       saved_change_to_name? || saved_change_to_deleted_at? ||
       saved_change_to_recurring_item_stream_id?
+  end
+
+  def should_refresh_cached_schedule?
+    saved_change_to_activated_at? || saved_change_to_starts_on? ||
+      saved_change_to_frequency? || saved_change_to_day_one? ||
+      saved_change_to_day_two?
   end
 
   def run_predictions

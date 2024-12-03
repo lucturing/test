@@ -426,8 +426,7 @@ GEM
       http-cookie (>= 1.0.2, < 2.0)
       mime-types (>= 1.16, < 4.0)
       netrc (~> 0.8)
-    rexml (3.3.6)
-      strscan
+    rexml (3.3.9)
     rmagick (5.3.0)
       pkg-config (~> 1.4)
     rspec (3.12.0)
@@ -519,7 +518,6 @@ GEM
       sprockets (>= 3.0.0)
     store_base_sti_class (3.0.0)
       activerecord (>= 6, < 7.1)
-    strscan (3.1.0)
     temple (0.8.2)
     terminal-notifier (2.0.0)
     terminal-notifier-guard (1.7.0)

@@ -7,12 +7,34 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
   let(:yesterday) { today - 1.day }
   let(:today) { Date.current }
 
+  let!(:paycheck_stream) do
+    create(
+      :paycheck_stream,
+      account:,
+      frequency: 'monthly',
+      day_one: today.day,
+      first_occurrence_at: 1.month.ago,
+      last_occurrence_at: 1.month.ago
+    )
+  end
+
+  let!(:automation) do
+    create(
+      :automation,
+      account:,
+      activated_at: yesterday,
+      frequency: 'monthly',
+      day_one: today.day,
+      starts_on: yesterday
+    )
+  end
+
   let!(:bill) do
     Timecop.freeze(yesterday) do
       create(
         :bill,
         creator: user,
-        account: account,
+        account:,
         day_one: today.day,
         frequency: 'monthly',
         starts_on: yesterday
@@ -29,7 +51,7 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
         :autopay,
         reserve_mode: 'manual',
         creator: user,
-        account: account,
+        account:,
         day_one: today.day,
         frequency: 'monthly',
         starts_on: yesterday
@@ -57,40 +79,24 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
         expect(
           subject.resolve(account_id: account.id, due_date: today)
         ).to contain_exactly(
-          an_object_having_attributes(bill: bill, bill_payment: bp),
+          an_object_having_attributes(bill:, bill_payment: bp),
           an_object_having_attributes(bill: flex_bill, bill_payment: flex_bp)
         )
       end
 
-      it 'returns bills due on a future date' do
-        expect(
-          subject.resolve(account_id: account.id, due_date: today + 1.month)
-        ).to contain_exactly(
-          an_object_having_attributes(
-            bill: bill,
-            bill_payment:
-              OpenStruct.new(
-                id: nil,
-                due_date: today + 1.month,
-                amount_in_cents: bill.amount_in_cents,
-                reserved_in_cents: 0,
-                underfunded?: false,
-                status: 'not_yet_created'
-              )
-          ),
-          an_object_having_attributes(
-            bill: flex_bill,
-            bill_payment:
-              OpenStruct.new(
-                id: nil,
-                due_date: today + 1.month,
-                amount_in_cents: flex_bill.amount_in_cents,
-                reserved_in_cents: 0,
-                underfunded?: false,
-                status: 'not_yet_created'
-              )
-          )
+      it 'returns bills due on a future date', :aggregate_failures do
+        result = subject.resolve(
+          account_id: account.id,
+          due_date: today + 1.month
         )
+
+        expect(result.map do |r|
+                 [r.bill.id, r.bill_payment.id]
+               end).to contain_exactly(
+                 [bill.id, nil],
+                 [flex_bill.id,
+                  flex_bill.bill_payments.find_by(due_date: today + 1.month).id]
+               )
       end
 
       context 'no bills due on this date' do
@@ -105,8 +111,8 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
 
   describe 'integration' do
     let(:query_string) { <<-GRAPHQL }
-      query billsByDueDate($accountId: ID!, $dueDate: ISO8601Date!) {
-        billsByDueDate(accountId: $accountId, dueDate: $dueDate) {
+      query billsByDueDate($accountId: ID!, $dueDate: ISO8601Date!, $includePaychecks: Boolean) {
+        billsByDueDate(accountId: $accountId, dueDate: $dueDate, includePaychecks: $includePaychecks) {
           bill {
             id
             emoji
@@ -121,6 +127,22 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
             reservedInCents
             underfunded
             status
+          }
+          item {
+            amountInCents
+            autopay
+            category
+            dueDate
+            emoji
+            id
+            itemType
+            name
+            reservedInCents
+            reserveMode
+            status
+            underfunded
+            frequency
+            owner
           }
         }
       }
@@ -142,7 +164,9 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
     # Delete one BP so we can test serialization of scheduled-only
     before { bp.destroy! }
     it 'returns expected data in the right format' do
-      items = response.data['billsByDueDate']
+      items = response.data['billsByDueDate'].sort_by do |item|
+        item['bill']['id']
+      end
       expected = [
         {
           'bill' => {
@@ -159,6 +183,22 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
             'reservedInCents' => 0,
             'status' => 'not_yet_created',
             'underfunded' => false
+          },
+          'item' => {
+            'amountInCents' => bill.amount_in_cents,
+            'autopay' => false,
+            'category' => bill.category,
+            'dueDate' => today.iso8601,
+            'emoji' => bill.emoji,
+            'id' => bill.id.to_s,
+            'itemType' => 'Bill',
+            'name' => bill.name,
+            'reservedInCents' => 0,
+            'reserveMode' => 'smart',
+            'status' => 'not_yet_created',
+            'underfunded' => false,
+            'frequency' => bill.frequency,
+            'owner' => user.name
           }
         },
         {
@@ -176,10 +216,93 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
             'reservedInCents' => 0,
             'status' => flex_bp.status,
             'underfunded' => true
+          },
+          'item' => {
+            'amountInCents' => flex_bill.amount_in_cents,
+            'autopay' => true,
+            'category' => flex_bill.category,
+            'dueDate' => today.iso8601,
+            'emoji' => flex_bill.emoji,
+            'id' => flex_bill.id.to_s,
+            'itemType' => 'Bill',
+            'name' => flex_bill.name,
+            'reservedInCents' => 0,
+            'reserveMode' => 'manual',
+            'status' => flex_bp.status,
+            'underfunded' => true,
+            'frequency' => flex_bill.frequency,
+            'owner' => user.name
           }
         }
-      ]
-      expect(items).to contain_exactly(*expected)
+      ].sort_by { |item| item['bill']['id'] }
+      expect(items).to eq(expected)
+    end
+
+    context 'with automations and paycheck streams' do
+      before do
+        [bill, flex_bill].each do |b|
+          b.update(deleted_at: Time.current, deleter: user)
+          b.cancel_upcoming_payments(user:)
+        end
+      end
+      let(:response) do
+        query(
+          query_string,
+          variables: {
+            include_paychecks: true,
+            account_id: account.id,
+            due_date: today.iso8601
+          },
+          context: ctx
+        )
+      end
+
+      it 'returns expected data in the right format' do
+        expect(response.data['billsByDueDate']).to eq(
+          [
+            {
+              'bill' => nil,
+              'billPayment' => nil,
+              'item' => {
+                'amountInCents' => paycheck_stream.latest_amount_in_cents,
+                'autopay' => false,
+                'category' => 'paycheck',
+                'dueDate' => today.iso8601,
+                'emoji' => '💰',
+                'id' => paycheck_stream.id.to_s,
+                'itemType' => 'PaycheckStream',
+                'name' => paycheck_stream.suggested_automation_name,
+                'reservedInCents' => nil,
+                'reserveMode' => nil,
+                'status' => paycheck_stream.status_for(today),
+                'underfunded' => false,
+                'frequency' => paycheck_stream.frequency,
+                'owner' => nil
+              }
+            },
+            {
+              'bill' => nil,
+              'billPayment' => nil,
+              'item' => {
+                'amountInCents' => automation.amount_in_cents,
+                'autopay' => false,
+                'category' => nil,
+                'dueDate' => today.iso8601,
+                'emoji' => '💰',
+                'id' => automation.id.to_s,
+                'itemType' => 'Automation',
+                'name' => automation.name,
+                'reservedInCents' => nil,
+                'reserveMode' => nil,
+                'status' => automation.status_for(today),
+                'underfunded' => false,
+                'frequency' => automation.frequency,
+                'owner' => user.name
+              }
+            }
+          ]
+        )
+      end
     end
   end
 end

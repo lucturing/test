@@ -95,7 +95,7 @@ class Types::MutationType < Types::BaseObject
   field :delete_external_account, mutation: Mutations::DeleteExternalAccount
   field :delete_goal, mutation: Mutations::DeleteGoal
   field :delete_invitation, mutation: Mutations::DeleteInvitation
-
+  field :delete_paycheck_stream, mutation: Mutations::DeletePaycheckStream
   field :delete_recurring_transfer, mutation: Mutations::DeleteRecurringTransfer
   field :delete_rule, mutation: Mutations::DeleteRule
   field :dismiss_notification, mutation: Mutations::DismissNotification
@@ -186,6 +186,7 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::UpdateDigitalWalletToken
 
   # Admin
+
   field :admin_assign_concierge, mutation: Mutations::Admin::AssignConcierge
   field :admin_archive_rule, mutation: Mutations::Admin::ArchiveRule
 
@@ -263,6 +264,8 @@ class Types::MutationType < Types::BaseObject
   field :admin_edit_team, mutation: Mutations::Admin::AdminEditTeam
   field :admin_edit_referral_log, mutation: Mutations::Admin::EditReferralLog
   field :admin_edit_referral_link, mutation: Mutations::Admin::EditReferralLink
+  field :admin_reenrich_transactions,
+        mutation: Mutations::Admin::ReenrichTransactions
 
   # Automation
   field :admin_expire_payday_instance,

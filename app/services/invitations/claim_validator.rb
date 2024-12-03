@@ -32,7 +32,10 @@ module Invitations
           .each { |error| @errors << error }
 
         MemberValidator
-          .new(account:, user: existing_user)
+          .new(
+            account:,
+            identity_id: existing_user&.identity_id
+          )
           .errors
           .each { |error| @errors << error }
       end

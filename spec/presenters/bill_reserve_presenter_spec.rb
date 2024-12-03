@@ -7,7 +7,7 @@ RSpec.describe BillReservePresenter do
     user.accounts.first.tap { |a| a.update!(bill_reserve_window_days: 30) }
   end
   let(:schedule_status_for) do
-    ->(bill, date) do
+    lambda do |bill, date|
       bill.bill_payments.find_by(due_date: date)&.status || 'not_yet_created'
     end
   end
@@ -37,7 +37,11 @@ RSpec.describe BillReservePresenter do
 
   describe '#present' do
     let(:result) do
-      described_class.new(account: account, app_version: app_version).present
+      described_class.new(
+        account:,
+        app_version:,
+        include_paychecks: true
+      ).present
     end
 
     describe 'total reserve & target' do
@@ -88,6 +92,8 @@ RSpec.describe BillReservePresenter do
             *monthly_bill.schedule.map do |date|
               {
                 bill_id: monthly_bill.id,
+                item_type: 'Bill',
+                id: monthly_bill.id,
                 due_date: date,
                 emoji: '🍐',
                 status: schedule_status_for[monthly_bill, date]
@@ -96,6 +102,8 @@ RSpec.describe BillReservePresenter do
             *weekly_bill.schedule.map do |date|
               {
                 bill_id: weekly_bill.id,
+                item_type: 'Bill',
+                id: weekly_bill.id,
                 due_date: date,
                 emoji: '🤖',
                 status: schedule_status_for[weekly_bill, date]
@@ -140,6 +148,8 @@ RSpec.describe BillReservePresenter do
             *monthly_bill.schedule.map do |date|
               {
                 bill_id: monthly_bill.id,
+                item_type: 'Bill',
+                id: monthly_bill.id,
                 due_date: date,
                 emoji: '🍐',
                 status: schedule_status_for[monthly_bill, date]
@@ -148,6 +158,8 @@ RSpec.describe BillReservePresenter do
             *weekly_bill.schedule.map do |date|
               {
                 bill_id: weekly_bill.id,
+                item_type: 'Bill',
+                id: weekly_bill.id,
                 due_date: date,
                 emoji: '🤖',
                 status: schedule_status_for[weekly_bill, date]
@@ -171,11 +183,97 @@ RSpec.describe BillReservePresenter do
             expect(result.schedule).to include(
               {
                 bill_id: monthly_bill.id,
+                item_type: 'Bill',
+                id: monthly_bill.id,
                 due_date: (today - 4.days).to_date.iso8601,
                 emoji: monthly_bill.emoji,
                 status: 'completed'
               }
             )
+          end
+
+          context 'user has non-archived paycheck streams' do
+            let!(:paycheck_stream) do
+              create :paycheck_stream,
+                     account:,
+                     archived_at: nil,
+                     frequency: :weekly,
+                     latest_amount_in_cents: 1000,
+                     first_occurrence_at: today - 1.week
+            end
+
+            let!(:incoming_ach) do
+              create :incoming_ach_datum,
+                     account:,
+                     amount_in_cents: 1000,
+                     effective_date: today,
+                     paycheck_stream:
+            end
+            it 'includes paycheck streams', :aggregate_failures do
+              schedule = result.schedule
+              expect(schedule.select do |s|
+                       s[:item_type] == PaycheckStream.name
+                     end).to_not be_empty
+              expect(schedule).to include(
+                {
+                  item_type: PaycheckStream.name,
+                  id: paycheck_stream.id,
+                  due_date: today.to_date.iso8601,
+                  emoji: '💰',
+                  status: 'pending'
+                },
+                {
+                  item_type: PaycheckStream.name,
+                  id: paycheck_stream.id,
+                  due_date: (today + 1.week).to_date.iso8601,
+                  emoji: '💰',
+                  status: 'not_yet_created'
+                }
+              )
+            end
+          end
+
+          context 'user has active, undeleted automations' do
+            let!(:automation) do
+              create :automation,
+                     :with_rules,
+                     account:,
+                     frequency: :monthly,
+                     starts_on: today + 1.day,
+                     day_one: today.day + 1
+            end
+            let!(:instance) do
+              create :automation_instance,
+                     automation:,
+                     automation_rule: automation.automation_rules.first,
+                     process_on: today + 1.day
+            end
+
+            it 'includes automations', :aggregate_failures do
+              expect(result.schedule).to include(
+                {
+                  item_type: AutomationInstance.name,
+                  id: automation.automation_instances.find_by(process_on: today + 1.day).id,
+                  due_date: (today + 1.day).to_date.iso8601,
+                  emoji: '🍆',
+                  status: 'pending'
+                },
+                {
+                  item_type: AutomationInstance.name,
+                  id: automation.automation_instances.find_by(process_on: today + 1.day + 1.month).id,
+                  due_date: (today + 1.day + 1.month).to_date.iso8601,
+                  emoji: '🍆',
+                  status: 'pending'
+                },
+                {
+                  item_type: Automation.name,
+                  id: automation.id,
+                  due_date: (today + 1.day + 2.months).to_date.iso8601,
+                  emoji: '🍆',
+                  status: 'not_yet_created'
+                }
+              )
+            end
           end
 
           context 'insufficient app version' do
@@ -186,6 +284,8 @@ RSpec.describe BillReservePresenter do
                 include(
                   {
                     bill_id: monthly_bill.id,
+                    item_type: 'Bill',
+                    id: monthly_bill.id,
                     due_date: (today - 4.days).to_date.iso8601,
                     emoji: monthly_bill.emoji,
                     status: 'completed'

@@ -48,6 +48,10 @@ module Types
         @object.bill_payments
       end
     end
+    field :bureau_vendor_id,
+          ID,
+          null: true,
+          description: 'The ID of the bureau vendor of this bill merchant'
     field :created_at, GraphQL::Types::ISO8601DateTime, null: true
     field :conversation,
           Types::ConversationType,

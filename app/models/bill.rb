@@ -26,6 +26,7 @@
 #  created_at                      :datetime         not null
 #  updated_at                      :datetime         not null
 #  account_id                      :integer          not null
+#  bureau_vendor_id                :integer
 #  counterparty_id                 :bigint
 #  creator_id                      :integer          not null
 #  deleter_id                      :integer
@@ -38,6 +39,7 @@
 #
 #  index_bills_on_account_id                 (account_id)
 #  index_bills_on_autopay_enabled_at         (autopay_enabled_at)
+#  index_bills_on_bureau_vendor_id           (bureau_vendor_id)
 #  index_bills_on_cached_schedule            (cached_schedule) USING gin
 #  index_bills_on_counterparty_id            (counterparty_id)
 #  index_bills_on_deleted_at                 (deleted_at)
@@ -47,6 +49,7 @@
 #
 class Bill < ApplicationRecord
   include Migratable
+  include CachedSchedulable
 
   SMART_RESERVE_SETUP_FTE = 'billReserveSetup'
   FLEX_RESERVE_SETUP_FTE = 'flexReserveSetup'
@@ -249,10 +252,8 @@ class Bill < ApplicationRecord
       )
   end
 
-  def refresh_cached_schedule
-    return unless valid? && active?
-
-    update(cached_schedule: historical_and_upcoming_schedule)
+  def should_refresh_cached_schedule?
+    valid? && active?
   end
 
   # To be used to show dates to the user in the app.
@@ -409,7 +410,7 @@ class Bill < ApplicationRecord
 
   def instrument_funding_options_update?
     saved_change_to_amount_in_cents? || saved_change_to_name? ||
-      saved_change_to_emoji?
+      saved_change_to_emoji? || saved_change_to_reserve_mode?
   end
 
   def instrument_bill_reserve_update

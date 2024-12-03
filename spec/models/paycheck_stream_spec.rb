@@ -6,6 +6,7 @@
 #  archived_at             :datetime
 #  archiver_type           :string
 #  average_amount_in_cents :integer
+#  cached_schedule         :jsonb
 #  company_desc            :string           not null
 #  company_name            :string
 #  day_one                 :integer          not null
@@ -27,6 +28,7 @@
 #  index_paycheck_streams_on_account_id                       (account_id)
 #  index_paycheck_streams_on_archived_at                      (archived_at)
 #  index_paycheck_streams_on_archiver                         (archiver_type,archiver_id)
+#  index_paycheck_streams_on_cached_schedule                  (cached_schedule) USING gin
 #  index_paycheck_streams_on_company_and_name_and_account_id  (company_external_id,name,company_name,account_id) UNIQUE
 #  index_paycheck_streams_on_owner_id                         (owner_id)
 #
@@ -41,9 +43,11 @@ RSpec.describe PaycheckStream, type: :model do
 
   describe 'predictive items' do
     context 'when paychecks are enabled' do
+      let(:account) { create(:account) }
       let(:paycheck_stream) do
         build(:paycheck_stream,
               :with_incoming_ach_datum,
+              account:,
               latest_amount_in_cents: 1000)
       end
 
@@ -51,6 +55,40 @@ RSpec.describe PaycheckStream, type: :model do
 
       it 'predicts paychecks' do
         expect { paycheck_stream.save }.to change(PredictionItem, :count).by(1)
+      end
+
+      context 'when multiple paychecks are expected within the bill reserve window' do
+        before do
+          Timecop.freeze(Date.new(2024, 11, 1))
+        end
+        after do
+          Timecop.return
+        end
+
+        let(:account) do
+          create(:account,
+                 bill_reserve_window_days: 30)
+        end
+        let(:paycheck_stream) do
+          build(:paycheck_stream,
+                :with_incoming_ach_datum,
+                frequency: 'weekly',
+                day_one: 3,
+                first_occurrence_at: Date.new(2024, 10, 29),
+                last_occurrence_at: Date.new(2024, 10, 29),
+                account:,
+                latest_amount_in_cents: 1000)
+        end
+
+        it 'predicts all paychecks' do
+          expect do
+            paycheck_stream.save
+          end.to(
+            change do
+              paycheck_stream.persisted? ? paycheck_stream.prediction_item.reload.possible_trans.count : 0
+            end.to(4)
+          )
+        end
       end
     end
 
@@ -144,6 +182,81 @@ RSpec.describe PaycheckStream, type: :model do
           end.by(2)
         )
       end
+    end
+  end
+
+  describe '#schedule' do
+    before do
+      Timecop.freeze(Date.new(2024, 11, 1))
+    end
+    after do
+      Timecop.return
+    end
+    let(:paycheck_stream) do
+      create(:paycheck_stream,
+             frequency: RecurringDeposits::ScheduleDeriver::MONTHLY,
+             day_one: 1,
+             first_occurrence_at: Date.new(2024, 10, 1),
+             last_occurrence_at: Date.new(2024, 10, 1))
+    end
+    context 'with no future/pending incoming ACH data' do
+      it 'returns the expected schedule for the next year' do
+        expect(paycheck_stream.schedule).to eq(
+          [
+            Date.new(2024, 11, 1),
+            Date.new(2024, 12, 1),
+            Date.new(2025, 1, 1),
+            Date.new(2025, 2, 1),
+            Date.new(2025, 3, 1),
+            Date.new(2025, 4, 1),
+            Date.new(2025, 5, 1),
+            Date.new(2025, 6, 1),
+            Date.new(2025, 7, 1),
+            Date.new(2025, 8, 1),
+            Date.new(2025, 9, 1),
+            Date.new(2025, 10, 1),
+            Date.new(2025, 11, 1)
+          ].map(&:to_s)
+        )
+      end
+    end
+
+    context 'with a completed incoming ACH data for today' do
+      it 'returns the expected schedule for the next year' do
+        create(:incoming_ach_datum,
+               paycheck_stream:,
+               effective_date: Date.new(2024, 11, 1))
+        expect(paycheck_stream.schedule).to eq(
+          [
+            Date.new(2024, 11, 1),
+            Date.new(2024, 12, 1),
+            Date.new(2025, 1, 1),
+            Date.new(2025, 2, 1),
+            Date.new(2025, 3, 1),
+            Date.new(2025, 4, 1),
+            Date.new(2025, 5, 1),
+            Date.new(2025, 6, 1),
+            Date.new(2025, 7, 1),
+            Date.new(2025, 8, 1),
+            Date.new(2025, 9, 1),
+            Date.new(2025, 10, 1),
+            Date.new(2025, 11, 1)
+          ].map(&:to_s)
+        )
+      end
+    end
+  end
+
+  describe '#cached_schedule' do
+    it 'is populated on save' do
+      paycheck_stream = build(:paycheck_stream)
+      expect { paycheck_stream.save }.to(
+        change do
+          paycheck_stream.cached_schedule
+        end.from([]).to(
+          paycheck_stream.historical_and_upcoming_schedule.map(&:to_s)
+        )
+      )
     end
   end
 end

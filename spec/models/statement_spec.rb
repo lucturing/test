@@ -28,19 +28,17 @@ RSpec.describe Statement, type: :model do
     let(:month) { Date.current.month }
     let(:year) { Date.current.year }
     let!(:account) { create(:account, created_at: 1.month.ago) }
-    let(:team) { account.team }
 
     it 'enqueues a Statements::GenerateJob with the right args' do
-      expect {
+      expect do
         described_class.enqueue_all_account_monthly_statements(
-          month: month,
-          year: year
+          month:,
+          year:
         )
-      }.to enqueue_job(Statements::GenerateJob).with(
-        team_id: team.id,
-        month: month,
-        year: year,
-        skip_notifications: false
+      end.to enqueue_job(Statements::GenerateJob).with(
+        account_id: account.id,
+        month:,
+        year:
       )
     end
   end

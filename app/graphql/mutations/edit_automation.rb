@@ -62,7 +62,9 @@ module Mutations
         )
       end
 
-      automation = current_user.automations.find_by(id: id)
+      log_event(name: 'edit_automation', data: args)
+
+      automation = current_user.automations.find_by(id:)
 
       unless automation
         return(
@@ -74,7 +76,7 @@ module Mutations
         )
       end
 
-      editor = Automations::Editor.new(automation: automation, data: args)
+      editor = Automations::Editor.new(automation:, data: args)
       editor.process
 
       if editor.errors.empty? && editor.automation.persisted?
@@ -87,12 +89,10 @@ module Mutations
         )
       end
 
-      return(
-        OpenStruct.new(
-          paycheck: nil,
-          automation: nil,
-          errors: editor.errors.map { |e| error_response(e[:field], e[:error]) }
-        )
+      OpenStruct.new(
+        paycheck: nil,
+        automation: nil,
+        errors: editor.errors.map { |e| error_response(e[:field], e[:error]) }
       )
     end
   end

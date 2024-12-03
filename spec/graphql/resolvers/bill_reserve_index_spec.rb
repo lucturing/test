@@ -15,24 +15,24 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
   let(:partner) { account.users.last }
 
   let(:bill) do
-    ->(**kwargs) do
+    lambda do |**kwargs|
       create(
         :bill,
         creator: user,
-        account: account,
+        account:,
         starts_on: Date.yesterday,
         **kwargs
       )
     end
   end
   let(:schedule_status_for) do
-    ->(bill, date) do
+    lambda do |bill, date|
       bill.bill_payments.find_by(due_date: date)&.status || 'not_yet_created'
     end
   end
   let(:context) { { current_user: user, current_app_version: '4.3.2' } }
   let(:subject) do
-    described_class.new(object: nil, context: context, field: nil)
+    described_class.new(object: nil, context:, field: nil)
   end
 
   describe '#resolve' do
@@ -71,7 +71,7 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
         let!(:bp_today) do
           create :bill_payment,
                  due_date: Date.parse('2022-08-01'),
-                 account: account,
+                 account:,
                  bill:
                    create(
                      :bill,
@@ -80,14 +80,14 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
                      day_one: 1,
                      starts_on: Date.yesterday,
                      creator: user,
-                     account: account
+                     account:
                    )
         end
 
         let!(:bp_tomorrow) do
           create :bill_payment,
                  due_date: Date.parse('2022-08-02'),
-                 account: account,
+                 account:,
                  bill:
                    create(
                      :bill,
@@ -96,7 +96,7 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
                      starts_on: Date.yesterday,
                      day_one: 2,
                      creator: user,
-                     account: account
+                     account:
                    )
         end
 
@@ -119,9 +119,9 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
           it 'returns the correct target & reserve amounts' do
             resp = subject.resolve(account_id: account.id)
             expect(resp[:total_reserve_target_in_cents]).to eq bp_today
-                 .amount_in_cents
+              .amount_in_cents
             expect(resp[:total_reserve_balance_in_cents]).to eq bp_today
-                 .amount_in_cents
+              .amount_in_cents
           end
         end
 
@@ -249,6 +249,8 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
                 .schedule
                 .map do |d|
                   {
+                    id: bill.id,
+                    item_type: Bill.name,
                     bill_id: bill.id,
                     due_date: d,
                     emoji: bill.emoji,
@@ -333,7 +335,7 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
             }
           }
         }
-      GRAPHQL
+    GRAPHQL
 
     let(:response) do
       query(
@@ -341,7 +343,7 @@ describe Resolvers::BillReserveIndex, :include_vault_client do
         variables: {
           account_id: account.id
         },
-        context: context
+        context:
       )
     end
 

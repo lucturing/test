@@ -5,6 +5,7 @@
 #  id                          :bigint           not null, primary key
 #  activated_at                :datetime
 #  amount_in_cents             :integer
+#  cached_schedule             :jsonb
 #  day_one                     :integer          not null
 #  day_two                     :integer
 #  deleted_at                  :datetime
@@ -28,6 +29,7 @@
 # Indexes
 #
 #  index_automations_on_account_id                 (account_id)
+#  index_automations_on_cached_schedule            (cached_schedule) USING gin
 #  index_automations_on_creator_id                 (creator_id)
 #  index_automations_on_deleted_at                 (deleted_at)
 #  index_automations_on_owner_id                   (owner_id)
@@ -54,24 +56,38 @@ RSpec.describe Automation, type: :model do
       :with_rules,
       activated_at: nil,
       creator: user,
-      account: account
+      account:
     )
+  end
+
+  describe 'after_create' do
   end
 
   describe 'after_save' do
     context 'activated_at' do
       context 'when not activated' do
+        it 'does not populate the cached_schedule' do
+          expect(automation.cached_schedule).to be_blank
+        end
         it 'does not send a notification to the team' do
-          expect { automation.update(name: 'new name') }.not_to change {
+          expect { automation.update(name: 'new name') }.not_to(change do
             ActivityEvent.where(
               event: Activity::AutomationPlus::AutomationRuleCreated::EVENT,
               user: teammate
             ).count
-          }
+          end)
         end
       end
 
       context 'when activated' do
+        it 'populates the cached_schedule' do
+          expect do
+            automation.update(activated_at: Time.current)
+          end
+            .to change {
+              automation.reload.cached_schedule
+            }.from([]).to(automation.historical_and_upcoming_schedule.map(&:to_s))
+        end
         it 'sends a notification to the team' do
           expect { automation.update(activated_at: Time.current) }.to change {
             ActivityEvent.where(

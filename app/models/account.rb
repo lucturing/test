@@ -5,10 +5,11 @@
 #  id                                        :bigint           not null, primary key
 #  account_number_archive                    :string
 #  account_type                              :string           default("joint"), not null
+#  account_type_updated_at                   :datetime
 #  ach_trusted_at                            :datetime
 #  bank_client                               :string           default("miser"), not null
 #  bill_reserve_target_in_cents              :integer          default(0), not null
-#  bill_reserve_window_days                  :integer          default(14), not null
+#  bill_reserve_window_days                  :integer          default(31), not null
 #  cards_issued_at                           :datetime
 #  category                                  :string           default("checking"), not null
 #  close_requested_at                        :datetime
@@ -52,6 +53,7 @@
 #  name                                      :string
 #  nickname                                  :string           default("Available to Spend"), not null
 #  notification_meta                         :jsonb            not null
+#  original_account_type                     :string
 #  pause_source_updates                      :boolean          default(FALSE)
 #  possible_close_date                       :date
 #  product_code                              :string           default("personal_checking"), not null
@@ -107,7 +109,7 @@ class Account < ApplicationRecord
   include Automatable
 
   DEFAULT_INTEREST_RATE = 0.00 # 0%
-  DD_TIER_INTEREST_RATE = 0.0218 # 2.18%
+  DD_TIER_INTEREST_RATE = 0.0208 # 2.08% APR
   VIP_AVG_BALANCE_THRESHOLD = Tiers::Vip::AVG_BALANCE_MINIMUM_IN_CENTS
 
   JOINT_TYPE = 'joint'

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_10_07_140433) do
+ActiveRecord::Schema[7.0].define(version: 2024_12_02_162020) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -133,7 +133,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_07_140433) do
     t.string "closer_type"
     t.string "closure_reason"
     t.date "possible_close_date"
-    t.integer "bill_reserve_window_days", default: 14, null: false
+    t.integer "bill_reserve_window_days", default: 31, null: false
     t.boolean "closed_for_fraud", default: false, null: false
     t.datetime "first_ach_deposit_processed_at", precision: nil
     t.datetime "first_ach_deposit_posted_at", precision: nil
@@ -178,6 +178,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_07_140433) do
     t.boolean "has_had_goal", default: false
     t.boolean "has_had_transfer", default: false
     t.integer "current_balance_in_cents_at_close"
+    t.string "original_account_type"
+    t.datetime "account_type_updated_at"
     t.index ["account_application_id"], name: "index_accounts_on_account_application_id"
     t.index ["bank_id"], name: "index_accounts_on_bank_id"
     t.index ["cards_issued_at"], name: "index_accounts_on_cards_issued_at"
@@ -566,7 +568,9 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_07_140433) do
     t.bigint "source_id"
     t.string "disbursement_strategy", default: "user_defined", null: false
     t.boolean "deleted_by_feature_disabler", default: false, null: false
+    t.jsonb "cached_schedule", default: []
     t.index ["account_id"], name: "index_automations_on_account_id"
+    t.index ["cached_schedule"], name: "index_automations_on_cached_schedule", using: :gin
     t.index ["creator_id"], name: "index_automations_on_creator_id"
     t.index ["deleted_at"], name: "index_automations_on_deleted_at"
     t.index ["owner_id"], name: "index_automations_on_owner_id"
@@ -839,8 +843,10 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_07_140433) do
     t.jsonb "cached_schedule", default: []
     t.string "emoji", default: "🦄", null: false
     t.string "category"
+    t.integer "bureau_vendor_id"
     t.index ["account_id"], name: "index_bills_on_account_id"
     t.index ["autopay_enabled_at"], name: "index_bills_on_autopay_enabled_at"
+    t.index ["bureau_vendor_id"], name: "index_bills_on_bureau_vendor_id"
     t.index ["cached_schedule"], name: "index_bills_on_cached_schedule", using: :gin
     t.index ["counterparty_id"], name: "index_bills_on_counterparty_id"
     t.index ["deleted_at"], name: "index_bills_on_deleted_at"
@@ -2210,9 +2216,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_07_140433) do
     t.integer "latest_amount_in_cents"
     t.string "archiver_type"
     t.bigint "archiver_id"
+    t.jsonb "cached_schedule", default: []
     t.index ["account_id"], name: "index_paycheck_streams_on_account_id"
     t.index ["archived_at"], name: "index_paycheck_streams_on_archived_at"
     t.index ["archiver_type", "archiver_id"], name: "index_paycheck_streams_on_archiver"
+    t.index ["cached_schedule"], name: "index_paycheck_streams_on_cached_schedule", using: :gin
     t.index ["company_external_id", "name", "company_name", "account_id"], name: "index_paycheck_streams_on_company_and_name_and_account_id", unique: true
     t.index ["owner_id"], name: "index_paycheck_streams_on_owner_id"
   end
@@ -2546,6 +2554,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_07_140433) do
     t.integer "result_id"
     t.string "flow", default: "bill", null: false
     t.string "result_type"
+    t.integer "bureau_vendor_id"
+    t.integer "bureau_vendor_matcher_id"
+    t.string "bureau_category"
+    t.string "bureau_emoji"
+    t.datetime "bureau_enriched_at"
     t.index ["archived_at"], name: "index_recurring_item_streams_on_archived_at"
     t.index ["flow"], name: "index_recurring_item_streams_on_flow"
     t.index ["promoted_at"], name: "index_recurring_item_streams_on_promoted_at"
@@ -3170,6 +3183,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_07_140433) do
     t.string "owner_type"
     t.boolean "has_notes", default: false, null: false
     t.integer "envelope_amount_in_cents", default: 0, null: false
+    t.integer "bureau_vendor_id"
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
