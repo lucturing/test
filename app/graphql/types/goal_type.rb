@@ -31,6 +31,10 @@ module Types
     field :incoming_automations,
           [Types::AutomationType],
           null: true
+    field :is_automated, Boolean, null: true, method: :automated?
+    def automated?
+      @object&.incoming_automations&.exists?
+    end
     field :transferrable_type, String, null: true
     def transferrable_type
       'Goal'
