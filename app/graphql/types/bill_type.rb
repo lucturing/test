@@ -130,9 +130,6 @@ module Types
     field :next_unpaid_due_date, GraphQL::Types::ISO8601Date, null: true
     field :next_autopay_bill_payment, Types::BillPaymentType, null: true
     field :is_automated, Boolean, null: true, method: :automated?
-    def automated?
-      @object.bill_reserve&.incoming_automations&.exists?
-    end
     field :bill_payment_for_transaction, Types::BillPaymentType, null: true do
       argument :transaction_id, ID, required: false
     end

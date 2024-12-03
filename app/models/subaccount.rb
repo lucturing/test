@@ -115,6 +115,10 @@ class Subaccount < ApplicationRecord
     obj.external_id == external_id
   end
 
+  def automated?
+    incoming_automations&.exists?
+  end
+
   def should_instrument_update?
     saved_change_to_archived_at? || saved_change_to_balance_in_cents? ||
       saved_change_to_nickname? || saved_change_to_soft_archived_at? ||
