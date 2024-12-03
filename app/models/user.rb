@@ -555,8 +555,7 @@ class User < ApplicationRecord
         1367, # anna
         1373, # dennis
         57_752, # alexis,
-        63_129, # rebecca
-        85_223 # frank
+        63_129 # rebecca
       ]
     ) || (email&.end_with?('@askzeta.com') && email != DEMO_EMAIL)
   end
