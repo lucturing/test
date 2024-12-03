@@ -60,6 +60,7 @@ class Subaccount < ApplicationRecord
            through: :incoming_automation_rule_disbursements,
            source: :source
   has_many :incoming_automations,
+           -> { active.not_deleted.distinct },
            class_name: 'Automation',
            through: :incoming_automation_rules,
            source: :automation

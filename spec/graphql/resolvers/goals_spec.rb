@@ -29,7 +29,8 @@ describe Resolvers::Goals do
   end
   let!(:automation) do
     create(
-      :automation
+      :automation,
+      activated_at: Time.current
     ).tap do |a|
       create(
         :automation_rule,
