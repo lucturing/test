@@ -24,6 +24,9 @@ module Types
     field :incoming_recurring_transfers,
           [Types::RecurringTransferType],
           null: true
+    field :incoming_automations,
+          [Types::AutomationType],
+          null: true
     field :transferrable_type, String, null: true
     def transferrable_type
       'BillReserve'

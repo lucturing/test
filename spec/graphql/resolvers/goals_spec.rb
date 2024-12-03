@@ -27,10 +27,26 @@ describe Resolvers::Goals do
       creator: user
     )
   end
-
+  let!(:automation) do
+    create(
+      :automation
+    ).tap do |a|
+      create(
+        :automation_rule,
+        automation: a
+      ).tap do |rule|
+        create(
+          :automation_disbursement,
+          source: rule,
+          amount_in_cents: 100,
+          target: goal
+        )
+      end
+    end
+  end
   let(:context) { { current_user: user } }
   let(:subject) do
-    described_class.new(object: nil, context: context, field: nil)
+    described_class.new(object: nil, context:, field: nil)
   end
 
   describe '#resolve' do
@@ -45,7 +61,7 @@ describe Resolvers::Goals do
     context 'with an authenticated user' do
       it 'returns all goals a user has' do
         expect(subject.resolve(filter: 'all')).to(
-          match_array [goal, soft_archived_goal, archived_goal]
+          match_array([goal, soft_archived_goal, archived_goal])
         )
       end
 
@@ -97,12 +113,15 @@ describe Resolvers::Goals do
               linkTarget
             }
             position
+            incomingAutomations {
+              id
+            }
           }
         }
-      GRAPHQL
+    GRAPHQL
 
     context 'goal type' do
-      let(:response) { query(query_string, variables: {}, context: context) }
+      let(:response) { query(query_string, variables: {}, context:) }
       let!(:convo) { create :conversation, source: goal }
       let!(:comment) { create :comment, conversation: convo, body: 'hi there' }
 
@@ -126,7 +145,8 @@ describe Resolvers::Goals do
         expect(g.creator['id']).to eq user.id.to_s
         expect(g.conversation['id']).to eq(convo.id.to_s)
         expect(g.comments.first['body']).to eq('hi there')
-        expect(g.position).to eq -1
+        expect(g.position).to eq(-1)
+        expect(g.incomingAutomations).to eq([{ 'id' => automation.id.to_s }])
       end
 
       it 'returns the default last position if the goal doesnt have a position' do

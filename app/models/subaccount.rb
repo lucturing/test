@@ -50,6 +50,19 @@ class Subaccount < ApplicationRecord
   has_many :incoming_recurring_transfers,
            class_name: 'RecurringTransfer',
            as: :to
+  has_many :incoming_automation_rule_disbursements,
+           -> { where(source_type: 'AutomationRule') },
+           class_name: 'AutomationDisbursement',
+           as: :target
+
+  has_many :incoming_automation_rules,
+           class_name: 'AutomationRule',
+           through: :incoming_automation_rule_disbursements,
+           source: :source
+  has_many :incoming_automations,
+           class_name: 'Automation',
+           through: :incoming_automation_rules,
+           source: :automation
   has_many :subaccount_user_preferences
 
   validates_presence_of :purpose, :nickname, :creator_id
