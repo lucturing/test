@@ -64,6 +64,7 @@ module Types
           Boolean,
           null: true,
           method: :underfunded_breadline?
+    field :on_track, Boolean, null: true, method: :on_track?
 
     field :payment_status,
           String,

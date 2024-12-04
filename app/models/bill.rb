@@ -336,17 +336,6 @@ class Bill < ApplicationRecord
     ::Bills::Progress.new(self).underfunded?
   end
 
-  def in_reserve_window?
-    due_date.before? account.bill_reserve_window_end
-  end
-
-  def on_track?
-    return false unless in_reserve_window?
-    return !underfunded_breadline if manual_reserve?
-
-    !underfunded?
-  end
-
   def catch_up_amount_in_cents(target_date: nil)
     return unless has_outstanding_payments_in_window?
     return unless manual_reserve? && bill_reserve.present?
