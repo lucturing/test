@@ -15,7 +15,7 @@ module Activity
           Alert.create(
             user:,
             title:,
-            subtitle: "#{iad.account.team.name} ACH transaction to #{iad.company_name} initiated on #{iad.external_created_at.strftime('%B %d, %Y')} was unsuccessful. We recommend retrying the payment once you have sufficient funds. If you believe this is in error, please contact your concierge.",
+            subtitle: "#{iad.account.team.name} ACH transaction to #{iad.company_name} initiated on #{iad.external_created_at.strftime('%b %d, %Y')} was unsuccessful. We recommend retrying the payment once you have sufficient funds. If you believe this is in error, please contact your concierge.",
             meta: meta.merge(grouping: 'messages',
                              subject: "ACH transaction failed with #{iad.company_name}"),
             event: EVENT,
@@ -26,7 +26,7 @@ module Activity
           user:,
           title:,
           body:
-            "#{iad.account.team.name} ACH transaction to #{iad.company_name} initiated on #{iad.external_created_at.strftime('%B %d, %Y')} was unsuccessful.",
+            "#{iad.account.team.name} ACH transaction to #{iad.company_name} initiated on #{iad.external_created_at.strftime('%b %d, %Y')} was unsuccessful.",
           event: EVENT,
           meta: meta.merge(grouping: 'messages',
                            subject: "ACH transaction failed with #{iad.company_name}"),
