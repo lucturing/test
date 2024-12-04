@@ -11,7 +11,7 @@ module Activity
       def process
         return unless iad.present?
 
-        copy = "#{iad.account.team.name} ACH transaction to #{iad.company_name} initiated on #{iad.external_created_at.strftime('%B %d, %Y')} was unsuccessful."
+        copy = "#{iad.account.team.name} ACH transaction to #{iad.company_name} initiated on #{iad.external_created_at.strftime('%b %d, %Y')} was unsuccessful."
 
         alert =
           Alert.create(
