@@ -11,11 +11,13 @@ module Activity
       def process
         return unless iad.present?
 
+        copy = "#{iad.account.team.name} ACH transaction to #{iad.company_name} initiated on #{iad.external_created_at.strftime('%b %d, %Y')} was unsuccessful."
+
         alert =
           Alert.create(
             user:,
             title:,
-            subtitle: "#{iad.account.team.name} ACH transaction to #{iad.company_name} initiated on #{iad.external_created_at.strftime('%b %d, %Y')} was unsuccessful. We recommend retrying the payment once you have sufficient funds. If you believe this is in error, please contact your concierge.",
+            subtitle: "#{copy} Please retry the payment once you have sufficient funds.",
             meta: meta.merge(grouping: 'messages',
                              subject: "ACH transaction failed with #{iad.company_name}"),
             event: EVENT,
@@ -26,7 +28,7 @@ module Activity
           user:,
           title:,
           body:
-            "#{iad.account.team.name} ACH transaction to #{iad.company_name} initiated on #{iad.external_created_at.strftime('%b %d, %Y')} was unsuccessful.",
+            copy,
           event: EVENT,
           meta: meta.merge(grouping: 'messages',
                            subject: "ACH transaction failed with #{iad.company_name}"),
