@@ -149,6 +149,8 @@ module Types
       @object.underfunded_breadline?
     end
 
+    field :on_track, Boolean, null: true, method: :on_track?
+
     field :catch_up_amount_in_cents, Integer, null: true do
       argument :target_date, GraphQL::Types::ISO8601Date, required: false
     end
