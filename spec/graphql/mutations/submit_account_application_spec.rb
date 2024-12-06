@@ -60,9 +60,10 @@ describe Mutations::SubmitAccountApplication, :include_vault_client do
                 user.last_person_application,
                 user.onboarding_partner.last_person_application
               ],
-              team_id: nil,
               account_type: 'joint',
-              kyc_model: Alloy::Utils::ZETA_JOURNEY_V1
+              kyc_model: Alloy::Utils::ZETA_JOURNEY_V1,
+              new_team_name: nil,
+              new_household_id: nil
             )
             .and_call_original
 
@@ -79,9 +80,10 @@ describe Mutations::SubmitAccountApplication, :include_vault_client do
           expect(AccountApplications::Creators::Standard).to receive(:new)
             .with(
               person_applications: [user.last_person_application],
-              team_id: nil,
               account_type: 'individual',
-              kyc_model: Alloy::Utils::ZETA_JOURNEY_V1
+              kyc_model: Alloy::Utils::ZETA_JOURNEY_V1,
+              new_team_name: nil,
+              new_household_id: nil
             )
             .and_call_original
 
@@ -100,9 +102,10 @@ describe Mutations::SubmitAccountApplication, :include_vault_client do
             expect(AccountApplications::Creators::Standard).to receive(:new)
               .with(
                 person_applications: [user.last_person_application],
-                team_id: nil,
                 account_type: 'individual',
-                kyc_model: Alloy::Utils::ZETA_JOURNEY_V1
+                kyc_model: Alloy::Utils::ZETA_JOURNEY_V1,
+                new_team_name: nil,
+                new_household_id: nil
               )
               .and_call_original
 
@@ -143,9 +146,10 @@ describe Mutations::SubmitAccountApplication, :include_vault_client do
                   user.last_person_application,
                   user.onboarding_partner.last_person_application
                 ],
-                team_id: nil,
                 account_type: 'joint',
-                kyc_model: Alloy::Utils::ZETA_JOURNEY_V1
+                kyc_model: Alloy::Utils::ZETA_JOURNEY_V1,
+                new_team_name: nil,
+                new_household_id: nil
               )
               .and_call_original
 
@@ -158,10 +162,8 @@ describe Mutations::SubmitAccountApplication, :include_vault_client do
         end
 
         context 'when the household has open account slots' do
-          let(:household) { create :household, members: [user] }
-          let(:team) { create :team, household: }
           let!(:existing_account) do
-            create(:account, :individual, team:, owners: [user])
+            create(:account, :individual, owners: [user])
           end
 
           it 'works as expected' do
@@ -171,9 +173,10 @@ describe Mutations::SubmitAccountApplication, :include_vault_client do
                   user.last_person_application,
                   user.onboarding_partner.last_person_application
                 ],
-                team_id: team.id,
                 account_type: 'joint',
-                kyc_model: Alloy::Utils::ZETA_JOURNEY_V1
+                kyc_model: Alloy::Utils::ZETA_JOURNEY_V1,
+                new_team_name: nil,
+                new_household_id: existing_account.household.id
               )
               .and_call_original
 
@@ -193,6 +196,7 @@ describe Mutations::SubmitAccountApplication, :include_vault_client do
           end
 
           it 'returns the expected error' do
+            expect_any_instance_of(Household).to receive(:remaining_member_slots).and_return(10)
             expect(subject.resolve).to eq OpenStruct.new(
               account_application: nil,
               errors: [
@@ -202,33 +206,6 @@ describe Mutations::SubmitAccountApplication, :include_vault_client do
               onboarding_status: nil
             )
           end
-        end
-      end
-
-      context 'with a team ID' do
-        let(:team) { create :team, members: [user] }
-
-        it 'passes that ID along to the new account application' do
-          expect(AccountApplications::Creators::Standard).to receive(:new)
-            .with(
-              person_applications: [
-                user.last_person_application,
-                user.onboarding_partner.last_person_application
-              ],
-              team_id: team.id,
-              account_type: 'joint',
-              kyc_model: Alloy::Utils::ZETA_JOURNEY_V1
-            )
-            .and_call_original
-
-          response = subject.resolve(team_id: team.id)
-
-          expect(subject.resolve).to have_attributes(
-            account_application: a_kind_of(AccountApplication),
-            errors: [],
-            onboarding_status: User::ONBOARDING_STATUSES[:completed]
-          )
-          expect(response.account_application).to have_attributes(team:)
         end
       end
     end
@@ -270,9 +247,10 @@ describe Mutations::SubmitAccountApplication, :include_vault_client do
             user.last_person_application,
             user.onboarding_partner.last_person_application
           ],
-          team_id: nil,
           account_type: 'joint',
-          kyc_model: Alloy::Utils::ZETA_JOURNEY_V1
+          kyc_model: Alloy::Utils::ZETA_JOURNEY_V1,
+          new_team_name: nil,
+          new_household_id: nil
         )
         .and_call_original
 

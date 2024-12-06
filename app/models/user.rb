@@ -291,6 +291,10 @@ class User < ApplicationRecord
       .exists?
   end
 
+  def default_household
+    households.with_open_accounts.order(:created_at).first
+  end
+
   def zeta_pay_eligible?
     accounts.open.zeta_pay_eligible.exists?
   end

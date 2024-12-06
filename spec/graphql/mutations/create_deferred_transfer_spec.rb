@@ -26,11 +26,11 @@ describe Mutations::CreateDeferredTransfer do
 
       it 'returns an empty response' do
         expect(subject.resolve(**base_args)).to eq OpenStruct.new(
-             deferred_transfer: nil,
-             errors: [
-               { path: %w[attributes user], message: 'must be signed in' }
-             ]
-           )
+          deferred_transfer: nil,
+          errors: [
+            { path: %w[attributes user], message: 'must be signed in' }
+          ]
+        )
       end
     end
 
@@ -70,11 +70,12 @@ describe Mutations::CreateDeferredTransfer do
             :goal,
             balance_in_cents: 120_00,
             creator: user,
-            account: account
+            account:
           )
         end
         let(:args) { base_args.merge(from_type: 'Goal', from_id: goal.id) }
-        it 'creates the object and returns succssfully' do
+
+        it 'creates the object and returns successfully' do
           expect do
             r = subject.resolve(**args)
             expect(r.errors).to eq []
@@ -82,6 +83,28 @@ describe Mutations::CreateDeferredTransfer do
             expect(r.deferred_transfer.from).to eq goal
             expect(r.deferred_transfer.trigger_object).to eq user
             expect(r.deferred_transfer.trigger).to eq 'personal_account_open'
+          end.to change(DeferredTransfer, :count).by(1)
+        end
+      end
+
+      context 'when other deferred transfers exist for this trigger' do
+        let!(:dt) do
+          create(
+            :deferred_transfer,
+            status: 'pending',
+            trigger_object: user,
+            trigger: 'personal_account_open'
+          )
+        end
+
+        it 'expires the other deferred transfers' do
+          expect do
+            r = subject.resolve(**base_args)
+            expect(r).to have_attributes(
+              errors: [],
+              deferred_transfer: an_instance_of(DeferredTransfer)
+            )
+            expect(dt.reload.status).to eq 'expired'
           end.to change(DeferredTransfer, :count).by(1)
         end
       end
@@ -226,7 +249,7 @@ describe Mutations::CreateDeferredTransfer do
           }
         }
       }
-      GRAPHQL
+    GRAPHQL
 
     let(:response) do
       mutation(mutation_string, variables: { input: base_args }, context: ctx)

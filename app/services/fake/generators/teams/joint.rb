@@ -60,10 +60,9 @@ module Fake
             submitter =
               AccountApplications::Creators::Standard.new(
                 person_applications: [user.reload.person_applications.last],
-                account_type: ::Account::INDIVIDUAL_TYPE,
-                async_submit: false
+                account_type: ::Account::INDIVIDUAL_TYPE
               )
-            submitter.process
+            submitter.process(async_submit: false)
             @account_application = submitter.account_application
             poll_for_approval
             @teams << account_application.account.team
@@ -76,10 +75,9 @@ module Fake
               person_applications:,
               team_id: teams.first.id,
               skip_notifications: false,
-              account_type: ::Account::JOINT_TYPE,
-              async_submit: false
+              account_type: ::Account::JOINT_TYPE
             )
-          aa_submitter.process
+          aa_submitter.process(async_submit: false)
           @account_application = aa_submitter.account_application
         end
 
