@@ -18,6 +18,7 @@ module Address
 
     def ==(other)
       return false unless other.present? && other.respond_to?(:to_hash)
+
       other.to_hash == to_hash
     end
 
@@ -31,6 +32,10 @@ module Address
       }
     end
 
+    def to_s
+      "#{street_line_1}#{street_line_2 ? " #{street_line_2}" : ''} #{city}, #{state} #{postal_code}"
+    end
+
     def blank?
       to_hash.compact.blank?
     end
@@ -42,16 +47,18 @@ module Address
     def valid?
       Address::Verifier.new(
         street_address_one: street_line_1,
-        city: city,
-        state: state,
+        city:,
+        state:,
         zipcode: postal_code
       ).verified?
     end
 
     def inspect
-      "#<#{self.class.name} #{to_hash.map { |k, v| "#{k}: #{v.nil? ? 'nil' : v}" }.join(', ')}>"
+      "#<#{self.class.name} #{to_hash.map do |k, v|
+                                "#{k}: #{v.nil? ? 'nil' : v}"
+                              end.join(', ')}>"
     end
 
-    alias_method :to_s, :inspect
+    alias to_s inspect
   end
 end

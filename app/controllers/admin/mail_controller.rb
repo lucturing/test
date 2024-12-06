@@ -473,7 +473,13 @@ class Admin::MailController < AdminController
               html_docs:
                 DocumentationRequest.new(
                   requested_documents: [
-                    Kyc::ManualReview::OutcomeMapper::ADDRESS_AND_SSN_COPY
+                    Kyc::ManualReview::DocRequestCopyGenerator.new(kyc_datum: OpenStruct.new(
+                      user: OpenStruct.new(
+                        profile: Profile.new(
+                          street_address_1: '409 River Run Dr.', street_address_2: '', city: 'Palmyra', state: 'VA', postal_code: '22963'
+                        )
+                      )
+                    ))
                   ]
                 ).html_docs,
               source:
@@ -513,7 +519,8 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'doc_request_companion'
         user = OpenStruct.new(email: 'test@askzeta.com', first_name: 'Kenneth')
-        companion = OpenStruct.new(host_user: user, first_name: 'David',
+        companion = OpenStruct.new(host_user: user,
+                                   first_name: 'David',
                                    email: 'companion@askzeta.com')
         DocumentationRequestMailer.companion_manual_review(
           user: params[:as_companion] == 'true' ? companion : user,
@@ -885,7 +892,8 @@ class Admin::MailController < AdminController
             OpenStruct.new(
               :id => 1,
               :from => Counterparty.new(name: 'Bob the Builder',
-                                        plaid_institution_name: 'Bob Bank', mask: '1234'),
+                                        plaid_institution_name: 'Bob Bank',
+                                        mask: '1234'),
               :to => Goal.new(nickname: 'Bobanne the Builder'),
               :account => OpenStruct.new(team: Team.new(name: 'Bingo')),
               :creator => User.new(first_name: 'Alice'),
