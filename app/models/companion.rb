@@ -131,4 +131,14 @@ class Companion < ApplicationRecord
   def tp_data
     @tp_data ||= vault_client.person_api.get(id: external_id)&.data
   end
+
+  def address
+    Address::Domestic.new(
+      city:,
+      postal_code: zipcode,
+      state:,
+      street_line_1: street_address_1,
+      street_line_2: street_address_2
+    )
+  end
 end

@@ -1,10 +1,12 @@
 module Kyc
   module ManualReview
-    class DocRequstCopyGenerator
+    class DocRequestCopyGenerator
       PERSONAL_INFO = 'PERSONAL_INFO'
       ADDRESS_ISSUE = 'ADDRESS_ISSUE'
       SSN_ISSUE = 'SSN_ISSUE'
       UNKNOWN = 'UNKNOWN'
+
+      attr_reader :kyc_datum
 
       # {"Fraud Review","DOB Miskey","Denied KYC","Address Not Verified","Name Not Verified","SSN Not Verified"}
 
@@ -13,7 +15,7 @@ module Kyc
       end
 
       def codes
-        kyc_datum.outcome_reasons.map(&:downcase)
+        (kyc_datum.outcome_reasons || []).map(&:downcase)
       end
 
       def ssn_failed?
@@ -37,49 +39,72 @@ module Kyc
       end
 
       def email_copy
-        if ssn_failed? && address_failed?
-          {
-            request: 'Please send us ALL of the documents below to review so we can complete your application:',
-            documents: [
-              'Social Security Card or W2',
-              "Government-issued ID (Driver's License, State ID)",
-              "If your ID does not have the #{kyc_datum.user.profile.address} address you applied with, please provide your ID as well as one of the below documents showing your information and that address:",
-              [
-                'Mortgage, Rent, or Utility Bill',
-                'Bank Statement',
-                'W-2 Form'
-              ]
+        copy = if ssn_failed? && address_failed?
+                 <<~EOF.chomp
+                   <p>
+                     <strong>Please send us ALL of the documents below to review so we can complete your application:</strong>
+                     <ul>
+                       <li>Social Security Card or W2</li>
+                       <li>Government-issued ID (Driver's License, State ID)</li>
+                       <li>
+                         If your ID does not have the {INSERT_ADDRESS} address you applied with, please provide your ID as well as one of the below documents showing your information and that address:
+                         <ul>
+                           <li>Mortgage, Rent, or Utility Bill</li>
+                           <li>Bank Statement</li>
+                           <li>W-2 Form</li>
+                         </ul>
+                       </li>
+                       </ul>
+                     </p>
+                 EOF
 
-            ]
-          }
-        elsif address_failed? || fraud_risk?
-          {
-            request: 'Please send us the documents below to review so we can complete your application:',
-            documents: [
-              "Government-issued ID (Driver's License, State ID)",
-              "If your ID does not have the #{kyc_datum.user.profile.address} address you applied with, please provide your ID as well as one of the below documents showing your information and that address:",
-              [
-                'Mortgage, Rent, or Utility Bill',
-                'Bank Statement',
-                'W-2 Form'
-              ]
-            ]
-          }
-        elsif ssn_failed?
-          {
-            request: 'Please send us both of the documents below to review so we can complete your application:',
-            documents: [
-              'Social Security Card or W2',
-              "Government-issued ID (Driver's License, State ID, Passport, or Birth Certificate"
-            ]
-          }
-        else
-          {
-            request: 'Please send us the documents below to review so we can complete your application:',
-            document: [
-              "Government-issued ID (Driver's License, State ID, Passport, or Birth Certificate"
-            ]
-          }
+               elsif address_failed? || fraud_risk?
+                 <<~EOF.chomp
+                   <p>
+                     <strong>Please send us the documents below to review so we can complete your application:</strong>
+                     <ul>
+                       <li>Government-issued ID (Driver's License, State ID)</li>
+                       <li>
+                         If your ID does not have the {INSERT_ADDRESS} address you applied with, please provide your ID as well as one of the below documents showing your information and that address:
+                         <ul>
+                           <li>Mortgage, Rent, or Utility Bill</li>
+                           <li>Bank Statement</li>
+                           <li>W-2 Form</li>
+                         </ul>
+                       </li>
+                       </ul>
+                     </p>
+                 EOF
+               elsif ssn_failed?
+                 <<~EOF.chomp
+                   <p>
+                     <strong>Please send us both of the documents below to review so we can complete your application:</strong>
+                     <ul>
+                       <li>Social Security Card or W2</li>
+                       <li>Government-issued ID (Driver's License, State ID)</li>
+                      </ul>
+                    </p>
+                 EOF
+               else
+                 <<~EOF.chomp
+                   <p>
+                     <strong>Please send us the documents below to review so we can complete your application:</strong>
+                     <ul>
+                       <li>Government-issued ID (Driver's License, State ID)</li>
+                      </ul>
+                    </p>
+                 EOF
+               end
+
+        copy.gsub('{INSERT_ADDRESS}',
+                  address)
+      end
+
+      def address
+        if kyc_datum.user
+          kyc_datum.user.profile.address.to_address_line
+        elsif kyc_datum.companion
+          kyc_datum.companion.address.to_address_line
         end
       end
     end

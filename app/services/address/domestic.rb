@@ -32,7 +32,7 @@ module Address
       }
     end
 
-    def to_s
+    def to_address_line
       "#{street_line_1}#{street_line_2 ? " #{street_line_2}" : ''} #{city}, #{state} #{postal_code}"
     end
 

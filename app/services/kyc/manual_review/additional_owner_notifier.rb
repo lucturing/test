@@ -29,19 +29,19 @@ module Kyc
         RedisMutex.with_lock(
           "#{self.class.name}.handle_manual_review.#{account_application.id}"
         ) do
-          unless force_resend
-            if account_application.reload.manual_review_mailers_sent_at.present?
-              return true
-            end
+          if !force_resend && account_application.reload.manual_review_mailers_sent_at.present?
+            return true
           end
 
-          return if documentation_request.sent_at.present? unless force_resend
+          return if !force_resend && documentation_request.sent_at.present?
 
           if documentation_request.requested_documents.empty?
             documentation_request.requested_documents =
-              Kyc::ManualReview::OutcomeMapper.new(
-                person_application.kyc_datum.outcome_reasons.presence || []
-              ).human_readable
+              [
+                Kyc::ManualReview::DocRequestCopyGenerator.new(
+                  kyc_datum: person_application.kyc_datum
+                ).email_copy
+              ]
           end
           if documentation_request.internal_note.blank?
             documentation_request.internal_note =
@@ -49,7 +49,7 @@ module Kyc
           end
 
           Kyc::ManualReview::FileRequestGenerator.new(documentation_request)
-            .process
+                                                 .process
 
           if documentation_request.reload.file_request_link.present?
             DocumentationRequestMailer.application_manual_review(
@@ -69,7 +69,7 @@ module Kyc
                 person_application_id: person_application.id
               }
             )
-            raise SafeJobRetryError.new
+            raise SafeJobRetryError
           end
 
           account_application
@@ -77,7 +77,7 @@ module Kyc
             .users
             .map do |user|
               ActivityEvent.create(
-                user: user,
+                user:,
                 event:
                   Activity::AdditionalOwners::ManualReviewOwnerNotifier::EVENT,
                 meta: {

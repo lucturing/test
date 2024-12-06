@@ -27,7 +27,8 @@
 #
 class KycDatum < ApplicationRecord
   belongs_to :person_application, optional: true
-  has_one :user, through: :person_application
+  has_one :user, through: :person_application, source_type: 'User'
+  has_one :companion, through: :person_application, source_type: 'Companion'
 
   scope :denied, -> { where(outcome: Alloy::Utils::DENIED) }
   scope :approved, -> { where(outcome: Alloy::Utils::APPROVED) }
@@ -58,6 +59,7 @@ class KycDatum < ApplicationRecord
 
   def account_app_is_in_manual_review?
     return false if person_application.blank?
+
     person_application
       .account_applications
       .not_archived
@@ -66,6 +68,7 @@ class KycDatum < ApplicationRecord
 
   def update_fraud
     return unless person_application
+
     Risk::UserScorer::UpserterJob.perform_later(id: person_application.user_id)
   end
 end
