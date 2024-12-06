@@ -56,7 +56,8 @@ module Subscriptions
       subscription.subscription_invoices.unprocessed.update_all(
         billing_cancelation_reason: code || Subscription::GENERAL_CANCEL_CODE,
         billing_canceled_at: Time.current,
-        status: SubscriptionInvoice::CANCELED_KEY
+        status: SubscriptionInvoice::CANCELED_KEY,
+        updated_at: Time.current
       )
       subscription
         .subscription_invoices
