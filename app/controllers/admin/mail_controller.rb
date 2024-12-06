@@ -554,22 +554,21 @@ class Admin::MailController < AdminController
                   )).email_copy
                 ]
               ),
-              source:
+          source:
+            OpenStruct.new(
+              account_applications: [
                 OpenStruct.new(
-                  account_applications: [
+                  additional?: true,
+                  result_account:
                     OpenStruct.new(
-                      additional?: true,
-                      result_account:
-                        OpenStruct.new(
-                          users: [
-                            OpenStruct.new(name: 'Kevin Hopperkins'),
-                            OpenStruct.new(name: 'BigKev Hopperkins')
-                          ],
-                          team: OpenStruct.new(name: 'The Hopperkins')
-                        )
+                      users: [
+                        OpenStruct.new(name: 'Kevin Hopperkins'),
+                        OpenStruct.new(name: 'BigKev Hopperkins')
+                      ],
+                      team: OpenStruct.new(name: 'The Hopperkins')
                     )
-                  ]
                 )
+              ]
             )
         )
       elsif params[:t] == 'doc_request_manual'
