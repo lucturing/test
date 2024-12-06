@@ -70,7 +70,7 @@ class TaxFiling < ApplicationRecord
 
   class << self
     def current_filing_year
-      2023
+      2024
     end
   end
 
@@ -84,7 +84,7 @@ class TaxFiling < ApplicationRecord
 
   def update_from_source(async: false)
     if async
-      April::UpdaterJob.perform_later(id: id)
+      April::UpdaterJob.perform_later(id:)
     else
       April::Updater.new(tax_filing: self).process
     end
@@ -97,7 +97,7 @@ class TaxFiling < ApplicationRecord
 
   # not billing anymore.
   def handle_billing
-    return true
+    true
     # return false if billed_at.present?
     # April::Biller.new(tax_filing: self).process
   end
@@ -112,6 +112,7 @@ class TaxFiling < ApplicationRecord
 
   def filing_users
     return @filing_users if @filing_users
+
     if joint?
       partner_ids = user.teams.map(&:members).flatten
       @filing_users = User.where(id: partner_ids + [user_id])
@@ -130,13 +131,14 @@ class TaxFiling < ApplicationRecord
     filings = []
     partners.map do |partner|
       # sometimes race conditions happen. 👀 🐉
-      filings << partner.tax_filings.find_or_create_by(year: year)
+      filings << partner.tax_filings.find_or_create_by(year:)
     end
 
     parent = joint? ? self : nil
     filings.map do |f|
       next if f.id == id
-      f.update(parent: parent)
+
+      f.update(parent:)
     end
   end
 
