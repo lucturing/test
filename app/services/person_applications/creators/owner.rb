@@ -58,13 +58,14 @@ module PersonApplications
 
       def existing_approval
         @existing_approval ||=
-          user
-          .person_applications
-          .valid
-          .usable
-          .where(kyc_status: PersonApplication::APPROVED_STATUS)
-          .order(:updated_at)
-          .last
+          PersonApplication.where(user:)
+                           .valid
+                           .usable
+                           .where(
+                             kyc_status: PersonApplication::APPROVED_STATUS, kyc_mode: Alloy::Utils::USABLE_OWNER_MODElS
+                           )
+                           .order(:updated_at)
+                           .last
       end
     end
   end

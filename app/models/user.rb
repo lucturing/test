@@ -158,7 +158,7 @@ class User < ApplicationRecord
   has_many :external_accounts, foreign_key: :creator_id
   has_many :device_registrations
   has_many :survey_responses
-  has_many :person_applications
+  has_many :person_applications, user_type: 'User'
   has_many :kyc_data, through: :person_applications
   has_many :account_applications, through: :person_applications
   has_many :subaccounts, through: :accounts

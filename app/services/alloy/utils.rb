@@ -9,7 +9,14 @@ module Alloy
     ZETA_JOURNEY_V1 = 'zeta_journey_v1' # Zeta run KYC with journeys
     ZETA_ADDITIONAL_MODEL = 'zeta_journey_v1' # Zeta run KYC with journeys
     COMPANION_MINOR_MODEL = 'companion_minor_v1' # Companion KYC for minors
-    COMPANION_ADULT_MODEL = 'companion_adult_v1' # Companion KYC for adults
+    COMPANION_ADULT_MODEL = 'companion_adult_v1' # Companion KYC for adults\
+
+    USABLE_OWNER_MODElS = [
+      TP_MODEL,
+      ZETA_MODEL,
+      ZETA_JOURNEY_V1,
+      ZETA_ADDITIONAL_MODEL
+    ]
 
     class << self
       def mapped_status(st)
