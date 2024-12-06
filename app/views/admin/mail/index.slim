@@ -355,7 +355,16 @@
   .col
     = link_to "Documentation Request", "/admin/mail-preview?t=doc_request", class: 'btn btn-primary mb-2', target: "_blank"
   .col
-    p Sent when a person application has hit manual review. #{link_to 'Reqs', 'https://docs.google.com/document/d/1iYJHZNJGwe5FFA-jjMnwzielrHDFpCTrI6wrSR4s1ew/edit'}
+    p 
+      | Sent when a person application has hit manual review. #{link_to 'Reqs', 'https://docs.google.com/document/d/1iYJHZNJGwe5FFA-jjMnwzielrHDFpCTrI6wrSR4s1ew/edit'}
+      br
+      = link_to "Address and SSN", "/admin/mail-preview?t=doc_request&reasons=address_and_ssn", class: 'btn btn-primary mb-2', target: "_blank"
+      br
+      = link_to "Address or Fraud flags", "/admin/mail-preview?t=doc_request&reasons=address_or_fraud", class: 'btn btn-primary mb-2', target: "_blank"
+      br
+      = link_to "SSN flagged", "/admin/mail-preview?t=doc_request&reasons=ssn", class: 'btn btn-primary mb-2', target: "_blank"
+      br
+      = link_to "Generic", "/admin/mail-preview?t=doc_request", class: 'btn btn-primary mb-2', target: "_blank"
 .row.box
   .col
     = link_to "Documentation Request (Additional Owner)", "/admin/mail-preview?t=doc_request_additional", class: 'btn btn-primary mb-2', target: "_blank"

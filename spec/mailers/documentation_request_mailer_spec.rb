@@ -45,11 +45,11 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
       )
       expected = <<~BODY.chomp
         #{doc_req.user.first_name}, looks like we need a little more documentation from you before we can open your Zeta Joint Account. \nPlease send us the documents below for us to review so we can complete your application. To protect your information, please DO NOT email us these documents. Instead, use this secure link to upload your documents so that your information is safe.
-        Please include all of the documents below:
+
         A picture of your dog
         Feel free to reply to this message if you need any help.
         Cheers,Your Zeta Concierge
-        **Please do not reply to this email with your personal information**
+        Please do not reply to this email with your personal information
       BODY
       expect(paragraphs).to eq expected
     end
@@ -81,11 +81,11 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
         )
         expect(paragraphs).to eq <<~BODY.chomp
           #{doc_req.user.first_name}, looks like we need a little more documentation from you before we can open your Zeta Personal Account. \nPlease send us the documents below for us to review so we can complete your application. To protect your information, please DO NOT email us these documents. Instead, use this secure link to upload your documents so that your information is safe.
-          Please include all of the documents below:
+
           A picture of your dog
           Feel free to reply to this message if you need any help.
           Cheers,Your Zeta Concierge
-          **Please do not reply to this email with your personal information**
+          Please do not reply to this email with your personal information
         BODY
       end
     end

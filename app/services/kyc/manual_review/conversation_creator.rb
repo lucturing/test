@@ -60,8 +60,6 @@ module Kyc
             doc_req.source.account_applications.not_archived.first.account_type.capitalize
           } Account, it looks like we need a little more documentation.
 
-          Please send us the all of the documents below to review so we can complete your application:
-
           #{doc_req.markdown_docs}
 
           Feel free to reply to this message if you need any help.

@@ -32,14 +32,14 @@ class DocumentationRequest < ApplicationRecord
   belongs_to :companion, optional: true
   has_one :conversation, as: :source
 
+  def markdown_docs
+    requested_documents.join('')
+  end
+
   def html_docs
     Redcarpet::Markdown
       .new(Redcarpet::Render::HTML, hard_wrap: true)
       .render(markdown_docs)
-  end
-
-  def markdown_docs
-    requested_documents.join('')
   end
 
   def can_send_reminder?

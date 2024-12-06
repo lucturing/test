@@ -41,58 +41,38 @@ module Kyc
       def email_copy
         copy = if ssn_failed? && address_failed?
                  <<~EOF.chomp
-                   <p>
-                     <strong>Please send us ALL of the documents below to review so we can complete your application:</strong>
-                     <ul>
-                       <li>Social Security Card or W2</li>
-                       <li>Government-issued ID (Driver's License, State ID)</li>
-                       <li>
-                         If your ID does not have the {INSERT_ADDRESS} address you applied with, please provide your ID as well as one of the below documents showing your information and that address:
-                         <ul>
-                           <li>Mortgage, Rent, or Utility Bill</li>
-                           <li>Bank Statement</li>
-                           <li>W-2 Form</li>
-                         </ul>
-                       </li>
-                       </ul>
-                     </p>
+                   **Please send us ALL of the documents below to review so we can complete your application:**
+
+                   *   Social Security Card or W2
+                   *   Government-issued ID (Driver's License, State ID)
+                   *   If your ID does not have the {INSERT\_ADDRESS} address you applied with, please provide your ID as well as one of the below documents showing your information and that address:
+                       *   Mortgage, Rent, or Utility Bill
+                       *   Bank Statement
+                       *   W-2 Form
                  EOF
 
                elsif address_failed? || fraud_risk?
                  <<~EOF.chomp
-                   <p>
-                     <strong>Please send us the documents below to review so we can complete your application:</strong>
-                     <ul>
-                       <li>Government-issued ID (Driver's License, State ID)</li>
-                       <li>
-                         If your ID does not have the {INSERT_ADDRESS} address you applied with, please provide your ID as well as one of the below documents showing your information and that address:
-                         <ul>
-                           <li>Mortgage, Rent, or Utility Bill</li>
-                           <li>Bank Statement</li>
-                           <li>W-2 Form</li>
-                         </ul>
-                       </li>
-                       </ul>
-                     </p>
+                   **Please send us the documents below to review so we can complete your application:**
+
+                   *   Government-issued ID (Driver's License, State ID)
+                   *   If your ID does not have the {INSERT\_ADDRESS} address you applied with, please provide your ID as well as one of the below documents showing your information and that address:
+                       *   Mortgage, Rent, or Utility Bill
+                       *   Bank Statement
+                       *   W-2 Form
                  EOF
                elsif ssn_failed?
                  <<~EOF.chomp
-                   <p>
-                     <strong>Please send us both of the documents below to review so we can complete your application:</strong>
-                     <ul>
-                       <li>Social Security Card or W2</li>
-                       <li>Government-issued ID (Driver's License, State ID)</li>
-                      </ul>
-                    </p>
+                   **Please send us both of the documents below to review so we can complete your application:**
+
+                   *   Social Security Card or W2
+                   *   Government-issued ID (Driver's License, State ID)
                  EOF
                else
                  <<~EOF.chomp
-                   <p>
-                     <strong>Please send us the documents below to review so we can complete your application:</strong>
-                     <ul>
-                       <li>Government-issued ID (Driver's License, State ID)</li>
-                      </ul>
-                    </p>
+                   **Please send us the documents below to review so we can complete your application:**
+
+                   *   Government-issued ID (Driver's License, State ID)
                  EOF
                end
 
