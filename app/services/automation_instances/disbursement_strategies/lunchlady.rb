@@ -14,32 +14,43 @@ module AutomationInstances
           begin
             available_amount =
               trigger_tx&.amount_in_cents ||
-                instance.account.last_available_balance
+              instance.account.last_available_balance
             SmartOrdering
-              .new(disbursements: disbursements)
+              .new(disbursements:)
               .ordered_disbursements
               .map
               .with_index do |disbursement, i|
-                amount, partial =
-                  recommended_amount(disbursement, available_amount)
-                available_amount -= amount
+                t = disbursement.target
+                if t.is_a?(Goal) && t.completed? && !t.autosave_after_completed
+                  {
+                    disbursement:,
+                    requested_amount: 0,
+                    recommended_amount: 0,
+                    priority: i + 1,
+                    fulfillment_status: AutomationDisbursement::FULFILLED
+                  }
+                else
+                  amount, partial =
+                    recommended_amount(disbursement, available_amount)
+                  available_amount -= amount
 
-                nsf = amount.zero? && available_amount <= 0
+                  nsf = amount.zero? && available_amount <= 0
 
-                {
-                  disbursement: disbursement,
-                  requested_amount: disbursement.amount_in_cents,
-                  recommended_amount: amount,
-                  fulfillment_status:
-                    if nsf
-                      AutomationDisbursement::ERROR
-                    elsif partial
-                      AutomationDisbursement::PARTIALLY_FULFILLED
-                    else
-                      AutomationDisbursement::FULFILLED
-                    end,
-                  priority: i + 1
-                }
+                  {
+                    disbursement:,
+                    requested_amount: disbursement.amount_in_cents,
+                    recommended_amount: amount,
+                    fulfillment_status:
+                      if nsf
+                        AutomationDisbursement::ERROR
+                      elsif partial
+                        AutomationDisbursement::PARTIALLY_FULFILLED
+                      else
+                        AutomationDisbursement::FULFILLED
+                      end,
+                    priority: i + 1
+                  }
+                end
               end
           end
       end
@@ -56,10 +67,10 @@ module AutomationInstances
         when AutomationDisbursement::BILL
           recommendation =
             AutomationInstances::DisbursementCalculators::BillRecommendation
-              .new(
+            .new(
               bill: disbursement.target.bill,
               automation_instance: instance,
-              available_amount: available_amount
+              available_amount:
             )
           [recommendation.amount_in_cents, recommendation.partial?]
         when AutomationDisbursement::GOAL, AutomationDisbursement::OTHER_ACCOUNT
