@@ -25,6 +25,10 @@ module Types
           Boolean,
           null: true,
           description: 'If April experience is enabled'
+    field :april_top_card,
+          String,
+          null: true,
+          description: 'The April UI experience config'
     field :astra_deposit_minimum_in_cents,
           Integer,
           null: true,
