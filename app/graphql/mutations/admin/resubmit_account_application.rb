@@ -15,7 +15,7 @@ module Mutations
           )
         end
 
-        aa = AccountApplication.find_by(id: id)
+        aa = AccountApplication.find_by(id:)
 
         unless aa&.status != 'approved' && aa&.account.nil?
           return(
@@ -65,6 +65,7 @@ module Mutations
 
             creator.process
             return nil unless creator.person_application.external_id
+
             creator.person_application
           end
 
@@ -83,7 +84,6 @@ module Mutations
           AccountApplications::Creators::Standard.new(
             person_applications: new_person_apps,
             skip_notifications: true,
-            override_ikey: true,
             team_id: aa.team_id,
             account_type: aa.account_type
           )
