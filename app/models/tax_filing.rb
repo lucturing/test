@@ -174,9 +174,9 @@ class TaxFiling < ApplicationRecord
 
   def estimator_card_subtitle
     if !estimator_amount_in_cents.nil?
-      "Last calculated on #{estimator_updated_at.strftime('%m/%d/%Y')}"
+      "Last calculated on #{(estimator_updated_at || Time.current).strftime('%m/%d/%Y')}. Tap to update."
     elsif estimator_status != 'NOT_STARTED'
-      "You started calculating your estimated refund. Let's finish it."
+      'You started calculating your estimated refund. Tap to finish.'
     else
       'Not ready to file yet? Start here to calculate your estimated refund for free.'
     end
