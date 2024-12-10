@@ -8,6 +8,7 @@ module April
              :atleast_one_rejected?,
              :atleast_one_in_progress?,
              :atleast_one_canceled?,
+             :not_started?,
              :state_status,
              :federal_accepted?,
              :fed_status,
@@ -33,6 +34,8 @@ module April
 
     def process
       update_estimations
+      return if not_started?
+
       update_filings
     end
 
