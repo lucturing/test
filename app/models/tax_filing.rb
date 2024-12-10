@@ -75,7 +75,7 @@ class TaxFiling < ApplicationRecord
   end
 
   def joint?
-    filing_type === JOINT_FILING_KEY
+    filing_type == JOINT_FILING_KEY
   end
 
   def update_from_create

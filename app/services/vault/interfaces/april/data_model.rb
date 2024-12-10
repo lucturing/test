@@ -6,9 +6,9 @@ module Vault
 
         def post(user:, data_model_id:, data: {})
           client.post(
-            user: user,
+            user:,
             resource: "#{RESOURCE}/#{data_model_id}",
-            data: data
+            data:
           )
         end
       end
