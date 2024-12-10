@@ -5,6 +5,9 @@
 #  id                           :bigint           not null, primary key
 #  billed_at                    :datetime
 #  billing_status               :string
+#  estimator_amount_in_cents    :integer
+#  estimator_status             :string           default("NOT_STARTED"), not null
+#  estimator_updated_at         :datetime
 #  federal_return_status        :string
 #  federal_tax_liability        :integer
 #  filing_cancelled_at          :datetime
@@ -153,19 +156,43 @@ class TaxFiling < ApplicationRecord
     parent ? parent.status : status
   end
 
+  def estimator_card_title
+    if estimator_amount_in_cents && estimator_amount_in_cents < 0
+      'Your estimated tax owed'
+    elsif estimator_amount_in_cents && estimator_amount_in_cents > 0
+      'Your estimated tax refund'
+    elsif estimator_status
+      'Your estimated tax refund'
+    else
+      'Get a quick estimate'
+    end
+  end
+
+  def estimator_card_amount_in_cents
+    estimator_amount_in_cents
+  end
+
+  def estimator_card_subtitle
+    if !estimator_amount_in_cents.nil?
+      "Last calculated on #{estimator_updated_at.strftime('%m/%d/%Y')}"
+    elsif estimator_status
+      "You started calculating your estimated refund. Let's finish it."
+    else
+      'Not ready to file yet? Start here to calculate your estimated refund for free.'
+    end
+  end
+
   def overview_ad_title
-    if usable_status == 'NOT_STARTED'
-      'File your taxes 100% free. Maximum refund guaranteed.'
+    if usable_status == 'NOT_STARTED' || usable_status == 'CANCELLED_BY_USER'
+      'File your taxes. 100% free.'
     elsif usable_status.in?(%w[QUESTIONNAIRE_IN_PROGRESS IN_PROGRESS])
-      "You've started filing your taxes for free. Keep going!"
+      'Finish your 2024 taxes'
     elsif usable_status == 'FILED'
-      "Congrats, you've filed your taxes! They're currently under review."
+      "You've filed your taxes"
     elsif usable_status == 'ACCEPTED'
-      "Woohoo, your taxes have been accepted by the IRS. You're all set!"
+      'Your taxes were accepted'
     elsif usable_status == 'REJECTED'
-      "We had a problem filing your federal and/or state taxes. Let's fix that."
-    elsif usable_status == 'CANCELLED_BY_USER'
-      "You've started filing your taxes for free. Keep going!"
+      'Your taxes need review!'
     elsif usable_status == 'CANCELLED'
       'Unfortunately, Zeta Taxes are not available to you at this time.'
     else
@@ -174,18 +201,16 @@ class TaxFiling < ApplicationRecord
   end
 
   def overview_ad_cta_text
-    if usable_status == 'NOT_STARTED'
-      'Learn more'
+    if usable_status == 'NOT_STARTED' || usable_status == 'CANCELLED_BY_USER'
+      'Maximum refund guaranteed. Start filing today.'
     elsif usable_status.in?(%w[QUESTIONNAIRE_IN_PROGRESS IN_PROGRESS])
-      'Tap to finish'
+      'The deadline to submit your taxes is April 15!'
     elsif usable_status == 'FILED'
-      'See details'
+      'Congrats, your 2024 taxes are currently under review.'
     elsif usable_status == 'ACCEPTED'
-      'See details'
+      'Woohoo, your 2024 taxes are complete!'
     elsif usable_status == 'REJECTED'
-      'See details'
-    elsif usable_status == 'CANCELLED_BY_USER'
-      'Tap to finish'
+      "There was a problem with your submission. Let's fix it."
     else
       ''
     end
