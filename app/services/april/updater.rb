@@ -45,13 +45,22 @@ module April
       end
 
       data = retriever.estimation_data.userData
-      amt = data.dig('operational', 'taxPlanningData', 'estimatedTaxOutcome')
-      updatable_amount = ((BigDecimal(amt) * 100).to_i if amt)
+
       tax_filing.estimator_status = data.dig('operational',
                                              'taxPlanningData',
                                              'appStatus')
+
+      amt = data.dig('userData',
+                     'operational',
+                     'taxPlanningData',
+                     'estimatedTaxOutcome')
+
       tax_filing.estimator_updated_at = Time.current
-      tax_filing.estimator_amount_in_cents = updatable_amount if amt
+
+      if amt
+        tax_filing.estimator_amount_in_cents = (BigDecimal(amt) * 100).to_i * -1
+      end
+
       tax_filing.save
     end
 
