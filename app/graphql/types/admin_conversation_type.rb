@@ -49,7 +49,7 @@ class Types::AdminConversationType < Types::BaseObject
   field :account_applications,
         [Types::AdminAccountApplicationType],
         null: true
-  def account_application
+  def account_applications
     return nil unless @object.source_type == 'DocumentationRequest'
 
     @object.source&.source&.account_applications
