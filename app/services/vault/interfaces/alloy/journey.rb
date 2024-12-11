@@ -28,11 +28,30 @@ module Vault
             resource: "#{RESOURCE}/#{MODELS[model][:token]}/applications",
             username: ENV['ZETA_ALLOY_TOKEN'],
             password: ENV['ZETA_ALLOY_SECRET'],
-            data: data,
-            proxy: proxy
+            data:,
+            proxy:
+          )
+        end
+
+        def review(
+          id:,
+          case_token:,
+          outcome:,
+          reason:,
+          model: ::Alloy::Utils::ZETA_JOURNEY_V1
+        )
+          client.post(
+            resource: "/v1/journeys/#{MODELS[model][:token]}/applications/#{id}/cases/#{case_token}/review",
+            username: ENV['ZETA_ALLOY_TOKEN'],
+            password: ENV['ZETA_ALLOY_SECRET'],
+            data: { outcome:, reason: }
           )
         end
       end
     end
   end
 end
+
+# data: { outcome: 'Approved', reason: 'ID Verified' }
+# # data: { outcome: 'Denied', reason: 'potential fraud' }
+# Vault::Client.new.alloy_journey_api.get(id: pa.kyc_journey_token).data.to_h
