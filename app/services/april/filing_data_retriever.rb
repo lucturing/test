@@ -8,9 +8,6 @@ module April
 
     def filing_data
       return @filing_data if @filing_data
-      unless tax_filing.april_model_id
-        tax_filing.update(april_model_id: 'FILING')
-      end
 
       @response = get_filing_data
       if @response.status == 403 || @response.status == 443
@@ -21,12 +18,34 @@ module April
       @filing_data = @response.status == 200 ? @response.data : nil
     end
 
+    def estimation_data
+      return @estimation_data if @estimation_data
+
+      @response = get_estimation_data
+      if @response.status == 403 || @response.status == 443
+        Rails.cache.delete("april-jwt-#{tax_filing.user.email}")
+        @response = get_estimation_data
+      end
+
+      @estimation_data = @response.status == 200 ? @response.data : nil
+    end
+
     def get_filing_data
       Vault::Client.new.april_data_model_api.post(
         user: tax_filing.user,
-        data_model_id: tax_filing.april_model_id,
+        data_model_id: 'FILING',
         data: {
           application_name: 'FILING'
+        }
+      )
+    end
+
+    def get_estimation_data
+      Vault::Client.new.april_data_model_api.post(
+        user: tax_filing.user,
+        data_model_id: 'PAYCHECK_ESTIMATION',
+        data: {
+          application_name: 'PAYCHECK_ESTIMATION'
         }
       )
     end

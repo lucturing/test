@@ -70,6 +70,10 @@ module April
       )
     end
 
+    def not_started?
+      operational_data.dig('appStatus') == 'NOT_STARTED'
+    end
+
     def filing_status
       operational_data.dig('filingStatus')
     end

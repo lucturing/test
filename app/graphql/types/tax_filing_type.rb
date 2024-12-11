@@ -89,5 +89,18 @@ module Types
           String,
           null: true,
           description: 'The routing location of the ad'
+    # Estimator Card Content
+    field :estimator_card_title,
+          String,
+          null: true,
+          description: 'The title to go on the estimator card'
+    field :estimator_card_subtitle,
+          String,
+          null: true,
+          description: 'The subtitle to go on the estimator card'
+    field :estimator_card_amount_in_cents,
+          Integer,
+          null: true,
+          description: 'The amount to go on the estimator card'
   end
 end

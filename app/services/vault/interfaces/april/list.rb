@@ -4,8 +4,8 @@ module Vault
       class List < Base
         RESOURCE = '/v2/outgoing/list'
 
-        def get(email:)
-          client.get(user_id: email, resource: "#{RESOURCE}")
+        def get(user:)
+          client.get(user:, resource: "#{RESOURCE}")
         end
       end
     end

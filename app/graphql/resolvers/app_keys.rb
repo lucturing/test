@@ -23,6 +23,7 @@ module Resolvers
           platform_status_level:
             SystemFeature.get(feature: 'platform_status_level')&.value,
           april_enabled: ENV.fetch('APRIL_ENABLED', 'false') == 'true',
+          april_top_card: 'filing',
           astra_deposit_minimum_in_cents: ::Transfer::ASTRA_DEPOSIT_MINIMUM,
           astra_withdrawal_minimum_in_cents:
             ::Transfer::ASTRA_WITHDRAWAL_MINIMUM
@@ -37,6 +38,7 @@ module Resolvers
           platform_status_message: '',
           platform_status_level: '',
           april_enabled: false,
+          april_top_card: '',
           astra_deposit_minimum_in_cents: 0,
           astra_withdrawal_minimum_in_cents: 0
         )

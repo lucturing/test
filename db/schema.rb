@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_12_02_162020) do
+ActiveRecord::Schema[7.0].define(version: 2024_12_10_161514) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -3004,6 +3004,9 @@ ActiveRecord::Schema[7.0].define(version: 2024_12_02_162020) do
     t.boolean "user_touched", default: false, null: false
     t.string "april_model_id"
     t.datetime "next_update_at", precision: nil
+    t.integer "estimator_amount_in_cents"
+    t.datetime "estimator_updated_at"
+    t.string "estimator_status", default: "NOT_STARTED", null: false
     t.index ["billing_status"], name: "index_tax_filings_on_billing_status"
     t.index ["last_data_update_at"], name: "index_tax_filings_on_last_data_update_at"
     t.index ["parent_id"], name: "index_tax_filings_on_parent_id"
