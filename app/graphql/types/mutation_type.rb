@@ -297,6 +297,8 @@ class Types::MutationType < Types::BaseObject
         mutation: Mutations::Admin::RefundInternalAdjustment
   field :admin_reverse_account_closure,
         mutation: Mutations::Admin::ReverseAccountClosure
+  field :admin_review_person_application,
+        mutation: Mutations::Admin::ReviewPersonApplication
 
   field :admin_release_ssn, mutation: Mutations::Admin::RevokeSsnIdempotency
   field :admin_create_revenue_data,
