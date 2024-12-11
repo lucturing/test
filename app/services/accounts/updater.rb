@@ -54,8 +54,9 @@ module Accounts
 
     def tp_data
       return @tp_data if @tp_data
+
       retry_count = 0
-      @tp_data = account.tp_data(force_refresh: force_refresh)
+      @tp_data = account.tp_data(force_refresh:)
       while !@tp_data.try(:id) && retry_count < 5
         @tp_data = account.tp_data(force_refresh: true)
         retry_count += 1
@@ -65,6 +66,7 @@ module Accounts
 
     def process
       return if account.pause_source_updates
+
       RedisMutex.with_lock("Accounts::Updater.process.#{account.id}") do
         return unless tp_data.try(:id)
 
@@ -72,22 +74,19 @@ module Accounts
         account.updated_balance_data
 
         account.mask = tp_data.account_number.last(4) if tp_data.account_number
-        account.tp_funded = tp_data.funded if tp_data.funded != nil
-        account.tp_locked = tp_data.locked if tp_data.locked != nil
+        account.tp_funded = tp_data.funded unless tp_data.funded.nil?
+        account.tp_locked = tp_data.locked unless tp_data.locked.nil?
 
         if tp_data.status != account.status
-          if account.status == 'closed' && tp_data.status != 'closed'
-            # account.closed_at = nil
-            # account.close_requested_at = nil
-            # account.close_requester = nil
-            # account.closer = nil
+          if (account.status == 'closed' || account.closed_at.present?) && tp_data.status != 'closed'
+            account.reopen!
             SystemLog.create(
               source: account,
               event: 'account_reopened',
               message: 'This account was reopened by TP'
             )
-          else
-            account.status = tp_data.status if tp_data.status
+          elsif tp_data.status
+            account.status = tp_data.status
           end
         end
         update_incoming_aches
@@ -98,7 +97,7 @@ module Accounts
 
         account.update(last_updated_at: Time.current)
 
-        Fraud::AccountMccRestrictionUpdater.new(account: account).process
+        Fraud::AccountMccRestrictionUpdater.new(account:).process
         check_close_status
       end
     rescue RedisMutex::LockError
@@ -108,7 +107,7 @@ module Accounts
     def trigger_ach_automations
       Transfer
         .where(
-          account: account,
+          account:,
           scheduled_settlement: (Time.current - 24.hours)..Time.current,
           provider: ::Transfer::ACH_KEY,
           from_type: Counterparty.name
@@ -119,15 +118,16 @@ module Accounts
             .real
             .map do |tx|
               next if AutomationInstance.exists?(tran_id: tx.id)
+
               AutomationInstances::ProcessingQualifier
-                .new(tx: tx)
+                .new(tx:)
                 .matching_instances
                 .map do |automation_instance|
                   tx.update(
                     related_automation_instance_id: automation_instance.id
                   )
-                  automation_instance.process(tx: tx) # async by default
-                  Transactions::HoldReleaser.new(tx: tx).process
+                  automation_instance.process(tx:) # async by default
+                  Transactions::HoldReleaser.new(tx:).process
                 end
             end
         end
@@ -136,17 +136,17 @@ module Accounts
     def trans_sync_range_start
       @trans_sync_range_start ||=
         (account.last_transaction_posted_at || account.created_at)
-          .beginning_of_day - ::Transactions::Sync::BUFFER_DAYS.days
+        .beginning_of_day - ::Transactions::Sync::BUFFER_DAYS.days
     end
 
     def update_trans_data
-      ::Transactions::Sync.new(account: account, from: trans_sync_range_start)
-        .process
+      ::Transactions::Sync.new(account:, from: trans_sync_range_start)
+                          .process
     end
 
     def update_card_events
       CardEvents::Sync
-        .new(account: account)
+        .new(account:)
         .process(from: trans_sync_range_start)
     end
 
@@ -167,13 +167,13 @@ module Accounts
 
     def check_close_status
       unless account.pending_close? && account.status == 'closed' &&
-               account.last_available_balance <= 0 &&
-               account.last_current_balance <= 0
+             account.last_available_balance <= 0 &&
+             account.last_current_balance <= 0
         return
       end
 
-      Accounts::Closer.new(account: account, by: Admin.system_account)
-        .mark_closed
+      Accounts::Closer.new(account:, by: Admin.system_account)
+                      .mark_closed
     end
   end
 end
