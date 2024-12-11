@@ -52,7 +52,7 @@ module Mutations
             )
           )
         end
-        d = Vault::Client.new.alloy_journey_api.get(id: pa.kyc_journey_token).data
+        d = Vault::Client.new.alloy_journey_api.get(id: person_application.kyc_journey_token).data
         case_token = d._embedded['events'].map do |e|
           e['case_token']
         end.compact.uniq.last
