@@ -56,6 +56,7 @@ module April
                      'estimatedTaxOutcome')
 
       if amt
+        # they use negative for a refund here, so flip signs.
         tax_filing.estimator_amount_in_cents = (BigDecimal(amt) * 100).to_i * -1
       end
 
