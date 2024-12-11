@@ -55,8 +55,6 @@ module April
                      'taxPlanningData',
                      'estimatedTaxOutcome')
 
-      tax_filing.estimator_updated_at = Time.current
-
       if amt
         tax_filing.estimator_amount_in_cents = (BigDecimal(amt) * 100).to_i * -1
       end
@@ -92,8 +90,7 @@ module April
           else
             state_tax_liability
           end,
-        only_filing_federal: !filing_state_taxes?,
-        last_data_update_at: Time.current
+        only_filing_federal: !filing_state_taxes?
       )
     end
 

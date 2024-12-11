@@ -66,6 +66,8 @@ class TaxFiling < ApplicationRecord
   belongs_to :parent, optional: true, class_name: 'TaxFiling'
   has_many :internal_adjustments, as: :source
 
+  before_save :update_timestamps
+
   after_save :handle_associated_filings, if: :saved_change_to_filing_type
   after_save :handle_billing, if: :should_now_bill?
   after_save :instrument_update
@@ -75,6 +77,20 @@ class TaxFiling < ApplicationRecord
     def current_filing_year
       2024
     end
+  end
+
+  def will_save_change_to_filing_data?
+    will_save_change_to_status? || will_save_change_to_filing_type? || will_save_change_to_state_filed_in? || will_save_change_to_state_return_status? || will_save_change_to_federal_return_status? || will_save_change_to_federal_tax_liability? || will_save_change_to_state_tax_liability? || will_save_change_to_only_filing_federal?
+  end
+
+  def update_timestamps
+    if will_save_change_to_estimator_amount_in_cents? || will_save_change_to_estimator_status?
+      self.estimator_updated_at = Time.current
+    end
+
+    return unless will_save_change_to_filing_data?
+
+    self.last_data_update_at = Time.current
   end
 
   def joint?
