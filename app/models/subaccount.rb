@@ -44,6 +44,7 @@ class Subaccount < ApplicationRecord
   belongs_to :archiver, class_name: 'User', optional: true
   belongs_to :account
   has_one :team, through: :account
+  has_one :conversation, as: :source
   has_many :users, through: :account
   belongs_to :auto_source, class_name: 'Account', optional: true
   has_many :ledger_items
@@ -87,6 +88,8 @@ class Subaccount < ApplicationRecord
 
   after_save :instrument_update, if: :should_instrument_update?
   after_save :touch_account, if: :should_touch_account?
+  after_create :generate_onboarding_conversation,
+               if: :should_generate_onboarding_conversation?
   after_create :create_user_preferences
 
   delegate :bank_client, :external_id, to: :account
@@ -183,5 +186,45 @@ class Subaccount < ApplicationRecord
   def should_touch_account?
     saved_change_to_archived_at? || saved_change_to_balance_in_cents? ||
       saved_change_to_soft_archived_at?
+  end
+
+  def generate_onboarding_conversation
+    return unless type.in?(%w[Goal BillReserve])
+
+    Conversations::OnboardingConversationCreator.new(
+      source: self,
+      team:,
+      subject: case type
+               when 'Goal'
+                 'Welcome to your first goal!'
+               when 'BillReserve'
+                 'Welcome to your first bill!'
+               end,
+      body: case type
+            when 'Goal'
+              <<~GOAL_MSG.squish
+                Teamwork makes the dream work! 🎯 Got a plan
+                for this goal? Chat about it right here with
+                  everyone, adjust as you go, and cheer each
+                  other on.
+              GOAL_MSG
+            when 'BillReserve'
+              <<~BILL_MSG.squish
+                Look who's here—your first bill! 🎉 Ready to
+                tackle it together? You can communicate directly
+                on bills to keep each everyone on the same page.
+              BILL_MSG
+            end
+    ).process
+  end
+
+  def should_generate_onboarding_conversation?
+    return false unless type.in?(%w[Goal BillReserve])
+    # ensure this is the first subaccount of this type on this team
+    return false if account.subaccounts.where.not(id:).where(type:).exists?
+    # ensure that no other conversations exist for this subaccount type on this team
+    return if Conversation.exists?(source_type: type, team_id: team.id)
+
+    true
   end
 end

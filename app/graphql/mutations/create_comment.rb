@@ -61,9 +61,9 @@ module Mutations
                'The ID of the team this user is creating a conversation for'
 
     def resolve(
+      body:,
       source_id: nil,
       source_type: nil,
-      body:,
       conversation_id: nil,
       helpdesk: false,
       user_ids: [],
@@ -84,11 +84,7 @@ module Mutations
       end
 
       convo =
-        if conversation_id.present?
-          Conversation.find_by(id: conversation_id)
-        else
-          nil
-        end
+        (Conversation.find_by(id: conversation_id) if conversation_id.present?)
 
       if conversation_id.present? && convo.nil?
         return(
@@ -105,17 +101,17 @@ module Mutations
           auto_respond: true,
           creator: current_user,
           params: {
-            source_id: source_id,
-            source_type: source_type,
-            body: body,
-            link_target: link_target,
-            link_message: link_message,
-            asset: asset,
-            team_id: team_id,
-            helpdesk: helpdesk,
-            chat_enabled: chat_enabled,
-            subject: subject,
-            user_ids: user_ids
+            source_id:,
+            source_type:,
+            body:,
+            link_target:,
+            link_message:,
+            asset:,
+            team_id:,
+            helpdesk:,
+            chat_enabled:,
+            subject:,
+            user_ids:
           }
         )
       creator.process
