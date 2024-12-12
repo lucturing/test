@@ -551,45 +551,36 @@ class Admin::MailController < AdminController
           user: params[:as_companion] == 'true' ? companion : user,
           companion:,
           doc_req:
-              OpenStruct.new(
+              DocumentationRequest.new(
                 file_request_link: 'https://placekitten.com/',
                 requested_documents: [
                   Kyc::ManualReview::DocRequestCopyGenerator.new(kyc_datum: OpenStruct.new(
                     outcome_reasons: ['ssn not verified',
                                       'address not verified'],
-                    user: OpenStruct.new(
+                    user: User.new(
                       profile: Profile.new(
                         street_address_1: '409 River Run Dr.', street_address_2: '', city: 'Palmyra', state: 'VA', zipcode: '22963'
                       )
                     )
                   )).email_copy
+
                 ],
-                source: OpenStruct.new(
+                source: PersonApplication.new(
                   account_applications: [
-                    OpenStruct.new(
-                      result_account: OpenStruct.new(
-                        team: OpenStruct.new(name: 'The Hopperkins')
-                      )
+                    AccountApplication.new(
+                      application_type: 'additional',
+                      result_account:
+                        Account.new(
+                          users: [
+                            User.new(first_name: 'Kevin Hopperkins'),
+                            User.new(first_name: 'BigKev Hopperkins')
+                          ],
+                          team: Team.new(name: 'The Hopperkins')
+                        )
                     )
                   ]
                 )
-              ),
-          source:
-            OpenStruct.new(
-              account_applications: [
-                OpenStruct.new(
-                  additional?: true,
-                  result_account:
-                    OpenStruct.new(
-                      users: [
-                        OpenStruct.new(name: 'Kevin Hopperkins'),
-                        OpenStruct.new(name: 'BigKev Hopperkins')
-                      ],
-                      team: OpenStruct.new(name: 'The Hopperkins')
-                    )
-                )
-              ]
-            )
+              )
         )
       elsif params[:t] == 'doc_request_manual'
         DocumentationRequestMailer.manually_sent_reminder(
