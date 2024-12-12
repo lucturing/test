@@ -238,7 +238,7 @@ class TaxFiling < ApplicationRecord
 
   def overview_ad_cta_location
     if usable_status == 'NOT_STARTED'
-      'details'
+      'fte'
     elsif usable_status.in?(%w[QUESTIONNAIRE_IN_PROGRESS IN_PROGRESS])
       'details'
     elsif usable_status == 'FILED'
