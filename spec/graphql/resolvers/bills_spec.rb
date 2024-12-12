@@ -27,6 +27,23 @@ describe Resolvers::Bills do
       starts_on: Date.current
     )
   end
+  let!(:automation) do
+    create(
+      :automation
+    ).tap do |a|
+      create(
+        :automation_rule,
+        automation: a
+      ).tap do |rule|
+        create(
+          :automation_disbursement,
+          source: rule,
+          amount_in_cents: 100,
+          target: flex_bill.bill_reserve
+        )
+      end
+    end
+  end
   let(:context) { { current_user: user } }
   let(:subject) do
     described_class.new(object: nil, context:, field: nil)
@@ -71,6 +88,9 @@ describe Resolvers::Bills do
               nickname
               emoji
               balanceInCents
+              incomingAutomations {
+                id
+              }
             }
             associatableBillPayments(transactionId: $transactionId) {
               id
@@ -85,7 +105,7 @@ describe Resolvers::Bills do
               underfundedBreadline
             }
             underfundedBreadline
-            catchUpAmountInCents#{' '}
+            catchUpAmountInCents
           }
         }
     GRAPHQL
@@ -146,7 +166,10 @@ describe Resolvers::Bills do
               'id' => flex_bill.bill_reserve.id.to_s,
               'nickname' => flex_bill.name,
               'emoji' => flex_bill.emoji,
-              'balanceInCents' => 0
+              'balanceInCents' => 0,
+              'incomingAutomations' => [
+                { 'id' => automation.id.to_s }
+              ]
             },
             'nextUnpaidDueDate' =>
               flex_bill.next_outstanding_bill_payment.due_date.iso8601,
@@ -161,10 +184,10 @@ describe Resolvers::Bills do
                 'amountInCents' => flex_bill.amount_in_cents,
                 'reservedInCents' => 0,
                 'editable' => true,
-                'underfundedBreadline' => true
+                'underfundedBreadline' => false
               }
             ],
-            'underfundedBreadline' => true,
+            'underfundedBreadline' => false,
             'catchUpAmountInCents' => 100
           }
         )

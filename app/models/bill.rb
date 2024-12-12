@@ -160,6 +160,10 @@ class Bill < ApplicationRecord
     reserve_mode == 'manual'
   end
 
+  def automated?
+    bill_reserve&.incoming_automations&.exists?
+  end
+
   def generate_bill_reserve
     return unless manual_reserve?
     return if bill_reserve.present?

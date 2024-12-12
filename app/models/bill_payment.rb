@@ -109,11 +109,12 @@ class BillPayment < ApplicationRecord
         -> { where.not(canceled_at: nil).where.not(canceler_id: nil) }
   scope :not_skipped, -> { where(user_skipped_at: nil) }
   scope :unpaid, -> { where(transaction_appeared_at: nil) }
-  scope :paid, lambda {
-                 where(status: COMPLETED_STATUS).or(
-                   where.not(transaction_appeared_at: nil)
-                 )
-               }
+  scope :paid,
+        lambda {
+          where(status: COMPLETED_STATUS).or(
+            where.not(transaction_appeared_at: nil)
+          )
+        }
   scope :with_processed_transfer,
         -> { joins(:transfer).where.not(transfer: { tp_id: nil }) }
   scope :without_processed_transfer,
@@ -149,11 +150,12 @@ class BillPayment < ApplicationRecord
         }
   scope :payable, -> { where(payable: true) }
   scope :tracked, -> { where(payable: false) }
-  scope :incomplete, lambda {
-                       where(
-                         status: [PENDING_STATUS, PROCESSED_STATUS]
-                       )
-                     }
+  scope :incomplete,
+        lambda {
+          where(
+            status: [PENDING_STATUS, PROCESSED_STATUS]
+          )
+        }
   scope :all_complete_statuses,
         lambda {
           not_canceled.where.not(status: [PENDING_STATUS, PROCESSED_STATUS])
@@ -633,6 +635,13 @@ class BillPayment < ApplicationRecord
 
   def in_reserve_window?
     account.bill_reserve_window.cover? due_date
+  end
+
+  def on_track?
+    return false unless in_reserve_window?
+    return !underfunded_breadline? if bill.manual_reserve?
+
+    !underfunded?
   end
 
   def sibling_payments_in_reserve_window(timezone: User::DEFAULT_TIMEZONE)
