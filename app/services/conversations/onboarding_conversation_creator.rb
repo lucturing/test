@@ -26,12 +26,27 @@ module Conversations
         sublabel: "First #{source.class}"
       )
 
-      creator.process
-      if creator.errors.present?
-        @errors += creator.errors
-        return false
+      comment = conversation.comments.create(
+        creator: Admin.sam,
+        body:
+      )
+
+      comment.persisted?.tap do |success|
+        unless success
+          ErrorLog.create(
+            location: "#{self.class}#process",
+            data: {
+              source_id: source.id,
+              source_type: source.class,
+              team_id: team&.id,
+              conversation_id: conversation.id,
+              comment_id: comment.id,
+              errors: comment.errors.full_messages
+            },
+            message: "Failed to create onboarding comment for #{source.class.name}"
+          )
+        end
       end
-      conversation.reload.comments.exists?
     end
 
     private
@@ -41,24 +56,6 @@ module Conversations
         source:,
         team_id: team&.id
       )
-    end
-
-    def creator
-      @creator ||=
-        Conversations::CommentCreator.new(
-          conversation:,
-          auto_respond: false,
-          creator: Admin.system_account,
-          params: {
-            body:,
-            subject:,
-            source_id: source.id,
-            source_type: source.class.name,
-            team_id: team&.id,
-            helpdesk: false,
-            chat_enabled: true
-          }
-        )
     end
   end
 end
