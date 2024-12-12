@@ -13,7 +13,6 @@ RSpec.describe Kyc::Processor do
   let!(:account_app) do
     create(:account_application, status: 'manual_review').tap do |obj|
       obj.update(person_applications: [person_app, partner_app])
-      obj
     end
   end
   let(:datum) do
@@ -37,8 +36,8 @@ RSpec.describe Kyc::Processor do
 
       it 'marks the related user as denied' do
         expect { subject.process }.to change {
-            person_app.user.reload.kyc_application_denied_at?
-          }
+                                        person_app.user.reload.kyc_application_denied_at?
+                                      }
           .from(false)
           .to(true)
       end
@@ -47,7 +46,7 @@ RSpec.describe Kyc::Processor do
     context 'datum indicates manual review' do
       before do
         allow_any_instance_of(Vault::Adapters::Box).to receive(:post)
-          .and_return(build :box_api_response, body: { url: 'a link!' })
+          .and_return(build(:box_api_response, body: { url: 'a link!' }))
       end
 
       it 'marks the related person application as awaiting documentation' do
@@ -81,8 +80,10 @@ RSpec.describe Kyc::Processor do
                  user: person_app.user,
                  source: person_app,
                  requested_documents:
-                   Kyc::ManualReview::OutcomeMapper.new(datum.outcome_reasons)
-                     .human_readable,
+                   [
+                     Kyc::ManualReview::DocRequestCopyGenerator.new(kyc_datum: datum)
+                                                               .email_copy
+                   ],
                  internal_note:
                    "Automatically triggered by manual review for PersonApplication #{person_app.id}"
         end

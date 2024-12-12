@@ -465,6 +465,18 @@ class Admin::MailController < AdminController
           account: Account.new(team: Team.new(name: 'Boopskis'))
         )
       elsif params[:t] == 'doc_request'
+        reasons = if params[:reasons] == 'address_and_ssn'
+                    ['ssn not verified',
+                     'address not verified']
+                  elsif params[:reasons] == 'address_or_fraud'
+                    [
+                      'address not verified'
+                    ]
+                  elsif params[:reasons] == 'ssn'
+                    ['ssn not verified']
+                  else
+                    []
+                  end
         DocumentationRequestMailer.application_manual_review(
           user: OpenStruct.new(email: 'test@askzeta.com', first_name: 'boop'),
           doc_req:
@@ -473,7 +485,14 @@ class Admin::MailController < AdminController
               html_docs:
                 DocumentationRequest.new(
                   requested_documents: [
-                    Kyc::ManualReview::OutcomeMapper::ADDRESS_AND_SSN_COPY
+                    Kyc::ManualReview::DocRequestCopyGenerator.new(kyc_datum: OpenStruct.new(
+                      outcome_reasons: reasons,
+                      user: OpenStruct.new(
+                        profile: Profile.new(
+                          street_address_1: '409 River Run Dr.', street_address_2: '', city: 'Palmyra', state: 'VA', zipcode: '22963'
+                        )
+                      )
+                    )).email_copy
                   ]
                 ).html_docs,
               source:
@@ -489,11 +508,20 @@ class Admin::MailController < AdminController
             OpenStruct.new(
               file_request_link: 'https://placekitten.com/',
               html_docs:
-                DocumentationRequest.new(
-                  requested_documents: [
-                    Kyc::ManualReview::OutcomeMapper::ADDRESS_AND_SSN_COPY
-                  ]
-                ).html_docs,
+              DocumentationRequest.new(
+                file_request_link: 'https://placekitten.com/',
+                requested_documents: [
+                  Kyc::ManualReview::DocRequestCopyGenerator.new(kyc_datum: OpenStruct.new(
+                    outcome_reasons: ['ssn not verified',
+                                      'address not verified'],
+                    user: OpenStruct.new(
+                      profile: Profile.new(
+                        street_address_1: '409 River Run Dr.', street_address_2: '', city: 'Palmyra', state: 'VA', zipcode: '22963'
+                      )
+                    )
+                  )).email_copy
+                ]
+              ).html_docs,
               source:
                 OpenStruct.new(
                   account_applications: [
@@ -512,38 +540,46 @@ class Admin::MailController < AdminController
             )
         )
       elsif params[:t] == 'doc_request_companion'
-        user = OpenStruct.new(email: 'test@askzeta.com', first_name: 'Kenneth')
+        user = OpenStruct.new(email: 'test@askzeta.com',
+                              first_name: 'Kenneth',
+                              legal_name: 'Kenneth Shroud')
         companion = OpenStruct.new(host_user: user,
                                    first_name: 'David',
+                                   legal_name: 'David Achter',
                                    email: 'companion@askzeta.com')
         DocumentationRequestMailer.companion_manual_review(
           user: params[:as_companion] == 'true' ? companion : user,
           companion:,
           doc_req:
-            OpenStruct.new(
-              file_request_link: 'https://placekitten.com/',
-              html_docs:
-                DocumentationRequest.new(
-                  requested_documents: [
-                    Kyc::ManualReview::OutcomeMapper::ADDRESS_AND_SSN_COPY
-                  ]
-                ).html_docs,
-              source:
-                OpenStruct.new(
-                  account_applications: [
-                    OpenStruct.new(
-                      additional?: true,
-                      result_account:
-                        OpenStruct.new(
-                          users: [
-                            OpenStruct.new(name: 'Kevin Hopperkins'),
-                            OpenStruct.new(name: 'BigKev Hopperkins')
-                          ],
-                          team: OpenStruct.new(name: 'The Hopperkins')
-                        )
+              DocumentationRequest.new(
+                file_request_link: 'https://placekitten.com/',
+                requested_documents: [
+                  Kyc::ManualReview::DocRequestCopyGenerator.new(kyc_datum: OpenStruct.new(
+                    outcome_reasons: ['ssn not verified',
+                                      'address not verified'],
+                    user: OpenStruct.new(
+                      profile: Profile.new(
+                        street_address_1: '409 River Run Dr.', street_address_2: '', city: 'Palmyra', state: 'VA', zipcode: '22963'
+                      )
                     )
-                  ]
+                  )).email_copy
+                ]
+              ),
+          source:
+            OpenStruct.new(
+              account_applications: [
+                OpenStruct.new(
+                  additional?: true,
+                  result_account:
+                    OpenStruct.new(
+                      users: [
+                        OpenStruct.new(name: 'Kevin Hopperkins'),
+                        OpenStruct.new(name: 'BigKev Hopperkins')
+                      ],
+                      team: OpenStruct.new(name: 'The Hopperkins')
+                    )
                 )
+              ]
             )
         )
       elsif params[:t] == 'doc_request_manual'
@@ -555,12 +591,20 @@ class Admin::MailController < AdminController
               partner: OpenStruct.new(first_name: 'Booplet')
             ),
           doc_req:
-            DocumentationRequest.new(
-              file_request_link: 'https://placekitten.com/',
-              requested_documents: [
-                Kyc::ManualReview::OutcomeMapper::ADDRESS_AND_SSN_COPY
-              ]
-            )
+          DocumentationRequest.new(
+            file_request_link: 'https://placekitten.com/',
+            requested_documents: [
+              Kyc::ManualReview::DocRequestCopyGenerator.new(kyc_datum: OpenStruct.new(
+                outcome_reasons: ['ssn not verified',
+                                  'address not verified'],
+                user: OpenStruct.new(
+                  profile: Profile.new(
+                    street_address_1: '409 River Run Dr.', street_address_2: '', city: 'Palmyra', state: 'VA', zipcode: '22963'
+                  )
+                )
+              )).email_copy
+            ]
+          )
         )
       elsif params[:t] == 'manually_sent_partner_reminder'
         DocumentationRequestMailer.manually_sent_partner_reminder(

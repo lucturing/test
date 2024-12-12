@@ -11,7 +11,6 @@ container
       p Please send us the documents below for us to review so we can complete the application. To protect your information, please DO NOT email us these documents. Instead, use #{link_to 'this secure link', @doc_req.file_request_link} to upload your documents so that your information is safe.
       spacer{size="16"}
       p
-        b Please include all of the documents below:
         - if @user.email != @companion.email
           == @doc_req.html_docs.gsub(" you ", ' they ')
         - else
