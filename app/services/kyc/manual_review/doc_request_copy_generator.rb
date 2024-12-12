@@ -81,9 +81,9 @@ module Kyc
       end
 
       def address
-        if kyc_datum.user.is_a?(User)
+        if kyc_datum.user
           kyc_datum.user.profile.address.to_address_line
-        elsif kyc_datum.user.is_a?(Companion)
+        elsif kyc_datum.companion
           kyc_datum.companion.address.to_address_line
         end
       end

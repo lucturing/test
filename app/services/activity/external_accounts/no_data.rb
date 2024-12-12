@@ -10,6 +10,7 @@ module Activity
       end
 
       def process
+        return unless user
         if external_account.nil? || external_account.bills.active.empty?
           return false
         end
@@ -23,16 +24,16 @@ module Activity
 
         alert =
           Alert.create(
-            user: user,
-            title: title,
+            user:,
+            title:,
             subtitle: 'Tap here to manage this bill manually.',
             event: EVENT,
             meta: meta.merge(grouping: 'bills')
           )
 
         PushNotifications::Creator.new(
-          user: user,
-          title: title,
+          user:,
+          title:,
           body: 'Tap here to manage this bill manually.',
           event: EVENT,
           meta:

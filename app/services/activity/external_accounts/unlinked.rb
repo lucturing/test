@@ -10,6 +10,7 @@ module Activity
       end
 
       def process
+        return unless user
         return false if external_account.nil? || external_account.linked
 
         account_name =
@@ -19,8 +20,8 @@ module Activity
 
         alert =
           Alert.create(
-            user: user,
-            title: title,
+            user:,
+            title:,
             subtitle:
               "We lost connection to your #{
                 account_name
@@ -31,8 +32,8 @@ module Activity
           )
 
         PushNotifications::Creator.new(
-          user: user,
-          title: title,
+          user:,
+          title:,
           body: 'Tap for more details',
           event: EVENT,
           meta:
