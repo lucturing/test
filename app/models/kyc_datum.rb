@@ -27,8 +27,7 @@
 #
 class KycDatum < ApplicationRecord
   belongs_to :person_application, optional: true
-  has_one :user, through: :person_application, source_type: 'User'
-  has_one :companion, through: :person_application, source_type: 'Companion'
+  has_one :user, through: :person_application
 
   scope :denied, -> { where(outcome: Alloy::Utils::DENIED) }
   scope :approved, -> { where(outcome: Alloy::Utils::APPROVED) }
