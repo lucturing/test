@@ -513,7 +513,8 @@ class Admin::MailController < AdminController
         )
       elsif params[:t] == 'doc_request_companion'
         user = OpenStruct.new(email: 'test@askzeta.com', first_name: 'Kenneth')
-        companion = OpenStruct.new(host_user: user, first_name: 'David',
+        companion = OpenStruct.new(host_user: user,
+                                   first_name: 'David',
                                    email: 'companion@askzeta.com')
         DocumentationRequestMailer.companion_manual_review(
           user: params[:as_companion] == 'true' ? companion : user,
@@ -885,7 +886,8 @@ class Admin::MailController < AdminController
             OpenStruct.new(
               :id => 1,
               :from => Counterparty.new(name: 'Bob the Builder',
-                                        plaid_institution_name: 'Bob Bank', mask: '1234'),
+                                        plaid_institution_name: 'Bob Bank',
+                                        mask: '1234'),
               :to => Goal.new(nickname: 'Bobanne the Builder'),
               :account => OpenStruct.new(team: Team.new(name: 'Bingo')),
               :creator => User.new(first_name: 'Alice'),
@@ -1225,6 +1227,23 @@ class Admin::MailController < AdminController
           user: OpenStruct.new,
           account: OpenStruct.new,
           companion: OpenStruct.new(legal_name: 'Billy Dale')
+        )
+      elsif params[:t] == 'incoming_ach_data_failed'
+        account =
+          OpenStruct.new(
+            users: [
+              User.new(first_name: 'Kevin', last_name: 'Hopperkins'),
+              User.new(first_name: 'Master', last_name: 'Tomater')
+            ],
+            team: OpenStruct.new(name: 'Garden Kingdom')
+          )
+        IncomingAchDataMailer.failed(
+          user:,
+          iad: OpenStruct.new(
+            company_name: 'WartCo',
+            external_created_at: 1.day.ago,
+            account:
+          )
         )
       else
         OpenStruct.new(body: '')

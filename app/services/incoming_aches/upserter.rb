@@ -68,6 +68,22 @@ module IncomingAches
           upserter.process
         end
       end
+
+      if record.status.in?(
+        %w[failed
+           returned]
+      ) && record.saved_change_to_status?
+        account.owners.map do |owner|
+          ActivityEvent.create(
+            user: owner,
+            event: Activity::IncomingAchData::Failed::EVENT,
+            meta: {
+              id: record.id
+            }
+          )
+        end
+      end
+
       return if record.tran
 
       matching_tran&.update(incoming_ach_datum: record)
