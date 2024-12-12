@@ -67,11 +67,14 @@ module Transactions
     end
 
     def clear_subaccount
-      return unless revert_from_subaccount(subaccount: tx.subaccount)
+      unless tx.subaccount && revert_from_subaccount(subaccount: tx.subaccount)
+        return
+      end
 
       tx.update(spend_from_editor: editor) if editor
       applied_rule = tx.applied_rules.find_by(rule_type: %w[spend_from_goal
-                                                            spend_from_subaccount spend_from_bill])
+                                                            spend_from_subaccount
+                                                            spend_from_bill])
       tx.remove_rule(applied_rule) if applied_rule
     end
 
