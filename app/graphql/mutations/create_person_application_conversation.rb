@@ -22,6 +22,14 @@ module Mutations
       end
 
       person_application = current_user.person_applications.find_by(id: person_application_id)
+
+      unless person_application
+        companions = current_user.households.map(&:companions).flatten.compact
+        if companions.present?
+          person_application = PersonApplication.where(user: companions).find_by(id:)
+        end
+      end
+
       if person_application.blank?
         return(
           OpenStruct.new(
