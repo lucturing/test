@@ -22,8 +22,6 @@ RSpec.describe Kyc::ManualReview::ConversationCreator do
       expected_body = <<~BODY
         Before we can open your Zeta Joint Account, it looks like we need a little more documentation.
 
-        Please send us the all of the documents below to review so we can complete your application:
-
         **A picture of your dog**
 
         Feel free to reply to this message if you need any help.

@@ -55,15 +55,26 @@ module Kyc
       end
 
       def comment_body
-        @comment_body = <<~COMMENT
-          Before we can open your Zeta #{
-            doc_req.source.account_applications.not_archived.first.account_type.capitalize
-          } Account, it looks like we need a little more documentation.
+        @comment_body = if doc_req.source.account_applications.not_archived.first.companion?
+                          <<~COMMENT
+                            Before we can review your companion application, it looks like we need a little more documentation.
 
-          #{doc_req.markdown_docs}
+                            #{doc_req.markdown_docs}
 
-          Feel free to reply to this message if you need any help.
-        COMMENT
+                            Feel free to reply to this message if you need any help.
+                          COMMENT
+                        else
+
+                          <<~COMMENT
+                            Before we can open your Zeta #{
+                              doc_req.source.account_applications.not_archived.first.account_type.capitalize
+                            } Account, it looks like we need a little more documentation.
+
+                            #{doc_req.markdown_docs}
+
+                            Feel free to reply to this message if you need any help.
+                          COMMENT
+                        end
       end
     end
   end
