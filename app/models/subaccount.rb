@@ -192,23 +192,23 @@ class Subaccount < ApplicationRecord
     return unless type.in?(%w[Goal BillReserve])
 
     Conversations::OnboardingConversationCreator.new(
-      source: self,
+      source: type == BillReserve.name ? Bill.find(bill_id) : self,
       team:,
       subject: case type
-               when 'Goal'
+               when Goal.name
                  'Welcome to your first goal!'
-               when 'BillReserve'
+               when BillReserve.name
                  'Welcome to your first bill!'
                end,
       body: case type
-            when 'Goal'
+            when Goal.name
               <<~GOAL_MSG.squish
                 Teamwork makes the dream work! 🎯 Got a plan
                 for this goal? Chat about it right here with
                   everyone, adjust as you go, and cheer each
                   other on.
               GOAL_MSG
-            when 'BillReserve'
+            when BillReserve.name
               <<~BILL_MSG.squish
                 Look who's here—your first bill! 🎉 Ready to
                 tackle it together? You can communicate directly
