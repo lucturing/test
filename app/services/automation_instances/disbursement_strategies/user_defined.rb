@@ -14,29 +14,41 @@ module AutomationInstances
           begin
             available_amount =
               trigger_tx&.amount_in_cents ||
-                instance.account.last_available_balance
+              instance.account.last_available_balance
             validated_disbursements
               .sort_by(&:priority)
               .map do |disbursement|
                 amount = recommended_amount(disbursement, available_amount)
                 available_amount -= amount
+                t = disbursement.target
 
-                nsf = amount.zero?
-                partial = amount != 0 && amount < disbursement.amount_in_cents
-                {
-                  disbursement: disbursement,
-                  requested_amount: disbursement.amount_in_cents,
-                  recommended_amount: amount,
-                  priority: disbursement.priority,
-                  fulfillment_status:
-                    if nsf
-                      AutomationDisbursement::ERROR
-                    elsif partial
-                      AutomationDisbursement::PARTIALLY_FULFILLED
-                    else
-                      AutomationDisbursement::FULFILLED
-                    end
-                }
+                if t.is_a?(Goal) && t.completed? && !t.autosave_after_completed
+                  {
+                    disbursement:,
+                    requested_amount: 0,
+                    recommended_amount: 0,
+                    priority: disbursement.priority,
+                    fulfillment_status: AutomationDisbursement::FULFILLED
+                  }
+                else
+                  nsf = amount.zero?
+                  partial = amount != 0 && amount < disbursement.amount_in_cents
+                  {
+                    disbursement:,
+                    requested_amount: disbursement.amount_in_cents,
+                    recommended_amount: amount,
+                    priority: disbursement.priority,
+                    fulfillment_status:
+                      if nsf
+                        AutomationDisbursement::ERROR
+                      elsif partial
+                        AutomationDisbursement::PARTIALLY_FULFILLED
+                      else
+                        AutomationDisbursement::FULFILLED
+                      end
+                  }
+
+                end
               end
           end
       end

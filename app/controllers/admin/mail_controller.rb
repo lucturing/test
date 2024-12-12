@@ -1272,6 +1272,23 @@ class Admin::MailController < AdminController
           account: OpenStruct.new,
           companion: OpenStruct.new(legal_name: 'Billy Dale')
         )
+      elsif params[:t] == 'incoming_ach_data_failed'
+        account =
+          OpenStruct.new(
+            users: [
+              User.new(first_name: 'Kevin', last_name: 'Hopperkins'),
+              User.new(first_name: 'Master', last_name: 'Tomater')
+            ],
+            team: OpenStruct.new(name: 'Garden Kingdom')
+          )
+        IncomingAchDataMailer.failed(
+          user:,
+          iad: OpenStruct.new(
+            company_name: 'WartCo',
+            external_created_at: 1.day.ago,
+            account:
+          )
+        )
       else
         OpenStruct.new(body: '')
       end

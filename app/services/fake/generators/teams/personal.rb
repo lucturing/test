@@ -29,16 +29,16 @@ module Fake
           creator =
             PersonApplications::Creator.new(
               user: users.first,
-              kyc_model: ENV.fetch('IND_KYC_MODEL', Alloy::Utils::ZETA_JOURNEY_V1)
+              kyc_model: ENV.fetch('IND_KYC_MODEL',
+                                   Alloy::Utils::ZETA_JOURNEY_V1)
             )
           creator.process
           submitter =
             AccountApplications::Creators::Standard.new(
               person_applications: [creator.person_application],
-              account_type: ::Account::INDIVIDUAL_TYPE,
-              async_submit: false
+              account_type: ::Account::INDIVIDUAL_TYPE
             )
-          submitter.process
+          submitter.process(async_submit: false)
           @account_application = submitter.account_application
           poll_for_approval
           @teams << account_application.account.team

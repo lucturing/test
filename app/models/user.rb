@@ -158,7 +158,7 @@ class User < ApplicationRecord
   has_many :external_accounts, foreign_key: :creator_id
   has_many :device_registrations
   has_many :survey_responses
-  has_many :person_applications
+  has_many :person_applications, -> { where(user_type: 'User') }
   has_many :kyc_data, through: :person_applications
   has_many :account_applications, through: :person_applications
   has_many :subaccounts, through: :accounts
@@ -289,6 +289,10 @@ class User < ApplicationRecord
       .joins(:enabled_features)
       .where(enabled_features: { name: TeamFeature::CARDS_PLUS })
       .exists?
+  end
+
+  def default_household
+    households.with_open_accounts.order(:created_at).first
   end
 
   def zeta_pay_eligible?

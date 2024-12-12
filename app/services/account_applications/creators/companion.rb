@@ -5,13 +5,11 @@ module AccountApplications
                   :errors,
                   :response,
                   :person_application,
-                  :account,
-                  :async_submit
+                  :account
 
-      def initialize(person_application:, account:, async_submit: true)
+      def initialize(person_application:, account:)
         @person_application = person_application
         @account = account
-        @async_submit = async_submit
         @errors = []
       end
 
@@ -36,7 +34,7 @@ module AccountApplications
         @account_application
       end
 
-      def process
+      def process(async_submit: true)
         validate
         return nil if errors.present?
 
@@ -99,7 +97,9 @@ module AccountApplications
         end
 
         # guard against double #process
-        return unless account_application&.persisted? && account_application&.tp_id
+        unless account_application&.persisted? && account_application&.tp_id
+          return
+        end
 
         errors << { account_application: 'was already submitted' }
       end

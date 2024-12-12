@@ -5,6 +5,9 @@
 #  id                           :bigint           not null, primary key
 #  billed_at                    :datetime
 #  billing_status               :string
+#  estimator_amount_in_cents    :integer
+#  estimator_status             :string           default("NOT_STARTED"), not null
+#  estimator_updated_at         :datetime
 #  federal_return_status        :string
 #  federal_tax_liability        :integer
 #  filing_cancelled_at          :datetime
@@ -63,6 +66,8 @@ class TaxFiling < ApplicationRecord
   belongs_to :parent, optional: true, class_name: 'TaxFiling'
   has_many :internal_adjustments, as: :source
 
+  before_save :update_timestamps
+
   after_save :handle_associated_filings, if: :saved_change_to_filing_type
   after_save :handle_billing, if: :should_now_bill?
   after_save :instrument_update
@@ -70,12 +75,26 @@ class TaxFiling < ApplicationRecord
 
   class << self
     def current_filing_year
-      2023
+      2024
     end
   end
 
+  def will_save_change_to_filing_data?
+    will_save_change_to_status? || will_save_change_to_filing_type? || will_save_change_to_state_filed_in? || will_save_change_to_state_return_status? || will_save_change_to_federal_return_status? || will_save_change_to_federal_tax_liability? || will_save_change_to_state_tax_liability? || will_save_change_to_only_filing_federal?
+  end
+
+  def update_timestamps
+    if will_save_change_to_estimator_amount_in_cents? || will_save_change_to_estimator_status?
+      self.estimator_updated_at = Time.current
+    end
+
+    return unless will_save_change_to_filing_data?
+
+    self.last_data_update_at = Time.current
+  end
+
   def joint?
-    filing_type === JOINT_FILING_KEY
+    filing_type == JOINT_FILING_KEY
   end
 
   def update_from_create
@@ -84,7 +103,7 @@ class TaxFiling < ApplicationRecord
 
   def update_from_source(async: false)
     if async
-      April::UpdaterJob.perform_later(id: id)
+      April::UpdaterJob.perform_later(id:)
     else
       April::Updater.new(tax_filing: self).process
     end
@@ -97,7 +116,7 @@ class TaxFiling < ApplicationRecord
 
   # not billing anymore.
   def handle_billing
-    return true
+    true
     # return false if billed_at.present?
     # April::Biller.new(tax_filing: self).process
   end
@@ -112,6 +131,7 @@ class TaxFiling < ApplicationRecord
 
   def filing_users
     return @filing_users if @filing_users
+
     if joint?
       partner_ids = user.teams.map(&:members).flatten
       @filing_users = User.where(id: partner_ids + [user_id])
@@ -130,13 +150,14 @@ class TaxFiling < ApplicationRecord
     filings = []
     partners.map do |partner|
       # sometimes race conditions happen. 👀 🐉
-      filings << partner.tax_filings.find_or_create_by(year: year)
+      filings << partner.tax_filings.find_or_create_by(year:)
     end
 
     parent = joint? ? self : nil
     filings.map do |f|
       next if f.id == id
-      f.update(parent: parent)
+
+      f.update(parent:)
     end
   end
 
@@ -151,19 +172,43 @@ class TaxFiling < ApplicationRecord
     parent ? parent.status : status
   end
 
+  def estimator_card_title
+    if estimator_amount_in_cents && estimator_amount_in_cents < 0
+      'Your estimated tax owed'
+    elsif estimator_amount_in_cents && estimator_amount_in_cents > 0
+      'Your estimated tax refund'
+    elsif estimator_status != 'NOT_STARTED'
+      'Your estimated tax refund'
+    else
+      'Get a quick estimate'
+    end
+  end
+
+  def estimator_card_amount_in_cents
+    estimator_amount_in_cents
+  end
+
+  def estimator_card_subtitle
+    if !estimator_amount_in_cents.nil?
+      "Last calculated on #{(estimator_updated_at || Time.current).strftime('%b %d, %Y')}. Tap to update."
+    elsif estimator_status != 'NOT_STARTED'
+      'You started calculating your estimated refund. Tap to finish.'
+    else
+      'Not ready to file yet? Start here to calculate your estimated refund for free.'
+    end
+  end
+
   def overview_ad_title
-    if usable_status == 'NOT_STARTED'
-      'File your taxes 100% free. Maximum refund guaranteed.'
+    if usable_status == 'NOT_STARTED' || usable_status == 'CANCELLED_BY_USER'
+      'File your taxes. 100% free.'
     elsif usable_status.in?(%w[QUESTIONNAIRE_IN_PROGRESS IN_PROGRESS])
-      "You've started filing your taxes for free. Keep going!"
+      'Finish your 2024 taxes'
     elsif usable_status == 'FILED'
-      "Congrats, you've filed your taxes! They're currently under review."
+      "You've filed your taxes"
     elsif usable_status == 'ACCEPTED'
-      "Woohoo, your taxes have been accepted by the IRS. You're all set!"
+      'Your taxes were accepted'
     elsif usable_status == 'REJECTED'
-      "We had a problem filing your federal and/or state taxes. Let's fix that."
-    elsif usable_status == 'CANCELLED_BY_USER'
-      "You've started filing your taxes for free. Keep going!"
+      'Your taxes need review!'
     elsif usable_status == 'CANCELLED'
       'Unfortunately, Zeta Taxes are not available to you at this time.'
     else
@@ -172,18 +217,16 @@ class TaxFiling < ApplicationRecord
   end
 
   def overview_ad_cta_text
-    if usable_status == 'NOT_STARTED'
-      'Learn more'
+    if usable_status == 'NOT_STARTED' || usable_status == 'CANCELLED_BY_USER'
+      'Maximum refund guaranteed. Start filing today.'
     elsif usable_status.in?(%w[QUESTIONNAIRE_IN_PROGRESS IN_PROGRESS])
-      'Tap to finish'
+      'The deadline to submit your taxes is April 15!'
     elsif usable_status == 'FILED'
-      'See details'
+      'Congrats, your 2024 taxes are currently under review.'
     elsif usable_status == 'ACCEPTED'
-      'See details'
+      'Woohoo, your 2024 taxes are complete!'
     elsif usable_status == 'REJECTED'
-      'See details'
-    elsif usable_status == 'CANCELLED_BY_USER'
-      'Tap to finish'
+      "There was a problem with your submission. Let's fix it."
     else
       ''
     end

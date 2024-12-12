@@ -47,7 +47,11 @@ class Companion < ApplicationRecord
              optional: true
   belongs_to :deleter, polymorphic: true, optional: true
   has_many :cards
-  has_many :person_applications, as: :user
+  has_many :person_applications,
+           lambda {
+             where(user_type: 'Companion')
+           },
+           as: :user
   has_many :account_applications, through: :person_applications
   has_many :monitoring_enrollments, as: :owner
 

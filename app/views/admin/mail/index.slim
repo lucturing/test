@@ -630,7 +630,12 @@
     p TBD - add Wire Processed
   .col
     p When CX has verified the wire and submitted it to the network.
-
+.row.box
+  .col
+    = link_to 'Incoming ACH Data Failed', '/admin/mail-preview?t=incoming_ach_data_failed', class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Is sent when the incoming ACH data has failed to process or returned.
+    
 .row
   .col
     h2 User Mailer

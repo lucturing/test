@@ -5,6 +5,9 @@
 #  id                           :bigint           not null, primary key
 #  billed_at                    :datetime
 #  billing_status               :string
+#  estimator_amount_in_cents    :integer
+#  estimator_status             :string           default("NOT_STARTED"), not null
+#  estimator_updated_at         :datetime
 #  federal_return_status        :string
 #  federal_tax_liability        :integer
 #  filing_cancelled_at          :datetime

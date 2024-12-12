@@ -45,7 +45,20 @@ module Statements
       return true unless notify_owners
 
       account.owners.each do |user|
-        AccountMailer.monthly_statement(user:, date: statement_date).deliver
+        key = "account_statement_notification.#{user.id}"
+
+        RedisMutex.with_lock(key) do
+          cache = Caching::SimpleValue.new(
+            key,
+            expire_in: 36.hours
+          )
+          next if cache.value == 'true'
+
+          cache.set(true)
+          AccountMailer.monthly_statement(user:, date: statement_date).deliver
+        rescue RedisMutex::LockError
+          next
+        end
       end
     end
 

@@ -8,6 +8,7 @@ module April
              :atleast_one_rejected?,
              :atleast_one_in_progress?,
              :atleast_one_canceled?,
+             :not_started?,
              :state_status,
              :federal_accepted?,
              :fed_status,
@@ -28,37 +29,47 @@ module April
     end
 
     def retriever
-      @retriever ||= FilingDataRetriever.new(tax_filing: tax_filing)
+      @retriever ||= FilingDataRetriever.new(tax_filing:)
     end
 
     def process
-      tax_filing.update(next_update_at: nil) # dont put back in the batch unless the timestamp gets set below
+      update_estimations
+      return if not_started?
 
+      update_filings
+    end
+
+    def update_estimations
+      unless retriever.estimation_data&.status&.dig('httpCode') == 200
+        return false
+      end
+
+      data = retriever.estimation_data.userData
+
+      tax_filing.estimator_status = data.dig('operational',
+                                             'taxPlanningData',
+                                             'appStatus')
+
+      amt = data.dig('userData',
+                     'operational',
+                     'taxPlanningData',
+                     'estimatedTaxOutcome')
+
+      if amt
+        # they use negative for a refund here, so flip signs.
+        tax_filing.estimator_amount_in_cents = (BigDecimal(amt) * 100).to_i * -1
+      end
+
+      tax_filing.save
+    end
+
+    def update_filings
       if tax_filing.status.in?(%w[COMPLETED BILLING_FAILED]) ||
-           tax_filing.locked?
+         tax_filing.locked?
         return
       end
 
-      # in case nil from rate limiting
-      unless parser.data
-        ExternalApiLog.create(
-          source: tax_filing,
-          service: 'april',
-          status: 'rate limited'
-        )
-        raise SafeJobRetryError
-      end
-
-      handle_statuses
-
-      next_update_at =
-        if tax_filing.status.in?(%w[COMPLETED BILLING_FAILED])
-          nil
-        elsif tax_filing.status.in?(%w[NOT_STARTED IN_PROGRESS])
-          2.hours.from_now
-        else
-          6.hours.from_now
-        end
+      handle_filing_statuses
 
       tax_filing.update(
         raw_data: parser.data,
@@ -80,13 +91,11 @@ module April
           else
             state_tax_liability
           end,
-        only_filing_federal: !filing_state_taxes?,
-        last_data_update_at: Time.current,
-        next_update_at: next_update_at
+        only_filing_federal: !filing_state_taxes?
       )
     end
 
-    def handle_statuses
+    def handle_filing_statuses
       return if tax_filing.status == 'BILLING_FAILED'
 
       if all_accepted? || (federal_accepted? && !filing_state_taxes?)
@@ -142,13 +151,13 @@ module April
         return
       end
 
-      if atleast_one_in_progress?
-        tax_filing.update(
-          status: 'IN_PROGRESS',
-          filing_started_at: tax_filing.filing_started_at || Time.current
-        )
-        return
-      end
+      return unless atleast_one_in_progress?
+
+      tax_filing.update(
+        status: 'IN_PROGRESS',
+        filing_started_at: tax_filing.filing_started_at || Time.current
+      )
+      nil
     end
   end
 end

@@ -6,19 +6,16 @@ module AccountApplications
                   :response,
                   :person_application,
                   :account,
-                  :kyc_model,
-                  :async_submit
+                  :kyc_model
 
       def initialize(
         person_application:,
         account:,
-        kyc_model: Alloy::Utils::ZETA_ADDITIONAL_MODEL,
-        async_submit: true
+        kyc_model: Alloy::Utils::ZETA_ADDITIONAL_MODEL
       )
         @person_application = person_application
         @account = account
         @kyc_model = kyc_model
-        @async_submit = async_submit
         @errors = []
       end
 
@@ -26,7 +23,7 @@ module AccountApplications
         @original_account_application ||= account.account_application
       end
 
-      def process
+      def process(async_submit: true)
         validate
         return false if errors.present?
 
@@ -64,7 +61,7 @@ module AccountApplications
         end
 
         account_application.account_person_applications.create(
-          person_application: person_application
+          person_application:
         )
 
         AccountApplications::Processor
@@ -75,6 +72,7 @@ module AccountApplications
 
       def account_application
         return @account_application if @account_application
+
         @account_application =
           AccountApplication.new(
             result_account: account,
@@ -84,7 +82,7 @@ module AccountApplications
             skip_notifications: false,
             account_type: original_account_application.account_type,
             application_type: AccountApplication::ADDITIONAL_KEY,
-            kyc_model: kyc_model,
+            kyc_model:,
             idempotency_key:
               "additional-application-#{account.id}-#{person_application.user_id}",
             team_id: original_account_application.account.team.id
@@ -113,7 +111,7 @@ module AccountApplications
           }
         end
 
-        if account_application&.persisted? && account_application.tp_id
+        if account_application&.persisted? && account_application&.tp_id
           errors << { account_application: 'was already submitted' }
         end
       end

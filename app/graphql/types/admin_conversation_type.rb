@@ -45,4 +45,13 @@ class Types::AdminConversationType < Types::BaseObject
         [Types::AdminCxComplaintType],
         null: true,
         method: :cx_complaints
+
+  field :account_applications,
+        [Types::AdminAccountApplicationType],
+        null: true
+  def account_applications
+    return nil unless @object.source_type == 'DocumentationRequest'
+
+    @object.source&.source&.account_applications
+  end
 end

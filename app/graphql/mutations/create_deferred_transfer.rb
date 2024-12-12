@@ -90,21 +90,19 @@ module Mutations
         }
       end
 
-      if from.is_a?(Counterparty) && from.high_risk?
-        if amount_in_cents > Transfer::HIGH_RISK_ACH_LIMIT_IN_CENTS
-          errors << {
-            amount_in_cents:
-              'This transfer will exceed your limit. Please contact your Concierge for more information.'
-          }
-        end
+      if from.is_a?(Counterparty) && from.high_risk? && (amount_in_cents > Transfer::HIGH_RISK_ACH_LIMIT_IN_CENTS)
+        errors << {
+          amount_in_cents:
+            'This transfer will exceed your limit. Please contact your Concierge for more information.'
+        }
       end
 
       checker =
         Limits::Checker.new(
-          from: from,
+          from:,
           to: nil,
           limit_type: 'ach_debit',
-          amount_in_cents: amount_in_cents,
+          amount_in_cents:,
           user: current_user,
           date: Date.today,
           process_now: true
@@ -117,8 +115,8 @@ module Mutations
       trigger_object =
         if trigger_object_type == 'User'
           if trigger_object_id.to_i.in?(
-               [current_user.id] + current_user.partner_ids
-             )
+            [current_user.id] + current_user.partner_ids
+          )
             User.find_by(id: trigger_object_id)
           else
             errors << {
@@ -145,11 +143,11 @@ module Mutations
 
       xfer =
         DeferredTransfer.create(
-          from: from,
-          amount_in_cents: amount_in_cents,
-          trigger_object: trigger_object,
+          from:,
+          amount_in_cents:,
+          trigger_object:,
           creator: current_user,
-          trigger: trigger
+          trigger:
         )
 
       if xfer.persisted?
@@ -160,6 +158,17 @@ module Mutations
             id: xfer.id
           }
         )
+        # expire other processable deferred transfers for the same trigger
+        DeferredTransfer
+          .processable
+          .where.not(id: xfer.id)
+          .where(
+            trigger_object:,
+            trigger:
+          ).each do |dt|
+          DeferredTransfers::Expirer.new(deferred_transfer: dt).process
+        end
+
         OpenStruct.new(deferred_transfer: xfer.reload, errors: [])
       else
         OpenStruct.new(

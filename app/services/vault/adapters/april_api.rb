@@ -20,6 +20,7 @@ module Vault
       APPLICATION_TYPE = 'FILING'
 
       attr_reader :url, :partner_id, :secret_key
+
       def initialize(url:, partner_id:, secret_key:)
         @url = url
         @partner_id = partner_id
@@ -28,15 +29,15 @@ module Vault
 
       def post(
         resource:,
+        user:,
         content_type: 'application/json',
         auth_required: true,
-        user:,
         data: {}
       )
         ::Vault::Responses::April.new(
           write_connection.post do |req|
             if auth_required
-              req.headers['Authorization'] = "Bearer #{get_token(user: user)}"
+              req.headers['Authorization'] = "Bearer #{get_token(user:)}"
             end
             req.url format_url(resource)
             req.headers['Content-Type'] = content_type
@@ -52,11 +53,11 @@ module Vault
         )
       end
 
-      def get(resource:, content_type: 'application/json', user:)
+      def get(resource:, user:, content_type: 'application/json')
         ::Vault::Responses::April.new(
           read_connection.get do |req|
             req.url format_url(resource)
-            req.headers['Authorization'] = "Bearer #{get_token(user: user)}"
+            req.headers['Authorization'] = "Bearer #{get_token(user:)}"
             req.headers['Content-Type'] = content_type
           end
         )
@@ -70,7 +71,7 @@ module Vault
         # token is good for 2 hours
         Caching::SimpleValue
           .new("april-jwt-#{user.id}", expire_in: 20.minutes)
-          .fetch_no_nil { token_response(user: user)&.data&.userAccessToken }
+          .fetch_no_nil { token_response(user:)&.data&.userAccessToken }
       end
 
       def token_response(user:)
@@ -83,7 +84,7 @@ module Vault
             req.body = {
               user_id: user.email,
               application_name: APPLICATION_TYPE,
-              tax_year: '2023',
+              tax_year: TaxFiling.current_filing_year,
               partner_user_id: user.id.to_s,
               create_user_if_missing: true
             }.to_json
@@ -97,7 +98,7 @@ module Vault
 
       def read_connection
         @read_connection ||=
-          Faraday.new(url: url) do |connection|
+          Faraday.new(url:) do |connection|
             if ENV['SERVER_ENV'] != 'production'
               connection.response :logger, nil, { headers: true, bodies: true }
             end
@@ -110,7 +111,7 @@ module Vault
 
       def write_connection
         @write_connection ||=
-          Faraday.new(url: url) do |connection|
+          Faraday.new(url:) do |connection|
             if ENV['SERVER_ENV'] != 'production'
               connection.response :logger, nil, { headers: true, bodies: true }
             end
