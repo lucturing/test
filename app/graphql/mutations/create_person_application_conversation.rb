@@ -26,7 +26,7 @@ module Mutations
       unless person_application
         companions = current_user.households.map(&:companions).flatten.compact
         if companions.present?
-          person_application = PersonApplication.where(user: companions).find_by(id:)
+          person_application = PersonApplication.where(user: companions).find_by(id: person_application_id)
         end
       end
 
