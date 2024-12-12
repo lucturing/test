@@ -47,9 +47,11 @@ module Kyc
 
           if documentation_request.requested_documents.empty?
             documentation_request.requested_documents =
-              Kyc::ManualReview::OutcomeMapper.new(
-                person_application.kyc_datum.outcome_reasons.presence || []
-              ).human_readable
+              [
+                Kyc::ManualReview::DocRequestCopyGenerator.new(
+                  kyc_datum: person_application.kyc_datum
+                ).email_copy
+              ]
           end
           if documentation_request.internal_note.blank?
             documentation_request.internal_note =

@@ -63,10 +63,7 @@ module Kyc
           DocumentationRequest.find_or_initialize_by(user: pa.user, source: pa)
         return if !force_resend && doc_req.sent_at.present?
 
-        doc_req.requested_documents =
-          Kyc::ManualReview::OutcomeMapper.new(
-            pa.kyc_datum.outcome_reasons.presence || []
-          ).human_readable
+        doc_req.requested_documents = [Kyc::ManualReview::DocRequestCopyGenerator.new(kyc_datum: pa.kyc_datum).email_copy]
         doc_req.internal_note =
           "Automatically triggered by manual review for PersonApplication #{pa.id}"
 
