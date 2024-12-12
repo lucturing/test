@@ -551,7 +551,7 @@ class Admin::MailController < AdminController
           user: params[:as_companion] == 'true' ? companion : user,
           companion:,
           doc_req:
-              DocumentationRequest.new(
+              OpenStruct.new(
                 file_request_link: 'https://placekitten.com/',
                 requested_documents: [
                   Kyc::ManualReview::DocRequestCopyGenerator.new(kyc_datum: OpenStruct.new(
@@ -563,7 +563,16 @@ class Admin::MailController < AdminController
                       )
                     )
                   )).email_copy
-                ]
+                ],
+                source: OpenStruct.new(
+                  account_applications: [
+                    OpenStruct.new(
+                      result_account: OpenStruct.new(
+                        team: OpenStruct.new(name: 'The Hopperkins')
+                      )
+                    )
+                  ]
+                )
               ),
           source:
             OpenStruct.new(
