@@ -8,7 +8,7 @@ module Types
     field :awaiting_documentation, Boolean, null: true
     field :documentation_conversation_id, ID, null: true
     def documentation_conversation_id
-      object.documentation_conversation&.id
+      object.conversation&.id
     end
     field :applicant,
           Types::Union::TransactionOwnerType,

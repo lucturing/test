@@ -15,7 +15,7 @@ module Types
     field :awaiting_documentation, Boolean, null: true
     field :documentation_conversation_id, ID, null: true
     def documentation_conversation_id
-      object.documentation_conversation&.id
+      object.conversation&.id
     end
 
     # Don't want to break current functionality, so not doing a union type here
