@@ -29,7 +29,8 @@ describe Resolvers::Bills do
   end
   let!(:automation) do
     create(
-      :automation
+      :automation,
+      amount_in_cents: 200
     ).tap do |a|
       create(
         :automation_rule,
@@ -83,6 +84,11 @@ describe Resolvers::Bills do
             emoji
             nextUnpaidDueDate
             reserveTargetInCents
+            incomingContributions {
+              id
+              contributionType
+              amountInCents
+            }
             billReserve {
               id
               nickname
@@ -127,6 +133,7 @@ describe Resolvers::Bills do
             'associatableBillPayments' => [
               { 'id' => bill.associatable_bill_payments.first.id.to_s }
             ],
+            'incomingContributions' => [],
             'billPaymentsForReserveList' => [
               {
                 'id' => bill.bill_payments.first.id.to_s,
@@ -171,6 +178,11 @@ describe Resolvers::Bills do
                 { 'id' => automation.id.to_s }
               ]
             },
+            'incomingContributions' => [{
+              'id' => automation.id.to_s,
+              'contributionType' => 'Automation',
+              'amountInCents' => 100
+            }],
             'nextUnpaidDueDate' =>
               flex_bill.next_outstanding_bill_payment.due_date.iso8601,
             'associatableBillPayments' => [

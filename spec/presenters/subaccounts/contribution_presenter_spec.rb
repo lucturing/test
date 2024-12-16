@@ -1,7 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Subaccounts::ContributionPresenter do
-  subject { described_class.new(record) }
+  let!(:subaccount) { create :goal }
+  subject { described_class.new(record, subaccount) }
 
   describe '#to_h' do
     context 'when record is a Transfer' do
@@ -23,13 +24,18 @@ RSpec.describe Subaccounts::ContributionPresenter do
 
     context 'when record is an Automation' do
       let(:record) do
-        create(:automation, name: 'Cat Food Payroll')
+        create(:automation, :with_rules, name: 'Cat Food Payroll').tap do |a|
+          a.automation_rules.first.automation_disbursements.create(
+            target: subaccount,
+            amount_in_cents: 43_21
+          )
+        end
       end
       it 'returns the correct hash' do
         expect(subject.to_h).to eq(
           contribution_type: 'Automation',
           id: record.id,
-          amount_in_cents: record.amount_in_cents,
+          amount_in_cents: 43_21,
           owner: record.creator,
           name: 'Cat Food Payroll',
           date: record.next_predicted_date,
@@ -39,7 +45,21 @@ RSpec.describe Subaccounts::ContributionPresenter do
     end
 
     context 'when record is a RecurringTransfer' do
-      it 'returns the correct hash'
+      let(:record) do
+        create(:recurring_transfer, frequency: 'weekly')
+      end
+
+      it 'returns the correct hash' do
+        expect(subject.to_h).to eq(
+          contribution_type: 'RecurringTransfer',
+          id: record.id,
+          amount_in_cents: record.amount_in_cents,
+          owner: record.creator,
+          name: 'Weekly',
+          date: record.next_transfer.process_on,
+          frequency: 'weekly'
+        )
+      end
     end
   end
 end

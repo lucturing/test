@@ -166,7 +166,11 @@ class Subaccount < ApplicationRecord
   end
 
   def incoming_contributions
-    incoming_onetime_transfers + incoming_recurring_transfers + incoming_automations
+    (incoming_onetime_transfers + incoming_recurring_transfers + incoming_automations).map do |transfer|
+      ::Subaccounts::ContributionPresenter.new(transfer, self).present
+    end.sort_by do |c|
+      c.date
+    end
   end
 
   def touch_account

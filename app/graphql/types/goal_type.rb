@@ -31,6 +31,9 @@ module Types
     field :incoming_automations,
           [Types::AutomationType],
           null: true
+    field :incoming_contributions,
+          [Types::SubaccountContributionType],
+          null: true
     field :is_automated, Boolean, null: true, method: :automated?
 
     field :transferrable_type, String, null: true

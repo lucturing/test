@@ -156,5 +156,12 @@ module Types
     def catch_up_amount_in_cents(target_date: nil)
       @object.catch_up_amount_in_cents(target_date:)
     end
+
+    field :incoming_contributions,
+          [Types::SubaccountContributionType],
+          null: true
+    def incoming_contributions
+      @object.bill_reserve&.incoming_contributions || []
+    end
   end
 end

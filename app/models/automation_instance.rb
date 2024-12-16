@@ -50,7 +50,11 @@ class AutomationInstance < ApplicationRecord
   has_one :prediction_item, as: :source, dependent: :destroy
   has_one :account, through: :automation
   has_many :possible_trans, through: :prediction_item
-  has_many :automation_disbursements, as: :source
+  has_many :automation_disbursements, as: :source do
+    def targeting(subaccount)
+      find_by(target: subaccount)
+    end
+  end
 
   before_validation :store_automation_ref
   after_save :run_predictions, if: :should_run_predictions?

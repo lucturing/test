@@ -43,7 +43,7 @@ RSpec.describe Subaccount, type: :model do
   let(:user) { create(:user, :with_partner, :with_account) }
   let(:account) { user.accounts.last }
   let(:partner) { user.onboarding_partner }
-  let(:subaccount) { create(:subaccount, account: account, creator: user) }
+  let(:subaccount) { create(:subaccount, account:, creator: user) }
 
   describe '#balance_in_cents' do
     context 'with no ledger items' do
@@ -58,7 +58,7 @@ RSpec.describe Subaccount, type: :model do
           :ledger_item,
           credit_amount_in_cents: 550,
           ending_balance_in_cents: 550,
-          subaccount: subaccount,
+          subaccount:,
           source: create(:tran)
         )
       end
@@ -69,14 +69,87 @@ RSpec.describe Subaccount, type: :model do
     end
   end
 
+  describe '#incoming_contributions' do
+    let(:jan_first) { Date.new(2024, 1, 1) }
+    before { Timecop.freeze(jan_first) }
+    after { Timecop.return }
+
+    let!(:onetime) do
+      create(:transfer,
+             amount_in_cents: 100_00,
+             process_on: jan_first + 2.days,
+             to: subaccount)
+    end
+    let!(:recurring) do
+      create(:recurring_transfer,
+             amount_in_cents: 200_00,
+             to: subaccount,
+             frequency: 'weekly',
+             day_one: (jan_first + 1.day).wday)
+    end
+    let!(:automation) do
+      create(
+        :automation,
+        :with_rules,
+        amount_in_cents: 300_00,
+        frequency: 'monthly',
+        account: subaccount.account,
+        starts_on: jan_first,
+        day_one: 2
+      ).tap do |a|
+        rule = a.automation_rules.first
+        rule.automation_disbursements.create(
+          target: subaccount,
+          amount_in_cents: 12_00,
+          transfer_context: Transfer::DEFAULT_CONTEXT,
+          priority: 1
+        )
+      end
+    end
+
+    it 'returns the expected contributions' do
+      expect(subaccount.incoming_contributions.map(&:to_h)).to eq(
+        [
+          {
+            contribution_type: 'RecurringTransfer',
+            id: recurring.id,
+            amount_in_cents: 200_00,
+            owner: recurring.creator,
+            name: 'Weekly',
+            date: jan_first,
+            frequency: 'weekly'
+          },
+          {
+            contribution_type: 'Automation',
+            id: automation.id,
+            amount_in_cents: 300_00,
+            owner: automation.creator,
+            name: automation.name,
+            date: jan_first + 1.day,
+            frequency: 'monthly'
+          },
+          {
+            contribution_type: 'Transfer',
+            id: onetime.id,
+            amount_in_cents: 100_00,
+            owner: onetime.creator,
+            name: 'One-time',
+            date: jan_first + 2.days,
+            frequency: 'onetime'
+          }
+        ]
+      )
+    end
+  end
+
   describe '#can_zeta_book_transfer_to?' do
     it 'returns true if the subaccount belongs to the same users' do
-      subaccount2 = create(:subaccount, account: account, creator: user)
+      subaccount2 = create(:subaccount, account:, creator: user)
       expect(subaccount.can_zeta_book_transfer_to?(subaccount2)).to eq true
     end
 
     it 'returns true if the subaccount belongs to the same users in a different order' do
-      subaccount2 = create(:subaccount, account: account, creator: partner)
+      subaccount2 = create(:subaccount, account:, creator: partner)
       expect(subaccount.can_zeta_book_transfer_to?(subaccount2)).to eq true
     end
 
@@ -93,7 +166,7 @@ RSpec.describe Subaccount, type: :model do
     let(:nowish) { Time.current.beginning_of_minute }
     let!(:account) { create :account, updated_at: existing_timestamp }
     let!(:subaccount) do
-      create(:subaccount, account: account, creator: account.users.first)
+      create(:subaccount, account:, creator: account.users.first)
     end
 
     describe 'touch_account' do
@@ -105,7 +178,7 @@ RSpec.describe Subaccount, type: :model do
                 :ledger_item,
                 credit_amount_in_cents: 550,
                 ending_balance_in_cents: 550,
-                subaccount: subaccount,
+                subaccount:,
                 source: create(:tran)
               )
             end.to(
@@ -122,7 +195,7 @@ RSpec.describe Subaccount, type: :model do
           Timecop.freeze(nowish) do
             expect do
               Subaccounts::Archiver.new(
-                subaccount: subaccount,
+                subaccount:,
                 archive_type: 'soft'
               ).process
             end.to(
@@ -139,7 +212,7 @@ RSpec.describe Subaccount, type: :model do
           Timecop.freeze(nowish) do
             expect do
               Subaccounts::Archiver.new(
-                subaccount: subaccount,
+                subaccount:,
                 archive_type: 'hard'
               ).process
             end.to(

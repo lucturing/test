@@ -1,9 +1,10 @@
 module Subaccounts
   class ContributionPresenter
-    attr_reader :record
+    attr_reader :record, :subaccount
 
-    def initialize(record)
+    def initialize(record, subaccount = nil)
       @record = record
+      @subaccount = subaccount
     end
 
     def to_h
@@ -16,17 +17,28 @@ module Subaccounts
         date:,
         contribution_type:,
         id: record.id,
-        amount_in_cents: record.amount_in_cents,
+        amount_in_cents:,
         owner: record.creator,
         frequency: record.frequency
       )
+    end
+
+    def amount_in_cents
+      case record
+      when Automation
+        record.next_amount_in_cents_for_target(subaccount)
+      else
+        record.amount_in_cents
+      end
     end
 
     def contribution_type
       case record
       when Transfer
         'Transfer'
-      when Automation, Paycheck, RecurringDeposit
+      when Automation
+        # must specify this as Single Table Inheritance will
+        # result in different names
         'Automation'
       when RecurringTransfer
         'RecurringTransfer'
@@ -51,7 +63,14 @@ module Subaccounts
       when Automation
         record.name
       when RecurringTransfer
-        record.humanized_frequency
+        record.humanized_frequency.capitalize
+      end
+    end
+
+    def next_instance
+      case record
+      when Automation
+        record.next_unprocessed_instance
       end
     end
   end
