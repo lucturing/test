@@ -53,13 +53,15 @@ module Mutations
           )
         end
 
+        initiation = initiated_by.downcase
+
         AdminLog.create(
           action: 'Mutations::Admin::MarkAccountPendingClosure',
           params: {
             id:,
             possible_close_date:,
             closure_reason:,
-            initiated_by:
+            initiated_by: initiation
           },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
@@ -141,7 +143,7 @@ module Mutations
           .mark_pending_closure(
             possible_close_date:,
             closure_reason:,
-            initiated_by:
+            initiated_by: initiation
           )
 
         if losses.present?
