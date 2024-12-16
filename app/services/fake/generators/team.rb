@@ -33,6 +33,14 @@ module Fake
 
         creator.generate
         @teams = creator.teams.map(&:reload)
+
+        # in case reading hasnt caught up yet in the DB
+        max = 0
+        while max < 5 && teams.map(&:accounts).flatten.count != teams.count
+          teams.map(&:reload)
+          sleep(1)
+        end
+
         accounts.map do |a|
           if options.include_bills
             ::Fake::Generators::Bills.new(source: a).process
