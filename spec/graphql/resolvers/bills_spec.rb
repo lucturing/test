@@ -88,6 +88,10 @@ describe Resolvers::Bills do
               id
               contributionType
               amountInCents
+              nextInstance {
+                id
+                type
+              }
             }
             billReserve {
               id
@@ -181,7 +185,11 @@ describe Resolvers::Bills do
             'incomingContributions' => [{
               'id' => automation.id.to_s,
               'contributionType' => 'Automation',
-              'amountInCents' => 100
+              'amountInCents' => 100,
+              'nextInstance' => {
+                'id' => automation.next_unprocessed_instance.id.to_s,
+                'type' => 'AutomationInstance'
+              }
             }],
             'nextUnpaidDueDate' =>
               flex_bill.next_outstanding_bill_payment.due_date.iso8601,

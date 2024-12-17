@@ -19,7 +19,11 @@ module Subaccounts
         id: record.id,
         amount_in_cents:,
         owner: record.creator,
-        frequency: record.frequency
+        frequency: record.frequency,
+        next_instance: OpenStruct.new(
+          id: next_instance&.id,
+          type: next_instance&.class&.name
+        )
       )
     end
 
@@ -71,6 +75,10 @@ module Subaccounts
       case record
       when Automation
         record.next_unprocessed_instance
+      when RecurringTransfer
+        record.next_transfer
+      when Transfer
+        record
       end
     end
   end
