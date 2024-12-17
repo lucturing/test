@@ -673,16 +673,7 @@ class Account < ApplicationRecord
 
   def mark_first_transaction(transaction:)
     update(first_transaction_at: transaction.display_date)
-    Conversations::OnboardingConversationCreator.new(
-      source: transaction,
-      team:,
-      subject: 'Welcome to your first transaction!',
-      body: <<~BODY.squish
-        Spotted something interesting? 💸 Tag anyone on the
-        account by @ them to share your thoughts, questions,
-        or high-fives right here on this transaction.
-      BODY
-    ).process
+
     Analytics::Tracker.track_first_credit_transaction(
       user: users.order(:created_at).first,
       account: self
