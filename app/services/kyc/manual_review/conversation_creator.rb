@@ -36,7 +36,7 @@ module Kyc
             users = if person_application.user.is_a?(User)
                       [person_application.user]
                     elsif person_application.user.is_a?(Companion)
-                      [person_application.user.host_user]
+                      person_application.account_applications.not_archived.first.result_account.owners
                     end
 
             convo.update(
