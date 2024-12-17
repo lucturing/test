@@ -8,7 +8,6 @@ container
       p
         b Address
         br
-        br
         | #{@user.profile.street_address_1} #{@user.profile.street_address_2}
         br
         | #{@user.profile.city}, #{@user.profile.state} #{@user.profile.zipcode}
