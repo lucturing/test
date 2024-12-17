@@ -6,14 +6,14 @@ container
       p As the 2024 tax season nears, you'll need to confirm the address that will appear on your Zeta 1099-INT form before December 31, 2024. This is the current legal address we have on file:
       spacer{size="16"}
       p
-        b Legal address
+        b Address
         br
         br
         | #{@user.profile.street_address_1} #{@user.profile.street_address_2}
         br
         | #{@user.profile.city}, #{@user.profile.state} #{@user.profile.zipcode}
       spacer{size="16"}
-      p To update your mailing address go to Zeta HQ > Settings > Update Profile > Mailing address. If we need to re-issue forms due to address changes, you may be charged a fee.
+      p To update your mailing address go to Zeta HQ > User Settings > Address. If we need to re-issue forms due to address changes, you may be charged a fee.
       spacer{size="16"}
 
       p
