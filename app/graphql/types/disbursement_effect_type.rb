@@ -21,8 +21,8 @@ module Types
       case to
       when ::Account
         if @object.transfer_context == PaySomeone::Query::ZETA_PAY_CONTEXT &&
-             to.zeta_pay_eligible? &&
-             @object.zeta_payee&.zeta_tags&.active.present?
+           to.zeta_pay_eligible? &&
+           @object.zeta_payee&.zeta_tags&.active.present?
           "$#{@object.zeta_payee.zeta_tags.active.name}"
         elsif to.users.include?(current_user)
           "#{to.owner_first_names.possessive} Zeta account"
@@ -93,9 +93,9 @@ module Types
 
     field :transfer, Types::TransferType, null: true
     def transfer
-      if @object['transfer_id'].present?
-        ::Transfer.find_by(id: @object['transfer_id'])
-      end
+      return unless @object['transfer_id'].present?
+
+      ::Transfer.find_by(id: @object['transfer_id'])
     end
 
     field :error_message, String, null: true
@@ -111,6 +111,11 @@ module Types
     field :zeta_payee_id, ID, null: true
     def zeta_payee_id
       @object['zeta_payee_id']
+    end
+
+    field :zeta_payee, Types::ZetaPayeeType, null: true
+    def zeta_payee
+      @object['zeta_payee']
     end
 
     field :realized_amount_in_cents, Integer, null: true
