@@ -19,3 +19,5 @@ production:
   adapter: postgresql
   pool: <%= ENV.fetch("DB_POOL", 5) %>
   url: <%= ENV.fetch("DATABASE_CONNECTION_POOL_URL", '') || ENV.fetch("DATABASE_URL", '') %>?prepared_statements=false
+  prepared_statements: false
+  advisory_locks: false
