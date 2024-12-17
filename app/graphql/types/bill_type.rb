@@ -159,9 +159,16 @@ module Types
 
     field :incoming_contributions,
           [Types::SubaccountContributionType],
-          null: true
-    def incoming_contributions
-      @object.bill_reserve&.incoming_contributions || []
+          null: true do
+            argument :limit, Integer, required: false
+          end
+    def incoming_contributions(limit: nil)
+      contributions = @object.bill_reserve&.incoming_contributions || []
+      if limit.present?
+        contributions.first(limit)
+      else
+        contributions
+      end
     end
   end
 end

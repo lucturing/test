@@ -33,7 +33,12 @@ module Types
           null: true
     field :incoming_contributions,
           [Types::SubaccountContributionType],
-          null: true
+          null: true do
+            argument :limit, Integer, required: false
+          end
+    def incoming_contributions(limit: nil)
+      limit.present? ? @object.incoming_contributions.first(limit) : @object.incoming_contributions
+    end
     field :is_automated, Boolean, null: true, method: :automated?
 
     field :transferrable_type, String, null: true
