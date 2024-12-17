@@ -3,7 +3,7 @@ container
     columns
       = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/rolodexv2.png', title: 'Confirm your address for your tax forms' }
 
-      p As the 2024 tax season nears, you'll need to confirm the address that will appear on your Zeta 1099-INT form before December 31, 2024. This is the current legal address we have on file:
+      p As the tax season nears, you'll need to confirm the address that will appear on your Zeta 1099-INT form before December 31, 2024. This is the current legal address we have on file:
       spacer{size="16"}
       p
         b Address
