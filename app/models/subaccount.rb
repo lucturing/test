@@ -212,7 +212,7 @@ class Subaccount < ApplicationRecord
               <<~BILL_MSG.squish
                 Look who's here—your first bill! 🎉 Ready to
                 tackle it together? You can communicate directly
-                on bills to keep each everyone on the same page.
+                on bills to keep everyone on the same page.
               BILL_MSG
             end
     ).process
