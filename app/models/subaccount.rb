@@ -49,8 +49,11 @@ class Subaccount < ApplicationRecord
   has_many :ledger_items
   has_many :incoming_onetime_transfers,
            lambda {
-             not_completed.not_canceled.not_errored.where(recurring_transfer_id: nil,
-                                                          source_type: nil)
+             not_completed.not_canceled.not_errored.where(
+               recurring_transfer_id: nil,
+               source_type: nil,
+               process_now: false
+             )
            },
            class_name: 'Transfer',
            as: :to
