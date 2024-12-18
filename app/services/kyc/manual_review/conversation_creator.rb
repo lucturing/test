@@ -3,6 +3,7 @@ module Kyc
     class ConversationCreator
       CATEGORY = 'Manual Review'.freeze
       SUBJECT = 'COMPLETE YOUR APPLICATION'.freeze
+      COMPANION_SUBJECT = 'COMPLETE COMPANION APPLICATION'.freeze
 
       attr_reader :person_application, :doc_req, :convo_exists, :errors
 
@@ -36,11 +37,11 @@ module Kyc
             users = if person_application.user.is_a?(User)
                       [person_application.user]
                     elsif person_application.user.is_a?(Companion)
-                      person_application.account_applications.not_archived.first.result_account.owners
+                      account_app.result_account.owners
                     end
 
             convo.update(
-              subject: SUBJECT,
+              subject: account_app.companion? ? COMPANION_SUBJECT : SUBJECT,
               status: 'unread',
               users:,
               code: ::Conversation::SUPPORT_CODE,
@@ -52,10 +53,12 @@ module Kyc
         end
       end
 
+      def account_app
+        @account_app ||= person_application.account_applications.not_archived.first
+      end
+
       def comment_body
         return @comment_body if @comment_body
-
-        account_app = person_application.account_applications.not_archived.first
 
         if doc_req
           @comment_body = if account_app.companion?
