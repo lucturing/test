@@ -290,6 +290,10 @@ module TranEvents
       trace.trace_id.starts_with?('ach_')
     end
 
+    def is_check?
+      @tx.check_deposit_id.present?
+    end
+
     def sum_of_amounts_for_trace_id_in_cents
       @sum_of_amounts_for_trace_id_in_cents ||=
         if is_ach?
@@ -319,7 +323,21 @@ module TranEvents
       events_for_trace_id.pluck(:external_type).uniq == [TranEvent::HOLD_KEY]
     end
 
+    def sum_of_amounts_for_trace_id_in_cents
+      if is_check?
+        tx.check_deposit.amount_in_cents
+      elsif is_ach?
+        tx.transfer.amount_in_cents
+      end
+    end
+
     def in_pending_state?
+      if is_check? || is_ach?
+        return sum_of_amounts_for_trace_id_in_cents == expected_amount
+      end
+
+      # This if for cards and other non-ach and non-check deposit objects
+      #
       # if it previously cleared, or is now clearing, its not pending
       return false if a_clearance_exists?
 

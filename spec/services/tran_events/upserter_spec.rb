@@ -27,15 +27,15 @@ RSpec.describe TranEvents::Upserter do
     }
   end
 
-  let(:subject) { described_class.new(data: data, account: account) }
+  let(:subject) { described_class.new(data:, account:) }
 
   describe 'process' do
     describe 'the chain of a card transaction' do
-      let(:goal) { create(:goal, account: account) }
+      let(:goal) { create(:goal, account:) }
 
       before do
         goal.ledger_items.create!(
-          source: create(:tran, account: account),
+          source: create(:tran, account:),
           credit_amount_in_cents: 1000,
           ending_balance_in_cents: 1000
         )
@@ -49,13 +49,13 @@ RSpec.describe TranEvents::Upserter do
             'type' => 'hold',
             'id' => 'ttx_11gjz4x2d4gcj2'
           )
-        up = described_class.new(data: hold_data, account: account)
+        up = described_class.new(data: hold_data, account:)
         tx = up.process
 
         # card transactions arent applied directly to goals at this stage
         expect(tx.reload.subaccount_id).to eq nil
         Transactions::SubaccountAdjuster
-          .new(tx: tx, subaccount: goal)
+          .new(tx:, subaccount: goal)
           .apply(allow_credit: true)
         expect(goal.reload.balance_in_cents).to eq 900
 
@@ -65,7 +65,7 @@ RSpec.describe TranEvents::Upserter do
             'type' => 'hold_release',
             'id' => 'ttx_11gjz4x2d4gcj3'
           )
-        up = described_class.new(data: release_data, account: account)
+        up = described_class.new(data: release_data, account:)
         tx2 = up.process
         expect(tx2.id).to eq tx.id
 
@@ -79,7 +79,7 @@ RSpec.describe TranEvents::Upserter do
             'type' => 'withdrawal',
             'id' => 'ttx_11gjz4x2d4gcj4'
           )
-        up = described_class.new(data: clearance_data, account: account)
+        up = described_class.new(data: clearance_data, account:)
         tx3 = up.process
         expect(tx3.id).to eq tx.id
 
@@ -93,13 +93,13 @@ RSpec.describe TranEvents::Upserter do
             'id' => 'ttx_11gjz4x2d4gcj5',
             'desc' => 'SPRI NG 000445264804995 - CHARGEBACK PROVISIONAL'
           )
-        up = described_class.new(data: dispute_data, account: account)
+        up = described_class.new(data: dispute_data, account:)
         tx4 = up.process
         expect(tx4.id).to_not eq tx.id
         expect(tx4.chargeback_type).to eq 'chargeback-provisional'
-        expect(tx4.trace_id).to eq (
-             data['trace_id'] + '-chargeback-provisional'
-           )
+        expect(tx4.trace_id).to eq(
+          data['trace_id'] + '-chargeback-provisional'
+        )
       end
 
       it 'creates a Trace with the correct data and associations' do
@@ -119,13 +119,13 @@ RSpec.describe TranEvents::Upserter do
             'type' => 'hold',
             'id' => 'ttx_11gjz4x2d4gcj2'
           )
-        up = described_class.new(data: hold_data, account: account)
+        up = described_class.new(data: hold_data, account:)
         tx = up.process
 
         # card transactions arent applied directly to goals at this stage
         expect(tx.reload.subaccount_id).to eq nil
         Transactions::SubaccountAdjuster
-          .new(tx: tx, subaccount: goal)
+          .new(tx:, subaccount: goal)
           .apply(allow_credit: true)
         expect(goal.reload.balance_in_cents).to eq 900
 
@@ -135,7 +135,7 @@ RSpec.describe TranEvents::Upserter do
             'type' => 'hold_release',
             'id' => 'ttx_11gjz4x2d4gcj3'
           )
-        up = described_class.new(data: release_data, account: account)
+        up = described_class.new(data: release_data, account:)
         tx2 = up.process
         expect(tx2.id).to eq tx.id
 
@@ -149,7 +149,7 @@ RSpec.describe TranEvents::Upserter do
             'type' => 'withdrawal',
             'id' => 'ttx_11gjz4x2d4gcj4'
           )
-        up = described_class.new(data: clearance_data, account: account)
+        up = described_class.new(data: clearance_data, account:)
         tx3 = up.process
         expect(tx3.id).to eq tx.id
 
@@ -163,7 +163,7 @@ RSpec.describe TranEvents::Upserter do
       te = subject.tran_event
       expect(te.persisted?).to eq true
       expect(te).to have_attributes(
-        account: account,
+        account:,
         trace_id: data['trace_id'],
         account_balance_in_cents: 25_000,
         amount_in_cents: -2821,
@@ -185,9 +185,9 @@ RSpec.describe TranEvents::Upserter do
     end
 
     it 'returns an existing tranEvent transaction if theres already a tranEvent for the id' do
-      tx = create(:tran, account: account)
+      tx = create(:tran, account:)
       existing =
-        create(:tran_event, external_id: data['id'], tran: tx, account: account)
+        create(:tran_event, external_id: data['id'], tran: tx, account:)
       expect(subject.process).to eq tx
     end
 
@@ -205,14 +205,14 @@ RSpec.describe TranEvents::Upserter do
 
     context 'after a hold has already run' do
       let(:subject) do
-        described_class.new(data: updated_data, account: account)
+        described_class.new(data: updated_data, account:)
       end
 
       before do
         @existing_tran =
           described_class.new(
             data: data.merge({ 'id' => 'abcHOLD' }),
-            account: account
+            account:
           ).process
       end
 
@@ -280,12 +280,12 @@ RSpec.describe TranEvents::Upserter do
     end
 
     context 'when the goal adjuster is triggered' do
-      let(:goal) { create(:goal, account: account) }
+      let(:goal) { create(:goal, account:) }
       let!(:check_deposit) do
         create(
           :check_deposit,
           to: goal,
-          account: account,
+          account:,
           amount_in_cents: 22_500,
           tp_id: 'abc123',
           creator: account.users.first
@@ -314,7 +314,7 @@ RSpec.describe TranEvents::Upserter do
       end
 
       it 'follows the correct integration of data' do
-        processor = described_class.new(data: deposit, account: account)
+        processor = described_class.new(data: deposit, account:)
         processor.process
         tx = processor.tx
         expect(processor.tran_event.persisted?).to eq true
@@ -364,7 +364,7 @@ RSpec.describe TranEvents::Upserter do
       # ignore above comment. there are cases where a withdrawal happens, then a deposit
       # and we never touch holds or any of that.
       it 'follows the correct integration of data' do
-        processor = described_class.new(data: deposit, account: account)
+        processor = described_class.new(data: deposit, account:)
         processor.process
         tx = processor.tx
         expect(processor.tran_event.persisted?).to eq true
@@ -374,7 +374,7 @@ RSpec.describe TranEvents::Upserter do
         expect(tx.archived_at).to eq nil
         expect(tx.display_date).to eq Date.parse('2021-09-01')
 
-        processor2 = described_class.new(data: reversal, account: account)
+        processor2 = described_class.new(data: reversal, account:)
         processor2.process
         expect(tx.id).to eq processor2.tx.id
         expect(processor2.tran_event.persisted?).to eq true
@@ -427,7 +427,7 @@ RSpec.describe TranEvents::Upserter do
       end
 
       it 'follows the correct integration of data' do
-        processor = described_class.new(data: deposit_1, account: account)
+        processor = described_class.new(data: deposit_1, account:)
         processor.process
         tx = processor.tx
         expect(processor.tran_event.persisted?).to eq true
@@ -437,7 +437,7 @@ RSpec.describe TranEvents::Upserter do
         expect(tx.archived_at).to eq nil
         expect(tx.display_date).to eq Date.parse('2021-09-01')
 
-        processor2 = described_class.new(data: deposit_2, account: account)
+        processor2 = described_class.new(data: deposit_2, account:)
         processor2.process
         expect(tx.id).to eq processor2.tx.id
         expect(processor2.tran_event.persisted?).to eq true
@@ -447,7 +447,7 @@ RSpec.describe TranEvents::Upserter do
         expect(tx.archived_at).to eq nil
         expect(tx.display_date).to eq Date.parse('2021-09-01')
 
-        processor3 = described_class.new(data: deposit_3, account: account)
+        processor3 = described_class.new(data: deposit_3, account:)
         processor3.process
         expect(tx.id).to eq processor3.tx.id
         expect(processor3.tran_event.persisted?).to eq true
@@ -514,36 +514,36 @@ RSpec.describe TranEvents::Upserter do
       end
 
       it 'follows the correct integration of data' do
-        processor = described_class.new(data: hold_1, account: account)
+        processor = described_class.new(data: hold_1, account:)
         processor.process
         tx = processor.tx
         expect(processor.tran_event.persisted?).to eq true
         expect(processor.tran_event.tran_id).to eq tx.id
         expect(tx.pending).to eq true
-        expect(tx.amount_in_cents).to eq -5000
+        expect(tx.amount_in_cents).to eq(-5000)
         expect(tx.archived_at).to eq nil
 
-        processor2 = described_class.new(data: hold_2, account: account)
+        processor2 = described_class.new(data: hold_2, account:)
         processor2.process
         expect(tx.id).to eq processor2.tx.id
         expect(processor2.tran_event.persisted?).to eq true
         expect(processor2.tran_event.tran_id).to eq tx.id
         expect(tx.reload.pending).to eq true
-        expect(tx.amount_in_cents).to eq -209_95
+        expect(tx.amount_in_cents).to eq(-209_95)
         expect(tx.archived_at).to eq nil
 
         processor3 =
-          described_class.new(data: partial_hold_release, account: account)
+          described_class.new(data: partial_hold_release, account:)
         processor3.process
         expect(tx.id).to eq processor3.tx.id
         expect(processor3.tran_event.persisted?).to eq true
         expect(processor3.tran_event.tran_id).to eq tx.id
         expect(tx.reload.pending).to eq true
-        expect(tx.amount_in_cents).to eq -159_95
+        expect(tx.amount_in_cents).to eq(-159_95)
         expect(tx.archived_at).to eq nil
 
         processor4 =
-          described_class.new(data: remaining_hold_release, account: account)
+          described_class.new(data: remaining_hold_release, account:)
         processor4.process
         expect(tx.id).to eq processor4.tx.id
         expect(processor4.tran_event.persisted?).to eq true
@@ -552,13 +552,13 @@ RSpec.describe TranEvents::Upserter do
         expect(tx.amount_in_cents).to eq 0
         expect(tx.archived_at).to_not eq nil
 
-        processor5 = described_class.new(data: clearance, account: account)
+        processor5 = described_class.new(data: clearance, account:)
         processor5.process
         expect(tx.id).to eq processor5.tx.id
         expect(processor5.tran_event.persisted?).to eq true
         expect(processor5.tran_event.tran_id).to eq tx.id
         expect(tx.reload.pending).to eq false
-        expect(tx.amount_in_cents).to eq -159_95
+        expect(tx.amount_in_cents).to eq(-159_95)
         expect(tx.archived_at).to eq nil
       end
     end
