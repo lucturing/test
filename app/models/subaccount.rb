@@ -47,14 +47,24 @@ class Subaccount < ApplicationRecord
   has_many :users, through: :account
   belongs_to :auto_source, class_name: 'Account', optional: true
   has_many :ledger_items
+  has_many :incoming_onetime_transfers,
+           lambda {
+             not_completed.not_canceled.not_errored.where(
+               recurring_transfer_id: nil,
+               source_type: nil,
+               process_now: false
+             )
+           },
+           class_name: 'Transfer',
+           as: :to
   has_many :incoming_recurring_transfers,
+           -> { not_deleted },
            class_name: 'RecurringTransfer',
            as: :to
   has_many :incoming_automation_rule_disbursements,
            -> { where(source_type: 'AutomationRule') },
            class_name: 'AutomationDisbursement',
            as: :target
-
   has_many :incoming_automation_rules,
            class_name: 'AutomationRule',
            through: :incoming_automation_rule_disbursements,
@@ -156,6 +166,14 @@ class Subaccount < ApplicationRecord
       .order(created_at: :desc)
       .first
       &.ending_balance_in_cents || 0
+  end
+
+  def incoming_contributions
+    (incoming_onetime_transfers + incoming_recurring_transfers + incoming_automations).map do |transfer|
+      ::Subaccounts::ContributionPresenter.new(transfer, self).present
+    end.sort_by do |c|
+      c.date
+    end
   end
 
   def touch_account

@@ -31,7 +31,19 @@ module Types
     field :incoming_automations,
           [Types::AutomationType],
           null: true
+    field :incoming_contributions,
+          [Types::SubaccountContributionType],
+          null: true do
+            argument :limit, Integer, required: false
+          end
+    def incoming_contributions(limit: nil)
+      limit.present? ? @object.incoming_contributions.first(limit) : @object.incoming_contributions
+    end
     field :is_automated, Boolean, null: true, method: :automated?
+    field :has_autosave, Boolean, null: true
+    def has_autosave
+      @object.incoming_recurring_transfers.exists?
+    end
 
     field :transferrable_type, String, null: true
     def transferrable_type

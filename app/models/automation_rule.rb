@@ -27,7 +27,11 @@ class AutomationRule < ApplicationRecord
   belongs_to :automation
   belongs_to :deleter, polymorphic: true, optional: true
   has_many :automation_instances
-  has_many :automation_disbursements, as: :source
+  has_many :automation_disbursements, as: :source do
+    def targeting(subaccount)
+      find_by(target: subaccount)
+    end
+  end
 
   scope :not_deleted,
         lambda {

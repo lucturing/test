@@ -117,6 +117,9 @@ describe Resolvers::Goals do
             incomingAutomations {
               id
             }
+            incomingContributions {
+              contributionType
+            }
           }
         }
     GRAPHQL
@@ -148,6 +151,7 @@ describe Resolvers::Goals do
         expect(g.comments.first['body']).to eq('hi there')
         expect(g.position).to eq(-1)
         expect(g.incomingAutomations).to eq([{ 'id' => automation.id.to_s }])
+        expect(g.incomingContributions).to eq([{ 'contributionType' => 'Automation' }])
       end
 
       it 'returns the default last position if the goal doesnt have a position' do

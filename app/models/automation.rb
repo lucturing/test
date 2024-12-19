@@ -65,7 +65,11 @@ class Automation < ApplicationRecord
   has_many :automation_rule_disbursements,
            through: :automation_rules,
            class_name: 'AutomationDisbursement',
-           source: :automation_disbursements
+           source: :automation_disbursements do
+    def targeting(subaccount)
+      find_by(target: subaccount)
+    end
+  end
 
   has_many :automation_instances, dependent: :destroy
   has_many :automation_instance_disbursements,
@@ -208,6 +212,21 @@ class Automation < ApplicationRecord
     else
       derived_schedule_dates
     end
+  end
+
+  def next_unprocessed_instance
+    @next_unprocessed_instance ||= automation_instances.pending.unprocessed.order(:process_on).first
+  end
+
+  def next_amount_in_cents_for_target(subaccount)
+    next_unprocessed_instance
+      &.automation_disbursements
+      &.targeting(subaccount)
+      &.amount_in_cents ||
+      automation_rule_disbursements
+        .targeting(subaccount)
+        &.amount_in_cents ||
+      0
   end
 
   def next_predicted_date

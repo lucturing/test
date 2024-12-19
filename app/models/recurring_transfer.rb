@@ -35,6 +35,7 @@
 
 class RecurringTransfer < ApplicationRecord
   attr_accessor :service # needed for common interface
+
   include Migratable
   include Transferrable
 
@@ -87,7 +88,8 @@ class RecurringTransfer < ApplicationRecord
   def transfer_type
     return :book if internal_book?
     return :credit if from_type == 'Counterparty'
-    return :debit if to_type == 'Counterparty'
+
+    :debit if to_type == 'Counterparty'
   end
 
   def ensure_start_date
@@ -100,6 +102,10 @@ class RecurringTransfer < ApplicationRecord
 
   def active?
     deleted_at.nil?
+  end
+
+  def humanized_frequency
+    frequency.humanize(capitalize: false)
   end
 
   def next_transfer
@@ -119,7 +125,7 @@ class RecurringTransfer < ApplicationRecord
     idx = 0
     date = dates[idx]
     while idx < dates.length &&
-            Transfer.where(recurring_transfer_id: id, process_on: date).exists?
+          Transfer.where(recurring_transfer_id: id, process_on: date).exists?
       idx += 1
       date = dates[idx]
     end
@@ -129,15 +135,16 @@ class RecurringTransfer < ApplicationRecord
 
   def create_next_transfer
     return false unless active?
+
     date = schedule_calc.next_date
 
     # dont include todays date in duplicate checking as this is called while processing
     # transfers, and we need it to create the next date in the sequence
     if !date ||
-         (
-           date == Date.current &&
-             Transfer.exists?(recurring_transfer_id: id, process_on: date)
-         )
+       (
+         date == Date.current &&
+           Transfer.exists?(recurring_transfer_id: id, process_on: date)
+       )
       date = schedule_calc.date_after_next
     end
 
@@ -159,19 +166,19 @@ class RecurringTransfer < ApplicationRecord
   def create_transfer(date)
     meta_deriver =
       Transfers::MetaDeriver.new(
-        from_type: from_type,
-        from_id: from_id,
+        from_type:,
+        from_id:,
         user: creator,
-        account: account
+        account:
       )
 
     xfer =
       transfers.create(
-        amount_in_cents: amount_in_cents,
-        from: from,
-        to: to,
+        amount_in_cents:,
+        from:,
+        to:,
         process_on: date,
-        creator: creator,
+        creator:,
         service: meta_deriver.derived_service,
         require_balance_check: meta_deriver.require_balance_check
       )
