@@ -1,6 +1,6 @@
 module Households
   class TeamRemover
-    attr_reader :team, :errors
+    attr_reader :team, :household, :errors
 
     delegate :account, to: :team
 
