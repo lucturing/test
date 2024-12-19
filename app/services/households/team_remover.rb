@@ -16,7 +16,6 @@ module Households
       return false unless household.is_a?(Household) && team.is_a?(Team)
 
       handle_subscriptions
-      disable_features
       remove_members
       SystemLog.create(
         creator: Admin.system_account,
@@ -39,7 +38,7 @@ module Households
     def members_to_remove
       return @members_to_remove if @members_to_remove
 
-      other_ids = household.accounts.where.not(id: account.id).map(&:owners).flatten.uniq
+      other_ids = household.accounts.where.not(id: account.id).map(&:owners).flatten.map(&:id).uniq
       @members_to_remove = account.owners.where.not(id: other_ids)
     end
 
