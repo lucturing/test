@@ -41,6 +41,7 @@ class Subscription < ApplicationRecord
   DUNNING_CANCEL_CODE = 'dunning_failed'
   BILLING_ACCOUNT_CLOSED_CODE = 'billing_account_closed'
   DUNNING_DOWNGRADE_FAILED_CODE = 'dunning_downgrade_failed_to_bill'
+  HOUSEHOLD_REMOVAL_CODE = 'billing_account_removed_from_household'
 
   belongs_to :canceler, polymorphic: true, optional: true
   belongs_to :billing_account, class_name: Account.name
