@@ -30,7 +30,6 @@ class DocumentationRequest < ApplicationRecord
   belongs_to :user
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :companion, optional: true
-  has_one :conversation, as: :source
 
   def markdown_docs
     requested_documents.join('')

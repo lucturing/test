@@ -22,6 +22,14 @@ module Mutations
       end
 
       person_application = current_user.person_applications.find_by(id: person_application_id)
+
+      unless person_application
+        companions = current_user.households.map(&:companions).flatten.compact
+        if companions.present?
+          person_application = PersonApplication.where(user: companions).find_by(id: person_application_id)
+        end
+      end
+
       if person_application.blank?
         return(
           OpenStruct.new(
@@ -36,7 +44,15 @@ module Mutations
         )
       end
 
-      if person_application.documentation_request.blank?
+      if person_application.manual_review? && person_application.documentation_request.blank?
+        # Stop the user - we cant generate what docs they need in a comment yet.
+        ErrorLog.create(
+          location: "#{self.class}#resolve",
+          message: 'This Person Application is in manual review but no documentation request exists yet.',
+          data: {
+            person_application_id: person_application.id
+          }
+        )
         return(
           OpenStruct.new(
             conversation: nil,
@@ -51,7 +67,7 @@ module Mutations
       end
 
       creator = Kyc::ManualReview::ConversationCreator.new(
-        doc_req: person_application.documentation_request
+        person_application:
       )
       creator.process
 

@@ -50,8 +50,8 @@ class Types::AdminConversationType < Types::BaseObject
         [Types::AdminAccountApplicationType],
         null: true
   def account_applications
-    return nil unless @object.source_type == 'DocumentationRequest'
+    return nil unless @object.source_type == 'PersonApplication'
 
-    @object.source&.source&.account_applications
+    @object.source&.account_applications
   end
 end
