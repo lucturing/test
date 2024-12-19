@@ -11,6 +11,8 @@ module Conversations
     end
 
     def process
+      return if team.individual?
+
       if conversation.persisted?
         @errors << "Conversation already exists for this #{source.class}"
         return
