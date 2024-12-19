@@ -18,14 +18,14 @@ module Subscriptions
       run(:disable)
     end
 
-    def run(method)
-      teams.map do |team|
+    def run(method, team)
+      (team ? [team] : teams).map do |t|
         subscription
           .subscription_plan
           .feature_set
           .map do |feature|
             Features::Flipper
-              .new(owner: team, feature: TeamFeature.find_by(name: feature))
+              .new(owner: t, feature: TeamFeature.find_by(name: feature))
               .send(method)
           end
       end

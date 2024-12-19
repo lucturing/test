@@ -111,7 +111,7 @@ class Team < ApplicationRecord
   end
 
   def instrument_update
-    return unless saved_change_to_name?
+    return unless saved_change_to_name? || saved_change_to_household_id?
 
     Sockets::Deliverer.new(
       obj: self,
