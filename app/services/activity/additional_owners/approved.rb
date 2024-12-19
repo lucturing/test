@@ -17,23 +17,31 @@ module Activity
 
       def process
         return if account_app.skip_notifications?
+
         existing_events =
-          ActivityEvent.where(user: user, event: EVENT).where.not(id: id)
+          ActivityEvent.where(user:, event: EVENT).where.not(id:)
 
         if existing_events.select { |ae| ae.meta['id'] == meta['id'] }.present?
           return
         end
 
         AccountApplicationMailer.additional_approved(
-          user: user,
-          account: account
+          user:,
+          account:
         ).deliver
 
-        account_app
-          .result_account
+        # backfill goal sort position objects
+        account.goals.map do |goal|
+          SubaccountUserPreference
+            .find_or_initialize_by(user_id: user.id, subaccount_id: goal.id)
+            .update(position: 100)
+        end
+
+        account
           .users
           .map do |u|
             next if u.id == user.id # dont alert the user that was just added
+
             Alert.create(
               user: u,
               title: "🚀 #{user.first_name} was added to #{account.team.name}",
