@@ -2,12 +2,14 @@ module Households
   class TeamRemover
     attr_reader :team, :household, :errors
 
-    delegate :account, to: :team
-
     def initialize(team:)
       @household = team.household
       @team = team
       @errors = []
+    end
+
+    def account
+      @account ||= team.accounts.first
     end
 
     def process
