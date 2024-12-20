@@ -71,6 +71,8 @@ module April
     end
 
     def not_started?
+      return true if data.nil?
+
       operational_data.dig('appStatus') == 'NOT_STARTED'
     end
 
