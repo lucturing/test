@@ -18,7 +18,7 @@ module Subscriptions
       run(:disable)
     end
 
-    def run(method, team)
+    def run(method, team = nil)
       (team ? [team] : teams).map do |t|
         subscription
           .subscription_plan
