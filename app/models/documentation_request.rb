@@ -31,6 +31,12 @@ class DocumentationRequest < ApplicationRecord
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :companion, optional: true
 
+  def conversation
+    source&.conversation
+  rescue StandardError
+    nil
+  end
+
   def markdown_docs
     requested_documents.join('')
   end
