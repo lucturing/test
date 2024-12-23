@@ -36,20 +36,10 @@ module Transactions
           )
         end
 
-        post_process if tx&.persisted?
-        tx
-      end
-
-      def post_process
-        if tx.transfer_id
+        if tx&.persisted? && tx&.transfer_id
           Transfers::Disburser.new(tx:).process
-        elsif tx.bill_payment_id && tx.goal_id
-          Transactions::Editor.new(tx:).apply_to_subaccount(
-            subaccount: tx.goal, allow_partial: true
-          )
-        elsif tx.check_deposit_id
-          CheckDeposits::Disburser.new(tx:).process
         end
+        tx
       end
     end
   end

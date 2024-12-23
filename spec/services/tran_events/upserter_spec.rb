@@ -70,7 +70,7 @@ RSpec.describe TranEvents::Upserter do
       end
     end
 
-    context 'for an check deposit', :focus do
+    context 'for an check deposit' do
       let(:check) do
         create(:check_deposit,
                account:,
@@ -131,6 +131,37 @@ RSpec.describe TranEvents::Upserter do
         subject3.process
         expect(subject3.tx.pending).to eq false
       end
+
+      context 'with a subaccount' do
+        let!(:goal) { create(:goal, account:) }
+
+        it 'applies the expected amount on a release schedule to the subaccount' do
+          check.update(to: goal)
+          subject.process
+          expect(subject.tx.subaccount_id).to eq goal.id
+          expect(LedgerItem.where(source: subject.tx).count).to eq 1
+          li = LedgerItem.find_by(source: subject.tx)
+          expect(li.credit_amount_in_cents).to eq 22_500
+          data['amount'] = '245.00'
+          data['fingerprint'] = data['fingerprint'] + '-1'
+          data['id'] = data['fingerprint']
+          subject2 = described_class.new(data:, account:)
+          subject2.process
+          expect(LedgerItem.where(source: subject.tx).count).to eq 3
+          li = LedgerItem.where(source: subject.tx).order(:id).last
+          expect(li.credit_amount_in_cents).to eq 470_00
+          expect(li.ending_balance_in_cents).to eq 470_00
+          data['amount'] = '30.00'
+          data['fingerprint'] = data['fingerprint'] + '-1'
+          data['id'] = data['fingerprint']
+          subject2 = described_class.new(data:, account:)
+          subject2.process
+          expect(LedgerItem.where(source: subject.tx).count).to eq 5
+          li = LedgerItem.where(source: subject.tx).order(:id).last
+          expect(li.credit_amount_in_cents).to eq 500_00
+          expect(li.ending_balance_in_cents).to eq 500_00
+        end
+      end
     end
 
     describe 'the chain of a card transaction' do
@@ -155,7 +186,7 @@ RSpec.describe TranEvents::Upserter do
         up = described_class.new(data: hold_data, account:)
         tx = up.process
 
-        # card transactions arent applied directly to goals at this stage
+        # now associate the pending transaction with the goal
         expect(tx.reload.subaccount_id).to eq nil
         Transactions::SubaccountAdjuster
           .new(tx:, subaccount: goal)
@@ -256,8 +287,8 @@ RSpec.describe TranEvents::Upserter do
         tx3 = up.process
         expect(tx3.id).to eq tx.id
 
-        expect(tx.reload.subaccount_id).to eq nil
-        expect(goal.reload.balance_in_cents).to eq 1000
+        expect(tx.reload.subaccount_id).to eq goal.id
+        expect(goal.reload.balance_in_cents).to eq 0
       end
     end
 

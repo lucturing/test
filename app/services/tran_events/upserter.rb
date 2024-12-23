@@ -24,11 +24,17 @@
 # trace ID indicates its card transaction related, but doesnt necessarily have a card event
 module TranEvents
   class Upserter
-    attr_reader :account, :data, :tx, :subaccount_adjuster, :matched_transfer
+    attr_reader :account,
+                :data,
+                :tx,
+                :subaccount_adjuster,
+                :matched_transfer,
+                :is_new_tx
 
     def initialize(account:, data:)
       @account = account
       @data = OpenStruct.new(data)
+      @is_new_tx = false
     end
 
     # In cases of disputes on a trace id, we will receive the same trace id for a transaction series
@@ -64,8 +70,6 @@ module TranEvents
       return nil unless tran_event.persisted?
 
       @tx = Tran.find_by(external_trace_id: tran_event.trace_id)
-      is_new_tx = false
-
       handler =
         Transactions::Handlers::Creator.new(
           data:,
@@ -74,7 +78,7 @@ module TranEvents
       unless tx
         begin
           @tx = handler.process
-          is_new_tx = true
+          @is_new_tx = true
         rescue ActiveRecord::RecordNotUnique
           @tx = Tran.find_by(external_trace_id: tran_event.trace_id)
         rescue ActiveModel::RangeError
@@ -100,10 +104,12 @@ module TranEvents
       @matched_transfer = upd.matched_transfer
       new_transfer_match = tx.transfer_id.nil? && matched_transfer.present?
       original_amount = tx.amount_in_cents
+      was_archived = tx.archived_at.present?
 
       # check for updates to the ACH id
       tx.scheduled_settlement_at = matched_transfer&.scheduled_settlement
 
+      # @todo investigate getting rid of this - it happens in the tx creator already.
       if new_transfer_match
         tx.transfer_id = matched_transfer.id
         tx.tp_ach_id = tran_event.ach_id
@@ -158,15 +164,43 @@ module TranEvents
       tran_event.save!
       tx.save!
 
+      if tx.check_deposit && tx.check_deposit.transaction_appeared_at.nil?
+        tx.check_deposit.update(transaction_appeared_at: Time.current)
+      end
+
+      # the amount is changing while the tx has been applied to an active subaccount
+      # this is for pending card transactions and all check deposit transactions
+      subaccount_needs_adjusted = if tx.check_deposit
+                                    tx.subaccount&.active?
+                                  elsif tx.transfer_id.nil? && tx.subaccount&.active?
+                                    original_amount != tx.amount_in_cents
+                                  else
+                                    false
+                                  end
+
+      needs_new_subaccount_assignment = tx.transfer_id.nil? && tx.subaccount&.active? && is_new_tx
+
       if new_transfer_match
         # This is an ACH transaction series, run the disburser,
         # it handles immediate release or holds.
         Transfers::Disburser.new(tx:).process
-      elsif tx.transfer_id.nil? && original_amount != tx.amount_in_cents && tx.subaccount&.active?
-        # the amount is changing while the tx has been applied to an active subaccount
+      elsif subaccount_needs_adjusted
         subaccount = tx.subaccount
         prior_envelope_amount = tx.envelope_amount_in_cents
-        was_full_applied = original_amount == prior_envelope_amount
+        if was_archived
+          original_amount = if tx.credit?
+                              tx.ledger_items.where(
+                                debit_amount_in_cents: 0
+                              ).order(:id).last&.credit_amount_in_cents || 0
+                            else
+                              -(tx.ledger_items.where(
+                                credit_amount_in_cents: 0
+                              ).order(:id).last&.debit_amount_in_cents || 0)
+                            end
+        end
+        was_full_applied =
+          original_amount == prior_envelope_amount
+
         amount_to_apply = if tx.credit?
                             # full amounts on credits
                             tx.amount_in_cents
@@ -207,7 +241,7 @@ module TranEvents
             envelope_amount_in_cents: 0
           )
         end
-      elsif tx.transfer_id.nil? && is_new_tx && tx.subaccount&.active?
+      elsif needs_new_subaccount_assignment
         # the tx needs applied to a subaccount, and the subaccount is active.
         editor = Transactions::Editor.new(tx:, editor: nil)
         editor.apply_to_subaccount(
@@ -336,7 +370,6 @@ module TranEvents
       end
 
       # This if for cards and other non-ach and non-check deposit objects
-      #
       # if it previously cleared, or is now clearing, its not pending
       return false if a_clearance_exists?
 

@@ -41,7 +41,7 @@ class CheckDeposit < ApplicationRecord
   include ApplicationHelper
 
   LOWER_AMOUNT_BOUNDARY_IN_CENTS = 225_00
-  UPPER_AMOUNT_BOUNDARY_IN_CENTS = 5525_00
+  UPPER_AMOUNT_BOUNDARY_IN_CENTS = 552_500
   MAX_BANK_AMOUNT_IN_CENTS = 20_000_00
   PENDING_STATUS = 'pending'
   SUBMITTED_STATUS = 'submitted'
@@ -83,6 +83,8 @@ class CheckDeposit < ApplicationRecord
 
   after_create :run_predictions
   after_update :update_prediction_data, if: :should_update_prediction_data?
+  after_save :update_completion_estimate,
+             if: :saved_change_to_transaction_appeared_at?
 
   alias_attribute :status, :tp_status
   alias_attribute :error, :tp_error
@@ -95,7 +97,7 @@ class CheckDeposit < ApplicationRecord
     end
 
     def for_account_on_hold(account:)
-      where(account: account).where('completion_estimate > ?', Date.current)
+      where(account:).where('completion_estimate > ?', Date.current)
     end
   end
 
@@ -106,6 +108,7 @@ class CheckDeposit < ApplicationRecord
 
   def update_completion_estimate
     return if completion_estimate
+
     if trans.first.present?
       update(completion_estimate: trans.first.occurred_at)
     else
@@ -119,8 +122,8 @@ class CheckDeposit < ApplicationRecord
 
   def update_from_tp
     CheckDeposits::Updater.new(check_deposit: self).process
-    Accounts::Updater.new(account: account, force_refresh: true).process
-    self.reload
+    Accounts::Updater.new(account:, force_refresh: true).process
+    reload
   end
 
   def back_image_url
@@ -142,18 +145,18 @@ class CheckDeposit < ApplicationRecord
   def run_predictions
     PredictionItem.create(
       source: self,
-      amount_in_cents: amount_in_cents,
+      amount_in_cents:,
       amount_type: 'credit',
       code: 'check_deposit',
       status: 'active',
       confidence_score: 100,
-      account: account
+      account:
     )
   end
 
   def prediction_update_params
     if transaction_appeared_at? ||
-         tp_status.in?(%w[error returned canceled canceled_OCR])
+       tp_status.in?(%w[error returned canceled canceled_OCR])
       { expired_at: Time.current }
     else
       h =
@@ -163,14 +166,15 @@ class CheckDeposit < ApplicationRecord
           {}
         end
       h[:expired_at] = nil if completion_estimate &&
-        completion_estimate > Date.today
+                              completion_estimate > Date.today
       h
     end
   end
 
   def update_prediction_data
     return true unless prediction_items.present?
-    prediction_items.update(amount_in_cents: amount_in_cents)
+
+    prediction_items.update(amount_in_cents:)
 
     prediction_items.map do |pi|
       if prediction_update_params.keys.present?
@@ -202,7 +206,7 @@ class CheckDeposit < ApplicationRecord
     # there wont be any more than 3 tran events b/c of the way the release staging
     # works, so we're going to use quantity to dictate what stage
     if tran_events.one? &&
-         tran_events.sum(:amount_in_cents) <= LOWER_AMOUNT_BOUNDARY_IN_CENTS
+       tran_events.sum(:amount_in_cents) <= LOWER_AMOUNT_BOUNDARY_IN_CENTS
       'first_release'
     elsif tran_events.count == 2 ||
           tran_events.sum(:amount_in_cents) == UPPER_AMOUNT_BOUNDARY_IN_CENTS
@@ -218,6 +222,7 @@ class CheckDeposit < ApplicationRecord
 
   def release_status_message
     return unless release_status
+
     if release_status == 'processing'
       'Processing'
     elsif release_status.include?('_release')
@@ -237,8 +242,6 @@ class CheckDeposit < ApplicationRecord
         end
 
       "#{cents_to_dollars_string(amt)} Funds Released"
-    else
-      nil
     end
   end
 end

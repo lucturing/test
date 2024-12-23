@@ -99,11 +99,7 @@ module Transactions
         end
         tx.update(update_params)
 
-        if run_transfer_disbursements
-          Transfers::Disburser.new(tx:).process
-        elsif run_check_deposit_disbursements
-          CheckDeposits::Disburser.new(tx:).process
-        end
+        Transfers::Disburser.new(tx:).process if run_transfer_disbursements
 
         tx
       end
