@@ -4,11 +4,13 @@ module Transactions
 
     def perform(id: nil)
       if id
-        tx = Tran.find_by(id: id)
+        tx = Tran.find_by(id:)
         return unless tx
-        HoldReleaser.new(tx: tx).process
+
+        HoldReleaser.new(tx:).process
       else
         HoldReleaser.enqueue_hold_releases
+
       end
     end
   end
