@@ -30,6 +30,109 @@ RSpec.describe TranEvents::Upserter do
   let(:subject) { described_class.new(data:, account:) }
 
   describe 'process' do
+    context 'for an ach' do
+      let(:xfer) { create(:transfer, account:, tp_id: 'ach_feqjp325i23j') }
+      let(:data) do
+        {
+          'check_id' => nil,
+          'type_source' => nil,
+          'amount' => '-28.21',
+          'date' => '2021-09-01',
+          'wire_id' => nil,
+          'desc' => 'ACH IN',
+          'wire' => nil,
+          'book_id' => nil,
+          'type' => 'withdrawal',
+          'incoming_wire' => nil,
+          'summary' => nil,
+          'balance' => '250.00',
+          'billpay_payment_id' => nil,
+          'id' => xfer.tp_id,
+          'trace_id' => xfer.tp_id,
+          'extended_timestamp' => '2021-09-01T14:52:18Z',
+          'ach_id' => xfer.tp_id,
+          'fingerprint' => xfer.tp_id,
+          'check_number' => nil,
+          'related_transfer_ids' => []
+        }
+      end
+
+      it 'sets pending if the xfer is a credit' do
+        data['amount'] = '28.21'
+        subject.process
+        expect(subject.tx.pending).to eq true
+      end
+
+      it 'sets pending false if the xfer is a debit' do
+        data['amount'] = '-28.21'
+        subject.process
+        expect(subject.tx.pending).to eq false
+      end
+    end
+
+    context 'for an check deposit', :focus do
+      let(:check) do
+        create(:check_deposit,
+               account:,
+               amount_in_cents: 50_000,
+               creator: account.users.first)
+      end
+      let(:data) do
+        {
+          'ach_id' => nil,
+          'type_source' => nil,
+          'amount' => '225.00',
+          'date' => '2021-09-01',
+          'wire_id' => nil,
+          'desc' => 'CHECK IN',
+          'wire' => nil,
+          'book_id' => nil,
+          'type' => 'deposit',
+          'incoming_wire' => nil,
+          'summary' => nil,
+          'balance' => '250.00',
+          'billpay_payment_id' => nil,
+          'id' => 'ttx_11gjz4x2d4gcj2',
+          'trace_id' => check.tp_id,
+          'extended_timestamp' => '2021-09-01T14:52:18Z',
+          'check_id' => check.tp_id,
+          'fingerprint' => 'ttx_11gjz4x2d4gcj2',
+          'check_number' => nil,
+          'related_transfer_ids' => []
+        }
+      end
+
+      it 'sets pending if the released amount of the check is less than the total' do
+        data['amount'] = '225.00'
+        subject.process
+        expect(subject.tx.pending).to eq true
+      end
+
+      it 'sets pending false if the released amount of the check is the full amount' do
+        data['amount'] = '500.00'
+        subject.process
+        expect(subject.tx.pending).to eq false
+      end
+
+      it 'sets pending false if the released amount of the check is the full amount across 3 transactions' do
+        data['amount'] = '225.00'
+        subject.process
+        expect(subject.tx.pending).to eq true
+        data['amount'] = '245.00'
+        data['fingerprint'] = data['fingerprint'] + '-1'
+        data['id'] = data['fingerprint']
+        subject2 = described_class.new(data:, account:)
+        subject2.process
+        expect(subject2.tx.pending).to eq true
+        data['amount'] = '35.00'
+        data['fingerprint'] = data['fingerprint'] + '-2'
+        data['id'] = data['fingerprint']
+        subject3 = described_class.new(data:, account:)
+        subject3.process
+        expect(subject3.tx.pending).to eq false
+      end
+    end
+
     describe 'the chain of a card transaction' do
       let(:goal) { create(:goal, account:) }
 

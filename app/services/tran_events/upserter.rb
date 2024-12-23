@@ -291,7 +291,7 @@ module TranEvents
     end
 
     def is_check?
-      @tx.check_deposit_id.present?
+      trace.trace_id.starts_with?('chk_')
     end
 
     def sum_of_amounts_for_trace_id_in_cents
@@ -311,6 +311,7 @@ module TranEvents
             events_for_trace_id.sum(:amount_in_cents)
           end
         else
+          # this covers checks and cards, etc.
           events_for_trace_id.sum(:amount_in_cents)
         end
     end
@@ -323,17 +324,15 @@ module TranEvents
       events_for_trace_id.pluck(:external_type).uniq == [TranEvent::HOLD_KEY]
     end
 
-    def sum_of_amounts_for_trace_id_in_cents
-      if is_check?
-        tx.check_deposit.amount_in_cents
-      elsif is_ach?
-        tx.transfer.amount_in_cents
-      end
-    end
-
     def in_pending_state?
-      if is_check? || is_ach?
-        return sum_of_amounts_for_trace_id_in_cents == expected_amount
+      # Updates dont make it this far, only creates. 100% of credit ACH transfer transactions
+      # are pending when theyre first created, then a bank hold is applied.
+      return tx.credit? if is_ach?
+
+      if is_check?
+        # Checks have a graduated release cycle, so sum the amounts to see if all has
+        # been released.
+        return sum_of_amounts_for_trace_id_in_cents < tx.check_deposit.amount_in_cents
       end
 
       # This if for cards and other non-ach and non-check deposit objects
