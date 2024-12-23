@@ -55,7 +55,9 @@ module TranEvents
       data.trace_id = modified_trace_id
 
       if !data.trace_id.starts_with?('ach_') && (tran_event.persisted? && tran_event.tran)
-        # no need to do an update on it, data should be immutable on tran events
+        # no need to do an update on it, data should be immutable on tran events_for_trace_id
+        @tx = tran_event.tran # keep for debugging needs
+
         return tran_event.tran
       end
 
@@ -264,8 +266,6 @@ module TranEvents
       # if race condition, stop - dont continue, the other thread is working on it
       nil
     end
-
-    private
 
     def trace
       @trace ||=
