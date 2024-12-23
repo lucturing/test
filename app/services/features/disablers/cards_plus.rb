@@ -7,9 +7,18 @@ module Features
         @owner = owner
       end
 
+      def account
+        @account ||= owner.accounts.first
+      end
+
       def process
         return false unless owner.is_a?(Team)
-        ## cards dunning
+
+        account.cards.not_canceled.map do |card|
+          updater = Cards::UserLimitEditor.new(card:)
+          updater.reset(period: LimitRestriction::PERIOD_MONTH)
+          updater.reset(period: LimitRestriction::PERIOD_DAY)
+        end
       end
     end
   end
