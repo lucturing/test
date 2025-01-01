@@ -1,4 +1,4 @@
-class UpdateJanuary2024InterestRates < ActiveRecord::Migration[7.0]
+class UpdateJanuary2025InterestRates < ActiveRecord::Migration[7.0]
   def change
     MonthlyAccountSnapshot.where(
       month: 1, year: 2025, is_vip: true
