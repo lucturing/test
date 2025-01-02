@@ -116,8 +116,10 @@ module AccountApplications
               account_application.person_applications.each do |pa|
                 AnalyticsEvent.create(
                   user: pa.user,
-                  name: 'account-opened',
+                  name: 'new-account-opened',
                   data: {
+                    interaction: 'new-account-opened',
+                    app_version: pa.user.last_app_version,
                     account_owner_count: account.owners.count,
                     account_owner_ids: account.owner_ids,
                     account_id: account.id,
