@@ -17,7 +17,7 @@ module Cards
 
       if companion.present?
         updater =
-          Companions::HostUserUpdater.new(companion: companion, user: user)
+          Companions::HostUserUpdater.new(companion:, user:)
         updater.process(async: false)
         if updater.errors.present?
           @errors << {
@@ -63,14 +63,12 @@ module Cards
       end
 
       if fee_code_deriver.fee_code.present? &&
-           fee_code_deriver.requires_charging?
-        unless fee_code_deriver.meets_required_balance?
-          @errors << {
-            account:
-              'There are not enough funds to replace your card. Please add funds to your account and try again.'
-          }
-          return false
-        end
+         fee_code_deriver.requires_charging? && !fee_code_deriver.meets_required_balance?
+        @errors << {
+          account:
+            'There are not enough funds to replace your card. Please add funds to your account and try again.'
+        }
+        return false
       end
 
       @issuer = Cards::Issuer.new(card_issue_record: cir)
@@ -113,21 +111,21 @@ module Cards
     def validator
       @validator ||=
         Cards::IssuanceChecker.new(
-          user: user,
-          companion: companion,
-          account: account,
-          card_product: card_product
+          user:,
+          companion:,
+          account:,
+          card_product:
         )
     end
 
     def recorder
       @record ||=
         Cards::IssuanceRecorder.new(
-          user: user,
-          companion: companion,
-          account: account,
+          user:,
+          companion:,
+          account:,
           skip_notifications: true,
-          card_product: card_product,
+          card_product:,
           skip_auto_enqueue: true,
           fee_code: fee_code_deriver.fee_code
         )
@@ -136,9 +134,9 @@ module Cards
     def fee_code_deriver
       @fee_code_deriver ||=
         Cards::FeeCodeDeriver.new(
-          account: account,
-          user: user,
-          companion: companion,
+          account:,
+          user:,
+          companion:,
           override_fees: false
         )
     end

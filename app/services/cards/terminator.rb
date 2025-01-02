@@ -27,12 +27,12 @@ module Cards
       @fee_override_reason = fee_override_reason
       @fee_code_deriver =
         FeeCodeDeriver.new(
+          reason:,
           account: card.account,
           user: card.user,
           override_fees:,
           companion: card.companion
         )
-
       @fee_code = card.physical? ? fee_code_deriver.fee_code : nil
       @card_product =
         if card.companion.present?

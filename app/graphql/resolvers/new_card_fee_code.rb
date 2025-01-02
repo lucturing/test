@@ -13,6 +13,7 @@ module Resolvers
 
     def resolve(account_id:, companion_id: nil)
       return Cards::FeeCodeDeriver::ACTIVE_REPLACEMENT_CODE unless current_user
+
       account = current_user.accounts.open.find_by(id: account_id)
       return Cards::FeeCodeDeriver::ACTIVE_REPLACEMENT_CODE unless account
 
@@ -20,9 +21,9 @@ module Resolvers
 
       deriver =
         Cards::FeeCodeDeriver.new(
-          account: account,
+          account:,
           user: current_user,
-          companion: companion
+          companion:
         )
       deriver.requires_charging? ? deriver.fee_code : nil
     end

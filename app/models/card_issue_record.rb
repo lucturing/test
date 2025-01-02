@@ -36,7 +36,7 @@ class CardIssueRecord < ApplicationRecord
   validates :idempotency_key, presence: true, uniqueness: true
 
   def enqueue_issuing
-    ::Cards::IssueCardJob.perform_later(id: id)
+    ::Cards::IssueCardJob.perform_later(id:)
   end
 
   def notifications_sent?
