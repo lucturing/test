@@ -95,6 +95,10 @@ module Rules
         tag_it = true
         if bill.manual_reserve? && bill.bill_reserve.active?
           editor = Transactions::Editor.new(tx:)
+
+          # dont tag debit transactions to bill reserves with zero balance
+          return if tx.debit? && bill.bill_reserve.balance_in_cents.zero?
+
           applied = editor.apply_to_subaccount(
             subaccount: bill.bill_reserve,
             allow_partial: true
