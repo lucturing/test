@@ -88,7 +88,7 @@ class Recommendation
     end
 
     def should_show_additional_owner?(team:)
-      return false unless team.accounts.open.first.initially_funded_at
+      return false unless team.accounts.open.first&.initially_funded_at?
       return false unless team.feature_enabled?(TeamFeature::ADDITIONAL_OWNERS)
 
       # maxed out
