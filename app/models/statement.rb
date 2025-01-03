@@ -34,7 +34,7 @@ class Statement < ApplicationRecord
   )
     start_of_cycle = DateTime.parse("#{year}-#{month}-01").beginning_of_month
 
-    Account.where(
+    Account.not_demo.where(
       'accounts.created_at <= ?', start_of_cycle.end_of_month
     ).where(
       'accounts.closed_at is null OR accounts.closed_at >= ?', start_of_cycle
