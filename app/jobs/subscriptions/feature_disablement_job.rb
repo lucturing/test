@@ -5,9 +5,11 @@ module Subscriptions
     def perform(id: nil)
       if id
         subscription = Subscription.find(id)
-        Subscriptions::ZetaPlusFeatureManager.new(
-          subscription:
-        ).disable
+        unless subscription.subscriber.active_subscriptions.exists?
+          Subscriptions::ZetaPlusFeatureManager.new(
+            subscription:
+          ).disable
+        end
         subscription.update(deactivated_features_at: Time.current)
       else
         Subscription
