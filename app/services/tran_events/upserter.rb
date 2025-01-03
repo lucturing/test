@@ -325,9 +325,13 @@ module TranEvents
     end
 
     def in_pending_state?
-      # Updates dont make it this far, only creates. 100% of credit ACH transfer transactions
-      # are pending when theyre first created, then a bank hold is applied.
-      return tx.credit? if is_ach?
+      if is_ach?
+        return false unless tx.credit?
+        return false if tx.hold_released_at.present?
+        return false if tx.scheduled_settlement_at&.before?(Time.current)
+
+        return true
+      end
 
       if is_check?
         # Checks have a graduated release cycle, so sum the amounts to see if all has
