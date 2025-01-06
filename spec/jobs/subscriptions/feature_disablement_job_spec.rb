@@ -4,7 +4,9 @@ RSpec.describe Subscriptions::FeatureDisablementJob,
                :include_vault_client,
                type: :job do
   include ActiveJob::TestHelper
-  let(:subscriber) { create :household }
+
+  let!(:account) { create :account, include_tp_owner_ids: true }
+  let(:subscriber) { account.team.household }
   let(:subscription) do
     create :subscription, subscriber:, status: Subscription::CANCELED_KEY
   end
@@ -28,7 +30,14 @@ RSpec.describe Subscriptions::FeatureDisablementJob,
   end
 
   context 'when the subscriber has other, active subscriptions' do
-    before { allow_any_instance_of(Hive::Client).to receive(:upsert) { true } }
+    before do
+      allow_any_instance_of(Users::OwnerSync).to(
+        receive(:process) do
+          true
+        end
+      )
+      allow_any_instance_of(Hive::Client).to receive(:upsert) { true }
+    end
 
     let!(:active_subscription) do
       create :subscription,
