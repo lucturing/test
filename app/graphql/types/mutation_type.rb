@@ -192,6 +192,7 @@ class Types::MutationType < Types::BaseObject
 
   field :admin_cancel_subscription,
         mutation: Mutations::Admin::CancelSubscription
+  field :admin_edit_subscription, mutation: Mutations::Admin::EditSubscription
   field :admin_create_beta_email, mutation: Mutations::Admin::CreateBetaEmail
   field :admin_create_chatbot_feedback,
         mutation: Mutations::Admin::CreateChatbotFeedback
