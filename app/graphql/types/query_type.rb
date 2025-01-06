@@ -92,8 +92,9 @@ class Types::QueryType < Types::BaseObject
   # End Automation
 
   field :pay_someone, resolver: Resolvers::PaySomeone, null: true
-  field :paginated_pay_someone, resolver: Resolvers::PaginatedPaySomeone,
-                                null: true
+  field :paginated_pay_someone,
+        resolver: Resolvers::PaginatedPaySomeone,
+        null: true
   field :paycheck_suggestions,
         resolver: Resolvers::RecurringDepositSuggestions,
         null: true
@@ -227,6 +228,7 @@ class Types::QueryType < Types::BaseObject
         resolver: Resolvers::Admin::RecurringTransferSchedule
   field :admin_referral_links, resolver: Resolvers::Admin::ReferralLinks
   field :admin_revenue_data, resolver: Resolvers::Admin::RevenueData
+  field :admin_subscription_plans, resolver: Resolvers::Admin::SubscriptionPlans
   field :admin_system_logs, resolver: Resolvers::Admin::SystemLogs
   field :admin_wires, resolver: Resolvers::Admin::Wires
 end

@@ -7,7 +7,7 @@ describe Resolvers::Admin::Bills do
   let(:user) { account.users.first }
   let(:context) { { current_admin: admin } }
   let(:subject) do
-    described_class.new(object: nil, context: context, field: nil)
+    described_class.new(object: nil, context:, field: nil)
   end
 
   let!(:bill) do
@@ -17,7 +17,7 @@ describe Resolvers::Admin::Bills do
       name: 'food',
       amount_in_cents: 100,
       frequency: 'monthly',
-      account: account,
+      account:,
       creator: user,
       starts_on: Date.current
     )
@@ -28,8 +28,8 @@ describe Resolvers::Admin::Bills do
       it 'returns an empty response' do
         r =
           described_class
-            .new(object: nil, context: {}, field: nil)
-            .resolve(account_id: account.id)
+          .new(object: nil, context: {}, field: nil)
+          .resolve(account_id: account.id)
         expect(r.bills).to eq Bill.none
         expect(r.page_count).to eq 1
       end
@@ -59,7 +59,7 @@ describe Resolvers::Admin::Bills do
                 }
               }
             }
-          GRAPHQL
+    GRAPHQL
 
     context 'bill type' do
       let(:response) do
@@ -68,7 +68,7 @@ describe Resolvers::Admin::Bills do
           variables: {
             account_id: account.id
           },
-          context: context
+          context:
         )
       end
 
