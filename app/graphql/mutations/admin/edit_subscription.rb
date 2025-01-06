@@ -1,6 +1,7 @@
 module Mutations
   module Admin
     class EditSubscription < BaseMutation
+      graphql_name 'AdminEditSubscription'
       argument :id, ID, required: true
       argument :plan_id, ID, required: true
 
