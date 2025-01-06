@@ -35,6 +35,17 @@ module Mutations
           )
         end
 
+        AdminLog.create(
+          action: self.class.name,
+          params: {
+            id:,
+            plan_id:
+          }.compact,
+          admin: current_admin,
+          ip_address: context.dig(:log_params, :ip_address),
+          browser: context.dig(:log_params, :browser)
+        )
+
         canceler =
           Subscriptions::PlanChanger.new(
             subscription:,
