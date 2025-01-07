@@ -8,6 +8,7 @@ module Box
       return false unless pa
 
       return true if Conversation.find_by(source: pa).present?
+      return false unless pa.user.is_a? User
 
       convo = Conversation.create(
         source: pa,
