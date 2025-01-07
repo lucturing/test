@@ -81,7 +81,10 @@ class RecurringItemStream < ApplicationRecord
   def promote!(result:, promoter: nil)
     update(promoted_at: Time.current, result:).tap do |success|
       prediction_item&.resolve(resolver: promoter)
-      possible_trans.not_expired.update_all(expired_at: Time.current) if success
+      if success
+        possible_trans.not_expired.update_all(expired_at: Time.current,
+                                              updated_at: Time.current)
+      end
     end
   end
 

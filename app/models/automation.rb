@@ -178,7 +178,8 @@ class Automation < ApplicationRecord
       automation_rules.map(&:create_automation_instances)
     elsif !deleted? && !active?
       automation_instances.upcoming.update_all(
-        status: AutomationInstance::CANCELED
+        status: AutomationInstance::CANCELED,
+        updated_at: Time.current
       )
     end
   end

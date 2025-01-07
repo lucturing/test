@@ -15,9 +15,9 @@ module Transfers
     def enqueue_status_checks
       base =
         Transfer
-          .where.not(processed_at: nil)
-          .where.not(tp_id: nil)
-          .where.not(provider: 'check_issue')
+        .where.not(processed_at: nil)
+        .where.not(tp_id: nil)
+        .where.not(provider: 'check_issue')
       base
         .where.not(status: Transfer::COMPLETED_STATUSES)
         .or(
@@ -34,17 +34,17 @@ module Transfers
 
       check_base =
         Transfer
-          .check_issue
-          .where.not(tp_id: nil)
-          .where(
-            processed_at:
-              SENT_CHECK_STATUS_CHECK_DAYS_AGO.days.ago.beginning_of_day..Time
-                .current.utc
-          )
-          .where.not(status: Transfer::CHECK_COMPLETED_STATUSES)
-          .find_each do |xfer|
-            Transfers::UpdaterJob.perform_later(transfer_id: xfer.id)
-          end
+        .check_issue
+        .where.not(tp_id: nil)
+        .where(
+          processed_at:
+            SENT_CHECK_STATUS_CHECK_DAYS_AGO.days.ago.beginning_of_day..Time
+              .current.utc
+        )
+        .where.not(status: Transfer::CHECK_COMPLETED_STATUSES)
+        .find_each do |xfer|
+          Transfers::UpdaterJob.perform_later(transfer_id: xfer.id)
+        end
     end
 
     def enqueue_canceled_recurring_checks
@@ -66,7 +66,7 @@ module Transfers
 
     def record_batch_running(batch_type)
       BatchTracker.create(
-        batch_type: batch_type,
+        batch_type:,
         scope: BatchTracker::GLOBAL_BATCH_KEY,
         schedule_date: Date.current,
         started_at: Time.current,
@@ -80,14 +80,14 @@ module Transfers
 
       base =
         Transfer
-          .unprocessed
-          .not_canceled
-          .send(service.to_sym)
-          .where('process_on <= ?', Date.current)
-          .where(batch_tracker_id: nil)
+        .unprocessed
+        .not_canceled
+        .send(service.to_sym)
+        .where('process_on <= ?', Date.current)
+        .where(batch_tracker_id: nil)
 
       LimitRestriction::ALL_LIMIT_TYPES.map do |limit_type|
-        sum = base.where(limit_type: limit_type).sum(:amount_in_cents)
+        sum = base.where(limit_type:).sum(:amount_in_cents)
         Canary::Escalations::Slack.notify(
           "#{batch_type.split('_').map(&:capitalize).join(' ')} - #{limit_type} - Sum to process: #{cents_to_dollars_string(sum)}",
           channel: :eng
@@ -101,15 +101,16 @@ module Transfers
           # Create a batch for the account for this batch type
           batch =
             BatchTracker.create(
-              batch_type: batch_type,
+              batch_type:,
               scope: Account.name,
               schedule_date: Date.current,
               started_at: Time.current,
-              account_id: account_id
+              account_id:
             )
           base
-            .where(account_id: account_id)
-            .update_all(batch_tracker_id: batch.id)
+            .where(account_id:)
+            .update_all(batch_tracker_id: batch.id,
+                        updated_at: Time.current)
           BatchTrackers::ProcessorJob.perform_later(id: batch.id)
         end
 

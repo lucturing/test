@@ -19,7 +19,8 @@ module Mutations
 
       AsyncClientEvent
         .where(user_id: current_user.id, id: ids, processed_at: nil)
-        .update_all(processed_at: Time.current)
+        .update_all(processed_at: Time.current,
+                    updated_at: Time.current)
 
       OpenStruct.new(ok: true, errors: [])
     end

@@ -30,7 +30,7 @@ module Mutations
             .joins(:team)
             .merge(Team.active.with_open_accounts)
         else
-          current_user.team_memberships.where(team_id: team_id)
+          current_user.team_memberships.where(team_id:)
         end
 
       if team_memberships.blank?
@@ -43,9 +43,10 @@ module Mutations
       end
 
       update_params = {
-        push_new_charges: push_new_charges,
-        push_balance_updates: push_balance_updates,
-        push_partner_alerts: push_partner_alerts
+        push_new_charges:,
+        push_balance_updates:,
+        push_partner_alerts:,
+        updated_at: Time.current
       }.compact
 
       if team_memberships.update_all(update_params)
@@ -58,12 +59,12 @@ module Mutations
           }
         )
       else
-        return(
-          OpenStruct.new(
-            errors: [error_response('team_membership', 'could not be updated')],
-            push_settings: {}
-          )
+
+        OpenStruct.new(
+          errors: [error_response('team_membership', 'could not be updated')],
+          push_settings: {}
         )
+
       end
     end
   end

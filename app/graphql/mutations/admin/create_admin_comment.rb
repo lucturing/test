@@ -45,12 +45,13 @@ module Mutations
         comment =
           conversation.comments.create(
             creator: current_admin,
-            body: body,
-            link_target: link_target,
+            body:,
+            link_target:,
             asset_key: asset&.key,
             asset_type: asset&.type
           )
-        conversation.user_conversations.update_all(deleted_at: nil)
+        conversation.user_conversations.update_all(deleted_at: nil,
+                                                   updated_at: Time.current)
 
         AdminLog.create(
           action: 'Mutations::Admin::CreateAdminComment',
@@ -64,10 +65,10 @@ module Mutations
         )
         if comment.persisted?
           conversation.update(assigned_admin: current_admin)
-          OpenStruct.new(conversation: conversation, errors: [])
+          OpenStruct.new(conversation:, errors: [])
         else
           OpenStruct.new(
-            conversation: conversation,
+            conversation:,
             errors: model_errors(comment)
           )
         end

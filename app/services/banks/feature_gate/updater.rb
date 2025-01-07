@@ -10,22 +10,23 @@ module Banks
 
       def process
         return false unless bank.has_feature?(feature)
+
         account_ids =
           BankFeature
-            .joins(:account)
-            .where(
-              name: feature.to_s,
-              activated_at: nil,
-              admin_overrider_id: nil,
-              account: {
-                bank: bank
-              }
-            )
-            .select do |bf|
-              Accounts::FeatureGate::Qualifier
-                .new(account: bf.account)
-                .qualified?(feature)
-            end
+          .joins(:account)
+          .where(
+            name: feature.to_s,
+            activated_at: nil,
+            admin_overrider_id: nil,
+            account: {
+              bank:
+            }
+          )
+          .select do |bf|
+            Accounts::FeatureGate::Qualifier
+              .new(account: bf.account)
+              .qualified?(feature)
+          end
             .map(&:account_id)
 
         return true if account_ids.blank?
@@ -37,7 +38,8 @@ module Banks
             admin_overrider_id: nil,
             activated_at: nil
           )
-          .update_all(activated_at: Time.current)
+          .update_all(activated_at: Time.current,
+                      updated_at: Time.current)
 
         SystemLog.create(
           context: 'info',
@@ -46,7 +48,7 @@ module Banks
           message:
             "Feature '#{feature}' enabled for qualified #{bank.name} accounts",
           data: {
-            account_ids: account_ids
+            account_ids:
           }
         )
       end

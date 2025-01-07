@@ -351,7 +351,8 @@ class Transfer < ApplicationRecord
     estimate_completion
     save
     if completion_estimate && completion_estimate != orig_estimate
-      pending_disbursements.update_all(process_on: completion_estimate)
+      pending_disbursements.update_all(process_on: completion_estimate,
+                                       updated_at: Time.current)
     end
     self
   end
@@ -617,10 +618,12 @@ class Transfer < ApplicationRecord
         {
           occurred_at: process_on,
           display_date: process_on,
-          expire_on: process_on + 3.days
+          expire_on: process_on + 3.days,
+          updated_at: Time.current
         }
       else
-        { expired_at: Time.current }
+        { expired_at: Time.current,
+          updated_at: Time.current }
       end
     else
       h = {
@@ -628,7 +631,8 @@ class Transfer < ApplicationRecord
           amount_type == 'credit' ? amount_in_cents : -amount_in_cents,
         display_date: completion_estimate,
         occurred_at: completion_estimate,
-        expire_on: completion_estimate
+        expire_on: completion_estimate,
+        updated_at: Time.current
       }
       if saved_change_to_amount_in_cents?
         h[:name] =

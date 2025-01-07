@@ -19,7 +19,7 @@ module Transactions
 
     # When changing, please update https://docs.google.com/drawings/d/1rvlVQ8Ciaxckg3doyWbp7MKRa6Vs7UNq-05JGekl_3s/edit
     def process
-      Enricher.new(transactions: transactions, account: account).process
+      Enricher.new(transactions:, account:).process
 
       update_account_timestamps
       trigger_webhooks
@@ -28,7 +28,8 @@ module Transactions
 
       transactions
         .where(processed_data_at: nil)
-        .update_all(processed_data_at: Time.now.utc)
+        .update_all(processed_data_at: Time.current,
+                    updated_at: Time.current)
     end
 
     def update_account_timestamps
@@ -44,7 +45,7 @@ module Transactions
         .map do |tx|
           timestamp = tx.bank_timestamp.presence || tx.occurred_at
           if tx.card.last_transaction_at.nil? ||
-               tx.card.last_transaction_at < timestamp
+             tx.card.last_transaction_at < timestamp
             tx.card.update(last_transaction_at: timestamp)
           end
         end
@@ -56,16 +57,17 @@ module Transactions
       end
 
       if account.initially_funded_at.nil? &&
-           transactions.not_microdeposit.count > 0
+         transactions.not_microdeposit.count > 0
         account.update(initially_funded_at: Time.current)
         account.handle_after_funding
         users.map do |user|
           AnalyticsEvent.create(
-            user: user,
+            user:,
             name: 'account-activated',
             data: {
               amount:
-                '%.2f' % (transactions.credit.sum(:amount_in_cents).to_f / 100)
+                format('%.2f',
+                       (transactions.credit.sum(:amount_in_cents).to_f / 100))
             },
             source: 'ruby',
             target: 'mixpanel'
@@ -73,9 +75,9 @@ module Transactions
         end
       end
 
-      if first_debited_at.nil? && transactions.debit.count > 0
-        account.update(first_debited_at: Time.current)
-      end
+      return unless first_debited_at.nil? && transactions.debit.count > 0
+
+      account.update(first_debited_at: Time.current)
     end
 
     def handle_notifications
@@ -88,10 +90,10 @@ module Transactions
         wire_txs = unprocessed_txs.from_wire
         other_new_txs =
           unprocessed_txs
-            .where.not(id: new_deposit_txs.pluck(:id))
-            .where.not(id: new_withdrawal_txs.pluck(:id))
-            .where.not(id: new_incoming_zeta_pay_txs.pluck(:id))
-            .where('original_name NOT ILIKE ?', Tran::DEPOSIT_HEURISTIC)
+          .where.not(id: new_deposit_txs.pluck(:id))
+          .where.not(id: new_withdrawal_txs.pluck(:id))
+          .where.not(id: new_incoming_zeta_pay_txs.pluck(:id))
+          .where('original_name NOT ILIKE ?', Tran::DEPOSIT_HEURISTIC)
 
         # need to update transfer clearance before the notification
         if new_deposit_txs.present?
@@ -136,7 +138,7 @@ module Transactions
                   # should be removed
                   tx.is_zeta_interest? ||
                     tx.team.push_updates_to?(
-                      user: user,
+                      user:,
                       type: :push_new_charges
                     )
                 end
@@ -148,7 +150,7 @@ module Transactions
                       else
                         Activity::Transactions::NewTransaction::EVENT
                       end,
-                    user: user,
+                    user:,
                     meta: {
                       id: t.id,
                       account_id: account.id,
@@ -161,28 +163,32 @@ module Transactions
           @activity_events +=
             Transactions::TransferNotifier.new(
               transactions: new_incoming_zeta_pay_txs,
-              user: user
+              user:
             ).send_notifications
 
           @activity_events +=
             Transactions::TransferNotifier.new(
               transactions: new_deposit_txs,
-              user: user
+              user:
             ).send_notifications
 
           @activity_events +=
             Transactions::TransferNotifier.new(
               transactions: new_withdrawal_txs,
-              user: user
+              user:
             ).send_notifications
         end
 
-        new_deposit_txs.update_all(processed_notifications_at: Time.current)
-        new_withdrawal_txs.update_all(processed_notifications_at: Time.current)
+        new_deposit_txs.update_all(processed_notifications_at: Time.current,
+                                   updated_at: Time.current)
+        new_withdrawal_txs.update_all(processed_notifications_at: Time.current,
+                                      updated_at: Time.current)
         new_incoming_zeta_pay_txs.update_all(
-          processed_notifications_at: Time.current
+          processed_notifications_at: Time.current,
+          updated_at: Time.current
         )
-        other_new_txs.update_all(processed_notifications_at: Time.current)
+        other_new_txs.update_all(processed_notifications_at: Time.current,
+                                 updated_at: Time.current)
       end
     rescue RedisMutex::LockError => e
       Rails.logger.error(

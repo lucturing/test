@@ -17,7 +17,9 @@ module Accounts
       account
         .monthly_account_snapshots
         .where('range_start >= ?', Time.current.beginning_of_month)
-        .update_all(interest_amount_in_cents: 0, interest_rate: 0)
+        .update_all(interest_amount_in_cents: 0,
+                    interest_rate: 0,
+                    updated_at: Time.current)
     end
   end
 end

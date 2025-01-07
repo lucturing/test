@@ -24,15 +24,16 @@ module Mutations
       parent = parent_type.constantize.find(parent_id)
 
       Asset
-        .where(parent: parent, deleted_at: nil)
+        .where(parent:, deleted_at: nil)
         .update_all(
           deleted_at: Time.current,
           deleted_by_id: current_user.id,
-          deleted_by_type: current_user.class.name
+          deleted_by_type: current_user.class.name,
+          updated_at: Time.current
         )
-      return OpenStruct.new(parent: parent.reload, errors: [])
+      OpenStruct.new(parent: parent.reload, errors: [])
     rescue NoMethodError
-      return(
+      (
         OpenStruct.new(
           parent: nil,
           errors: [
