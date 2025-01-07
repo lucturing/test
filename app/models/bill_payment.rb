@@ -288,7 +288,8 @@ class BillPayment < ApplicationRecord
       all
         .incomplete
         .where('due_date <= ?', EXPIRATION_GRACE_PERIOD.days.ago)
-        .update_all(status: EXPIRED_STATUS)
+        .update_all(status: EXPIRED_STATUS,
+                    updated_at: Time.current)
     end
 
     def enqueue_eligible_for_processing

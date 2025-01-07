@@ -19,7 +19,7 @@ module Mutations
         )
       end
 
-      asset = Asset.find_by(id: id)
+      asset = Asset.find_by(id:)
       unless asset
         return(
           OpenStruct.new(
@@ -37,20 +37,21 @@ module Mutations
           format: 'deleted'
         )
         if asset.comments.present?
-          asset.comments.update_all(asset_type: 'deleted')
+          asset.comments.update_all(asset_type: 'deleted',
+                                    updated_at: Time.current)
         end
 
-        return OpenStruct.new(parent: asset.parent.reload, errors: [], ok: true)
+        OpenStruct.new(parent: asset.parent.reload, errors: [], ok: true)
       else
-        return(
-          OpenStruct.new(
-            parent: nil,
-            ok: false,
-            errors: [
-              error_response('id', 'You do not have permission to delete that.')
-            ]
-          )
+
+        OpenStruct.new(
+          parent: nil,
+          ok: false,
+          errors: [
+            error_response('id', 'You do not have permission to delete that.')
+          ]
         )
+
       end
     end
   end

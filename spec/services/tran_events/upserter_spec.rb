@@ -70,7 +70,7 @@ RSpec.describe TranEvents::Upserter do
       end
     end
 
-    context 'for an check deposit', :focus do
+    context 'for an check deposit' do
       let(:check) do
         create(:check_deposit,
                account:,

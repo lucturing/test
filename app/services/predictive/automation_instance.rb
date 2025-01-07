@@ -19,41 +19,42 @@ module Predictive
       )
 
       prediction_item.possible_trans.not_expired.update_all(
-        expired_at: Time.current
+        expired_at: Time.current,
+        updated_at: Time.current
       )
 
       if automation_instance.processed_at? || automation_instance.canceled? ||
-           automation_instance.expired? || automation_instance.sent?
+         automation_instance.expired? || automation_instance.sent?
         prediction_item.resolve
       end
 
       @possible_trans =
         if automation_instance.processed_at? || automation_instance.canceled? ||
-             automation_instance.expired? || automation_instance.sent?
+           automation_instance.expired? || automation_instance.sent?
           []
         else
           # First, the instance itself
           automation_instance_tran =
             PossibleTran
-              .find_or_initialize_by(
-                account: prediction_item.account,
-                prediction_item: prediction_item,
-                occurred_at: automation_instance.process_on,
-                idempotency_key:
-                  [
-                    prediction_item.id,
-                    automation_instance.process_on.to_date.to_fs(:db),
-                    prediction_item.account_id
-                  ].join('.')
+            .find_or_initialize_by(
+              account: prediction_item.account,
+              prediction_item:,
+              occurred_at: automation_instance.process_on,
+              idempotency_key:
+                [
+                  prediction_item.id,
+                  automation_instance.process_on.to_date.to_fs(:db),
+                  prediction_item.account_id
+                ].join('.')
+            )
+            .tap do |pt|
+              pt.update(
+                name: automation_instance.automation.name,
+                expired_at: nil,
+                amount_in_cents:
+                  automation_instance.automation.amount_in_cents
               )
-              .tap do |pt|
-                pt.update(
-                  name: automation_instance.automation.name,
-                  expired_at: nil,
-                  amount_in_cents:
-                    automation_instance.automation.amount_in_cents
-                )
-              end
+            end
 
           # next, all external transfers where money is leaving the account
           automation_instance
@@ -72,7 +73,7 @@ module Predictive
               PossibleTran
                 .find_or_initialize_by(
                   account: prediction_item.account,
-                  prediction_item: prediction_item,
+                  prediction_item:,
                   occurred_at: automation_instance.process_on,
                   idempotency_key: ikey
                 )
@@ -83,7 +84,7 @@ module Predictive
                     name:
                       if to.is_a?(Counterparty)
                         Namers::Transfers::Ach.new(
-                          transfer: OpenStruct.new(to: to)
+                          transfer: OpenStruct.new(to:)
                         ).predictive_name
                       else
                         Namers::Transfers::Book.new(
@@ -102,25 +103,24 @@ module Predictive
 
     def prediction_item
       @prediction_item ||=
-        begin
-          RedisMutex.with_lock(
-            "prediction_item.automation_instance.#{automation_instance.id}"
-          ) do
-            if PredictionItem.exists?(source: automation_instance)
-              return PredictionItem.find_by(source: automation_instance)
-            end
-            PredictionItem.create(
-              source: automation_instance,
-              account: automation_instance.automation.account,
-              amount_in_cents: automation_instance.amount_in_cents,
-              amount_type: 'credit',
-              code: 'automation_instance',
-              confidence_score: 100,
-              status: 'active'
-            )
-          rescue ActiveRecord::RecordNotUnique
-            PredictionItem.find_by(source: automation_instance)
+        RedisMutex.with_lock(
+          "prediction_item.automation_instance.#{automation_instance.id}"
+        ) do
+          if PredictionItem.exists?(source: automation_instance)
+            return PredictionItem.find_by(source: automation_instance)
           end
+
+          PredictionItem.create(
+            source: automation_instance,
+            account: automation_instance.automation.account,
+            amount_in_cents: automation_instance.amount_in_cents,
+            amount_type: 'credit',
+            code: 'automation_instance',
+            confidence_score: 100,
+            status: 'active'
+          )
+        rescue ActiveRecord::RecordNotUnique
+          PredictionItem.find_by(source: automation_instance)
         end
     end
   end

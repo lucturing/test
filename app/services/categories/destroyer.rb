@@ -21,7 +21,8 @@ module Categories
           other_expense = t.account.team.default_category
           Tran
             .where(account_id: t.account_id, category_id: category.id)
-            .update_all(category_id: other_expense&.id)
+            .update_all(category_id: other_expense&.id,
+                        updated_at: Time.current)
         end
       category.destroy
     end

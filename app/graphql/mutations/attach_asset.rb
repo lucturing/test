@@ -95,7 +95,7 @@ module Mutations
         Asset.new(
           key: asset.key,
           format: asset.type,
-          parent: parent,
+          parent:,
           creator: current_user,
           note: note ? note.truncate(254) : note
         )
@@ -103,20 +103,21 @@ module Mutations
       if asset.save
         if should_delete_others?(parent_type)
           Asset
-            .where(parent: parent, deleted_at: nil)
+            .where(parent:, deleted_at: nil)
             .where.not(id: asset.id)
             .update_all(
               deleted_at: Time.current,
               deleted_by_id: current_user.id,
-              deleted_by_type: current_user.class.name
+              deleted_by_type: current_user.class.name,
+              updated_at: Time.current
             )
         end
 
-        return OpenStruct.new(asset: asset, parent: parent.reload, errors: [])
+        OpenStruct.new(asset:, parent: parent.reload, errors: [])
       else
-        return(
-          OpenStruct.new(asset: nil, parent: nil, errors: model_errors(asset))
-        )
+
+        OpenStruct.new(asset: nil, parent: nil, errors: model_errors(asset))
+
       end
     end
 

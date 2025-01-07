@@ -6,7 +6,7 @@ module Users
       if id
         user = User.find(id)
         ActivityEvent.create(
-          user: user,
+          user:,
           event: Activity::Users::TaxDocAvailable::EVENT
         )
       else
@@ -18,11 +18,12 @@ module Users
           )
         user_ids =
           AccountOwnership
-            .where(account_id: statements.pluck(:account_id))
-            .distinct(:user_id)
-            .pluck(:user_id)
+          .where(account_id: statements.pluck(:account_id))
+          .distinct(:user_id)
+          .pluck(:user_id)
         user_ids.map { |user_id| Tax1099NotifierJob.perform_later(id: user_id) }
-        statements.update_all(processed_notifications_at: Time.current)
+        statements.update_all(processed_notifications_at: Time.current,
+                              updated_at: Time.current)
       end
     end
   end

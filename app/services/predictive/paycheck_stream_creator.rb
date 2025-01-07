@@ -30,7 +30,8 @@ module Predictive
       end
 
       prediction_item.possible_trans.not_expired.update_all(
-        expired_at: Time.current
+        expired_at: Time.current,
+        updated_at: Time.current
       )
 
       return if prediction_item.resolved?
