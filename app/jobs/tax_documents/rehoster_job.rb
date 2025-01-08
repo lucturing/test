@@ -1,4 +1,4 @@
-module Accounts
+module TaxDocuments
   class RehosterJob < ActiveJob::Base
     queue_as :low
 
