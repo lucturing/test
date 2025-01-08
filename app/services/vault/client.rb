@@ -263,6 +263,10 @@ module Vault
         Interfaces::Treasury::Statement.new(client: treasury_adapter)
     end
 
+    def tax_document_api
+      @tax_document_api ||= Interfaces::Treasury::TaxDocument.new(client: treasury_adapter)
+    end
+
     def transaction_api
       @transaction_api ||=
         Interfaces::Treasury::Transaction.new(client: treasury_adapter)

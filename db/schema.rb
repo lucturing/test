@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_12_18_212201) do
+ActiveRecord::Schema[7.0].define(version: 2025_01_08_220810) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -569,6 +569,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_12_18_212201) do
     t.string "disbursement_strategy", default: "user_defined", null: false
     t.boolean "deleted_by_feature_disabler", default: false, null: false
     t.jsonb "cached_schedule", default: []
+    t.boolean "fallback_to_ats", default: false, null: false
     t.index ["account_id"], name: "index_automations_on_account_id"
     t.index ["cached_schedule"], name: "index_automations_on_cached_schedule", using: :gin
     t.index ["creator_id"], name: "index_automations_on_creator_id"
@@ -2975,6 +2976,24 @@ ActiveRecord::Schema[7.0].define(version: 2024_12_18_212201) do
     t.index ["creator_id", "creator_type"], name: "index_system_logs_on_creator_id_and_creator_type"
     t.index ["event"], name: "index_system_logs_on_event"
     t.index ["source_id", "source_type"], name: "index_system_logs_on_source_id_and_source_type"
+  end
+
+  create_table "tax_documents", force: :cascade do |t|
+    t.integer "year", null: false
+    t.integer "account_id", null: false
+    t.string "document_type", default: "1099", null: false
+    t.string "external_id"
+    t.string "external_status"
+    t.datetime "requested_at"
+    t.datetime "ready_at"
+    t.datetime "deleted_at"
+    t.boolean "is_correction", default: false, null: false
+    t.integer "original_tax_document_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "rehosted_at"
+    t.integer "statement_id"
+    t.index ["account_id", "year"], name: "index_tax_documents_on_account_id_and_year"
   end
 
   create_table "tax_filings", force: :cascade do |t|

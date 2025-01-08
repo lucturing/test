@@ -31,6 +31,7 @@ module Webhooks
       file.create
       incoming_ach.create
       person.update
+      tax_document.update
       webhook.create
       webhook.delete
       webhook.update
@@ -42,7 +43,7 @@ module Webhooks
       client.post(
         resource: RESOURCE,
         data: {
-          event: event,
+          event:,
           url: ENV['TP_WEBHOOK_URL'],
           basic_user: ENV['TP_BASIC_UN'],
           basic_secret: ENV['TP_BASIC_PW']

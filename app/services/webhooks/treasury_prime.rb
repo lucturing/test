@@ -74,6 +74,8 @@ module Webhooks
           ExternalKey.find_by(token: obj_id)&.source
         elsif event == 'person.update'
           PersonApplication.find_by(external_id: obj_id)&.user
+        elsif event == 'tax_document.update'
+          TaxDocument.find_by(external_id: obj_id)
         elsif event == 'setting.update'
           # nothing atm
         end
