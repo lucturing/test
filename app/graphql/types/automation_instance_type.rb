@@ -7,7 +7,7 @@ module Types
     field :disbursements, [Types::DisbursementEffectType], null: true
     def disbursements
       if current_admin.present? ||
-           object.automation.account_id.in?(current_user.accounts.map(&:id))
+         object.automation.account_id.in?(current_user.accounts.map(&:id))
         object.disbursements.presence ||
           object.automation_rule.disbursements(for_instance: object)
       else
@@ -21,10 +21,9 @@ module Types
     field :automation, Types::AutomationType, null: true
     def automation
       return object.automation if current_admin
+
       if object.automation.account_id.in?(current_user.accounts.map(&:id))
         object.automation
-      else
-        nil
       end
     end
 
@@ -34,10 +33,9 @@ module Types
           description: 'DEPRECATED'
     def paycheck
       return object.automation if current_admin
+
       if object.automation.account_id.in?(current_user.accounts.map(&:id))
         object.automation
-      else
-        nil
       end
     end
 
@@ -84,13 +82,11 @@ module Types
     def tran
       return object.tran if current_admin
 
-      if object.tran && current_user
-        if object.tran.account_id.in?(current_user.accounts.map(&:id))
-          object.tran
-        else
-          nil
-        end
-      end
+      return unless object.tran && current_user
+
+      return unless object.tran.account_id.in?(current_user.accounts.map(&:id))
+
+      object.tran
     end
     field :trans,
           [Types::TransactionType],
@@ -99,11 +95,15 @@ module Types
             'Transactions that were created by processing this instance.'
     def trans
       return object.display_trans if current_admin
+
       if object.automation.account_id.in?(current_user.accounts.map(&:id))
         object.display_trans
       else
         object.display_trans(for_accounts: current_user.accounts)
       end
     end
+
+    field :used_fallback, Boolean, null: true
+    field :fallback_amount_in_cents, Integer, null: true
   end
 end
