@@ -8,13 +8,14 @@ module Box
       return false unless pa
 
       return true if Conversation.find_by(source: pa).present?
-      return false unless pa.user.is_a? User
+
+      users = pa.user.is_a?(User) ? [pa.user] : pa.user.host_user
 
       convo = Conversation.create(
         source: pa,
         subject: Kyc::ManualReview::ConversationCreator::SUBJECT,
         status: 'closed',
-        users: [pa.user],
+        users:,
         code: Conversation::SUPPORT_CODE,
         helpdesk: true,
         conversation_categories: [ConversationCategory.find_by(name: Kyc::ManualReview::ConversationCreator::CATEGORY)],
