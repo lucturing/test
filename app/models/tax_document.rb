@@ -27,6 +27,10 @@ class TaxDocument < ApplicationRecord
   belongs_to :statement, optional: true
 
   scope :not_deleted, -> { where(deleted_at: nil) }
+  scope :ready_for_filing,
+        lambda {
+          not_deleted.where(external_status: 'ready_for_filing')
+        }
 
   def upstream_data
     @upstream_data ||= account.vault_client.tax_document_api.get(
