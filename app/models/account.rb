@@ -726,7 +726,7 @@ class Account < ApplicationRecord
     saved_change_to_last_available_balance? ||
       saved_change_to_last_current_balance? || saved_change_to_closed_at ||
       saved_change_to_created_at || saved_change_to_bill_reserve_window_days ||
-      saved_change_to_zeta_pay_eligible
+      saved_change_to_zeta_pay_eligible || saved_change_to_has_had_bill? || saved_change_to_has_had_goal?
   end
 
   def instrument_update
