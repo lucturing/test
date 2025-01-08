@@ -174,7 +174,8 @@ module Automations
           starts_on: new_starts_on,
           owner_id: data.owner_id,
           day_one: data.day_one,
-          day_two: data.day_two
+          day_two: data.day_two,
+          fallback_to_ats: data.fallback_to_ats || false
         )
     end
     alias obj automation
