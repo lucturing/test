@@ -30,7 +30,8 @@ module ExternalAccounts
             external_account_id: obj.id,
             plaid_response: data
           },
-          source: obj
+          source: obj,
+          no_notify: true
         )
 
         return false
@@ -41,8 +42,8 @@ module ExternalAccounts
 
       balance_changed =
         obj.balance_in_cents != updated_balance_in_cents ||
-          obj.last_statement_balance_in_cents !=
-            updated_last_statement_balance_in_cents
+        obj.last_statement_balance_in_cents !=
+        updated_last_statement_balance_in_cents
 
       obj.last_statement_balance_in_cents =
         updated_last_statement_balance_in_cents
@@ -56,7 +57,7 @@ module ExternalAccounts
           obj.next_payment_due_date != data.next_payment_due_date
         obj.next_payment_due_date = data.next_payment_due_date
       end
-      obj.is_overdue = data.is_overdue if data.is_overdue != nil
+      obj.is_overdue = data.is_overdue unless data.is_overdue.nil?
       if data.last_payment_amount
         obj.last_payment_amount_in_cents = data.last_payment_amount * 100
       end
@@ -82,9 +83,9 @@ module ExternalAccounts
       obj.save
 
       if (next_due_date_changed || balance_changed) &&
-           obj.bills.not_deleted.present?
+         obj.bills.not_deleted.present?
         Bills::CreditCardPaymentUpserter.new(bill: obj.bills.not_deleted.last)
-          .process
+                                        .process
       end
 
       obj
@@ -92,11 +93,12 @@ module ExternalAccounts
 
     def details
       return @details if @details
+
       begin
         @details ||=
           PlaidApi::Liabilities
-            .new(keyset: 'zeta')
-            .retrieve(access_token: obj.plaid_access_token)
+          .new(keyset: 'zeta')
+          .retrieve(access_token: obj.plaid_access_token)
       rescue Plaid::ApiError => e
         error = PlaidApi::ApiError.new(error: e)
         obj.flag_unlinked if error.unlinked?
