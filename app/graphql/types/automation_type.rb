@@ -56,5 +56,6 @@ module Types
     field :source_id, ID, null: true
     field :source_type, String, null: true
     field :source, Types::Union::AutomationSourceType, null: true
+    field :fallback_to_ats, Boolean, null: true
   end
 end
