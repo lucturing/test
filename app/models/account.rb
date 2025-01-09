@@ -181,6 +181,7 @@ class Account < ApplicationRecord
   has_many :paycheck_streams
   has_many :companions
   has_many :invitations
+  has_many :tax_documents
 
   has_one :referral_log,
           foreign_key: :referred_account_id,
@@ -613,6 +614,15 @@ class Account < ApplicationRecord
     return true unless last_balance_updates_at
 
     last_balance_updates_at < 2.minutes.ago
+  end
+
+  def eligible_for_1099_in?(year)
+    start_of_year = Date.parse("#{year}-01-01")
+
+    Tran.where(
+      interest: true,
+      occurred_at: start_of_year..start_of_year.end_of_year
+    ).sum(:amount_in_cents) >= 1000
   end
 
   def initial_funding_transaction

@@ -12,6 +12,7 @@
 #  deleted_by_feature_disabler :boolean          default(FALSE), not null
 #  deleter_type                :string
 #  disbursement_strategy       :string           default("user_defined"), not null
+#  fallback_to_ats             :boolean          default(FALSE), not null
 #  frequency                   :string           not null
 #  name                        :string
 #  source_type                 :string
