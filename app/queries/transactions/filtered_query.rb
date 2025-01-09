@@ -120,7 +120,7 @@ module Transactions
             )
           else
             query.where(
-              '(trans.amount_in_cents <= AND trans.amount_in_cents >= 0) ? OR (trans.amount_in_cents >= ? AND trans.amount_in_cents <= 0)',
+              '(trans.amount_in_cents <= ? AND trans.amount_in_cents >= 0) ? OR (trans.amount_in_cents >= ? AND trans.amount_in_cents <= 0)',
               max_amount_in_cents.abs,
               -max_amount_in_cents.abs
             )
