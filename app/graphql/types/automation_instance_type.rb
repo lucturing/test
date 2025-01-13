@@ -103,7 +103,7 @@ module Types
       end
     end
 
-    field :used_fallback, Boolean, null: true
+    field :fallback_used, Boolean, null: true
     field :fallback_amount_in_cents, Integer, null: true
   end
 end
