@@ -90,7 +90,7 @@ class PersonApplication < ApplicationRecord
     return if kyc_status == MANUAL_REVIEW_STATUS
 
     Kyc::ManualReview::ConversationArchiver.new(
-      doc_req: self
+      conversation:
     ).process
   end
 

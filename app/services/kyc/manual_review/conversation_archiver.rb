@@ -1,12 +1,10 @@
 module Kyc
   module ManualReview
     class ConversationArchiver
-      attr_reader :doc_req, :errors
+      attr_reader :conversation, :errors
 
-      delegate :conversation, to: :doc_req, allow_nil: true
-
-      def initialize(doc_req:)
-        @doc_req = doc_req
+      def initialize(conversation:)
+        @conversation = conversation
         @errors = []
       end
 
