@@ -34,7 +34,18 @@ class SubscriptionPlan < ApplicationRecord
   TIER_TWO_MONTHLY_INSTANT_KEY = 'tier_2_monthly_instant'
   TIER_TWO_YEARLY_INSTANT_KEY = 'tier_2_yearly_instant'
 
+  INITIAL_SUBSCRIPTION_CODES = [
+    TIER_TWO_MONTHLY_KEY,
+    TIER_TWO_YEARLY_KEY
+  ].freeze
+
+  RESUBSCRIPTION_CODES = [
+    TIER_TWO_MONTHLY_RESUB_KEY,
+    TIER_TWO_YEARLY_RESUB_KEY
+  ].freeze
+
   scope :active, -> { where(active: true) }
+  scope :resubscription, -> { where(code: RESUBSCRIPTION_CODES) }
 
   def self.default_plan
     find_by(code: TIER_TWO_MONTHLY_KEY)
