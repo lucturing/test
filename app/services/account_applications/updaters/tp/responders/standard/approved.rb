@@ -30,6 +30,8 @@ module AccountApplications
                   pa.update(kyc_status: PersonApplication::APPROVED_STATUS)
                 end
                 # Handle closing out manual review conversations
+                next unless pa.conversation
+
                 Kyc::ManualReview::ConversationArchiver.new(
                   conversation: pa.conversation
                 ).process
