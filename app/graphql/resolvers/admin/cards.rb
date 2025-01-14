@@ -11,9 +11,9 @@ module Resolvers
         return ::Card.none unless current_admin
 
         ::Cards::Finder.new(
-          user_ids: user_ids,
-          filter: filter,
-          account_id: account_id
+          user_ids:,
+          filter:,
+          account_id:
         ).find
       end
     end

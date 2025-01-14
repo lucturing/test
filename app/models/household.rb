@@ -167,6 +167,20 @@ class Household < ApplicationRecord
       end
   end
 
+  # Eligible subscription plans for changing via Jarvis/PlanChanger
+  def eligible_admin_subscription_plans
+    if subscriptions.resubscription.active.exists?
+      return SubscriptionPlan.active.where(
+        code: SubscriptionPlan::RESUBSCRIPTION_CODES
+      )
+    end
+
+    SubscriptionPlan.active.where(
+      code: SubscriptionPlan::INITIAL_SUBSCRIPTION_CODES
+    )
+  end
+
+  # Consumer-facing subscription plans for sub/resubscribing
   def eligible_subscription_plans
     if subscriptions.present?
       SubscriptionPlan.active.where(

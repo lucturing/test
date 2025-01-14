@@ -19,6 +19,10 @@ module Types
           [Types::AdminUserType],
           null: true,
           description: 'Household managers'
+    field :eligible_admin_subscription_plans,
+          [Types::SubscriptionPlanType],
+          null: true,
+          description: 'Subscription plans available to the household via admin change'
     field :usable_teams,
           [Types::AdminTeamType],
           null: true,
@@ -30,7 +34,7 @@ module Types
     def usable_teams(user_id: nil)
       if user_id.present?
         user = User.find_by(id: user_id)
-        @object.usable_teams(user: user)
+        @object.usable_teams(user:)
       elsif current_admin.present?
         @object.teams
       else

@@ -63,6 +63,13 @@ class Subscription < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
 
   scope :active, -> { where(status: ACTIVE_KEY) }
+  scope :resubscription,
+        lambda {
+          joins(:subscription_plan).where(
+            subscription_plans: { code: SubscriptionPlan::RESUBSCRIPTION_CODES }
+          )
+        }
+
   scope :reminder_needed,
         -> { active.where('free_trial_ends_on = ?', 5.days.from_now) }
 
