@@ -29,10 +29,11 @@ module AccountApplications
                 unless pa.approved?
                   pa.update(kyc_status: PersonApplication::APPROVED_STATUS)
                 end
-
                 # Handle closing out manual review conversations
+                next unless pa.conversation
+
                 Kyc::ManualReview::ConversationArchiver.new(
-                  doc_req: pa.documentation_request
+                  conversation: pa.conversation
                 ).process
               end
 
@@ -44,6 +45,7 @@ module AccountApplications
               handle_assignments_and_harness
               issue_cards
               notify_users
+              record_analytics
               finalize
 
               account
@@ -110,6 +112,24 @@ module AccountApplications
                     end
                 )
                 .perform_later(id: account.id)
+            end
+
+            def record_analytics
+              account_application.person_applications.each do |pa|
+                AnalyticsEvent.create(
+                  user: pa.user,
+                  name: 'new-account-opened',
+                  data: {
+                    interaction: 'new-account-opened',
+                    app_version: pa.user.last_app_version,
+                    account_owner_count: account.owners.count,
+                    account_owner_ids: account.owner_ids,
+                    account_id: account.id,
+                    account_type: account.account_type
+                  },
+                  source: 'ruby'
+                )
+              end
             end
 
             def finalize

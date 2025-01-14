@@ -10,7 +10,8 @@ module Mutations
 
     def resolve(token:, platform: nil, name: nil)
       return nil unless current_user.present? && !token.nil?
-      device_token = current_user.device_tokens.where(token: token).first
+
+      device_token = current_user.device_tokens.where(token:).first
 
       if device_token
         device_token.update(
@@ -22,20 +23,21 @@ module Mutations
         current_user
           .device_tokens
           .active
-          .where(platform: platform)
+          .where(platform:)
           .map(&:deactivate!)
         device_token =
           current_user.device_tokens.create(
-            token: token,
+            token:,
             env: ENV['SERVER_ENV'],
             active: true,
-            platform: platform,
-            name: name
+            platform:,
+            name:
           )
         current_user.team_memberships.update_all(
           push_balance_updates: true,
           push_new_charges: true,
-          push_partner_alerts: true
+          push_partner_alerts: true,
+          updated_at: Time.current
         )
       end
 

@@ -12,6 +12,7 @@
 #  deleted_by_feature_disabler :boolean          default(FALSE), not null
 #  deleter_type                :string
 #  disbursement_strategy       :string           default("user_defined"), not null
+#  fallback_to_ats             :boolean          default(FALSE), not null
 #  frequency                   :string           not null
 #  name                        :string
 #  source_type                 :string
@@ -178,7 +179,8 @@ class Automation < ApplicationRecord
       automation_rules.map(&:create_automation_instances)
     elsif !deleted? && !active?
       automation_instances.upcoming.update_all(
-        status: AutomationInstance::CANCELED
+        status: AutomationInstance::CANCELED,
+        updated_at: Time.current
       )
     end
   end

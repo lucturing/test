@@ -11,6 +11,7 @@ RSpec.describe BillPayments::ProgressCalculator do
   let(:bill_reserve) { bill_payment.bill_reserve }
   let(:progress_calculator) { described_class.new(bill_payment.reload) }
   let(:tuesday) { Date.new(2024, 8, 27) }
+  let(:account) { bill.account }
 
   before { Timecop.freeze(tuesday) }
   after { Timecop.return }
@@ -28,8 +29,11 @@ RSpec.describe BillPayments::ProgressCalculator do
         :automation,
         :lunchlady,
         :with_rules,
+        account:,
         skip_payday_generation: true,
-        disbursements: [disbursement]
+        disbursements: [disbursement],
+        frequency: 'weekly',
+        day_one: (tuesday + 1.day).wday + 1
       )
     end
 
@@ -179,14 +183,17 @@ RSpec.describe BillPayments::ProgressCalculator do
         create(:automation,
                :user_defined,
                :with_rules,
+               account:,
                skip_payday_generation: true,
-               disbursements: [disbursement])
+               disbursements: [disbursement],
+               frequency: 'weekly',
+               day_one: (tuesday + 1.day).wday + 1)
       end
       let!(:automation_instance) do
         create(:automation_instance,
                automation:,
                automation_rule: automation.automation_rules.first,
-               process_on: 1.day.from_now)
+               process_on: tuesday + 2.days)
       end
 
       it 'returns true if the amount will not cover the bill' do
@@ -198,7 +205,7 @@ RSpec.describe BillPayments::ProgressCalculator do
         let(:disbursement) do
           {
             target: bill_payment.bill_reserve,
-            amount_in_cents: 1000
+            amount_in_cents: 10_00
           }
         end
 
@@ -208,11 +215,11 @@ RSpec.describe BillPayments::ProgressCalculator do
       end
 
       context 'when the automation runs multiple times and covers payment' do
-        let!(:other_automation_instance) do
-          create(:automation_instance,
-                 automation:,
-                 automation_rule: automation.automation_rules.first,
-                 process_on: bill_payment.due_date - 1.day)
+        let(:bill_payment) do
+          create(:bill_payment,
+                 :with_bill,
+                 amount_in_cents: 10_00,
+                 due_date: tuesday + 2.weeks)
         end
 
         it 'returns false' do

@@ -14,6 +14,7 @@ module Vault
       PROXY_POST_TOTAL_TIMEOUT = POST_TOTAL_TIMEOUT + 15
 
       attr_reader :key, :secret, :url, :context
+
       def initialize(key:, secret:, url:, context:)
         @key = key
         @secret = secret
@@ -63,6 +64,25 @@ module Vault
         )
       end
 
+      def delete(
+        resource:,
+        content_type: 'application/json'
+      )
+        ::Vault::Responses::Generic.new(
+          write_connection.delete do |req|
+            req.url format_url(resource)
+            req.headers['Content-Type'] = content_type
+          end
+        )
+      rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
+        ::Vault::Responses::Generic.new(
+          OpenStruct.new(
+            status: 443,
+            body: { error: "#{e.class.name} : #{e.message}" }.to_json
+          )
+        )
+      end
+
       def patch(
         resource:,
         data: {},
@@ -83,7 +103,7 @@ module Vault
         ::Vault::Responses::Generic.new(
           OpenStruct.new(
             status: 443,
-            body: { error: "#{e&.class.name} : #{e&.message}" }.to_json
+            body: { error: "#{e&.class&.name} : #{e&.message}" }.to_json
           )
         )
       end
@@ -112,7 +132,7 @@ module Vault
 
       def read_connection
         @read_connection ||=
-          Faraday.new(url: url) do |connection|
+          Faraday.new(url:) do |connection|
             connection.adapter Faraday.default_adapter
             connection.basic_auth(key, secret)
             connection.options[:open_timeout] = OPEN_TIMEOUT
@@ -123,7 +143,7 @@ module Vault
 
       def write_connection
         @write_connection ||=
-          Faraday.new(url: url) do |connection|
+          Faraday.new(url:) do |connection|
             connection.adapter Faraday.default_adapter
             connection.basic_auth(key, secret)
             connection.options[:open_timeout] = OPEN_TIMEOUT

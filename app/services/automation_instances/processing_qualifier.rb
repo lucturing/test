@@ -71,7 +71,8 @@ module AutomationInstances
           Tran
             .where.not(related_automation_instance_id: nil)
             .where(id: tx_ids)
-            .update_all(related_automation_instance_id: instance.id)
+            .update_all(related_automation_instance_id: instance.id,
+                        updated_at: Time.current)
           instance.update(matched_nsf_tran_ids: tx_ids)
         end
       end

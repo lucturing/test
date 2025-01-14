@@ -116,9 +116,9 @@ module Activity
           end
         when :usage_limit_reached
           if card.companion?
-            "The purchase at #{clean_name} will be over the #{cents_to_dollars_string card.utilization_calc.real_limit} daily debit card limit. Tap to manage the companion card."
+            "The purchase at #{clean_name} will be over the #{cents_to_dollars_string card.utilization_calc.real_limit} debit card limit. Tap to manage the companion card."
           else
-            "Your purchase at #{clean_name} will put you over your #{cents_to_dollars_string card.utilization_calc.real_limit} daily debit card limit."
+            "Your purchase at #{clean_name} will put you over your #{cents_to_dollars_string card.utilization_calc.real_limit} debit card limit."
           end
         when :blocked_merchant
           if card.companion?

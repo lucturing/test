@@ -23,7 +23,9 @@ module Categories
 
     def process
       return unless primary_account
-      team.categories.update_all(frequently_used: false)
+
+      team.categories.update_all(frequently_used: false,
+                                 updated_at: Time.current)
       update_actual_transaction_categories
       update_most_frequent_categories
     end
@@ -48,22 +50,24 @@ module Categories
               .distinct(:category_id)
               .pluck(:category_id)
         )
-        .update_all(frequently_used: true)
+        .update_all(frequently_used: true,
+                    updated_at: Time.current)
     end
 
     def update_most_frequent_categories
       category_ids =
         Tran
-          .where(
-            account_id: primary_account.id,
-            display_date: from..Time.now.utc
-          )
-          .select('category_id, count(trans.category_id) as count')
-          .group('trans.category_id')
-          .order(count: 'desc')
-          .limit(6)
-          .pluck(:category_id)
-      Category.where(id: category_ids).update_all(frequently_used: true)
+        .where(
+          account_id: primary_account.id,
+          display_date: from..Time.now.utc
+        )
+        .select('category_id, count(trans.category_id) as count')
+        .group('trans.category_id')
+        .order(count: 'desc')
+        .limit(6)
+        .pluck(:category_id)
+      Category.where(id: category_ids).update_all(frequently_used: true,
+                                                  updated_at: Time.current)
     end
   end
 end

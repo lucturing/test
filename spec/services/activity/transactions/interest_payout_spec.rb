@@ -10,7 +10,7 @@ RSpec.describe Activity::Transactions::InterestPayout do
   let(:transaction) do
     create(
       :tran,
-      account: account,
+      account:,
       amount_in_cents: 123,
       name: 'Zeta VIP Interest Payment',
       interest: true
@@ -18,7 +18,7 @@ RSpec.describe Activity::Transactions::InterestPayout do
   end
   let(:event) do
     ActivityEvent.new(
-      user: user,
+      user:,
       event: 'interest_payout',
       meta: {
         id: transaction.id
@@ -41,14 +41,14 @@ RSpec.describe Activity::Transactions::InterestPayout do
     it 'creates a push notification to the user' do
       creator =
         PushNotifications::Creator.new(
-          user: user,
+          user:,
           title: '',
           body: '',
           event: ''
         )
       expect(creator).to receive(:create)
       expect(PushNotifications::Creator).to receive(:new).with(
-        user: user,
+        user:,
         title: subject.title,
         body: subject.body,
         event: 'new_transaction',
@@ -83,11 +83,11 @@ RSpec.describe Activity::Transactions::InterestPayout do
           account.monthly_account_snapshots.create(
             month: 1.month.ago.month,
             year: 1.month.ago.year,
-            interest_rate: 0.00123
+            interest_rate: 0.0193
           )
           expect(
             subject.body
-          ).to eq "Woohoo! Your status earned you 0.12% APY interest last month on Team #{account.team.name}'s account.\n+ $1.23"
+          ).to eq "Woohoo! Your status earned you 1.94% APY interest last month on Team #{account.team.name}'s account.\n+ $1.23"
         end
       end
 
@@ -98,11 +98,11 @@ RSpec.describe Activity::Transactions::InterestPayout do
           account.monthly_account_snapshots.create(
             month: 1.month.ago.month,
             year: 1.month.ago.year,
-            interest_rate: 0.00123
+            interest_rate: 0.0193
           )
           expect(
             subject.body
-          ).to eq "Woohoo! Your status earned you 0.12% APY interest last month to your personal account.\n+ $1.23"
+          ).to eq "Woohoo! Your status earned you 1.94% APY interest last month to your personal account.\n+ $1.23"
         end
       end
     end

@@ -429,6 +429,7 @@ class Bill < ApplicationRecord
       .not_expired
       .joins(:prediction_item)
       .where(prediction_item: { source: bill_payments })
-      .update_all(name:)
+      .update_all(name:,
+                  updated_at: Time.current)
   end
 end

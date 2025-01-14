@@ -34,6 +34,8 @@
 #  month_snap_uniqueness  (month,year,account_id) UNIQUE
 #
 class MonthlyAccountSnapshot < ApplicationRecord
+  include ApplicationHelper
+
   COMPLETED_INTEREST_STATUS = 'sent'
   ERRORED_INTEREST_STATUS = 'error'
 
@@ -74,5 +76,10 @@ class MonthlyAccountSnapshot < ApplicationRecord
     return InternalAdjustment::VIP_SUBCODE if dd_payroll
 
     InternalAdjustment::STD_SUBCODE
+  end
+
+  def interest_as_apy
+    format('%.2f',
+           (convert_apr_to_apy(interest_rate) * 100))
   end
 end

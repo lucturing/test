@@ -181,6 +181,7 @@ class Account < ApplicationRecord
   has_many :paycheck_streams
   has_many :companions
   has_many :invitations
+  has_many :tax_documents
 
   has_one :referral_log,
           foreign_key: :referred_account_id,
@@ -615,6 +616,15 @@ class Account < ApplicationRecord
     last_balance_updates_at < 2.minutes.ago
   end
 
+  def eligible_for_1099_in?(year)
+    start_of_year = Date.parse("#{year}-01-01")
+
+    Tran.where(
+      interest: true,
+      occurred_at: start_of_year..start_of_year.end_of_year
+    ).sum(:amount_in_cents) >= 1000
+  end
+
   def initial_funding_transaction
     trans.not_hold.credit.order(:occurred_at).first
   end
@@ -726,7 +736,7 @@ class Account < ApplicationRecord
     saved_change_to_last_available_balance? ||
       saved_change_to_last_current_balance? || saved_change_to_closed_at ||
       saved_change_to_created_at || saved_change_to_bill_reserve_window_days ||
-      saved_change_to_zeta_pay_eligible
+      saved_change_to_zeta_pay_eligible || saved_change_to_has_had_bill? || saved_change_to_has_had_goal?
   end
 
   def instrument_update

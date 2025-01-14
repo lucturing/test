@@ -39,7 +39,8 @@ module Accounts
               end
           )
 
-        trans.update_all(recurring_item_stream_id: item.id)
+        trans.update_all(recurring_item_stream_id: item.id,
+                         updated_at: Time.current)
         item.reload.run_predictions
       end
     rescue RedisMutex::LockError

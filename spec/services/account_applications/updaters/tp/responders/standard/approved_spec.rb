@@ -14,7 +14,7 @@ RSpec.describe AccountApplications::Updaters::Tp::Responders::Standard::Approved
   let!(:virtual_card_product) { create(:card_product, modality: 'virtual') }
   let(:pa) { aa.person_applications.last }
   let(:doc_request) { create(:documentation_request, source: pa) }
-  let!(:convo) { create(:conversation, source: doc_request, users: [pa.user]) }
+  let!(:convo) { create(:conversation, source: pa, users: [pa.user]) }
   let(:data) { OpenStruct.new(account_id: 'acc_123', status: 'approved') }
   let(:subject) { described_class.new(account_application: aa, data:) }
   let(:account_data) do

@@ -5,6 +5,8 @@ module Resolvers
     argument :application_name, String, required: false
 
     def resolve(application_name: 'FILING')
+      return nil unless current_user.present?
+
       Vault::Adapters::AprilApi
         .adapter
         .post(

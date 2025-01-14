@@ -88,7 +88,7 @@ module Transfers
       end
 
       if @obj.astra_deposit? &&
-           !@obj.account.enabled_feature?(Bank::ASTRA_DEPOSIT_FEATURE)
+         !@obj.account.enabled_feature?(Bank::ASTRA_DEPOSIT_FEATURE)
         @errors << {
           field: 'account',
           error: ' This account is not eligible for instant deposit transfers.'
@@ -155,7 +155,9 @@ module Transfers
           if from_type == 'Counterparty'
             account = obj.account
             account.handle_after_funding
-            account.update(first_transfer_scheduled_at: Time.current) unless account.first_transfer_scheduled_at
+            unless account.first_transfer_scheduled_at
+              account.update(first_transfer_scheduled_at: Time.current)
+            end
           end
         else
           obj
@@ -174,7 +176,8 @@ module Transfers
 
       PossibleTran
         .where(transfer: obj.original_transfer, expired_at: nil)
-        .update_all(expired_at: Time.current)
+        .update_all(expired_at: Time.current,
+                    updated_at: Time.current)
     end
 
     def send_wire_notifications

@@ -4,7 +4,13 @@ describe Mutations::CreateAnalyticsEvent do
   describe '#resolve' do
     context 'with an authenticated user' do
       let!(:user) { create(:user) }
-      let(:ctx) { { current_user: user } }
+      let(:ctx) do
+        {
+          current_user: user,
+          app_version: '1.2.3',
+          request_ip: '12.345.678.90'
+        }
+      end
       let(:subject) do
         described_class.new(object: nil, context: ctx, field: nil)
       end
@@ -24,6 +30,17 @@ describe Mutations::CreateAnalyticsEvent do
       it 'defaults the target to system' do
         subject.resolve(name: 'event')
         expect(AnalyticsEvent.last.target).to eq 'system'
+      end
+
+      it 'updates the user with the last_ip and last_app_version' do
+        expect do
+          subject.resolve(name: 'event')
+        end
+          .to(
+            change { [user.reload.last_ip, user.last_app_version] }
+              .from([nil, nil])
+              .to(['12.345.678.90', 123])
+          )
       end
 
       it 'sets the correct information if provided' do

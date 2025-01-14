@@ -24,11 +24,11 @@ module Mutations
         card_positions.map do |p|
           { id: p[:id].to_i, position: p[:position].to_i }
         end
-      cards = current_user.cards.where(account_id: account_id)
+      cards = current_user.cards.where(account_id:)
       ids_to_reposition = positions.map { |p| p[:id] }
 
       if (cards.pluck(:id) & ids_to_reposition).length !=
-           ids_to_reposition.length
+         ids_to_reposition.length
         return(
           OpenStruct.new(
             cards: nil,
@@ -44,7 +44,7 @@ module Mutations
 
       begin
         ActiveRecord::Base.transaction(requires_new: true) do
-          cards.update_all(position: nil)
+          cards.update_all(position: nil, updated_at: Time.current)
           cards.each do |card|
             card_position = positions.find { |p| p[:id] == card.id }
             card.update(position: card_position[:position])
@@ -61,7 +61,7 @@ module Mutations
         )
       end
 
-      OpenStruct.new(cards: cards, errors: [])
+      OpenStruct.new(cards:, errors: [])
     end
   end
 end
