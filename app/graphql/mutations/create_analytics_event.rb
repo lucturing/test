@@ -23,31 +23,35 @@ module Mutations
       product_test_name: nil
     )
       return OpenStruct.new(ok: false) unless current_user
-      if current_user.last_ip == request_ip
-        current_user.touch # trigger updated_at
-      else
-        current_user.update(last_ip: request_ip)
-      end
+
+      app_version = current_app_version&.gsub('.', '')&.to_i
+
+      new_cached_user_data = {
+        last_ip: request_ip.presence || current_user.last_ip,
+        last_app_version: app_version.presence || current_user.last_app_version
+      }.compact
+
+      current_user.update(new_cached_user_data)
 
       data = JSON.parse(data || '{}').with_indifferent_access
 
       e =
         AnalyticsEvent.new(
           user: current_user,
-          duuid: duuid,
-          name: name,
-          target: target,
-          source: source,
-          data: data,
+          duuid:,
+          name:,
+          target:,
+          source:,
+          data:,
           ip_address: request_ip
         )
       if product_test_name.present?
         ProductTests::EventTracker.new(
-          product_test_name: product_test_name,
+          product_test_name:,
           event: name,
           user: current_user,
           interaction: data[:interaction],
-          data: data
+          data:
         ).process
       end
       OpenStruct.new(ok: e.save ? true : false)

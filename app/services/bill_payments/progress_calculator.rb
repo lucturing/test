@@ -3,7 +3,7 @@ module BillPayments
     attr_reader :bill_payment
 
     delegate :bill, to: :bill_payment
-    delegate :bill_reserve, to: :bill
+    delegate :bill_reserve, :account, to: :bill
 
     def initialize(bill_payment)
       @bill_payment = bill_payment
@@ -40,16 +40,21 @@ module BillPayments
     end
 
     def user_defined_automation_amount_before_due_date
-      AutomationInstance
-        .includes(:automation)
-        .where(process_on: Time.current..(bill_payment.due_date - 1.day))
-        .upcoming.where(
-          automation: Automation.user_defined.active.not_deleted.targeting(bill_reserve)
-        ).map do |instance|
-        disbursement = instance.automation_rule.automation_disbursements.find do |d|
-          d.target == bill_reserve
-        end
-        disbursement.expected_or_processed_amount_in_cents(for_instance: instance)
+      account
+        .automations
+        .not_deleted
+        .active
+        .user_defined
+        .targeting(bill_reserve).filter_map do |automation|
+        count =
+          automation
+          .derived_completion_dates
+          .select { |date| date < bill_payment.due_date }
+          .count
+        count.positive? && count * automation
+                                   .automation_rule_disbursements
+                                   .find_by(target: bill.bill_reserve)
+                                   .amount_in_cents
       end.sum
     end
 
