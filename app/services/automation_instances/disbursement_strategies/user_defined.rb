@@ -73,7 +73,11 @@ module AutomationInstances
       end
 
       def used_fallback_amount
-        recommended_disbursement_total - available_amount_to_disburse
+        # do not return negative values
+        [
+          recommended_disbursement_total - available_amount_to_disburse,
+          0
+        ].max
       end
 
       def recommended_disbursement_total
