@@ -6,7 +6,9 @@ module Types
     def id
       SecureRandom.uuid
     end
+    field :available_to_spend_amount, Integer, null: true
     field :remaining_amount, Integer, null: true
+    field :fallback_amount, Integer, null: true
     field :results, [Types::AdminDisbursementResultType], null: true
   end
 end

@@ -66,9 +66,11 @@ describe Resolvers::Admin::DisbursementPreview do
               priority
             }
             remainingAmount
+            fallbackAmount
+            availableToSpendAmount
           }
         }
-      GRAPHQL
+    GRAPHQL
 
     let(:response) do
       query(
@@ -98,7 +100,9 @@ describe Resolvers::Admin::DisbursementPreview do
               'priority' => 0
             }
           ],
-          'remainingAmount' => 0
+          'remainingAmount' => 0,
+          'fallbackAmount' => 0,
+          'availableToSpendAmount' => account.balances.available_checking_balance
         }
       )
     end

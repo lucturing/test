@@ -64,7 +64,9 @@ module AutomationInstances
       end
 
       def remaining_amount
-        trigger_tx.amount_in_cents -
+        trigger_tx.amount_in_cents + (
+          used_fallback? ? used_fallback_amount : 0
+        ) -
           disbursement_amounts.sum { |da| da[:recommended_amount] }
       end
 

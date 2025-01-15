@@ -76,7 +76,9 @@ module AutomationInstances
       end
 
       def remaining_amount
-        available_amount_to_disburse -
+        available_amount_to_disburse + (
+          used_fallback? ? used_fallback_amount : 0
+        ) -
           recommended_disbursement_total
       end
 
