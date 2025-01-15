@@ -17,10 +17,10 @@ module TaxDocuments
       }
       state_change = nil
 
-      if tax_document.status != 'filed' && params[:external_status] == 'filed'
+      if tax_document.external_status != 'filed' && params[:external_status] == 'filed'
         params[:ready_at] = Time.current
         state_change = 'filed'
-      elsif tax_document.status != 'ready_for_filing' && params[:external_status] == 'ready_for_filing'
+      elsif tax_document.external_status != 'ready_for_filing' && params[:external_status] == 'ready_for_filing'
         state_change = 'ready_for_verify'
       end
 
