@@ -51,5 +51,6 @@ module Types
     field :schedule_editable, Boolean, null: true, method: :schedule_editable?
     field :source_id, ID, null: true
     field :source_type, String, null: true
+    field :fallback_to_ats, Boolean, null: true
   end
 end
