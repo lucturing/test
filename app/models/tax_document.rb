@@ -35,7 +35,7 @@ class TaxDocument < ApplicationRecord
   def upstream_data
     @upstream_data ||= account.vault_client.tax_document_api.get(
       account_id: account.tp_id, id: external_id
-    )
+    )&.data
   end
 
   def updater
