@@ -27,7 +27,7 @@ module TaxDocuments
     def response
       @response ||= account.vault_client.tax_document_api.generate(
         account_id: account.external_id,
-        year:,
+        year: year.to_s,
         type: '1099'
       )
     end
