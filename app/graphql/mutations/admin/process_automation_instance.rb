@@ -19,7 +19,7 @@ module Mutations
           )
         end
 
-        automation_instance = AutomationInstance.find_by(id: id)
+        automation_instance = AutomationInstance.find_by(id:)
 
         unless automation_instance.present?
           return(
@@ -33,7 +33,7 @@ module Mutations
         AdminLog.create(
           action: self.class.name,
           params: {
-            id: id
+            id:
           },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
@@ -51,19 +51,18 @@ module Mutations
 
         processor =
           AutomationInstances::Processor.new(
-            automation_instance: automation_instance,
+            manual_processor: current_admin,
+            automation_instance:,
             idempotency_key: "#{current_admin.id}-#{SecureRandom.hex}"
           )
         processor.process
 
-        return(
-          OpenStruct.new(
-            automation_instance: automation_instance.reload,
-            errors:
-              processor.errors.map do |e|
-                error_response(e.keys.first, e.values.first)
-              end
-          )
+        OpenStruct.new(
+          automation_instance: automation_instance.reload,
+          errors:
+            processor.errors.map do |e|
+              error_response(e.keys.first, e.values.first)
+            end
         )
       end
     end
