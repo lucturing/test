@@ -26,7 +26,7 @@ module TaxDocuments
     def uploader
       @uploader ||=
         SecureFiles::StatementsUploader.new(
-          file: temp_file,
+          file: tmp_file,
           file_name:
         )
     end

@@ -12,7 +12,7 @@ module TaxDocuments
       return false unless tax_document.external_id.present?
 
       tax_document.update(
-        external_status: upstream_data.status
+        external_status: response.data.status
       )
     end
 
