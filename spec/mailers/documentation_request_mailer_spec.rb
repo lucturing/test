@@ -41,14 +41,8 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
       ).to include(
         { text: 'Upload documentation', href: 'http://localhost:3000/overview' }
       )
-      expected = <<~BODY.chomp
-        #{doc_req.user.first_name}, looks like we need a little more documentation from you before we can open your Zeta Joint Account. \nPlease upload the documents below for us to review so we can complete your application:
+      expected = "#{doc_req.user.first_name}, looks like we need a little more documentation from you before we can open your Zeta Joint Account. \n\nA picture of your dog\nFeel free to reply to this message if you need any help.\nCheers,Your Zeta Concierge\nPlease do not reply to this email with your personal information"
 
-        A picture of your dog
-        Feel free to reply to this message if you need any help.
-        Cheers,Your Zeta Concierge
-        Please do not reply to this email with your personal information
-      BODY
       expect(paragraphs).to eq expected
     end
 
@@ -76,14 +70,8 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
         ).to include(
           { text: 'Upload documentation', href: 'http://localhost:3000/overview' }
         )
-        expect(paragraphs).to eq <<~BODY.chomp
-          #{doc_req.user.first_name}, looks like we need a little more documentation from you before we can open your Zeta Personal Account. \nPlease upload the documents below for us to review so we can complete your application:
-
-          A picture of your dog
-          Feel free to reply to this message if you need any help.
-          Cheers,Your Zeta Concierge
-          Please do not reply to this email with your personal information
-        BODY
+        expected = "#{doc_req.user.first_name}, looks like we need a little more documentation from you before we can open your Zeta Personal Account. \n\nA picture of your dog\nFeel free to reply to this message if you need any help.\nCheers,Your Zeta Concierge\nPlease do not reply to this email with your personal information"
+        expect(paragraphs).to eq expected
       end
     end
   end

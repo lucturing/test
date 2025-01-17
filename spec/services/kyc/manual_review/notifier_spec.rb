@@ -94,7 +94,7 @@ RSpec.describe Kyc::ManualReview::Notifier do
         ).to have_attributes(
           user: person_app.user,
           requested_documents: [
-            "**Please send us the documents below to review so we can complete your application:**\n\n*   Government-issued ID (Driver's License, State ID)"
+            "**Please upload the documents below to review so we can complete your application:**\n\n*   Government-issued ID (Driver's License, State ID)"
           ],
           internal_note:
             "Automatically triggered by manual review for PersonApplication #{person_app.id}"
