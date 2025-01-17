@@ -12,19 +12,19 @@ module Activity
         return unless comment
 
         PushNotifications::Creator.new(
-          user: user,
+          user:,
           title: 'Zeta sent you a message',
-          body: comment.stripped_body,
+          body: comment.stripped_body.truncate(140),
           event: EVENT,
           meta: meta.merge(grouping: 'messages')
         ).create
 
         @digest =
           MessageDigest
-            .where(user: user, scope: 'admin')
-            .undelivered
-            .order(:deliver_after)
-            .last
+          .where(user:, scope: 'admin')
+          .undelivered
+          .order(:deliver_after)
+          .last
 
         if @digest
           @digest.update(
@@ -34,7 +34,7 @@ module Activity
         else
           @digest =
             MessageDigest.create(
-              user: user,
+              user:,
               scope: 'admin',
               comment_ids: [meta['id']],
               deliver_after: 10.minutes.from_now
