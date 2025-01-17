@@ -8,7 +8,7 @@ module Transfers
       def process
         unless ::Astra::Utils.tp_counterparty_id.present?
           cancel!(msg: 'Currently, transfers with Astra are not enabled.')
-          raise Transfers::ProcessingError.new('No counterparty id for Astra')
+          raise Transfers::ProcessingError, 'No counterparty id for Astra'
         end
 
         validate_counterparty
@@ -41,7 +41,8 @@ module Transfers
 
       def astra_response
         return @astra_response if @astra_response
-        @astra_creator ||= ::Astra::Routines::Creator.new(transfer: transfer)
+
+        @astra_creator ||= ::Astra::Routines::Creator.new(transfer:)
         astra_creator.process
         unless astra_creator.errors.empty?
           return(
@@ -72,22 +73,23 @@ module Transfers
       end
 
       def handle_tp_success
-        if tp_response.success? && tp_response.data.id
-          transfer.update(
-            status: tp_response.data.status,
-            tp_id: tp_response.data.id,
-            scheduled_settlement: tp_response.data.scheduled_settlement,
-            effective_date: tp_response.data.effective_date,
-            processed_at: Time.current
-          )
+        return unless tp_response.success? && tp_response.data.id
 
-          ht = HiddenTemple::Ach.new(transfer: transfer)
-          ht.create if ht.online?
-        end
+        transfer.update(
+          status: tp_response.data.status,
+          tp_id: tp_response.data.id,
+          scheduled_settlement: tp_response.data.scheduled_settlement,
+          effective_date: tp_response.data.effective_date,
+          processed_at: Time.current
+        )
+
+        ht = HiddenTemple::Ach.new(transfer:)
+        ht.create if ht.online?
       end
 
       def handle_astra_success
         return false unless astra_response.success?
+
         routine =
           AstraRoutine.create(
             ::Astra::Routines::ObjectMapper
@@ -126,7 +128,7 @@ module Transfers
           )
         elsif tp_response.status == 429
           # we're getting rate limited
-          raise Transfers::WillRetryProcessingError.new('enqueue for retry')
+          raise Transfers::WillRetryProcessingError, 'enqueue for retry'
         elsif tp_response.status == 500
           if tp_response.data&.error&.downcase&.include?('internal error')
             # in this case, TP is having troubles keeping up with load. retry
@@ -137,7 +139,7 @@ module Transfers
               data: tp_response,
               source: transfer
             )
-            raise Transfers::WillRetryProcessingError.new('enqueue for retry')
+            raise Transfers::WillRetryProcessingError, 'enqueue for retry'
           else
             ErrorLog.create(
               location: "#{self.class.name}#handle_tp_response",
@@ -145,9 +147,8 @@ module Transfers
               data: tp_response,
               source: transfer
             )
-            raise Transfers::ProcessingError.new(
-                    "ACH could not be submitted - #{tp_response.to_h}"
-                  )
+            raise Transfers::ProcessingError,
+                  "ACH could not be submitted - #{tp_response.to_h}"
           end
         elsif tp_response.status == 400 &&
               tp_response.data&.error&.match?(
@@ -168,7 +169,7 @@ module Transfers
                   )
               )
           cancel!(msg: "Transfers can't be from and to the same account")
-          raise Transfers::ProcessingError.new('ACH could not be submitted')
+          raise Transfers::ProcessingError, 'ACH could not be submitted'
         else
           ErrorLog.create(
             location: "#{self.class.name}#handle_tp_response",
@@ -178,26 +179,33 @@ module Transfers
           )
 
           # re-enqueue b/c of a potential timeout
-          raise Transfers::WillRetryProcessingError.new('enqueue for retry')
+          raise Transfers::WillRetryProcessingError, 'enqueue for retry'
         end
       end
 
       def handle_astra_error
         return false if astra_response.success?
 
+        ErrorLog.create(
+          location: "#{self.class.name}#handle_astra_error",
+          message: 'AstraRoutine could not be created',
+          data: astra_response.data.to_h,
+          source: transfer
+        )
+
         @canceler =
           Transfers::Canceler.new(
-            transfer: transfer,
+            transfer:,
             by_user: false,
             reason: 'Failed to transfer with Astra'
           )
         canceler.process
-        if transfer.reload.status != 'canceled'
-          Canary::Escalations::Sre.notify(
-            'TP transfer cancelation failed - please rectify immediately.',
-            { transfer_id: transfer.id }
-          )
-        end
+        return unless transfer.reload.status != 'canceled'
+
+        Canary::Escalations::Sre.notify(
+          'TP transfer cancelation failed - please rectify immediately.',
+          { transfer_id: transfer.id }
+        )
       end
     end
   end
