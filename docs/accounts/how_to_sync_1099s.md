@@ -9,7 +9,7 @@ This will trigger TP to generate the 1099s. Youll need to wait for them to gener
 At this point, you can get a sample of 10 and review and send to CX for review. Once Brett's happy, we can trigger these for filing with the IRS.
 
 ```ruby
-  TaxFiling.where(year: current_year).ready_for_filing.pluck(:id).map do |id|
+  TaxDocument.where(year: current_year).ready_for_filing.pluck(:id).map do |id|
     TaxDocuments::FilerJob.perform_later(id: id)
   end
 ```

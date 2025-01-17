@@ -3,7 +3,7 @@ container
     columns
       = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/statementv2.png', title: '' }
 
-      p Your Zeta 1099-INT form is now available in-app. To access it, go to Settings > Tax documents > 1099.
+      p Your Zeta 1099-INT form is now available in-app. To access it, open your app and go to Settings > Tax documents > #{TaxFiling.current_filing_year} 1099.
       spacer{size="16"}
       p
         span{style="font-weight: 600;"} What is a 1099-INT?
