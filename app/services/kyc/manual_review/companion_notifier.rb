@@ -58,39 +58,22 @@ module Kyc
               "Automatically triggered by manual review for PersonApplication #{person_application.id}"
           end
 
-          Kyc::ManualReview::FileRequestGenerator.new(documentation_request)
-                                                 .process
-
-          if documentation_request.reload.file_request_link.present?
-            # send the email to each account owner
-            account.owners.each do |owner|
-              DocumentationRequestMailer.companion_manual_review(
-                user: owner,
-                companion:,
-                doc_req: documentation_request
-              ).deliver
-            end
-            # also send it to the companion
+          # send the email to each account owner
+          account.owners.each do |owner|
             DocumentationRequestMailer.companion_manual_review(
-              user: companion,
+              user: owner,
               companion:,
               doc_req: documentation_request
             ).deliver
-
-            documentation_request.update(sent_at: Time.current)
-          else
-            SystemLog.create(
-              source: documentation_request,
-              context: 'error',
-              event: 'kyc_data_request_send',
-              message:
-                'Failed to process obtain file request link from Box.com integration',
-              data: {
-                person_application_ids: person_applications.map(&:id)
-              }
-            )
-            raise SafeJobRetryError
           end
+          # also send it to the companion
+          DocumentationRequestMailer.companion_manual_review(
+            user: companion,
+            companion:,
+            doc_req: documentation_request
+          ).deliver
+
+          documentation_request.update(sent_at: Time.current)
 
           account_application.update(
             manual_review_mailers_sent_at: Time.current,

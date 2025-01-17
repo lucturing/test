@@ -5,7 +5,7 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
   let(:retry_count) { 0 }
   let(:three_days_ago) { Date.current - 3.days }
   let(:perform) do
-    ->(id) { described_class.new.perform(id: id, retry_count: retry_count) }
+    ->(id) { described_class.new.perform(id:, retry_count:) }
   end
   let!(:account_apps) do
     [
@@ -29,7 +29,6 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
         send_manual_review_reminders_on: 7.days.ago
       ).tap do |obj|
         obj.update(person_applications: [reminded_last_week.source])
-        obj
       end
     ]
   end
@@ -41,7 +40,6 @@ RSpec.describe Mailers::DocRequestReminderJob, type: :job do
   let!(:sent) do
     create :documentation_request,
            :with_folder_id,
-           file_request_link: 'http://www.cats.com',
            sent_at: three_days_ago,
            source: create(:person_application, awaiting_documentation: true)
   end

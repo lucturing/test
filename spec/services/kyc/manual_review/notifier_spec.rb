@@ -42,7 +42,6 @@ RSpec.describe Kyc::ManualReview::Notifier do
         DocumentationRequest.find_by(source: person_app)
       ).to have_attributes(
         user: person_app.user,
-        file_request_link: 'https://app.box.com/a link!',
         requested_documents: [Kyc::ManualReview::DocRequestCopyGenerator.new(kyc_datum: datum).email_copy],
         internal_note:
           "Automatically triggered by manual review for PersonApplication #{person_app.id}"
@@ -94,16 +93,8 @@ RSpec.describe Kyc::ManualReview::Notifier do
           DocumentationRequest.find_by(source: person_app)
         ).to have_attributes(
           user: person_app.user,
-          file_request_link: 'https://app.box.com/a link!',
           requested_documents: [
-            <<~EOF.chomp
-              <p>
-                <strong>Please send us the documents below to review so we can complete your application:</strong>
-                <ul>
-                  <li>Government-issued ID (Driver's License, State ID)</li>
-                 </ul>
-               </p>
-            EOF
+            "**Please send us the documents below to review so we can complete your application:**\n\n*   Government-issued ID (Driver's License, State ID)"
           ],
           internal_note:
             "Automatically triggered by manual review for PersonApplication #{person_app.id}"

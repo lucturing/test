@@ -481,7 +481,6 @@ class Admin::MailController < AdminController
           user: OpenStruct.new(email: 'test@askzeta.com', first_name: 'boop'),
           doc_req:
             OpenStruct.new(
-              file_request_link: 'https://placekitten.com/',
               html_docs:
                 DocumentationRequest.new(
                   requested_documents: [
@@ -506,10 +505,8 @@ class Admin::MailController < AdminController
           user: OpenStruct.new(email: 'test@askzeta.com', first_name: 'boop'),
           doc_req:
             OpenStruct.new(
-              file_request_link: 'https://placekitten.com/',
               html_docs:
               DocumentationRequest.new(
-                file_request_link: 'https://placekitten.com/',
                 requested_documents: [
                   Kyc::ManualReview::DocRequestCopyGenerator.new(kyc_datum: OpenStruct.new(
                     outcome_reasons: ['ssn not verified',
@@ -552,7 +549,6 @@ class Admin::MailController < AdminController
           companion:,
           doc_req:
               DocumentationRequest.new(
-                file_request_link: 'https://placekitten.com/',
                 requested_documents: [
                   Kyc::ManualReview::DocRequestCopyGenerator.new(kyc_datum: OpenStruct.new(
                     outcome_reasons: ['ssn not verified',
@@ -592,7 +588,6 @@ class Admin::MailController < AdminController
             ),
           doc_req:
           DocumentationRequest.new(
-            file_request_link: 'https://placekitten.com/',
             requested_documents: [
               Kyc::ManualReview::DocRequestCopyGenerator.new(kyc_datum: OpenStruct.new(
                 outcome_reasons: ['ssn not verified',

@@ -13,7 +13,6 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
       create :documentation_request,
              user:,
              requested_documents: ['**A picture of your dog**'],
-             file_request_link: 'www.cats.com',
              source: pa
     end
     let(:reminder) { false }
@@ -40,11 +39,10 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
       expect(
         links.map { |l| { href: l.attr('href'), text: l.text.strip } }
       ).to include(
-        { text: 'this secure link', href: 'www.cats.com' },
-        { text: 'Upload documentation', href: 'www.cats.com' }
+        { text: 'Upload documentation', href: 'http://localhost:3000/overview' }
       )
       expected = <<~BODY.chomp
-        #{doc_req.user.first_name}, looks like we need a little more documentation from you before we can open your Zeta Joint Account. \nPlease send us the documents below for us to review so we can complete your application. To protect your information, please DO NOT email us these documents. Instead, use this secure link to upload your documents so that your information is safe.
+        #{doc_req.user.first_name}, looks like we need a little more documentation from you before we can open your Zeta Joint Account. \nPlease upload the documents below for us to review so we can complete your application:
 
         A picture of your dog
         Feel free to reply to this message if you need any help.
@@ -76,11 +74,10 @@ RSpec.describe DocumentationRequestMailer, type: :mailer do
         expect(
           links.map { |l| { href: l.attr('href'), text: l.text.strip } }
         ).to include(
-          { text: 'this secure link', href: 'www.cats.com' },
-          { text: 'Upload documentation', href: 'www.cats.com' }
+          { text: 'Upload documentation', href: 'http://localhost:3000/overview' }
         )
         expect(paragraphs).to eq <<~BODY.chomp
-          #{doc_req.user.first_name}, looks like we need a little more documentation from you before we can open your Zeta Personal Account. \nPlease send us the documents below for us to review so we can complete your application. To protect your information, please DO NOT email us these documents. Instead, use this secure link to upload your documents so that your information is safe.
+          #{doc_req.user.first_name}, looks like we need a little more documentation from you before we can open your Zeta Personal Account. \nPlease upload the documents below for us to review so we can complete your application:
 
           A picture of your dog
           Feel free to reply to this message if you need any help.

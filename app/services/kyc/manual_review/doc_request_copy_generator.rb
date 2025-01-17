@@ -41,7 +41,7 @@ module Kyc
       def email_copy
         copy = if ssn_failed? && address_failed?
                  <<~EOF.chomp
-                   **Please send us ALL of the documents below to review so we can complete your application:**
+                   **Please upload ALL of the documents below to review so we can complete your application:**
 
                    *   Social Security Card or W2
                    *   Government-issued ID (Driver's License, State ID)
@@ -53,7 +53,7 @@ module Kyc
 
                elsif address_failed? || fraud_risk?
                  <<~EOF.chomp
-                   **Please send us the documents below to review so we can complete your application:**
+                   **Please upload the documents below to review so we can complete your application:**
 
                    *   Government-issued ID (Driver's License, State ID)
                    *   If your ID does not have the {INSERT\_ADDRESS} address you applied with, please provide your ID as well as one of the below documents showing your information and that address:
@@ -63,14 +63,14 @@ module Kyc
                  EOF
                elsif ssn_failed?
                  <<~EOF.chomp
-                   **Please send us both of the documents below to review so we can complete your application:**
+                   **Please upload both of the documents below to review so we can complete your application:**
 
                    *   Social Security Card or W2
                    *   Government-issued ID (Driver's License, State ID)
                  EOF
                else
                  <<~EOF.chomp
-                   **Please send us the documents below to review so we can complete your application:**
+                   **Please upload the documents below to review so we can complete your application:**
 
                    *   Government-issued ID (Driver's License, State ID)
                  EOF
