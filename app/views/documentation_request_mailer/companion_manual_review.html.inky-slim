@@ -8,8 +8,6 @@ container
         p #{@user.first_name}, looks like we need a little more documentation from #{@companion.legal_name} before they can join #{@account.team.name}.
       - else
         p #{@user.first_name}, looks like we need a little more documentation from you before you can join #{@account.team.name} with #{@companion.host_user.legal_name}. 
-      
-      p Please upload the documents below for us to review so we can complete the application:
       spacer{size="16"}
       p
         - if @user.email != @companion.email
