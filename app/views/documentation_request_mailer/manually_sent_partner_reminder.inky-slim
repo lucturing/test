@@ -2,29 +2,27 @@ container
   row
     columns
       p Hi #{@user.first_name},
-      br
+      spacer{size="16"}
       p 
         | This is a reminder that you and #{@partner_name} are just steps away 
         | from managing your money as a team with a Zeta Joint Account. 
         | You've already done the hard part. We have your submitted 
         | application — yay! 
+      spacer{size="16"}
       p 
         | Looks like we just need some additional documentation from #{@partner_name} 
         | so we can finish processing your application and get you both started. To 
         | make things easier, we've emailed #{@partner_name} 
         | to share that documentation with us (reminder: don't share personal 
         | documents with us via email).
-
+      spacer{size="16"}
       p 
         | You might also want to gently remind #{@partner_name} to check their app for that 
         | message as well. (This is a <i>joint</i> account, after all.)
-
+      spacer{size="16"}
       p 
         | Once #{@partner_name} submits documentation, we'll process your application 
-        | within 1 business day.
-      
-      p 
-        | Thanks again for choosing Zeta. We can't wait to welcome you to the 
+        | within 1 business day. Thanks again for choosing Zeta. We can't wait to welcome you to the 
         | Zeta community and help your relationship thrive! 💚
 
       p 

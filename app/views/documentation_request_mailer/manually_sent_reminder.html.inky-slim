@@ -2,7 +2,7 @@ container
   row
     columns
       p Hi #{@user.first_name},
-      br
+      spacer{size="16"}
       p 
         | This is a reminder that you and #{@partner_name} are just steps away 
         | from managing your money as a team with a Zeta Joint Account. 
@@ -10,21 +10,12 @@ container
         | application — yay! We just need some additional documentation 
         | so we can finish processing your account and get you and 
         | #{@partner_name} started!
-
-      p 
-        | Here's what to do: Please send us the below documents to review. 
-        | To protect your information, please do not email us these documents! 
-        | Instead, upload your documents in-app so your information will stay 
-        | safe and sound.
- 
+      spacer{size="16"}
       == @doc_req.html_docs
-
+      spacer{size="16"}
       p 
         | Once you submit this documentation, we'll process your application 
-        | within 1 business day.
-      
-      p 
-        | Thanks again for choosing Zeta. We can't wait to welcome you to the 
+        | within 1 business day. Thanks again for choosing Zeta. We can't wait to welcome you to the 
         | Zeta community and help your relationship thrive! 💚
 
       spacer{size="16"}
