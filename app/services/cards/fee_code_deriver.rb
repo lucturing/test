@@ -5,15 +5,20 @@ module Cards
     ACTIVE_REPLACEMENT_CODE = 'active_replacement_fee'
     CX_OVERRIDE = 'cx_override_free'
 
-    attr_reader :account, :user, :companion, :override_fees
+    attr_reader :account, :user, :reason, :companion, :override_fees
 
     def self.chargeable?(fee_code)
       fee_code == ACTIVE_REPLACEMENT_CODE
     end
 
-    def initialize(account:, user:, override_fees: false, companion: nil)
+    def initialize(account:,
+                   user:,
+                   reason: nil,
+                   override_fees: false,
+                   companion: nil)
       @account = account
       @user = user
+      @reason = reason
       @companion = companion
       @override_fees = override_fees
     end
@@ -23,6 +28,7 @@ module Cards
         return FREE_CODE
       end
 
+      return FREE_CODE if reason == Card::STOLEN
       return CX_OVERRIDE if override_fees
       return FREE_CODE unless most_recent_card.present?
       return ACTIVE_REPLACEMENT_CODE if has_other_active_cards?
@@ -31,6 +37,7 @@ module Cards
       if Date.today.after?(most_recent_card.expiry_date)
         return EXPIRING_FREE_CODE
       end
+
       ACTIVE_REPLACEMENT_CODE
     end
 
@@ -40,6 +47,7 @@ module Cards
 
     def meets_required_balance?
       return true if override_fees
+
       account.last_available_balance >= Fee::FEES[Fee::CARD_REPLACEMENT_KEY]
     end
 
@@ -55,13 +63,13 @@ module Cards
           .cards
           .physical
           .active
-          .where(companion: companion)
+          .where(companion:)
           .where.not(id: most_recent_card.id)
           .exists?
       else
         user
           .cards
-          .where(account: account)
+          .where(account:)
           .physical
           .active
           .where.not(id: most_recent_card.id)
@@ -79,14 +87,14 @@ module Cards
           account
             .cards
             .physical
-            .where(companion: companion)
+            .where(companion:)
             .order(created_at: :desc)
             .first
         else
           user
             .cards
             .physical
-            .where(account: account)
+            .where(account:)
             .order(created_at: :desc)
             .first
         end

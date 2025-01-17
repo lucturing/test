@@ -47,7 +47,7 @@ module Mutations
           action: self.class.name,
           params: {
             id: account_id,
-            user_id: user_id
+            user_id:
           },
           admin: current_admin,
           ip_address: context.dig(:log_params, :ip_address),
@@ -78,16 +78,16 @@ module Mutations
 
         fee_code_deriver =
           Cards::FeeCodeDeriver.new(
-            account: account,
-            user: user,
+            account:,
+            user:,
             override_fees: fee_override_reason.present?
           )
         recorder =
           Cards::IssuanceRecorder.new(
-            user: user,
-            account: account,
+            user:,
+            account:,
             skip_notifications: true,
-            override_active_check: override_active_check,
+            override_active_check:,
             skip_auto_enqueue: true,
             card_product:
               CardProduct.default_physical(
@@ -113,21 +113,19 @@ module Mutations
         issuer =
           Cards::Issuer.new(
             card_issue_record: cir,
-            override_active_check: override_active_check
+            override_active_check:
           )
 
         issuer.process
 
         if cir.card_id.present?
           return OpenStruct.new(card_record: cir.reload, errors: [])
-        else
-          return(
-            OpenStruct.new(
-              card_record: nil,
-              errors: service_errors(issuer.errors)
-            )
-          )
         end
+
+        OpenStruct.new(
+          card_record: nil,
+          errors: service_errors(issuer.errors)
+        )
       end
     end
   end
