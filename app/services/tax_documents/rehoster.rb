@@ -2,7 +2,7 @@ module TaxDocuments
   class Rehoster
     attr_reader :tax_document
 
-    delegate :upstream_data, :year, to: :tax_document
+    delegate :upstream_data, :year, :account, to: :tax_document
 
     def initialize(tax_document:)
       @tax_document = tax_document
