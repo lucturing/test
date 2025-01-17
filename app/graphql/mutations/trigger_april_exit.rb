@@ -8,7 +8,7 @@ module Mutations
       unless current_user
         return(
           OpenStruct.new(
-            goal: nil,
+            ok: false,
             errors: [error_response('user', 'must be signed in')]
           )
         )
