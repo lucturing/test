@@ -78,6 +78,16 @@ module Transactions
       return unless first_debited_at.nil? && transactions.debit.count > 0
 
       account.update(first_debited_at: Time.current)
+      Conversations::OnboardingConversationCreator.new(
+        source: transactions.debit.order(:occurred_at).first,
+        team: account.team,
+        subject: 'Welcome to your first transaction!',
+        body: <<~BODY.squish
+          Spotted something interesting? 💸 Tag anyone on the
+          account by @ them to share your thoughts, questions,
+          or high-fives right here on this transaction.
+        BODY
+      ).process
     end
 
     def handle_notifications
