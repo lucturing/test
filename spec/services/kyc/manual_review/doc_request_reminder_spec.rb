@@ -7,12 +7,11 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
     create(:account_application, status: Treasury::Utils::MANUAL_REVIEW)
       .tap do |obj|
       obj.update(person_applications: [doc_req.source, partner_app])
-      obj
     end
   end
 
   let!(:user_app) do
-    create :person_application, awaiting_documentation: true, user: user
+    create :person_application, awaiting_documentation: true, user:
   end
 
   let!(:partner_app) do
@@ -22,10 +21,9 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
   let!(:doc_req) do
     create(
       :documentation_request,
-      user: user,
+      user:,
       folder_id: 'folder_ID',
-      file_request_link: 'file.request.link',
-      sent_at: sent_at,
+      sent_at:,
       source: user_app
     )
   end
@@ -60,9 +58,9 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
         doc_mailer_double = double('hi im mail', deliver: :true)
 
         expect(DocumentationRequestMailer).to receive(
-            :application_manual_review
-          )
-          .with(user: user, doc_req: doc_req, reminder: true)
+          :application_manual_review
+        )
+          .with(user:, doc_req:, reminder: true)
           .and_return(doc_mailer_double)
         expect(doc_mailer_double).to receive(:deliver)
         process
@@ -95,7 +93,7 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
 
         expect(Mailchimp::Journeys).to receive(:new)
           .with(
-            user: user,
+            user:,
             journey_name:
               Kyc::ManualReview::DocRequestReminder::NEEDS_DOCS_JOURNEY
           )
@@ -200,7 +198,7 @@ RSpec.describe Kyc::ManualReview::DocRequestReminder do
           :documentation_request,
           user_id: user.id,
           folder_id: nil,
-          sent_at: sent_at,
+          sent_at:,
           source: user_app
         )
       end

@@ -14,9 +14,7 @@ container
       p 
         | Here's what to do: Please send us the below documents to review. 
         | To protect your information, please do not email us these documents! 
-        | Instead, use 
-        a<>[href="#{@doc_req.file_request_link}"] this secure link 
-        | to upload your documents. That way, your information will stay 
+        | Instead, upload your documents in-app so your information will stay 
         | safe and sound.
  
       == @doc_req.html_docs
@@ -30,7 +28,7 @@ container
         | Zeta community and help your relationship thrive! 💚
 
       spacer{size="16"}
-      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @doc_req.file_request_link, text: "Upload documentation"}
+      = render partial: 'mailer_shared/no_track_button', locals: { cta_url: @cta_url, text: "Upload documentation"}
       spacer{size="16"}
 
       p 

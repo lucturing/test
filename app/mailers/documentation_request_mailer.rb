@@ -1,4 +1,6 @@
 class DocumentationRequestMailer < ApplicationMailer
+  include RouteHelper
+
   def application_manual_review(user:, doc_req:, reminder: false)
     @user = user
     @doc_req = doc_req
@@ -28,7 +30,7 @@ class DocumentationRequestMailer < ApplicationMailer
     end
 
     subject = 'Zeta Application Review - Documentation Needed'
-
+    @cta_url = overview_url
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
@@ -58,7 +60,7 @@ class DocumentationRequestMailer < ApplicationMailer
     end
 
     subject = 'Your Companion card application'
-
+    @cta_url = overview_url
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
@@ -85,7 +87,7 @@ class DocumentationRequestMailer < ApplicationMailer
         'your partner'
       end
     @account_type = account_application.joint? ? 'Joint' : ''
-
+    @cta_url = overview_url
     headers['X-MC-Tags'] = 'partner-manual-review'
 
     log_email(__callee__.to_s)
@@ -104,7 +106,7 @@ class DocumentationRequestMailer < ApplicationMailer
     log_email(__callee__.to_s)
     headers['X-MC-Tags'] = 'MANUAL-documentation-request-reminder'
     subject = '🚨 Action Required: Account Status Pending'
-
+    @cta_url = overview_url
     mail(
       to: user.email,
       from: 'Team Zeta <concierge@askzeta.com>',
@@ -125,7 +127,7 @@ class DocumentationRequestMailer < ApplicationMailer
     end
     headers['X-MC-Tags'] = 'MANUAL-documentation-request-partner-reminder'
     subject = '🚨 Reminder: Account Status Pending'
-
+    @cta_url = overview_url
     mail(
       to: user.email,
       from: 'Team Zeta <concierge@askzeta.com>',

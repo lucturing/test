@@ -9,14 +9,15 @@ container
       - else
         p #{@user.first_name}, looks like we need a little more documentation from you before we can open your Zeta #{@account_type} Account. 
           
-      p Please send us the documents below for us to review so we can complete your application. To protect your information, please DO NOT email us these documents. Instead, use #{link_to 'this secure link', @doc_req.file_request_link} to upload your documents so that your information is safe.
+      p Please upload the documents below for us to review so we can complete your application:
+      spacer{size="16"}
       p
         == @doc_req.html_docs
       spacer{size="16"}
       p Feel free to reply to this message if you need any help.
 
       = render partial: 'mailer_shared/transactional_cta', 
-        locals: { url: @doc_req.file_request_link, 
+        locals: { url: @cta_url, 
         text: "Upload documentation" }
       = render partial: 'mailer_shared/concierge_signoff'
       spacer{size="16"}

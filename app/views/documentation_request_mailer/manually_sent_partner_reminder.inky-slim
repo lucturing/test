@@ -11,12 +11,12 @@ container
       p 
         | Looks like we just need some additional documentation from #{@partner_name} 
         | so we can finish processing your application and get you both started. To 
-        | make things easier, we've emailed #{@partner_name} a unique secure link 
+        | make things easier, we've emailed #{@partner_name} 
         | to share that documentation with us (reminder: don't share personal 
         | documents with us via email).
 
       p 
-        | You might also want to gently remind #{@partner_name} to check their inbox for that 
+        | You might also want to gently remind #{@partner_name} to check their app for that 
         | message as well. (This is a <i>joint</i> account, after all.)
 
       p 
