@@ -9,18 +9,18 @@ module TaxDocuments
     end
 
     def file_name
-      "#{SecureRandom.hex(8)}-#{account.tp_id}-pm-#{year}.pdf"
+      @file_name ||= "#{SecureRandom.hex(8)}-#{account.tp_id}-pm-#{year}.pdf"
     end
 
     def file_path
-      "#{Rails.root}/tmp/#{file_name}"
+      @file_path ||= "#{Rails.root}/tmp/#{file_name}"
     end
 
     def tmp_file
       return @tmp_file if @tmp_file
 
       `curl -u #{ENV.fetch('TP_FBO_KEY')}:#{ENV.fetch('TP_FBO_SECRET')} #{url} -o #{file_path}`
-      @temp_file = File.open("#{Rails.root}/tmp/#{file_name}")
+      @tmp_file = File.open(file_path)
     end
 
     def uploader
