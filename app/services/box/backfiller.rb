@@ -8,7 +8,7 @@ module Box
     end
 
     def folder_names
-      @folder_names ||= Dir.entries('/Users/Kevin/Downloads/box-mr').select do |f|
+      @folder_names ||= Dir.entries('/Users/Kevin/Downloads/box-mr-2').select do |f|
         f.include?('EST')
       end
     end
@@ -33,7 +33,7 @@ module Box
         file_prefix = folder_name.gsub(/\s/, '-').gsub(':', '-')
         i = 0
         asset_keys = []
-        Dir["/Users/Kevin/Downloads/box-mr/#{folder_name}/*"].map do |file_name|
+        Dir["/Users/Kevin/Downloads/box-mr-2/#{folder_name}/*"].map do |file_name|
           i += 1
           new_name = 'box-mr-' + file_prefix + i.to_s + File.extname(file_name)
 
@@ -50,10 +50,10 @@ module Box
       end
 
       File.write(
-        "/Users/Kevin/Downloads/box-mr/#{Time.current.to_i}-successful_assets.json", @successful.to_json
+        "/Users/Kevin/Downloads/box-mr-2/#{Time.current.to_i}-successful_assets.json", @successful.to_json
       )
       File.write(
-        "/Users/Kevin/Downloads/box-mr/#{Time.current.to_i}-failed_assets.json", @failed.to_json
+        "/Users/Kevin/Downloads/box-mr-2/#{Time.current.to_i}-failed_assets.json", @failed.to_json
       )
     end
 
