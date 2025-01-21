@@ -24,7 +24,7 @@ module AutomationInstances
                 amount = recommended_amount(disbursement, available_amount)
                 partial = amount < disbursement.amount_in_cents
 
-                if partial && !@used_fallback
+                if partial && !@used_fallback && fallback_amount.positive?
                   @used_fallback = true
                   available_amount += fallback_amount
                   amount = recommended_amount(disbursement, available_amount)
