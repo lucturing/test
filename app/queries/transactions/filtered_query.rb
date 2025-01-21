@@ -55,11 +55,10 @@ module Transactions
       @max_amount_in_cents = max_amount_in_cents
       @amount_type = amount_type
 
-      unless @status.in? STATUSES
-        raise Exception.new(
-                "Status must be one of #{STATUSES.join(', ')}, not #{status}"
-              )
-      end
+      return if @status.in? STATUSES
+
+      raise Exception,
+            "Status must be one of #{STATUSES.join(', ')}, not #{status}"
     end
 
     def transactions
@@ -77,7 +76,7 @@ module Transactions
           if amount_type == 'debit'
             query.where(
               amount_in_cents:
-                -(max_amount_in_cents.abs)..-(min_amount_in_cents.abs)
+                -max_amount_in_cents.abs..-min_amount_in_cents.abs
             )
           elsif amount_type == 'credit'
             query.where(
@@ -88,8 +87,8 @@ module Transactions
               '(trans.amount_in_cents >= ? AND trans.amount_in_cents <= ?) OR (trans.amount_in_cents <= ? and trans.amount_in_cents >= ?)',
               min_amount_in_cents.abs,
               max_amount_in_cents.abs,
-              -(min_amount_in_cents.abs),
-              -(max_amount_in_cents.abs)
+              -min_amount_in_cents.abs,
+              -max_amount_in_cents.abs
             )
           end
       elsif min_amount_in_cents.present?
@@ -97,7 +96,7 @@ module Transactions
           if amount_type == 'debit'
             query.where(
               'trans.amount_in_cents <= ?',
-              -(min_amount_in_cents.abs)
+              -min_amount_in_cents.abs
             )
           elsif amount_type == 'credit'
             query.where('trans.amount_in_cents >= ?', min_amount_in_cents.abs)
@@ -105,23 +104,25 @@ module Transactions
             query.where(
               'trans.amount_in_cents >= ? OR trans.amount_in_cents <= ?',
               min_amount_in_cents.abs,
-              -(min_amount_in_cents.abs)
+              -min_amount_in_cents.abs
             )
           end
       elsif max_amount_in_cents.present?
         query =
           if amount_type == 'debit'
             query.where(
-              'trans.amount_in_cents >= ?',
-              -(max_amount_in_cents.abs)
+              'trans.amount_in_cents >= ? AND trans.amount_in_cents <= 0',
+              -max_amount_in_cents.abs
             )
           elsif amount_type == 'credit'
-            query.where('trans.amount_in_cents <= ?', max_amount_in_cents.abs)
+            query.where(
+              'trans.amount_in_cents <= ? AND trans.amount_in_cents >= 0', max_amount_in_cents.abs
+            )
           else
             query.where(
-              'trans.amount_in_cents <= ? OR trans.amount_in_cents >= ?',
+              '(trans.amount_in_cents <= ? AND trans.amount_in_cents >= 0) OR (trans.amount_in_cents >= ? AND trans.amount_in_cents <= 0)',
               max_amount_in_cents.abs,
-              -(max_amount_in_cents.abs)
+              -max_amount_in_cents.abs
             )
           end
       end
@@ -130,47 +131,47 @@ module Transactions
         case via_method
         when 'ach'
           query
-            .joins(:transfer)
-            .where(transfer: { provider: Transfer::ACH_KEY })
-            .where.not(
-              transfer: {
-                context: PaySomeone::Query::ZETA_PAY_CONTEXT
-              }
-            )
+        .joins(:transfer)
+        .where(transfer: { provider: Transfer::ACH_KEY })
+        .where.not(
+          transfer: {
+            context: PaySomeone::Query::ZETA_PAY_CONTEXT
+          }
+        )
         when 'card'
           query.where.not(card_id: nil)
         when 'wire'
           query
-            .joins(:transfer)
-            .where(transfer: { provider: Transfer::WIRE_KEY })
+        .joins(:transfer)
+        .where(transfer: { provider: Transfer::WIRE_KEY })
         when 'check'
           query
-            .joins(:transfer)
-            .where(transfer: { provider: Transfer::CHECK_ISSUE_KEY })
+        .joins(:transfer)
+        .where(transfer: { provider: Transfer::CHECK_ISSUE_KEY })
         when 'mobile_check_deposit'
           query.where.not(check_deposit_id: nil)
         when 'zeta_pay'
           query
-            .joins(:transfer)
-            .where(transfer: { context: PaySomeone::Query::ZETA_PAY_CONTEXT })
+        .joins(:transfer)
+        .where(transfer: { context: PaySomeone::Query::ZETA_PAY_CONTEXT })
         else
           query
         end
-      query = query.where(owner_id: owner_id) if owner_id.present?
+      query = query.where(owner_id:) if owner_id.present?
       query = query.not_archived unless include_archived
-      query = query.where(card_id: card_id) if card_id.present?
-      query = query.where(category_id: category_id) if category_id.present?
+      query = query.where(card_id:) if card_id.present?
+      query = query.where(category_id:) if category_id.present?
 
       if search.present?
         possible_amount = search.include?('.') || search.include?('$')
         query =
           if possible_amount
             amount = search.gsub('$', '')
-            if amount.include?('.')
-              amount = amount.gsub('.', '').to_i
-            else
-              amount = amount.to_i * 100
-            end
+            amount = if amount.include?('.')
+                       amount.gsub('.', '').to_i
+                     else
+                       amount.to_i * 100
+                     end
             query.where(amount_in_cents: [amount, -amount])
           elsif search.include?('#')
             query.where(
@@ -202,8 +203,8 @@ module Transactions
           query.where(code: 'book').where.not(goal_id: nil).pluck(:id)
         query =
           query
-            .where.not(id: non_checking_trans_ids)
-            .where.not(code: 'subaccount_disbursement')
+          .where.not(id: non_checking_trans_ids)
+          .where.not(code: 'subaccount_disbursement')
       end
       query
     end
@@ -212,15 +213,12 @@ module Transactions
 
     def base
       return @base if @base
+
       @base =
         if ownership == :all
           Tran.where(account_id: user.accounts.pluck(:id))
         elsif ownership == :personal
           Tran.where(account_id: user.accounts.pluck(:id))
-          # I dont think this case is used any more. @annarankin can you think of any?
-          # elsif ownership == :partner
-          #   return Tran.none unless user.onboarding_partner
-          #   Tran.where(account_id: user.onboarding_partner.accounts.pluck(:id))
         else
           Tran.none
         end
