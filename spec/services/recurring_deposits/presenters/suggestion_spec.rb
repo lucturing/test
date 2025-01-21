@@ -47,7 +47,9 @@ RSpec.describe RecurringDeposits::Presenters::Suggestion do
           date_editable: false,
           source_type: 'AutomationDisbursement',
           tx_count: nil,
-          category: 'transfer'
+          category: 'transfer',
+          flow: 'other_deposit',
+          owner: nil
         )
       end
     end
@@ -89,7 +91,9 @@ RSpec.describe RecurringDeposits::Presenters::Suggestion do
           date_editable: false,
           source_type: 'RecurringTransfer',
           tx_count: nil,
-          category: 'transfer'
+          category: 'transfer',
+          flow: 'other_deposit',
+          owner: nil
         )
       end
     end
@@ -121,7 +125,9 @@ RSpec.describe RecurringDeposits::Presenters::Suggestion do
           date_editable: false,
           source_type: 'Tran',
           tx_count: nil,
-          category: 'other expense'
+          category: 'other expense',
+          flow: 'other_deposit',
+          owner: nil
         )
       end
     end
@@ -141,7 +147,8 @@ RSpec.describe RecurringDeposits::Presenters::Suggestion do
                last_occurrence_at: last_payday
       end
       let!(:incoming_ach_data) do
-        create_list :incoming_ach_datum, 1,
+        create_list :incoming_ach_datum,
+                    1,
                     amount_in_cents: 100_000,
                     effective_date: last_payday,
                     paycheck_stream:,
@@ -173,7 +180,97 @@ RSpec.describe RecurringDeposits::Presenters::Suggestion do
           date_editable: false,
           source_type: 'PaycheckStream',
           tx_count: nil,
-          category: 'paycheck'
+          category: 'paycheck',
+          flow: 'paycheck',
+          owner: nil
+        )
+      end
+    end
+
+    context 'when the suggestion is from a Paycheck automation' do
+      let(:automation) do
+        create(
+          :automation,
+          creator: user,
+          amount_in_cents: 100_00,
+          frequency: 'monthly',
+          starts_on: last_month
+        )
+      end
+
+      subject do
+        described_class.new(
+          latest_tran: nil,
+          source: automation,
+          average_amount_in_cents: 100_00,
+          frequency: 'every_other_week',
+          first_date: last_month,
+          next_predicted_date: Date.today + 1.week,
+          date_editable: false
+        )
+      end
+
+      it 'returns the right data' do
+        expect(subject.to_h).to eq(
+          id: automation.id,
+          average_amount_in_cents: 100_00,
+          frequency: 'every_other_week',
+          first_date: last_month,
+          next_predicted_date: Date.today + 1.week,
+          last_amount_in_cents: automation.amount_in_cents,
+          merchant_name: automation.name,
+          last_date: nil,
+          date_editable: false,
+          source_type: 'Paycheck',
+          tx_count: nil,
+          category: 'paycheck',
+          flow: 'paycheck',
+          owner: automation.creator
+        )
+      end
+    end
+
+    context 'when the suggestion is from a RecurringDeposit automation' do
+      let(:automation) do
+        a = create(
+          :automation,
+          :with_recurring_transfer,
+          creator: user,
+          amount_in_cents: 100_00,
+          frequency: 'monthly',
+          starts_on: last_month
+        )
+        Automation.find(a.id)
+      end
+
+      subject do
+        described_class.new(
+          latest_tran: nil,
+          source: automation,
+          average_amount_in_cents: 100_00,
+          frequency: 'every_other_week',
+          first_date: last_month,
+          next_predicted_date: Date.today + 1.week,
+          date_editable: false
+        )
+      end
+
+      it 'returns the right data' do
+        expect(subject.to_h).to eq(
+          id: automation.id,
+          average_amount_in_cents: 100_00,
+          frequency: 'every_other_week',
+          first_date: last_month,
+          next_predicted_date: Date.today + 1.week,
+          last_amount_in_cents: automation.amount_in_cents,
+          merchant_name: automation.name,
+          last_date: nil,
+          date_editable: false,
+          source_type: 'RecurringDeposit',
+          tx_count: nil,
+          category: 'deposit',
+          flow: 'other_deposit',
+          owner: automation.creator
         )
       end
     end

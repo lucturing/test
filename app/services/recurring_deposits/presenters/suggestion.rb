@@ -12,7 +12,12 @@ module RecurringDeposits
 
       def initialize(
         latest_tran:,
-        average_amount_in_cents:, frequency:, first_date:, next_predicted_date:, date_editable:, source: nil,
+        average_amount_in_cents:,
+        frequency:,
+        first_date:,
+        next_predicted_date:,
+        date_editable:,
+        source: nil,
         tx_count: nil
       )
         @tran = latest_tran
@@ -49,20 +54,30 @@ module RecurringDeposits
       end
 
       def flow
-        return 'paycheck' if source.is_a?(PaycheckStream)
+        if source.is_a?(PaycheckStream) || source.is_a?(Paycheck)
+          return 'paycheck'
+        end
+
+        if source.is_a?(Automation) && source.source.is_a?(PaycheckStream)
+          return 'paycheck'
+        end
 
         'other_deposit'
       end
 
       def owner
-        return unless source.is_a?(PaycheckStream)
-
-        source.owner
+        if source.is_a?(PaycheckStream)
+          source.owner
+        elsif source.is_a?(Automation)
+          source.creator
+        end
       end
 
       def name
         if source.is_a?(PaycheckStream)
           return source.suggested_automation_name
+        elsif source.is_a?(Automation)
+          return source.name
         elsif automation_disbursement.present?
           return(
             "#{automation_disbursement.source.automation.creator.first_name.possessive} automation to Team #{automation_disbursement.target.team.name}"
@@ -84,8 +99,10 @@ module RecurringDeposits
       end
 
       def category
-        if source.is_a?(PaycheckStream)
+        if source.is_a?(PaycheckStream) || source.is_a?(Paycheck)
           return 'paycheck'
+        elsif source.is_a?(Automation)
+          return 'deposit'
         elsif recurring_transfer.present? || automation_disbursement.present?
           return 'transfer'
         end

@@ -6,6 +6,8 @@ describe Resolvers::RecurringDepositSuggestions do
   let_it_be(:user) { account.users.first }
   let_it_be(:txes) { create_list(:tran, 2) }
   let_it_be(:last_payday) { 1.week.ago.to_date }
+  let_it_be(:goal) { create :goal, account: }
+  let_it_be(:goal_2) { create :goal, account: }
   let_it_be(:cp) do
     create(
       :counterparty,
@@ -52,6 +54,19 @@ describe Resolvers::RecurringDepositSuggestions do
            first_occurrence_at: last_payday - 2.weeks,
            last_occurrence_at: last_payday
   end
+  let_it_be(:existing_automation) do
+    create(
+      :automation,
+      :with_rules,
+      account:,
+      activated_at: Time.current,
+      creator: user,
+      amount_in_cents: 100_00,
+      frequency: 'monthly',
+      starts_on: last_payday - 2.days,
+      disbursements: [{ amount_in_cents: 10_00, target: goal }]
+    )
+  end
 
   let(:context) { { current_user: user } }
   let(:subject) do
@@ -91,10 +106,64 @@ describe Resolvers::RecurringDepositSuggestions do
                 source_type: 'PaycheckStream',
                 tx_count: 0,
                 flow: 'paycheck',
-                category: 'paycheck'
+                category: 'paycheck',
+                owner: nil
               }]
             )
           end
+        end
+      end
+
+      describe 'by subaccount' do
+        let(:team_level_suggestion) do
+          {
+            id: paycheck_stream.id,
+            average_amount_in_cents: paycheck_stream.average_amount_in_cents,
+            frequency: 'every_other_week',
+            first_date: paycheck_stream.first_occurrence_at,
+            next_predicted_date: paycheck_stream.next_occurrence_at,
+            last_amount_in_cents: paycheck_stream.latest_amount_in_cents,
+            merchant_name: "Flounder Inc (#{user.name})",
+            last_date: paycheck_stream.last_occurrence_at,
+            date_editable: true,
+            source_type: 'PaycheckStream',
+            tx_count: 0,
+            flow: 'paycheck',
+            category: 'paycheck',
+            owner: nil
+          }
+        end
+
+        it 'returns expected paycheck suggestions for untargeted subaccount' do
+          response = subject.resolve(subaccount_id: goal_2.id)
+
+          expect(response.map(&:to_h)).to eq(
+            [team_level_suggestion,
+             {
+               id: existing_automation.id,
+               average_amount_in_cents: existing_automation.amount_in_cents,
+               frequency: existing_automation.frequency,
+               first_date: nil,
+               next_predicted_date: existing_automation.next_predicted_date,
+               last_amount_in_cents: existing_automation.amount_in_cents,
+               merchant_name: existing_automation.name,
+               last_date: nil,
+               date_editable: false,
+               source_type: 'Paycheck',
+               tx_count: 0,
+               flow: 'paycheck',
+               category: 'paycheck',
+               owner: existing_automation.creator
+             }]
+          )
+        end
+
+        it 'returns expected paycheck suggestions for targeted subaccount' do
+          response = subject.resolve(subaccount_id: goal.id)
+
+          expect(response.map(&:to_h)).to eq(
+            [team_level_suggestion]
+          )
         end
       end
     end
@@ -117,42 +186,6 @@ describe Resolvers::RecurringDepositSuggestions do
     end
     let(:other_txes) { create_list(:tran, 2) }
     let(:today_tx) { create_list(:tran, 1, occurred_at: Date.current) }
-
-    # let!(:other_paycheck_item) do
-    #   create(
-    #     :paycheck_stream,
-    #     company_name: '2x Turtle Payroll',
-    #     average_amount_in_cents: 1_000_00,
-    #     latest_amount_in_cents: 1_000_00,
-    #     company_desc: 'I LIKE TURTLES',
-    #     frequency: 'semi_monthly',
-    #     last_occurrence_at: last_payday,
-    #     account:,
-    #     incoming_ach_data: other_txes.map do |tx|
-    #       create(
-    #         :incoming_ach_datum,
-    #         name: '2x Turtle Payroll',
-    #         company_desc: 'I LIKE TURTLES',
-    #         company_name: '2x Turtle Payroll',
-    #         company_external_id: '12345',
-    #         account:,
-    #         tran: tx
-    #       )
-    #     end
-    #   )
-    # end
-    # let!(:paycheck_item_today) do
-    #   create :recurring_item_stream,
-    #          :paycheck,
-    #          merchant_name: 'I got paid TODAY',
-    #          average_amount_in_cents: 1_000_00,
-    #          last_amount_in_cents: 1_000_00,
-    #          description: 'is payday',
-    #          frequency: 'monthly',
-    #          last_date: Date.current,
-    #          trans: today_tx,
-    #          source: account
-    # end
 
     let!(:recurring_deposit) do
       [1, 2].map do |i|

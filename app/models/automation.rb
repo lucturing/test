@@ -77,7 +77,7 @@ class Automation < ApplicationRecord
            through: :automation_instances,
            class_name: 'AutomationDisbursement',
            source: :automation_disbursements
-  has_many :trans, through: :automation_instances
+  has_many :trans, through: :automation_instances, source: :tran
 
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :deleted, -> { where.not(deleted_at: nil) }
