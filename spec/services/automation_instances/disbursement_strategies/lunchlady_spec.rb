@@ -146,7 +146,8 @@ RSpec.describe AutomationInstances::DisbursementStrategies::Lunchlady do
         end
       end
     end
-    context 'tx is insufficient' do
+
+    context 'tx is insufficient, fallback to ATS not enabled' do
       let(:tx) { create :tran, amount_in_cents: 50_00, account: }
 
       it 'disburses the correct amounts' do
@@ -182,6 +183,60 @@ RSpec.describe AutomationInstances::DisbursementStrategies::Lunchlady do
             }
           ]
         )
+      end
+
+      it 'notes that fallback was not used' do
+        expect(subject.used_fallback?).to be false
+      end
+    end
+
+    context 'tx is insufficient, fallback to ATS enabled' do
+      let(:account) do
+        user.accounts.first.tap do |a|
+          a.update(last_available_balance: 54_00)
+        end
+      end
+      let(:automation) { create :automation, account:, fallback_to_ats: true }
+
+      let(:tx) { create :tran, amount_in_cents: 50_00, account: }
+
+      it 'disburses the correct amounts' do
+        expect(subject.disbursement_amounts).to match(
+          [
+            {
+              disbursement: instance.automation_disbursements[0],
+              requested_amount: 10_00,
+              recommended_amount: 5_00, # determined by BillRecommendation
+              fulfillment_status: AutomationDisbursement::FULFILLED,
+              priority: 1
+            },
+            {
+              disbursement: instance.automation_disbursements[1],
+              requested_amount: 20_00,
+              recommended_amount: 20_00,
+              fulfillment_status: AutomationDisbursement::FULFILLED,
+              priority: 2
+            },
+            {
+              disbursement: instance.automation_disbursements[2],
+              requested_amount: 30_00,
+              recommended_amount: 29_00,
+              fulfillment_status: AutomationDisbursement::PARTIALLY_FULFILLED,
+              priority: 3
+            },
+            {
+              disbursement: instance.automation_disbursements[3],
+              requested_amount: 40_00,
+              recommended_amount: 0,
+              fulfillment_status: AutomationDisbursement::ERROR,
+              priority: 4
+            }
+          ]
+        )
+      end
+
+      it 'notes that fallback was used' do
+        expect(subject.used_fallback?).to be true
       end
     end
   end

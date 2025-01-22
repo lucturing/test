@@ -63,7 +63,9 @@ module AutomationInstances
         automation_instance.update(
           processed_at: Time.current,
           status: 'sent',
-          manual_processor:
+          manual_processor:,
+          fallback_used: disbursement_processor.try(:used_fallback?) || false,
+          fallback_amount_in_cents: disbursement_processor.try(:used_fallback_amount)
         )
 
         if errors.present?
@@ -105,15 +107,32 @@ module AutomationInstances
       process_user_defined_disbursements if automation.user_defined?
     end
 
+    def lunchlady_processor
+      @lunchlady_processor ||= AutomationInstances::DisbursementStrategies::Lunchlady
+                               .new(
+                                 automation_instance:,
+                                 trigger_tx: automation_instance.tran
+                               )
+    end
+
+    def user_defined_processor
+      @user_defined_processor ||= AutomationInstances::DisbursementStrategies::UserDefined
+                                  .new(
+                                    automation_instance:,
+                                    trigger_tx: automation_instance.tran
+                                  )
+    end
+
+    def disbursement_processor
+      return lunchlady_processor if automation.lunchlady?
+
+      user_defined_processor
+    end
+
     def process_lunchlady_disbursements
-      internal_books, other_accounts =
-        AutomationInstances::DisbursementStrategies::Lunchlady
-        .new(
-          automation_instance:,
-          trigger_tx: automation_instance.tran
-        )
-        .disbursement_amounts
-        .partition { |da| da[:disbursement].target.is_a?(Subaccount) }
+      internal_books, other_accounts = disbursement_processor
+                                       .disbursement_amounts
+                                       .partition { |da| da[:disbursement].target.is_a?(Subaccount) }
 
       internal_xfer =
         Transfer.create(
@@ -203,11 +222,7 @@ module AutomationInstances
 
     def process_user_defined_disbursements
       internal_books, other_accounts =
-        AutomationInstances::DisbursementStrategies::UserDefined
-        .new(
-          automation_instance:,
-          trigger_tx: automation_instance.tran
-        )
+        disbursement_processor
         .disbursement_amounts
         .partition { |da| da[:disbursement].target.is_a?(Subaccount) }
 

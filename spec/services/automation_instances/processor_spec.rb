@@ -11,12 +11,12 @@ RSpec.describe AutomationInstances::Processor do
   end
   let_it_be(:user) { account.users.first }
   let_it_be(:personal_account) { create :account, owners: [user] }
-  let_it_be(:automation, reload: true) { create(:automation, account: account) }
+  let_it_be(:automation, reload: true) { create(:automation, account:) }
   let_it_be(:cp) { create(:counterparty, :ach, creator: user) }
-  let_it_be(:goal) { create(:goal, account: account) }
+  let_it_be(:goal) { create(:goal, account:) }
   let_it_be(:automation_rule) do
     pr =
-      create(:automation_rule, automation: automation).tap do |pr|
+      create(:automation_rule, automation:).tap do |pr|
         pr.automation_instances.destroy_all
       end
     pr.automation_disbursements.create(target: cp, amount_in_cents: 100_00)
@@ -31,12 +31,12 @@ RSpec.describe AutomationInstances::Processor do
   let_it_be(:automation_instance) do
     create(
       :automation_instance,
-      automation_rule: automation_rule,
+      automation_rule:,
       process_on: automation.next_predicted_date
     )
   end
 
-  subject { described_class.new(automation_instance: automation_instance) }
+  subject { described_class.new(automation_instance:) }
 
   describe '#capture_disbursements' do
     it 'stores disbursements on the instance if not set' do
@@ -46,9 +46,9 @@ RSpec.describe AutomationInstances::Processor do
         :count
       ).by(3)
       expect(
-        automation_instance.automation_disbursements.map { |d|
+        automation_instance.automation_disbursements.map do |d|
           [d.target, d.amount_in_cents]
-        }
+        end
       ).to match_array([[cp, 100_00], [goal, 12_00], [personal_account, 12_00]])
     end
 
@@ -103,7 +103,7 @@ RSpec.describe AutomationInstances::Processor do
     end
 
     context 'when the disbursement has internal subaccounts' do
-      let_it_be(:g2) { create(:goal, account: account) }
+      let_it_be(:g2) { create(:goal, account:) }
       let_it_be(:disbursement) do
         automation_rule.automation_disbursements.create(
           target: g2,
@@ -314,12 +314,35 @@ RSpec.describe AutomationInstances::Processor do
       end
     end
 
+    context 'when fallback to ATS occurs' do
+      before do
+        account.update(available_balance: 200_000, current_balance: 200_000)
+        automation.update(fallback_to_ats: true)
+        automation_instance.update(
+          tran: create(:tran, amount_in_cents: 100_00)
+        )
+      end
+
+      it 'records those results as well' do
+        expect do
+          subject.process
+        end.to(
+          change do
+            automation_instance.values_at(
+              :fallback_used,
+              :fallback_amount_in_cents
+            )
+          end.from([false, nil]).to([true, 24_00])
+        )
+      end
+    end
+
     context 'for a lunchlady automation' do
       before do
-        account.update(available_balance: 2000_00, current_balance: 2000_00)
+        account.update(available_balance: 200_000, current_balance: 200_000)
         automation.update(disbursement_strategy: Automation::LUNCH_LADY)
         automation_instance.update(
-          tran: create(:tran, amount_in_cents: 1000_00)
+          tran: create(:tran, amount_in_cents: 100_000)
         )
       end
 
@@ -366,6 +389,28 @@ RSpec.describe AutomationInstances::Processor do
           transfer_id: subject.transfers.first.id,
           error_message: nil
         )
+      end
+
+      context 'when fallback to ATS occurs' do
+        before do
+          automation.update(fallback_to_ats: true)
+          automation_instance.update(
+            tran: create(:tran, amount_in_cents: 100_00)
+          )
+        end
+
+        it 'records those results as well' do
+          expect do
+            subject.process
+          end.to(
+            change do
+              automation_instance.values_at(
+                :fallback_used,
+                :fallback_amount_in_cents
+              )
+            end.from([false, nil]).to([true, 24_00])
+          )
+        end
       end
     end
   end

@@ -3,18 +3,22 @@ module AutomationInstances
     class Lunchlady
       attr_reader :instance, :trigger_tx, :disbursements
 
+      delegate :automation, :account, to: :instance, allow_nil: true
+
       def initialize(automation_instance:, trigger_tx: nil)
         @instance = automation_instance
         @trigger_tx = trigger_tx || automation_instance.tran
         @disbursements = instance.processable_disbursements
+        @used_fallback = false
       end
 
       def disbursement_amounts
         @disbursement_amounts ||=
           begin
             available_amount =
-              trigger_tx&.amount_in_cents ||
-              instance.account.last_available_balance
+              available_amount_to_disburse
+            fallback_amount = fallback_amount_in_cents
+
             SmartOrdering
               .new(disbursements:)
               .ordered_disbursements
@@ -32,8 +36,15 @@ module AutomationInstances
                 else
                   amount, partial =
                     recommended_amount(disbursement, available_amount)
-                  available_amount -= amount
 
+                  if partial && !@used_fallback && fallback_amount.positive?
+                    @used_fallback = true
+                    available_amount += fallback_amount
+                    amount, partial =
+                      recommended_amount(disbursement, available_amount)
+                  end
+
+                  available_amount -= amount
                   nsf = amount.zero? && available_amount <= 0
 
                   {
@@ -55,12 +66,44 @@ module AutomationInstances
           end
       end
 
+      def used_fallback?
+        @used_fallback ||= recommended_disbursement_total > available_amount_to_disburse
+      end
+
+      def used_fallback_amount
+        # do not return negative values
+        [recommended_disbursement_total - available_amount_to_disburse, 0].max
+      end
+
       def remaining_amount
-        trigger_tx.amount_in_cents -
-          disbursement_amounts.sum { |da| da[:recommended_amount] }
+        available_amount_to_disburse + (
+          used_fallback? ? used_fallback_amount : 0
+        ) -
+          recommended_disbursement_total
+      end
+
+      def recommended_disbursement_total
+        @recommended_disbursement_total ||= disbursement_amounts.sum do |da|
+          da[:recommended_amount]
+        end
       end
 
       private
+
+      def fallback_amount_in_cents
+        @fallback_amount_in_cents ||= if automation&.fallback_to_ats?
+                                        [(
+                                          account&.balances&.available_checking_balance || 0
+                                        ) - available_amount_to_disburse,
+                                         0].max
+                                      else
+                                        0
+                                      end
+      end
+
+      def available_amount_to_disburse
+        @available_amount_to_disburse ||= trigger_tx&.amount_in_cents || account&.last_available_balance || 0
+      end
 
       def recommended_amount(disbursement, available_amount)
         case disbursement.disbursement_category

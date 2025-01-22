@@ -44,6 +44,10 @@ module Mutations
              Types::Enum::AutomationDisbursementStrategyType,
              required: false,
              description: 'The strategy for disbursements'
+    argument :fallback_to_ats,
+             Boolean,
+             required: false,
+             description: 'If this automation should fallback to ATS for funding deficits'
     field :paycheck,
           Types::AutomationType,
           null: true,
