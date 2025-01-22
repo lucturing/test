@@ -22,6 +22,11 @@ module PaycheckStreams
         run_predictions = !s.new_record?
         if s.update(**update_params)
           s.run_predictions if run_predictions
+          s.account.users.each do |user|
+            user.mark_fte_unseen(
+              FTE::Names.bill_automation_setup(s.account_id)
+            )
+          end
           return s
         end
 
