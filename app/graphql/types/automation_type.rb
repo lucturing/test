@@ -56,6 +56,23 @@ module Types
     field :source_id, ID, null: true
     field :source_type, String, null: true
     field :source, Types::Union::AutomationSourceType, null: true
+
+    field :subaccount_disbursement_amount_in_cents,
+          Integer,
+          null: true,
+          description: 'The amount that is expected to disburse to a given subaccount.' do
+      argument :subaccount_id, ID, required: false
+    end
+    def subaccount_disbursement_amount_in_cents(subaccount_id: nil)
+      return 0 unless subaccount_id
+
+      object
+        .automation_rule_disbursements
+        .find_by(target_id: subaccount_id,
+                 target_type: [Goal.name,
+                               BillReserve.name])
+        &.expected_or_processed_amount_in_cents || 0
+    end
     field :fallback_to_ats, Boolean, null: true
   end
 end
