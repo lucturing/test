@@ -2,6 +2,8 @@ module Automations
   class Destroyer
     attr_reader :automation, :editor, :replacement_automation, :errors
 
+    delegate :account, to: :automation
+
     def initialize(automation:, editor: nil, replacement_automation: nil)
       @editor = editor
       @automation = automation
@@ -20,6 +22,7 @@ module Automations
       automation.automation_instances.upcoming.map(&:run_predictions)
       automation.deleted?
     ensure
+      account.instrument_update
       record_system_log
     end
 
