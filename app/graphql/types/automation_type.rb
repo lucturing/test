@@ -68,7 +68,9 @@ module Types
 
       object
         .automation_rule_disbursements
-        .find_by(target_id: subaccount_id)
+        .find_by(target_id: subaccount_id,
+                 target_type: [Goal.name,
+                               BillReserve.name])
         &.expected_or_processed_amount_in_cents || 0
     end
     field :fallback_to_ats, Boolean, null: true
