@@ -163,8 +163,8 @@ class Automation < ApplicationRecord
   end
 
   def deactivate!
-    account.instrument_update
     update!(activated_at: nil)
+    account.instrument_update
   end
 
   def ensure_rules_are_deleted
