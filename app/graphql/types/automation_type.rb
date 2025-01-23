@@ -71,5 +71,6 @@ module Types
         .find_by(target_id: subaccount_id)
         &.expected_or_processed_amount_in_cents || 0
     end
+    field :fallback_to_ats, Boolean, null: true
   end
 end

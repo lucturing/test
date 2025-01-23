@@ -6,6 +6,8 @@
 #  deprecated_disbursements :jsonb
 #  deprecated_results       :jsonb            not null
 #  error_message            :string
+#  fallback_amount_in_cents :integer
+#  fallback_used            :boolean          default(FALSE), not null
 #  manual_processor_type    :string
 #  matched_nsf_tran_ids     :text             default([]), not null, is an Array
 #  notifications_sent_at    :datetime

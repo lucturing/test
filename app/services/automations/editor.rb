@@ -27,10 +27,14 @@ module Automations
       end
       automation.amount_in_cents = data.amount_in_cents if data.amount_in_cents
       automation.disbursement_strategy = data.disbursement_strategy if data
-        .disbursement_strategy
+                                                                       .disbursement_strategy
+
+      unless data.fallback_to_ats.nil?
+        automation.fallback_to_ats = data.fallback_to_ats
+      end
 
       automation.owner_id = data.owner_id if data.owner_id &&
-        automation.account.user_ids.include?(data.owner_id.to_i)
+                                             automation.account.user_ids.include?(data.owner_id.to_i)
 
       validate_schedule_limits if automation.automation_rules
       return false unless errors.empty?
@@ -73,7 +77,7 @@ module Automations
         end
 
         if !schedule_will_change? &&
-             automation.will_save_change_to_amount_in_cents?
+           automation.will_save_change_to_amount_in_cents?
           automation.source.update(amount_in_cents: automation.amount_in_cents)
           # TODO: Update existing unprocessed xfers
         end
@@ -115,10 +119,10 @@ module Automations
           date: automation.schedule_calc.next_date,
           account: automation.account
         )
-      if checker.errors.present?
-        checker.errors.map do |e|
-          @errors << { field: 'amount_in_cents', error: e[:amount_in_cents] }
-        end
+      return unless checker.errors.present?
+
+      checker.errors.map do |e|
+        @errors << { field: 'amount_in_cents', error: e[:amount_in_cents] }
       end
     end
 
@@ -130,7 +134,7 @@ module Automations
         data: {
           update_params: data.to_h,
           previous_state: initial_state.to_h,
-          errors: errors
+          errors:
         }
       )
     end
