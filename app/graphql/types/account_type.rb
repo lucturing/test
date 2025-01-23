@@ -78,6 +78,11 @@ module Types
           null: true,
           description: 'Whether or not the account has an active automation or automatable deposit',
           method: :recurring_deposit_suggestions_exist?
+    field :active_automation_exists,
+          Boolean,
+          null: true,
+          description: 'Whether or not the account has an active automation',
+          method: :active_automation_exists?
 
     field :mask, String, null: true
     def mask

@@ -91,6 +91,7 @@ class Automation < ApplicationRecord
   after_save :refresh_cached_schedule, if: :should_refresh_cached_schedule?
   after_save :notify_team, if: :saved_change_to_activated_at?
   after_save :ensure_rules_are_deleted, if: :saved_change_to_deleted_at?
+
   before_validation :set_default_disbursement_strategy
 
   validates :name, :frequency, :day_one, :creator_id, presence: true
@@ -162,6 +163,7 @@ class Automation < ApplicationRecord
   end
 
   def deactivate!
+    account.instrument_update
     update!(activated_at: nil)
   end
 
@@ -312,6 +314,7 @@ class Automation < ApplicationRecord
 
   def run_predictions
     automation_instances.pending.unprocessed.each(&:run_predictions)
+    account.instrument_update
   end
 
   def notify_team

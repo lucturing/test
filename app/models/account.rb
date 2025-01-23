@@ -570,6 +570,10 @@ class Account < ApplicationRecord
     ).list.any?
   end
 
+  def active_automation_exists?
+    automations.active.not_deleted.exists?
+  end
+
   def cards_issued?
     cards_issued_at.present?
   end
