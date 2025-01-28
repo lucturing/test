@@ -12,13 +12,15 @@ module Resolvers
 
       subaccounts = current_user.subaccounts.where(id: subaccount_ids)
 
-      [] unless subaccounts.present?
+      return [] unless subaccounts.present?
 
       account = subaccounts.map(&:account).uniq.tap do |accounts|
         if accounts.size > 1
           return [] # Subaccounts must all belong to the same account
         end
       end.first
+
+      return [] if account.blank?
 
       RecurringDeposits::Suggestions.new(
         account:,
