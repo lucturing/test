@@ -37,6 +37,9 @@ Layout/MultilineArrayLineBreaks:
 Style/NumericLiterals:
   Strict: false
 
+Style/FrozenStringLiteralComment:
+  Enabled: false
+
 # We use street_line_1, not street_line1
 Naming/VariableNumber:
   EnforcedStyle: snake_case
