@@ -40,8 +40,8 @@ module Automations
         frequency:,
         name:,
         owner_id:,
-        source_id: source.id,
-        source_type: source.class.name,
+        source_id: automation_source.id,
+        source_type: automation_source.class.name,
         starts_on: Date.current
       )
     end
@@ -71,6 +71,12 @@ module Automations
       return unless source.is_a?(Automation)
 
       source.id
+    end
+
+    def automation_source
+      return source unless source.is_a?(Automation)
+
+      source.source
     end
 
     def automation_type
@@ -117,20 +123,52 @@ module Automations
       bill_reserves.map do |bill_reserve|
         Suggestors::Bill.new(
           bill: bill_reserve.bill,
-          deposit_frequency: frequency
-        ).suggestion
+          deposit_frequency: frequency,
+          excluded_automation_ids: [automation_id_to_replace].compact
+        ).suggestion.tap do |suggestion|
+          # do not overwrite existing amounts
+          if source.is_a?(Automation)
+            existing_contribution = source
+                                    .automation_rule_disbursements
+                                    .targeting(bill_reserve)
+            if existing_contribution.present?
+              suggestion.amount_in_cents = existing_contribution.amount_in_cents
+            end
+          end
+        end
       end +
         goals.map do |goal|
           Suggestors::Goal.new(
             goal:,
             deposit_frequency: frequency
           ).suggestion.tap do |suggestion|
+            # do not overwrite existing amounts
+            if source.is_a?(Automation)
+              existing_contribution = source
+                                      .automation_rule_disbursements
+                                      .targeting(goal)
+              if existing_contribution.present?
+                suggestion.amount_in_cents = existing_contribution.amount_in_cents
+              end
+            end
             # Ensure we're never returning 0 as a suggested amount
             if suggestion.amount_in_cents.nil? || !suggestion.amount_in_cents.positive?
               suggestion.amount_in_cents = 1_00
             end
           end
-        end
+        end + if source.is_a?(Automation)
+                source.automation_rule_disbursements.where.not(
+                  target_type: [BillReserve.name, Goal.name],
+                  target_id: subaccount_ids
+                ).map do |db|
+                  OpenStruct.new(
+                    to: db.target,
+                    amount_in_cents: db.amount_in_cents
+                  )
+                end
+              else
+                []
+              end
     end
 
     def fallback_to_ats
@@ -141,7 +179,7 @@ module Automations
 
     def frequency
       @frequency ||= begin
-        tx_schedule.frequency if source.is_a?(Tran)
+        return tx_schedule.frequency if source.is_a?(Tran)
         return source.frequency if source.respond_to?(:frequency)
 
         if source.is_a?(AutomationDisbursement)
@@ -157,6 +195,8 @@ module Automations
         "#{
           parent_automation.creator.first_name.possessive
         } automation to Team #{account.team.name}"
+      elsif source.is_a?(RecurringTransfer)
+        source.from.name
       else
         source.name
       end
@@ -185,8 +225,11 @@ module Automations
       @tx_schedule ||= RecurringDeposits::ScheduleDeriver.new(
         dates: similar_txes.map(&:occurred_at)
       ).tap do |schedule|
-        if DepositFrequencyMapping.mapping.key?(schedule.frequency)
-          schedule.frequency = RecurringDeposits::ScheduleDeriver::EVERY_OTHER_WEEK
+        unless DepositFrequencyMapping.mapping.key?(schedule.frequency)
+          schedule.instance_variable_set(
+            '@frequency',
+            RecurringDeposits::ScheduleDeriver::EVERY_OTHER_WEEK
+          )
         end
       end
     end

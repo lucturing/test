@@ -76,7 +76,11 @@ FactoryBot.define do
         ).tap do |pr|
           pr.automation_disbursements.create!(e.disbursements)
         end
-        a.reload
+        begin
+          a.reload
+        rescue ActiveRecord::RecordNotFound
+          Automation.find(a.id)
+        end
       end
     end
 

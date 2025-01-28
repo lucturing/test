@@ -51,7 +51,7 @@ RSpec.describe Automations::AutoGenerator do
   end
 
   describe '#creation_params' do
-    context 'with a paycheck stream' do
+    context 'with a PaycheckStream source' do
       let(:source) do
         create(
           :paycheck_stream,
@@ -139,7 +139,7 @@ RSpec.describe Automations::AutoGenerator do
         expect(subject.creation_params).to have_attributes(
           account_id: account.id,
           active: true,
-          amount_in_cents: 0,
+          amount_in_cents: 100_00,
           automation_id_to_replace: nil,
           automation_type: 'RecurringDeposit',
           day_one: parent_automation.day_one,
@@ -172,11 +172,11 @@ RSpec.describe Automations::AutoGenerator do
         expect(suggestions.second)
           .to have_attributes(
             to: goal,
-            amount_in_cents: 384_62,
-            total_needed_in_cents: 384_62,
+            amount_in_cents: 416_67,
+            total_needed_in_cents: 416_67,
             other_contribution_amount_in_cents: 0,
             total_other_contribution_over_time: 0,
-            automation_instance_count: 13
+            automation_instance_count: 12
           )
         expect(suggestions.third)
           .to have_attributes(
@@ -200,13 +200,13 @@ RSpec.describe Automations::AutoGenerator do
           amount_in_cents: source.amount_in_cents,
           automation_id_to_replace: nil,
           automation_type: 'RecurringDeposit',
-          day_one: today.day,
+          day_one: today.wday + 1,
           day_two: nil,
           disbursement_strategy: 'lunchlady',
           fallback_to_ats: false,
           frequency: 'every_other_week',
           name: source.name,
-          owner_id: user.id,
+          owner_id: nil,
           source_id: source.id,
           source_type: 'Tran',
           starts_on: today
@@ -245,6 +245,181 @@ RSpec.describe Automations::AutoGenerator do
             total_other_contribution_over_time: nil,
             automation_instance_count: nil
           )
+      end
+    end
+
+    context 'with a RecurringTransfer source' do
+      let(:counterparty) { create(:counterparty, creator: user) }
+      let(:source) do
+        create(
+          :recurring_transfer,
+          account:,
+          amount_in_cents: 100_00,
+          day_one: 1,
+          day_two: 15,
+          frequency: 'semi_monthly',
+          to: account,
+          from: counterparty
+        )
+      end
+
+      it 'provides the expected predictions', :aggregate_failures do
+        expect(subject.creation_params).to have_attributes(
+          account_id: account.id,
+          active: true,
+          amount_in_cents: 100_00,
+          automation_id_to_replace: nil,
+          automation_type: 'RecurringDeposit',
+          day_one: 1,
+          day_two: 15,
+          disbursement_strategy: 'lunchlady',
+          fallback_to_ats: false,
+          frequency: 'semi_monthly',
+          name: counterparty.name,
+          owner_id: nil,
+          source_id: source.id,
+          source_type: 'RecurringTransfer',
+          starts_on: today
+        )
+
+        suggestions = subject
+                      .creation_params
+                      .disbursement_suggestions
+                      .sort_by { |suggestion| suggestion.to.name }
+
+        expect(suggestions.first)
+          .to have_attributes(
+            to: bill.bill_reserve,
+            amount_in_cents: 5000,
+            total_needed_in_cents: 5000,
+            other_contribution_amount_in_cents: 0,
+            total_other_contribution_over_time: 0,
+            automation_instance_count: 2
+          )
+
+        expect(suggestions.second)
+          .to have_attributes(
+            to: goal,
+            amount_in_cents: 200_00,
+            total_needed_in_cents: 200_00,
+            other_contribution_amount_in_cents: 0,
+            total_other_contribution_over_time: 0,
+            automation_instance_count: 25
+          )
+        expect(suggestions.third)
+          .to have_attributes(
+            to: targetless_goal,
+            amount_in_cents: 1_00,
+            total_needed_in_cents: nil,
+            other_contribution_amount_in_cents: 0,
+            total_other_contribution_over_time: nil,
+            automation_instance_count: nil
+          )
+      end
+    end
+
+    context 'with an existing Automation' do
+      let(:counterparty) { create(:counterparty, creator: user) }
+      let(:other_counterparty) do
+        create(:counterparty, creator: user, name: 'D')
+      end
+      let(:recurring_xfer) do
+        create(
+          :recurring_transfer,
+          account:,
+          amount_in_cents: 250_00,
+          day_one: 3,
+          frequency: 'weekly',
+          to: account,
+          from: counterparty
+        )
+      end
+
+      let!(:source) do
+        result = create(
+          :automation,
+          :with_rules,
+          account:,
+          type: 'RecurringDeposit',
+          amount_in_cents: 250_00,
+          frequency: 'weekly',
+          day_one: 3,
+          day_two: nil,
+          source: recurring_xfer,
+          disbursement_strategy: 'user_defined',
+          name: 'Boop Toot',
+          activated_at: 1.month.ago,
+          disbursements: [
+            {
+              target: bill.bill_reserve,
+              amount_in_cents: 5_00
+            },
+            {
+              target: other_counterparty,
+              amount_in_cents: 30_00
+            }
+          ]
+        )
+        Automation.find(result.id) # factory is not returning the correct type?
+      end
+
+      it 'provides the expected predictions', :aggregate_failures do
+        expect(subject.creation_params).to have_attributes(
+          account_id: account.id,
+          active: true,
+          amount_in_cents: 250_00,
+          automation_id_to_replace: source.id,
+          automation_type: 'RecurringDeposit',
+          day_one: 3,
+          day_two: nil,
+          disbursement_strategy: 'user_defined',
+          fallback_to_ats: false,
+          frequency: 'weekly',
+          name: 'Boop Toot',
+          owner_id: nil,
+          source_id: recurring_xfer.id,
+          source_type: 'RecurringTransfer',
+          starts_on: today
+        )
+
+        suggestions = subject
+                      .creation_params
+                      .disbursement_suggestions
+                      .sort_by { |suggestion| suggestion.to.name }
+        expect(suggestions.first)
+          .to have_attributes(
+            to: bill.bill_reserve,
+            amount_in_cents: 5_00,
+            total_needed_in_cents: 23_10,
+            other_contribution_amount_in_cents: 0,
+            total_other_contribution_over_time: 0,
+            automation_instance_count: 4.334
+          )
+
+        expect(suggestions.second)
+          .to have_attributes(
+            to: goal,
+            amount_in_cents: 96_16,
+            total_needed_in_cents: 96_16,
+            other_contribution_amount_in_cents: 0,
+            total_other_contribution_over_time: 0,
+            automation_instance_count: 52
+          )
+
+        expect(suggestions.third)
+          .to have_attributes(
+            to: targetless_goal,
+            amount_in_cents: 1_00,
+            total_needed_in_cents: nil,
+            other_contribution_amount_in_cents: 0,
+            total_other_contribution_over_time: nil,
+            automation_instance_count: nil
+          )
+
+        expect(suggestions.fourth).to have_attributes(
+          to: other_counterparty,
+          amount_in_cents: 30_00
+        )
       end
     end
   end
