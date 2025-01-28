@@ -11,7 +11,7 @@
 #  manual_processor_type    :string
 #  matched_nsf_tran_ids     :text             default([]), not null, is an Array
 #  notifications_sent_at    :datetime
-#  process_on               :date
+#  process_on               :date             not null
 #  processed_at             :datetime
 #  status                   :string           default("pending"), not null
 #  created_at               :datetime         not null
@@ -69,6 +69,8 @@ class AutomationInstance < ApplicationRecord
   scope :not_expired, -> { where.not(status: EXPIRED) }
   scope :not_errored, -> { where.not(status: ERRORED) }
   scope :not_notified, -> { where(notifications_sent_at: nil) }
+
+  validates :process_on, presence: true
 
   enum status: {
     pending: PENDING,
