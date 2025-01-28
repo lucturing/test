@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_01_08_220810) do
+ActiveRecord::Schema[7.0].define(version: 2025_01_28_184010) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -514,7 +514,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_08_220810) do
   create_table "automation_instances", force: :cascade do |t|
     t.bigint "automation_id", null: false
     t.bigint "automation_rule_id", null: false
-    t.date "process_on"
+    t.date "process_on", null: false
     t.datetime "processed_at", precision: nil
     t.string "status", default: "pending", null: false
     t.jsonb "deprecated_disbursements", default: []
