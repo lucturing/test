@@ -11,6 +11,14 @@ module Automations
     end
 
     def process
+      if account.automations.active.not_deleted.where(source:).exists?
+        @errors << {
+          field: 'source_id',
+          error: 'This deposit has already been automated.'
+        }
+        return false
+      end
+
       unless automation.amount_in_cents && automation.amount_in_cents > 0
         @errors << {
           field: 'amount_in_cents',
