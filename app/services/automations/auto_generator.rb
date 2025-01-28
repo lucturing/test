@@ -195,6 +195,8 @@ module Automations
         "#{
           parent_automation.creator.first_name.possessive
         } automation to Team #{account.team.name}"
+      elsif source.is_a?(PaycheckStream)
+        source.suggested_automation_name
       elsif source.is_a?(RecurringTransfer)
         source.from.name
       else
