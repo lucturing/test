@@ -163,7 +163,12 @@ module Automations
                 ).map do |db|
                   OpenStruct.new(
                     to: db.target,
-                    amount_in_cents: db.amount_in_cents
+                    amount_in_cents: db.amount_in_cents,
+                    total_needed_in_cents: nil,
+                    other_contribution_amount_in_cents: nil,
+                    total_other_contribution_over_time: nil,
+                    paycheck_instance_count: nil,
+                    automation_instance_count: nil
                   )
                 end
               else
