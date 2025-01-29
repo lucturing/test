@@ -68,6 +68,7 @@ describe Resolvers::Automation do
           accountId
           creatorId
           ownerId
+          overallocated
           source {
             ... on RecurringTransfer {
               fromType
@@ -116,6 +117,7 @@ describe Resolvers::Automation do
             'accountId' => account.id.to_s,
             'creatorId' => user.id.to_s,
             'ownerId' => nil,
+            'overallocated' => false,
             'source' => nil
           }
         )

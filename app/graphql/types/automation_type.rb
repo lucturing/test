@@ -74,5 +74,10 @@ module Types
         &.expected_or_processed_amount_in_cents || 0
     end
     field :fallback_to_ats, Boolean, null: true
+    field :overallocated,
+          Boolean,
+          null: true,
+          method: :overallocated?,
+          description: 'Whether the automation is overallocated based on next unprocessed instance.'
   end
 end
