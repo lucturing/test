@@ -2,11 +2,13 @@ module Resolvers
   class AutomationAutoSuggestions < BaseResolver
     description 'Given a list of subaccount IDs, returns a list of suggested new and updated automations'
     argument :subaccount_ids, [ID], required: true
+    argument :exclude_automation_ids, [ID], required: false
 
     type [Types::AutomationAutoSuggestionType], null: true
 
     def resolve(
-      subaccount_ids:
+      subaccount_ids:,
+      exclude_automation_ids: []
     )
       return [] unless current_user
 
@@ -30,7 +32,9 @@ module Resolvers
           subaccount_ids:,
           source: suggestion.source
         ).creation_params
-      end + account.automations.active.not_deleted.map do |automation|
+      end + account.automations.active.not_deleted.where.not(
+        id: exclude_automation_ids
+      ).map do |automation|
         ::Automations::AutoGenerator.new(
           subaccount_ids:,
           source: automation
