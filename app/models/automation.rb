@@ -107,6 +107,13 @@ class Automation < ApplicationRecord
       .distinct
   end
 
+  def overallocated?
+    ::Automations::Preview.new(
+      automation_instance: next_unprocessed_instance,
+      available_amount_in_cents: Float::INFINITY
+    ).total_disbursement_amount > amount_in_cents
+  end
+
   def status_for(date)
     instance_for(date)&.status ||
       'not_yet_created'

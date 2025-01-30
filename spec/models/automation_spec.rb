@@ -61,6 +61,9 @@ RSpec.describe Automation, type: :model do
     )
   end
 
+  before { Timecop.freeze(Date.new(2025, 1, 2)) }
+  after { Timecop.return }
+
   describe 'after_create' do
   end
 
@@ -96,6 +99,84 @@ RSpec.describe Automation, type: :model do
               user: teammate
             ).count
           }.by(1)
+        end
+      end
+    end
+  end
+
+  describe '#overallocated?' do
+    let(:bill) do
+      create(
+        :bill,
+        reserve_mode: 'manual',
+        account:,
+        frequency: 'weekly',
+        amount_in_cents: 1500
+      )
+    end
+
+    context 'lunchlady automation' do
+      let!(:automation) do
+        create(
+          :automation,
+          :with_rules,
+          frequency: 'monthly',
+          amount_in_cents:,
+          activated_at: Time.current,
+          creator: user,
+          account:,
+          disbursement_strategy: 'lunchlady',
+          disbursements: [
+            { target: bill.bill_reserve, amount_in_cents: 500 }
+          ]
+        )
+      end
+      context 'when the predicted amount is less than the source amount' do
+        let(:amount_in_cents) { 99_99 }
+
+        it 'returns false' do
+          expect(automation.overallocated?).to be false
+        end
+      end
+
+      context 'when the predicted amount is more than the source amount' do
+        let(:amount_in_cents) { 9_99 }
+
+        it 'returns true' do
+          expect(automation.overallocated?).to be true
+        end
+      end
+    end
+
+    context 'lunchlady automation' do
+      let!(:automation) do
+        create(
+          :automation,
+          :with_rules,
+          frequency: 'monthly',
+          amount_in_cents:,
+          activated_at: Time.current,
+          creator: user,
+          account:,
+          disbursement_strategy: 'user_defined',
+          disbursements: [
+            { target: bill.bill_reserve, amount_in_cents: 500 }
+          ]
+        )
+      end
+      context 'when the predicted amount is less than the source amount' do
+        let(:amount_in_cents) { 500 }
+
+        it 'returns false' do
+          expect(automation.overallocated?).to be false
+        end
+      end
+
+      context 'when the predicted amount is more than the source amount' do
+        let(:amount_in_cents) { 499 }
+
+        it 'returns true' do
+          expect(automation.overallocated?).to be true
         end
       end
     end

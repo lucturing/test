@@ -21,37 +21,24 @@ module Resolvers
 
         return nil unless automation_instance.present?
 
-        strat =
+        trigger_amount_in_cents ||= automation_instance.account.balances.available_checking_balance
+
+        strategy =
           disbursement_strategy.presence ||
           automation_instance.automation.disbursement_strategy
-        case strat
-        when ::Automation::LUNCH_LADY
-          calc =
-            ::AutomationInstances::DisbursementStrategies::Lunchlady.new(
-              automation_instance:,
-              trigger_tx:
-                OpenStruct.new(amount_in_cents: trigger_amount_in_cents)
-            )
-          OpenStruct.new(
-            available_to_spend_amount: automation_instance.account.balances.available_checking_balance,
-            results: calc.disbursement_amounts,
-            remaining_amount: calc.remaining_amount,
-            fallback_amount: calc.used_fallback_amount
-          )
-        when ::Automation::USER_DEFINED
-          calc =
-            ::AutomationInstances::DisbursementStrategies::UserDefined.new(
-              automation_instance:,
-              trigger_tx:
-                OpenStruct.new(amount_in_cents: trigger_amount_in_cents)
-            )
-          OpenStruct.new(
-            available_to_spend_amount: automation_instance.account.balances.available_checking_balance,
-            results: calc.disbursement_amounts,
-            remaining_amount: calc.remaining_amount,
-            fallback_amount: calc.used_fallback_amount
-          )
-        end
+
+        preview = ::Automations::Preview.new(
+          strategy:,
+          automation_instance:,
+          available_amount_in_cents: trigger_amount_in_cents
+        )
+
+        OpenStruct.new(
+          available_to_spend_amount: automation_instance.account.balances.available_checking_balance,
+          results: preview.results,
+          remaining_amount: preview.remaining_amount,
+          fallback_amount: preview.fallback_amount
+        )
       end
     end
   end
