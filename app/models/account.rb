@@ -561,6 +561,19 @@ class Account < ApplicationRecord
     trans.direct_deposit.exists?
   end
 
+  # Regardless of subscription status, are there any
+  # existing or potential automations?
+  def recurring_deposit_suggestions_exist?
+    RecurringDeposits::Suggestions.new(
+      account: team.accounts.open.first,
+      include_paycheck_streams: true
+    ).list.any?
+  end
+
+  def active_automation_exists?
+    automations.active.not_deleted.exists?
+  end
+
   def cards_issued?
     cards_issued_at.present?
   end

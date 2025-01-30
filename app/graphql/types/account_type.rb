@@ -45,8 +45,10 @@ module Types
           method: :is_vip?,
           description: 'DEPRECATED'
     field :is_vip, Boolean, null: true, method: :is_vip?
-    field :is_zeta_plus_subscribed, Boolean, null: true,
-                                             method: :zeta_plus_subscribed?
+    field :is_zeta_plus_subscribed,
+          Boolean,
+          null: true,
+          method: :zeta_plus_subscribed?
 
     field :features,
           [String],
@@ -71,6 +73,16 @@ module Types
           null: true,
           description:
             'Whether or not the account has ever had a transfer created for it'
+    field :recurring_deposit_suggestions_exist,
+          Boolean,
+          null: true,
+          description: 'Whether or not the account has an active automation or automatable deposit',
+          method: :recurring_deposit_suggestions_exist?
+    field :active_automation_exists,
+          Boolean,
+          null: true,
+          description: 'Whether or not the account has an active automation',
+          method: :active_automation_exists?
 
     field :mask, String, null: true
     def mask
@@ -287,8 +299,10 @@ module Types
         .where(limit_type: LimitRestriction::ZETA_PAY_KEY)
         .order(:id)
     end
-    field :limit_restrictions, [Types::LimitRestrictionType], null: true,
-                                                              description: 'All limit restrictions applied to the account'
+    field :limit_restrictions,
+          [Types::LimitRestrictionType],
+          null: true,
+          description: 'All limit restrictions applied to the account'
 
     field :default_physical_card_product,
           Types::CardProductType,

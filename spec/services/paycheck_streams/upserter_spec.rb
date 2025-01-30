@@ -88,6 +88,14 @@ RSpec.describe PaycheckStreams::Upserter do
         expect(subject.errors).to be_empty
       end
 
+      it 'marks FTE unseen' do
+        user.update(seen_ftes: ["billReserveAutomationSetup.#{account.id}"])
+        subject.process
+        expect(user.reload.seen_ftes).to_not include(
+          "billReserveAutomationSetup.#{account.id}"
+        )
+      end
+
       context 'when the paycheck stream already exists' do
         let!(:existing_stream) do
           create :paycheck_stream,
@@ -107,7 +115,10 @@ RSpec.describe PaycheckStreams::Upserter do
               :company_desc, :day_one, :first_occurrence_at, :frequency, :last_occurrence_at
             )
           }.from(
-            ['Smipsmoop', 3, (today - 1.month).to_date, 'weekly',
+            ['Smipsmoop',
+             3,
+             (today - 1.month).to_date,
+             'weekly',
              (today - 1.month).to_date]
           ).to(
             [incoming_ach_datum.company_desc,

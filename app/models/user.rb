@@ -445,6 +445,10 @@ class User < ApplicationRecord
     update({ seen_ftes: seen_ftes | [name] })
   end
 
+  def mark_fte_unseen(name)
+    update({ seen_ftes: seen_ftes - [name] })
+  end
+
   def locked?
     locked_at.present?
   end
