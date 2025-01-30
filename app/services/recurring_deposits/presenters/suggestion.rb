@@ -54,7 +54,9 @@ module RecurringDeposits
       end
 
       def flow
-        if source.is_a?(PaycheckStream) || source.is_a?(Paycheck)
+        if source.is_a?(Automation)
+          return 'automation'
+        elsif source.is_a?(PaycheckStream)
           return 'paycheck'
         end
 
@@ -102,7 +104,7 @@ module RecurringDeposits
         if source.is_a?(PaycheckStream) || source.is_a?(Paycheck)
           return 'paycheck'
         elsif source.is_a?(Automation)
-          return 'deposit'
+          return 'automation'
         elsif recurring_transfer.present? || automation_disbursement.present?
           return 'transfer'
         end
