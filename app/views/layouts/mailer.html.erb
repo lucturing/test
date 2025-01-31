@@ -1110,7 +1110,7 @@
 																	Zeta is a financial technology company, not a bank. Banking services provided by Piermont Bank; Member FDIC. All deposit accounts of the same ownership and/or vesting held at the issuing bank are combined and insured under an FDIC Certificate of $250,000 per depositor. The Zeta Mastercard® Debit Card is issued by Piermont Bank, Member FDIC, pursuant to license by Mastercard International Incorporated and can be used everywhere Mastercard is accepted.
 																	<br />
 																	<br />
-																	Zeta Annual Percentage Yield (APY) is effective as of <%= @effective_date ? @effective_date.strftime("%m/%d/%Y") : '05/01/2023' %>, for customers who qualify for VIP status. Minimum amount to open an account is $0.00. Minimum balance to earn the APY is $0.01. Interest rates are as follows: <%= @new_apy_string || Account.current_vip_apy %>% APY applies to the entire balance for customers who qualify for VIP status. Interest rates may change after the account is opened. Fees may reduce earnings.
+																	Zeta Annual Percentage Yield (APY) is effective as of <%= @effective_date ? @effective_date.strftime("%m/%d/%Y") : '01/01/2025' %>, for customers who qualify for VIP status. Minimum amount to open an account is $0.00. Minimum balance to earn the APY is $0.01. Interest rates are as follows: <%= @new_apy_string || Account.current_vip_apy %>% APY applies to the entire balance for customers who qualify for VIP status. Interest rates may change after the account is opened. Fees may reduce earnings.
 																	<br>
 																	<br> Copyright © Zeta Help Inc.&nbsp;<span style="white-space:pre-wrap"><%= Date.current.year %></span>. All rights reserved.
 																	<br>
