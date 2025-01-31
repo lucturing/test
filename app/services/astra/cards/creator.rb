@@ -122,6 +122,7 @@ module Astra
             }
           )
         end
+        Astra::SyncCardsJob.set(wait_until: 30.minutes.from_now).perform_later(user_id: user.id)
         @counterparty = creator.counterparty
       end
 
