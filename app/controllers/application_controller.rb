@@ -13,11 +13,11 @@ class ApplicationController < ActionController::Base
   private
 
   def set_sentry_context
-    Sentry.set_user(id: session[:current_user_id], email: current_user&.email)
+    Sentry.set_user(id: session[:current_user_id])
 
-    Sentry.configure_scope do |scope|
-      scope.set_context('params', params)
-      scope.set_context('url', request.url)
-    end
+    # Sentry.configure_scope do |scope|
+    #   scope.set_context('params', params)
+    #   scope.set_context('url', request.url)
+    # end
   end
 end
