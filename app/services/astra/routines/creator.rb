@@ -15,35 +15,41 @@ module Astra
       def process
         ensure_authorization
         return false if errors.any?
+
         unless account_astra_id
-          Astra::Accounts::Creator.new(user: user, account: transfer.account)
-            .process
+          Astra::Accounts::Creator.new(user:, account: transfer.account)
+                                  .process
+        end
+        unless user.astra_id
+          Astra::UserIntents::Updater.new(user:).process
+          user.reload
         end
 
         validate
         return false if errors.any?
+
         response
         # need more here to handle the response
       end
 
       def validate
         # if the transfer is a card to card deposit, check for card internal astra CP
-        unless account_astra_id
-          @errors << { account: 'Has not been registered with Astra' }
-          return false
-        end
+        return if account_astra_id
+
+        @errors << { account: 'Has not been registered with Astra' }
+        false
       end
 
       def account_astra_id
         @account_astra_id ||=
-          AccountOwnership.find_by(account: transfer.account, user: user)
-            &.astra_id
+          AccountOwnership.find_by(account: transfer.account, user:)
+                          &.astra_id
       end
 
       def response
         @response ||=
           if transfer.astra_transfer_type ==
-               Transfer::ASTRA_CARD_TO_CARD_DEPOSIT_CODE
+             Transfer::ASTRA_CARD_TO_CARD_DEPOSIT_CODE
             vault_client.astra_routines_api.create_card_to_card(
               **deposit_params,
               access_token: user.astra_access_token
@@ -58,7 +64,7 @@ module Astra
       end
 
       def usable_amount
-        '%.2f' % (transfer.amount_in_cents.to_f / 100)
+        format('%.2f', (transfer.amount_in_cents.to_f / 100))
       end
 
       def withdrawal_params
@@ -90,7 +96,7 @@ module Astra
             amount: usable_amount,
             source_id: transfer.from.astra_id,
             destination_id:
-              transfer.account.astra_debit_card_id_for(user: user),
+              transfer.account.astra_debit_card_id_for(user:),
             destination_user_id: user.astra_id,
             start_date: transfer.process_on,
             idempotency_key: transfer.idempotency_key
