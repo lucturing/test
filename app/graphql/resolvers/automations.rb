@@ -14,8 +14,8 @@ module Resolvers
       unless current_user.present?
         return(
           OpenStruct.new(
-            paychecks: Automation.none,
-            smart_bills: Bill.none,
+            paychecks: ::Automation.none,
+            smart_bills: ::Bill.none,
             errors: [error_response('user', 'must be signed in')]
           )
         )
