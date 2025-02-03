@@ -47,7 +47,7 @@ module Companions
 
         # give TP time to catch up
         if person_application.created_at.before?(1.minutes.ago)
-          Raven.capture_message(
+          Sentry.capture_message(
             "Companion ##{
               companion.id
             } could not auto-match for external_id. Please assist."
@@ -66,7 +66,7 @@ module Companions
       reenqueue unless no_retry
       return unless person_application.created_at.before?(1.minutes.ago)
 
-      Raven.capture_message(
+      Sentry.capture_message(
         "Companion ##{
             companion.id
           } could not auto-match for external_id. Please assist."

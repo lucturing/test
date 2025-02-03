@@ -9,23 +9,24 @@ class ExpoAdapter
     rollup: nil
   )
     return false if should_gate_check? && !whitelisted?(token)
+
     args = {
       to: token,
       title: deliverable_title(title),
-      body: body,
-      priority: priority,
+      body:,
+      priority:,
       data:
         data.merge(
           type: message_type,
           title: deliverable_title(title),
-          body: body
+          body:
         )
     }
     if data.with_indifferent_access['badge_count']
       args[:badge] = data.with_indifferent_access['badge_count']
     end
 
-    handler = handle_delivery_and_log(args: args, rollup: rollup)
+    handler = handle_delivery_and_log(args:, rollup:)
 
     successful = handler.present? && handler.errors.blank?
     log_analytics(rollup) if successful && rollup
@@ -99,10 +100,12 @@ class ExpoAdapter
               )
               response = handler.response.try(:body) || handler.response
               if ENV['SERVER_ENV'] != 'development'
-                Raven.capture_message(error, extra: response, level: :debug)
+                Sentry.capture_message(error, extra: response, level: :debug)
               end
             else
-              Raven.capture_message(error) if ENV['SERVER_ENV'] != 'development'
+              if ENV['SERVER_ENV'] != 'development'
+                Sentry.capture_message(error)
+              end
             end
           end
         else
@@ -123,14 +126,14 @@ class ExpoAdapter
         end
 
         handler.invalid_push_tokens.each do |token|
-          DeviceToken.find_by(token: token)&.deactivate!
+          DeviceToken.find_by(token:)&.deactivate!
         end
       end
-  rescue Exponent::Push::UnknownError => err
+  rescue Exponent::Push::UnknownError => e
     PushNotificationLog.create(
       payload: args,
       response: {
-        exception: err,
+        exception: e,
         action: 'none'
       },
       token: args[:to],
@@ -144,7 +147,7 @@ class ExpoAdapter
   end
 
   def whitelisted?(token)
-    device_token = DeviceToken.where(token: token).first
-    return false unless device_token
+    device_token = DeviceToken.where(token:).first
+    false unless device_token
   end
 end

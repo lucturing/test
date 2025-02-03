@@ -6,6 +6,7 @@ module Reports
       include MathHelper
       include ApplicationHelper
       attr_reader :report
+
       delegate :generation_date, to: :report
 
       def initialize(report:)
@@ -14,10 +15,11 @@ module Reports
 
       def csv_data
         return @data if @data
+
         @data = [header]
         internal_adjustments.find_each do |ia|
           @data <<
-            FeeRow.new(ia: ia, generation_date: generation_date).to_h.values
+            FeeRow.new(ia:, generation_date:).to_h.values
         end
         @data
       end
@@ -28,17 +30,17 @@ module Reports
           internal_adjustments.find_each do |ia|
             f <<
               FeeRow
-                .new(ia: ia, generation_date: generation_date)
-                .to_h
-                .values
-                .to_csv
+              .new(ia:, generation_date:)
+              .to_h
+              .values
+              .to_csv
           end
         end
       end
 
       def header
         FeeRow
-          .new(ia: InternalAdjustment.new, generation_date: generation_date)
+          .new(ia: InternalAdjustment.new, generation_date:)
           .to_h
           .keys
       end
@@ -49,7 +51,7 @@ module Reports
         if report.reload.output_url.present?
           report.update(processed_at: Time.now.utc)
         else
-          Raven.capture_message(
+          Sentry.capture_message(
             "report ##{report.id} could not finish processing"
           )
         end
@@ -58,7 +60,7 @@ module Reports
       def upload_file
         SecureFiles::AdminReportUploader.new(
           file: File.open(file_path),
-          report: report
+          report:
         ).process
       end
 

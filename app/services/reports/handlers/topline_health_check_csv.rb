@@ -6,6 +6,7 @@ module Reports
       include MathHelper
       include ApplicationHelper
       attr_reader :report
+
       delegate :generation_date, to: :report
 
       def initialize(report:)
@@ -14,14 +15,15 @@ module Reports
 
       def csv_data
         return @data if @data
-        @data = [header] + ToplineHealthCheck.new(report: report).data
+
+        @data = [header] + ToplineHealthCheck.new(report:).data
         @data
       end
 
       def generate_csv_file
         File.open(file_path, 'wb') do |f|
           f << header.to_csv
-          ToplineHealthCheck.new(report: report).data.map do |row|
+          ToplineHealthCheck.new(report:).data.map do |row|
             f << row.to_csv
           end
         end
@@ -46,7 +48,7 @@ module Reports
         if report.reload.output_url.present?
           report.update(processed_at: Time.now.utc)
         else
-          Raven.capture_message(
+          Sentry.capture_message(
             "report ##{report.id} could not finish processing"
           )
         end
@@ -54,7 +56,7 @@ module Reports
 
       def upload_file
         SecureFiles::AdminReportUploader.new(
-          file: File.open(file_path), report: report
+          file: File.open(file_path), report:
         ).process
       end
 

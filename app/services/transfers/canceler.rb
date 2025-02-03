@@ -25,6 +25,7 @@ module Transfers
 
     def process
       return false if status == 'canceled'
+
       if tp_id.present?
         handle_tp_processed
       elsif astra_deposit? && astra_transfer.present?
@@ -39,12 +40,12 @@ module Transfers
 
       alert_fraud_integration
 
-      if recurring_transfer_id
-        Canary::Feeder.trigger(
-          'recurring_transfers.next_instance_checker',
-          { id: recurring_transfer_id }
-        )
-      end
+      return unless recurring_transfer_id
+
+      Canary::Feeder.trigger(
+        'recurring_transfers.next_instance_checker',
+        { id: recurring_transfer_id }
+      )
     end
 
     def handle_unprocessed
@@ -57,13 +58,14 @@ module Transfers
       else
         # dont have sentry capture failed attempts to cancel a sent
         return unless status != 'sent'
-        Raven.capture_message(
+
+        Sentry.capture_message(
           "Transfer ##{transfer.id} could not be canceled",
           extra: {
             response: upstream_cancelation_response.data.to_h
           }
         )
-        return false
+        false
       end
     end
 
@@ -109,7 +111,7 @@ module Transfers
         canceled_at: Time.current,
         canceled_by_user: by_user,
         error_message: reason,
-        cancelation_code: cancelation_code
+        cancelation_code:
       }
     end
 

@@ -3,7 +3,7 @@ module PlaidApi
     RETRY_LIMIT = 5
     attr_reader :supported_products
 
-    def get_in_batches(access_token:, account_id:, from: 2.years.ago, to:)
+    def get_in_batches(access_token:, account_id:, to:, from: 2.years.ago)
       params = [
         access_token,
         from,
@@ -12,9 +12,9 @@ module PlaidApi
       ]
       data =
         fetch(
-          access_token: access_token,
-          from: from,
-          to: to,
+          access_token:,
+          from:,
+          to:,
           options: {
             offset: 0,
             account_ids: [account_id]
@@ -73,37 +73,35 @@ module PlaidApi
     def fetch(access_token:, from: nil, to: nil, options: {})
       response =
         safe_fetch(
-          access_token: access_token,
-          from: from,
-          to: to,
-          options: options
+          access_token:,
+          from:,
+          to:,
+          options:
         )
       if response[:success]
         response[:data]
-      else
-        if response[:retry]
-          retry_count = 0
-          while response[:retry] == true && retry_count <= RETRY_LIMIT
-            begin
-              response =
-                safe_fetch(
-                  access_token: access_token,
-                  from: from,
-                  to: to,
-                  options: options
-                )
-            rescue StandardError
-              retry_count += 1
-              sleep(2) # yes, actually sleep for 2 seconds - Plaid is throttling
-              response = { retry: true }
-            end
+      elsif response[:retry]
+        retry_count = 0
+        while response[:retry] == true && retry_count <= RETRY_LIMIT
+          begin
+            response =
+              safe_fetch(
+                access_token:,
+                from:,
+                to:,
+                options:
+              )
+          rescue StandardError
+            retry_count += 1
+            sleep(2) # yes, actually sleep for 2 seconds - Plaid is throttling
+            response = { retry: true }
           end
-
-          response[:data]
-        else
-          # simulated plaid response
-          { 'transactions' => [], 'total_transactions' => 0 }
         end
+
+        response[:data]
+      else
+        # simulated plaid response
+        { 'transactions' => [], 'total_transactions' => 0 }
       end
     end
 
@@ -116,10 +114,10 @@ module PlaidApi
       request =
         Plaid::TransactionsGetRequest.new(
           {
-            access_token: access_token,
+            access_token:,
             start_date: from.to_date.iso8601 || 2.years.ago.to_date.iso8601,
             end_date: to.to_date.iso8601 || 2.years.ago.to_date.iso8601,
-            options: options
+            options:
           }
         )
       response = client.transactions_get(request)
@@ -128,16 +126,14 @@ module PlaidApi
       { data: response, retry: false, success: true }
     rescue Plaid::ApiError => e
       error = PlaidApi::ApiError.new(error: e)
-      if error.invalid_id?
-        { data: [], retry: false, success: false }
-      else
-        raise e
-      end
+      raise e unless error.invalid_id?
+
+      { data: [], retry: false, success: false }
     rescue Faraday::SSLError => e
-      Raven.capture_message(
+      Sentry.capture_message(
         'Plaid SSLError in Transactions',
         extra: {
-          params: params,
+          params:,
           error_msg: e.message
         }
       )

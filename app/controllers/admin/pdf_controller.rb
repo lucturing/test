@@ -52,8 +52,8 @@ class Admin::PdfController < AdminController
       end
     pdf_data =
       ERB
-        .new(File.read("#{Rails.root}/app/views/pdfs/direct_deposit.html.erb"))
-        .result(binding)
+      .new(File.read("#{Rails.root}/app/views/pdfs/direct_deposit.html.erb"))
+      .result(binding)
     if params[:raw]
       render html: pdf_data.html_safe
     else
@@ -63,11 +63,9 @@ class Admin::PdfController < AdminController
   end
 
   def account_statement
-    if params[:code] == '1099'
-      return tax_1099_generator
-    else
-      return statement_generator
-    end
+    return tax_1099_generator if params[:code] == '1099'
+
+    statement_generator
   end
 
   def tax_1099_generator
@@ -79,11 +77,11 @@ class Admin::PdfController < AdminController
           OpenStruct.new(
             credit:
               OpenStruct.new.tap do |os|
-                os.define_singleton_method(:where) do |*args|
+                os.define_singleton_method(:where) do |*_args|
                   OpenStruct.new.tap do |os2|
-                    os2.define_singleton_method(:where) do |*args|
+                    os2.define_singleton_method(:where) do |*_args|
                       OpenStruct.new.tap do |tx_proxy|
-                        tx_proxy.define_singleton_method(:sum) do |property|
+                        tx_proxy.define_singleton_method(:sum) do |_property|
                           1000
                         end
                       end
@@ -105,7 +103,7 @@ class Admin::PdfController < AdminController
 
     upserter =
       Statements::Tax1099Generator.new(
-        account: account,
+        account:,
         year: params[:year],
         skip_notifications: true
       )
@@ -152,7 +150,7 @@ class Admin::PdfController < AdminController
 
     upserter =
       Statements::Upserter.new(
-        account: account,
+        account:,
         month: params[:month] || Date.current.month,
         year: params[:year] || Date.current.year,
         midmonth: params[:midmonth].present?
@@ -184,7 +182,7 @@ class Admin::PdfController < AdminController
           req.headers['Content-Type'] = 'application/json'
         end
     rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
-      Raven.capture_message(e)
+      Sentry.capture_message(e)
     end
 
     unless response || response.status != 200

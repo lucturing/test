@@ -28,7 +28,7 @@ module Reports
         if report.reload.output_url.present?
           report.update(processed_at: Time.current)
         else
-          Raven.capture_message(
+          Sentry.capture_message(
             'Report could not finish processing',
             { id: report.id }
           )

@@ -99,6 +99,7 @@ GEM
       coderay (>= 1.0.0)
       erubi (>= 1.0.0)
       rack (>= 0.9.0)
+    bigdecimal (3.1.9)
     binding_of_caller (1.0.0)
       debug_inspector (>= 0.0.1)
     bootsnap (1.16.0)
@@ -480,8 +481,12 @@ GEM
     scenic (1.6.0)
       activerecord (>= 4.0.0)
       railties (>= 4.0.0)
-    sentry-raven (3.0.0)
-      faraday (>= 1.0)
+    sentry-rails (5.22.3)
+      railties (>= 5.0)
+      sentry-ruby (~> 5.22.3)
+    sentry-ruby (5.22.3)
+      bigdecimal
+      concurrent-ruby (~> 1.0, >= 1.0.2)
     shellany (0.0.1)
     shoulda-matchers (5.3.0)
       activesupport (>= 5.2.0)
@@ -516,6 +521,7 @@ GEM
       actionpack (>= 4.0)
       activesupport (>= 4.0)
       sprockets (>= 3.0.0)
+    stackprof (0.2.27)
     store_base_sti_class (3.0.0)
       activerecord (>= 6, < 7.1)
     temple (0.8.2)
@@ -635,11 +641,13 @@ DEPENDENCIES
   rubocop-rspec
   sass-rails
   scenic (>= 1.6.0)
-  sentry-raven
+  sentry-rails
+  sentry-ruby
   shoulda-matchers (~> 5.0)
   sidekiq
   simplecov
   slim-rails
+  stackprof
   store_base_sti_class
   terminal-notifier
   terminal-notifier-guard

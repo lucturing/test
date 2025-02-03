@@ -6,12 +6,11 @@ RSpec.describe Users::OwnerSync do
   let(:tp_id) { 'pp_1' }
   let!(:pa) { user.person_applications.create(external_id: tp_id) }
   let!(:account_app) do
-    create(:account_application, account: account).tap do |obj|
+    create(:account_application, account:).tap do |obj|
       obj.update(person_applications: [pa])
-      obj
     end
   end
-  let(:subject) { described_class.new(account: account, user: user) }
+  let(:subject) { described_class.new(account:, user:) }
 
   before do
     # Simulate pre-sync state
@@ -29,8 +28,8 @@ RSpec.describe Users::OwnerSync do
     it 'gets the person_ids array from the account' do
       expect(account.vault_client).to receive_message_chain(:account_api, :get)
         .and_return(
-        OpenStruct.new(data: OpenStruct.new(person_ids: %w[abc123 abc234]))
-      )
+          OpenStruct.new(data: OpenStruct.new(person_ids: %w[abc123 abc234]))
+        )
       expect(subject.account_owner_ids).to eq %w[abc123 abc234]
     end
   end
@@ -47,7 +46,7 @@ RSpec.describe Users::OwnerSync do
     it 'doesnt do anything if the user already has an id' do
       user
         .account_ownerships
-        .find_by(account: account)
+        .find_by(account:)
         .update(tp_owner_id: 'abc123')
       expect(account.vault_client).to_not receive(:person_application_api)
       expect(subject.process).to eq true
@@ -70,13 +69,13 @@ RSpec.describe Users::OwnerSync do
           :person_application_api,
           :get
         ).with(id: tp_id).and_return OpenStruct.new(
-                                                                                        data:
-                                                                                          OpenStruct
-                                                                                            .new(
-                                                                                            person_id:
-                                                                                              'abc123'
-                                                                                          )
-                                                                                      )
+          data:
+            OpenStruct
+              .new(
+                person_id:
+                  'abc123'
+              )
+        )
         subject.process
         expect(user.reload.owner_id_for_account(account)).to eq 'abc123'
       end
@@ -87,13 +86,13 @@ RSpec.describe Users::OwnerSync do
             :person_application_api,
             :get
           ).with(id: tp_id).and_return OpenStruct.new(
-                                                                                          data:
-                                                                                            OpenStruct
-                                                                                              .new(
-                                                                                              person_id:
-                                                                                                ''
-                                                                                            )
-                                                                                        )
+            data:
+              OpenStruct
+                .new(
+                  person_id:
+                    ''
+                )
+          )
         end
 
         it 'gets the matching person from the person id queries based on email' do
@@ -101,16 +100,16 @@ RSpec.describe Users::OwnerSync do
             :person_api,
             :get
           ).with(id: 'abc123').and_return OpenStruct.new(
-                                                                                 data:
-                                                                                   OpenStruct
-                                                                                     .new(
-                                                                                     id:
-                                                                                       'abc123',
-                                                                                     email:
-                                                                                       user
-                                                                                         .email
-                                                                                   )
-                                                                               )
+            data:
+              OpenStruct
+                .new(
+                  id:
+                    'abc123',
+                  email:
+                    user
+                      .email
+                )
+          )
           subject.process
           expect(user.reload.owner_id_for_account(account)).to eq 'abc123'
         end
@@ -121,18 +120,18 @@ RSpec.describe Users::OwnerSync do
             :person_api,
             :get
           ).with(id: 'abc123').and_return OpenStruct.new(
-                                                                                 data:
-                                                                                   OpenStruct
-                                                                                     .new(
-                                                                                     id:
-                                                                                       'abc123',
-                                                                                     email:
-                                                                                       'no-match',
-                                                                                     phone_number:
-                                                                                       user
-                                                                                         .phone_number
-                                                                                   )
-                                                                               )
+            data:
+              OpenStruct
+                .new(
+                  id:
+                    'abc123',
+                  email:
+                    'no-match',
+                  phone_number:
+                    user
+                      .phone_number
+                )
+          )
           subject.process
           expect(user.reload.owner_id_for_account(account)).to eq 'abc123'
         end
@@ -143,15 +142,15 @@ RSpec.describe Users::OwnerSync do
             :person_api,
             :get
           ).with(id: 'abc123').and_return OpenStruct.new(
-                                                                                 data:
-                                                                                   OpenStruct
-                                                                                     .new(
-                                                                                     id:
-                                                                                       'abc123',
-                                                                                     tin_last4:
-                                                                                       '1234'
-                                                                                   )
-                                                                               )
+            data:
+              OpenStruct
+                .new(
+                  id:
+                    'abc123',
+                  tin_last4:
+                    '1234'
+                )
+          )
           subject.process
           expect(user.reload.owner_id_for_account(account)).to eq 'abc123'
         end
@@ -171,17 +170,17 @@ RSpec.describe Users::OwnerSync do
               :person_api,
               :get
             ).with(id: 'abc123').and_return OpenStruct.new(
-                                                                                   data:
-                                                                                     OpenStruct
-                                                                                       .new(
-                                                                                       id:
-                                                                                         'abc123'
-                                                                                     )
-                                                                                 )
+              data:
+                OpenStruct
+                  .new(
+                    id:
+                      'abc123'
+                  )
+            )
           end
 
           it 'captures an error' do
-            expect(Raven).to receive(:capture_message).with(
+            expect(Sentry).to receive(:capture_message).with(
               "User ##{
                 user.id
               } could not auto-match for external_id. Please assist."

@@ -27,7 +27,7 @@ module Lists
           body: {
             email_address: email,
             status: 'subscribed',
-            merge_fields: merge_fields
+            merge_fields:
           }
         )
       else
@@ -35,14 +35,14 @@ module Lists
         true
       end
     rescue ::Gibbon::MailChimpError => e
-      if !e.title&.downcase.in?(IGNORED_EXCEPTION_TITLES)
+      unless e.title&.downcase.in?(IGNORED_EXCEPTION_TITLES)
         exc_inclusion =
           IGNORED_EXCEPTION_TITLES.map { |t| e.message.downcase.include?(t) }
         unless exc_inclusion.include?(true)
-          Raven.capture_message(
+          Sentry.capture_message(
             e.message,
             extra: {
-              email: email, location: "#{self.class.name}#subscribe", error: e
+              email:, location: "#{self.class.name}#subscribe", error: e
             }
           )
         end
@@ -61,7 +61,7 @@ module Lists
       end
     rescue ::Gibbon::MailChimpError => e
       if e.title != 'Member In Compliance State'
-        Raven.capture_message(e.message, extra: { email: email })
+        Sentry.capture_message(e.message, extra: { email: })
       end
       false
     end

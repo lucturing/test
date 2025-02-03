@@ -34,11 +34,11 @@ module AccountApplications
 
     def perform
       cases.map do |journey, range|
-        send_journey(journey: journey, range: range)
+        send_journey(journey:, range:)
       end
 
       pushes.map do |push_part, range|
-        send_push(push_part: push_part, range: range)
+        send_push(push_part:, range:)
       end
     end
 
@@ -51,9 +51,9 @@ module AccountApplications
           next if user.additional_owner_invitations.present?
 
           begin
-            Mailchimp::Journeys.new(user: user, journey_name: journey).process
+            Mailchimp::Journeys.new(user:, journey_name: journey).process
           rescue StandardError => e
-            Raven.capture_message(e)
+            Sentry.capture_message(e)
           end
         end
     end
@@ -67,10 +67,10 @@ module AccountApplications
           next if user.additional_owner_invitations.present?
 
           ActivityEvent.create(
-            user: user,
+            user:,
             event: Activity::AccountApplications::Reminder::EVENT,
             meta: {
-              push_part: push_part,
+              push_part:,
               async: true
             }
           )

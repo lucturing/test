@@ -5,7 +5,7 @@ RSpec.describe Reports::Handlers::ConversationExport do
   let!(:asset_comment) do
     create(
       :comment,
-      conversation: conversation,
+      conversation:,
       creator: user1,
       asset_key: SecureRandom.hex,
       asset_type: 'image'
@@ -25,7 +25,7 @@ RSpec.describe Reports::Handlers::ConversationExport do
     )
   end
 
-  subject { described_class.new(report: report) }
+  subject { described_class.new(report:) }
 
   describe '#csv' do
     it 'exports the right info from a conversation' do
@@ -48,13 +48,13 @@ RSpec.describe Reports::Handlers::ConversationExport do
 
     before do
       allow(SecureFiles::AdminReportUploader).to receive(:new)
-        .with(file: temp_file, report: report)
+        .with(file: temp_file, report:)
         .and_return(processor)
     end
 
     it 'uploads the report to S3' do
       expect(SecureFiles::AdminReportUploader).to receive(:new)
-        .with(file: temp_file, report: report)
+        .with(file: temp_file, report:)
         .and_return(processor)
       subject.process
     end
@@ -63,15 +63,15 @@ RSpec.describe Reports::Handlers::ConversationExport do
       allow(processor).to receive(:process) {
         report.update!(output_url: 'real_url')
       }
-      expect { subject.process }.to change { report.reload.processed_at }
+      expect { subject.process }.to(change { report.reload.processed_at })
     end
 
     it 'instruments an error if S3 upload is unsuccessful' do
-      expect(Raven).to receive(:capture_message).with(
+      expect(Sentry).to receive(:capture_message).with(
         'Report could not finish processing',
         { id: report.id }
       )
-      expect { subject.process }.to_not change { report.reload.processed_at }
+      expect { subject.process }.to_not(change { report.reload.processed_at })
     end
   end
 end

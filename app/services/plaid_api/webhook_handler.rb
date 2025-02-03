@@ -12,6 +12,7 @@ module PlaidApi
 
     def process
       return false unless counterparty
+
       case params.webhook_type
       when 'AUTH'
         handle_auth_update
@@ -60,24 +61,24 @@ module PlaidApi
     def handle_error_code
       e = params.error['error_code']
       if e.in?(
-           %w[
-             ITEM_LOGIN_REQUIRED
-             INSTITUTION_NOT_RESPONDING
-             NO_ACCOUNTS
-             MFA_NOT_SUPPORTED
-           ]
-         )
+        %w[
+          ITEM_LOGIN_REQUIRED
+          INSTITUTION_NOT_RESPONDING
+          NO_ACCOUNTS
+          MFA_NOT_SUPPORTED
+        ]
+      )
         counterparty.update(linked: false)
       elsif e.in?(
-            %w[
-              ITEM_NOT_SUPPORTED
-              INSUFFICIENT_CREDENTIALS
-              USER_PERMISSION_REVOKED
-            ]
-          )
+        %w[
+          ITEM_NOT_SUPPORTED
+          INSUFFICIENT_CREDENTIALS
+          USER_PERMISSION_REVOKED
+        ]
+      )
         counterparty.update(linked: false, deleted_at: Time.current)
       else
-        Raven.capture_message("Unimplemented Item Webhook Error Code: #{e}")
+        Sentry.capture_message("Unimplemented Item Webhook Error Code: #{e}")
       end
     end
   end

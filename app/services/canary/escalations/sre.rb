@@ -3,7 +3,7 @@ module Canary
     class Sre
       class << self
         def notify(message, args = {})
-          Raven.capture_message(message, extra: args)
+          Sentry.capture_message(message, extra: args)
         end
       end
     end

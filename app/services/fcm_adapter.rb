@@ -58,7 +58,7 @@ class FcmAdapter
       data.merge(
         type: message_type,
         title: deliverable_title,
-        body: body,
+        body:,
         obj_id: data[:id]
       )
     formatted_data.map do |k, v|
@@ -76,11 +76,11 @@ class FcmAdapter
 
   def formatted_params
     {
-      token: token,
+      token:,
       data: deliverable_data,
       notification: {
         title: deliverable_title,
-        body: body
+        body:
       },
       android: {},
       apns: {
@@ -127,13 +127,13 @@ class FcmAdapter
       # message was sent
       PushNotificationLog.create(
         payload: {
-          title: title,
-          body: body,
-          token: token,
-          data: data
+          title:,
+          body:,
+          token:,
+          data:
         },
         response: response[:body],
-        token: token,
+        token:,
         push_rollup_id: rollup&.id
       )
       log_analytics if rollup&.persisted?
@@ -155,19 +155,19 @@ class FcmAdapter
         token: formatted_params[:token],
         push_rollup_id: rollup&.id
       )
-      DeviceToken.find_by(token: token)&.deactivate!
+      DeviceToken.find_by(token:)&.deactivate!
     elsif response[:status_code] == 503 || response[:status_code] == 502
       # sometimes FCM raises this with service unavailable. cant do much then.
-      return
+      nil
     elsif response[:status_code] == 500
       # FCM is having issues atm
-      return
+      nil
     else
       # raise to sentry cuz i dunno
-      Raven.capture_message(
+      Sentry.capture_message(
         'FM could not send push notification',
         extra: {
-          response: response
+          response:
         }
       )
     end

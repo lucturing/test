@@ -30,7 +30,7 @@ module AccountApplications
         begin
           account_application.save
         rescue ActiveRecord::RecordNotUnique => e
-          Raven.capture_message(e)
+          Sentry.capture_message(e)
 
           errors << {
             account_application:

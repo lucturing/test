@@ -6,6 +6,7 @@ module Reports
     class PmfSurveyCsv
       include ApplicationHelper
       attr_reader :report
+
       delegate :generation_date, to: :report
 
       def initialize(report:)
@@ -17,7 +18,7 @@ module Reports
         if report.reload.output_url.present?
           report.update(processed_at: Time.now.utc)
         else
-          Raven.capture_message(
+          Sentry.capture_message(
             "report ##{report.id} could not finish processing"
           )
         end
@@ -58,8 +59,8 @@ module Reports
       end
 
       def upload_file
-        SecureFiles::AdminReportUploader.new(file: temp_file, report: report)
-          .process
+        SecureFiles::AdminReportUploader.new(file: temp_file, report:)
+                                        .process
       end
 
       def pmf_questions
@@ -92,7 +93,7 @@ module Reports
       def avg_card_spend(user)
         average =
           Tran.where(account_id: user.account_ids).where(type_source: 'card')
-            .where('amount_in_cents > 0').average(:amount_in_cents)
+              .where('amount_in_cents > 0').average(:amount_in_cents)
         cents_to_dollars_string average
       end
 
