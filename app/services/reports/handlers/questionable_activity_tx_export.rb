@@ -30,7 +30,7 @@ module Reports
           errors << {
             account: err_msg
           }
-          Raven.capture_message(
+          Sentry.capture_message(
             err_msg,
             { id: report.id, params: report.params }
           )
@@ -42,7 +42,7 @@ module Reports
           report.update(processed_at: Time.current)
         else
           err_msg = 'Report could not finish processing'
-          Raven.capture_message(
+          Sentry.capture_message(
             err_msg,
             { id: report.id }
           )

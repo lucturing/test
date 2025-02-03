@@ -32,31 +32,27 @@ module Cards
 
     def process
       return false unless card_issue_record
-      if card_issue_record.reload.disable_processing?
-        raise DoNotProcessError.new
-      end
-      raise MissingUserError.new unless user && owner_id
-      raise MissingAccountError.new unless account && account.tp_id
+      raise DoNotProcessError if card_issue_record.reload.disable_processing?
+      raise MissingUserError unless user && owner_id
+      raise MissingAccountError unless account && account.tp_id
 
-      unless override_active_check
-        if Card
-             .not_canceled
-             .where(
-               user: user,
-               account: account,
-               card_product: card_product,
-               companion: companion
-             )
-             .exists? && card_product&.modality != 'virtual'
-          return true
-        end
+      if !override_active_check && (Card
+           .not_canceled
+           .where(
+             user:,
+             account:,
+             card_product:,
+             companion:
+           )
+           .exists? && card_product&.modality != 'virtual')
+        return true
       end
 
       begin
         issue
       rescue Treasury::Errors::CardIssueError => e
         if cir.created_at <= 5.minutes.ago
-          Raven.capture_message(
+          Sentry.capture_message(
             e.message,
             extra: {
               card_issue_record_id: cir.id
@@ -90,11 +86,10 @@ module Cards
           cir.update(processed_at: Time.now.utc)
         else
           unless ENV['SERVER_ENV'] == 'preprod'
-            raise Treasury::Errors::CardIssueError.new(
-                    "Card could not be issued for #{companion.present? ? 'Companion' : 'Owner'} #{
+            raise Treasury::Errors::CardIssueError,
+                  "Card could not be issued for #{companion.present? ? 'Companion' : 'Owner'} #{
                       owner_id
                     }, CIR: #{cir.id}"
-                  )
           end
         end
       elsif response.status == 202
@@ -102,21 +97,20 @@ module Cards
         sync_cards
       elsif response.status == 400
         if response&.data&.error.to_s.downcase.include?(
-             'exceeds active card limit'
-           )
+          'exceeds active card limit'
+        )
           @errors << {
             error:
               'You have reached the maximum number of active cards for this account. Please contact Concierge.'
           }
         end
-        return false
+        false
       else
         unless ENV['SERVER_ENV'] == 'preprod'
-          raise Treasury::Errors::CardIssueError.new(
-                  "Card could not be issued for tp_person_id #{owner_id}, CIR: #{
+          raise Treasury::Errors::CardIssueError,
+                "Card could not be issued for tp_person_id #{owner_id}, CIR: #{
                     cir.id
                   }"
-                )
         end
       end
     end
@@ -125,11 +119,11 @@ module Cards
       @all_user_card_data ||=
         data =
           account
-            .vault_client
-            .card_api
-            .all_for_account(account_id: account.tp_id)
-            .to_h
-            .dig(:data, :data) || []
+          .vault_client
+          .card_api
+          .all_for_account(account_id: account.tp_id)
+          .to_h
+          .dig(:data, :data) || []
       data.select { |d| d['person_id'] == owner_id }
     end
 
@@ -137,7 +131,7 @@ module Cards
       all_user_card_data.map do |card_info|
         create_card(OpenStruct.new(card_info))
       end
-      # todo - add ability to match up cards with the card issue record
+      # TODO: - add ability to match up cards with the card issue record
     end
 
     def create_card(data)
@@ -163,25 +157,25 @@ module Cards
       card =
         Card.create(
           tp_id: data.id,
-          user: user,
-          account: account,
+          user:,
+          account:,
           bank_client: account.bank_client,
           fulfillment_status: (data.fulfillment || {})['status'],
           last_four: data.last4,
           pin_is_set: data.pin_is_set || false,
           status: data.status || 'unactivated',
-          card_product: card_product,
-          modality: modality,
-          template: template,
+          card_product:,
+          modality:,
+          template:,
           terminate_after_first_use: template == Card.templates[:single_use],
           expiration: data.expiration,
           name: card_name,
-          companion: companion
+          companion:
         )
       if card.persisted?
         card_issue_record.update(card_id: card.id)
         if card.virtual?
-          Cards::Updater.new(card: card).update_status(new_status: Card::ACTIVE)
+          Cards::Updater.new(card:).update_status(new_status: Card::ACTIVE)
         end
         if card_issue_record.chargeable?
           begin
@@ -218,7 +212,7 @@ module Cards
           { id: card.id, async: true, wait_until: 2.hours.from_now }
         )
       end
-      HiddenTemple::Card.new(card: card).upsert
+      HiddenTemple::Card.new(card:).upsert
       card
     end
   end

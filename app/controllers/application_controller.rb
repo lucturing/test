@@ -1,5 +1,5 @@
 class ApplicationController < ActionController::Base
-  before_action :set_raven_context
+  before_action :set_sentry_context
   layout 'public'
 
   def index
@@ -12,15 +12,12 @@ class ApplicationController < ActionController::Base
 
   private
 
-  def set_raven_context
-    Raven.user_context(id: session[:current_user_id]) # or anything else in session
-    begin
-      Raven.extra_context(params: params.as_json, url: request.url)
-    rescue ActionDispatch::Http::Parameters::ParseError, JSON::ParserError
-      Raven.extra_context(
-        params: 'Could not include params; JSON parser error',
-        url: request.url
-      )
-    end
+  def set_sentry_context
+    Sentry.set_user(id: session[:current_user_id])
+
+    # Sentry.configure_scope do |scope|
+    #   scope.set_context('params', params)
+    #   scope.set_context('url', request.url)
+    # end
   end
 end

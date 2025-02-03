@@ -30,7 +30,7 @@ RSpec.describe Reports::Handlers::PmfSurveyCsv do
   #     expect { subject.process }.to change { report.reload.processed_at }
   #   end
   #   it 'instruments an error if S3 upload is unsuccessful' do
-  #     expect(Raven).to receive(:capture_message).with(
+  #     expect(Sentry).to receive(:capture_message).with(
   #       "report ##{report.id} could not finish processing"
   #     )
   #     expect { subject.process }.to_not change { report.reload.processed_at }

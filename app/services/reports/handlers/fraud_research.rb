@@ -6,6 +6,7 @@ module Reports
       include MathHelper
       include ApplicationHelper
       attr_reader :report
+
       delegate :generation_date, to: :report
 
       def initialize(report:)
@@ -14,6 +15,7 @@ module Reports
 
       def csv_data
         return @data if @data
+
         @data = [headers]
         Account.order(:id).map { |account| @data << row_data(account) }
         @data
@@ -80,7 +82,7 @@ module Reports
         # current month ACH
         ach =
           Transfer.where(
-            account: account,
+            account:,
             processed_at: current_range_start..current_range_start.end_of_month,
             provider: 'ach',
             from_type: 'Counterparty',
@@ -92,21 +94,21 @@ module Reports
         # current month non-ach
         txs =
           account
-            .trans
-            .real
-            .where(
-              occurred_at:
-                current_range_start..current_range_start.end_of_month,
-              transfer_id: nil
-            )
-            .credit
+          .trans
+          .real
+          .where(
+            occurred_at:
+              current_range_start..current_range_start.end_of_month,
+            transfer_id: nil
+          )
+          .credit
         data << txs.count
         data << cents_to_dollars(txs.sum(:amount_in_cents))
 
         # last month ACH
         ach =
           Transfer.where(
-            account: account,
+            account:,
             processed_at:
               month_ago_range_start..month_ago_range_start.end_of_month,
             provider: 'ach',
@@ -119,21 +121,21 @@ module Reports
         # last month non-ach
         txs =
           account
-            .trans
-            .real
-            .where(
-              occurred_at:
-                month_ago_range_start..month_ago_range_start.end_of_month,
-              transfer_id: nil
-            )
-            .credit
+          .trans
+          .real
+          .where(
+            occurred_at:
+              month_ago_range_start..month_ago_range_start.end_of_month,
+            transfer_id: nil
+          )
+          .credit
         data << txs.count
         data << cents_to_dollars(txs.sum(:amount_in_cents))
 
         # 2 months ago ACH
         ach =
           Transfer.where(
-            account: account,
+            account:,
             processed_at:
               two_month_ago_range_start..two_month_ago_range_start.end_of_month,
             provider: 'ach',
@@ -146,57 +148,57 @@ module Reports
         # last month non-ach
         txs =
           account
-            .trans
-            .real
-            .where(
-              occurred_at:
-                two_month_ago_range_start..two_month_ago_range_start
-                  .end_of_month,
-              transfer_id: nil
-            )
-            .credit
+          .trans
+          .real
+          .where(
+            occurred_at:
+              two_month_ago_range_start..two_month_ago_range_start
+                .end_of_month,
+            transfer_id: nil
+          )
+          .credit
         data << txs.count
         data << cents_to_dollars(txs.sum(:amount_in_cents))
 
         # current month debit card
         txs =
           account
-            .trans
-            .real
-            .where(
-              occurred_at: current_range_start..current_range_start.end_of_month
-            )
-            .from_card
-            .debit
+          .trans
+          .real
+          .where(
+            occurred_at: current_range_start..current_range_start.end_of_month
+          )
+          .from_card
+          .debit
         data << txs.count
         data << cents_to_dollars(txs.sum(:amount_in_cents).abs)
 
         # last month debit card
         txs =
           account
-            .trans
-            .real
-            .where(
-              occurred_at:
-                month_ago_range_start..month_ago_range_start.end_of_month
-            )
-            .from_card
-            .debit
+          .trans
+          .real
+          .where(
+            occurred_at:
+              month_ago_range_start..month_ago_range_start.end_of_month
+          )
+          .from_card
+          .debit
         data << txs.count
         data << cents_to_dollars(txs.sum(:amount_in_cents).abs)
 
         # two month ago debit card
         txs =
           account
-            .trans
-            .real
-            .where(
-              occurred_at:
-                two_month_ago_range_start..two_month_ago_range_start
-                  .end_of_month
-            )
-            .from_card
-            .debit
+          .trans
+          .real
+          .where(
+            occurred_at:
+              two_month_ago_range_start..two_month_ago_range_start
+                .end_of_month
+          )
+          .from_card
+          .debit
         data << txs.count
         data << cents_to_dollars(txs.sum(:amount_in_cents).abs)
       end
@@ -237,7 +239,7 @@ module Reports
         if report.reload.output_url.present?
           report.update(processed_at: Time.now.utc)
         else
-          Raven.capture_message(
+          Sentry.capture_message(
             "report ##{report.id} could not finish processing"
           )
         end
@@ -246,7 +248,7 @@ module Reports
       def upload_file
         SecureFiles::AdminReportUploader.new(
           file: File.open(file_path),
-          report: report
+          report:
         ).process
       end
 

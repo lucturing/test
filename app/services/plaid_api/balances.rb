@@ -24,24 +24,22 @@ module PlaidApi
 
       if info[:success]
         info[:response]
-      else
-        if info[:retry]
-          retry_count = 0
-          while info[:retry] == true && retry_count < 6
-            # allow 5 retries
-            begin
-              info = safe_fetch
-              retry_count += 1
-            rescue StandardError
-              retry_count += 1
-              sleep(1) # Yes, actually sleep for a second to wait for throttling to pass
-              info = { retry: true }
-            end
+      elsif info[:retry]
+        retry_count = 0
+        while info[:retry] == true && retry_count < 6
+          # allow 5 retries
+          begin
+            info = safe_fetch
+            retry_count += 1
+          rescue StandardError
+            retry_count += 1
+            sleep(1) # Yes, actually sleep for a second to wait for throttling to pass
+            info = { retry: true }
           end
-          info[:response]
-        else
-          OpenStruct.new('accounts' => [])
         end
+        info[:response]
+      else
+        OpenStruct.new('accounts' => [])
       end
     end
 
@@ -51,30 +49,28 @@ module PlaidApi
           Plaid::AccountsBalanceGetRequest.new(
             {
               access_token: token,
-              client_id: client_id,
-              secret: secret,
+              client_id:,
+              secret:,
               options:
                 if counterparty.plaid_institution_id == 'ins_128026'
                   { min_last_updated_datetime: 2.days.ago.iso8601 }
-                else
-                  nil
                 end
             }
           )
 
         response = client.accounts_balance_get(request)
-        { response: response, retry: false, success: true }
+        { response:, retry: false, success: true }
       else
         request = Plaid::AccountsGetRequest.new({ access_token: token })
         response = client.accounts_get(request)
-        { response: response, retry: false, success: true }
+        { response:, retry: false, success: true }
       end
     rescue Plaid::ApiError => e
       response_for_plaid_exception(PlaidApi::ApiError.new(error: e))
     rescue Faraday::TimeoutError, Faraday::ConnectionFailed
       { response: nil, retry: true, success: false }
     rescue Faraday::SSLError => e
-      Raven.capture_message(
+      Sentry.capture_message(
         'Plaid SSLError in Balances',
         extra: {
           counterparty_id: counterparty.id,
@@ -100,8 +96,8 @@ module PlaidApi
       else
         dont_log =
           error.credentials_dont_work? || error.product_not_supported? ||
-            error.product_access_not_granted? || error.institution_offline? ||
-            error.institution_no_longer_supported? || error.plaid_server_error?
+          error.product_access_not_granted? || error.institution_offline? ||
+          error.institution_no_longer_supported? || error.plaid_server_error?
         unless dont_log
           raise error.error # the original error
         end

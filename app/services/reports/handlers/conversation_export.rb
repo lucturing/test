@@ -15,6 +15,7 @@ module Reports
       HEADERS = %w[Timestamp Participant Message].freeze
 
       attr_reader :report, :convo
+
       delegate :generation_date, to: :report
 
       def initialize(report: nil)
@@ -25,7 +26,7 @@ module Reports
 
       def process
         if convo.blank?
-          Raven.capture_message(
+          Sentry.capture_message(
             'Could not generate report, Conversation not found',
             { id: report.id, params: report.params }
           )
@@ -36,7 +37,7 @@ module Reports
         if report.reload.output_url.present?
           report.update(processed_at: Time.current)
         else
-          Raven.capture_message(
+          Sentry.capture_message(
             'Report could not finish processing',
             { id: report.id }
           )
@@ -72,17 +73,17 @@ module Reports
       private
 
       def upload_file
-        SecureFiles::AdminReportUploader.new(file: temp_file, report: report)
-          .process
+        SecureFiles::AdminReportUploader.new(file: temp_file, report:)
+                                        .process
       end
 
       def temp_file
         @temp_file ||=
           Tempfile
-            .new(
-              "#{report.name}-#{generation_date.to_date}-#{Time.current.to_i}"
-            )
-            .tap { |file| file.write(csv) }
+          .new(
+            "#{report.name}-#{generation_date.to_date}-#{Time.current.to_i}"
+          )
+          .tap { |file| file.write(csv) }
       end
     end
   end

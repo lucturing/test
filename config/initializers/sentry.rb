@@ -1,5 +1,9 @@
-Raven.configure do |config|
+Sentry.init do |config|
   config.dsn = ENV['SENTRY_DSN']
+  config.breadcrumbs_logger = %i[active_support_logger http_logger]
+  config.traces_sample_rate = 0.1
+  config.profiles_sample_rate = 0.1
+
   config.excluded_exceptions +=
     %w[
       ActionController::InvalidCrossOriginRequest
@@ -7,11 +11,4 @@ Raven.configure do |config|
       SignalException
       Sidekiq::Shutdown
     ]
-
-  if ENV['SERVER_ENV'] == 'preprod'
-    config.excluded_exceptions += %w[InsufficientGoalFundsError]
-  end
-  config.current_environment = ENV.fetch('SERVER_ENV', 'production')
-  config.sanitize_fields =
-    Rails.application.config.filter_parameters.map(&:to_s)
 end

@@ -87,7 +87,7 @@ module Users
         user.set_owner_id_for_account(account, matching_person.id)
       else
         reenqueue
-        Raven.capture_message(
+        Sentry.capture_message(
           "User ##{
             user.id
           } could not auto-match for external_id. Please assist."

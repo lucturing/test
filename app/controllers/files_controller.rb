@@ -25,7 +25,7 @@ class FilesController < ApplicationController
           req.headers['Content-Type'] = 'application/json'
         end
     rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
-      Raven.capture_message(e)
+      Sentry.capture_message(e)
     end
 
     unless response || response.status != 200
