@@ -49,10 +49,14 @@ module Types
           description: 'Whether to fallback to ATS while disbursing'
     field :frequency, String, null: true, description: 'Schedule frequency'
     field :name, String, null: true, description: 'The name of the automation'
+    field :owner_name,
+          String,
+          null: true,
+          description: 'The name of the user associated with the source'
     field :owner_id,
           ID,
           null: true,
-          description: 'The ID of the user who will own this automation'
+          description: 'The ID of the user associated with the source'
     field :source_id,
           ID,
           null: true,

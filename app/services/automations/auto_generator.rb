@@ -40,6 +40,7 @@ module Automations
         frequency:,
         name:,
         owner_id:,
+        owner_name:,
         source_id: automation_source.id,
         source_type: automation_source.class.name,
         starts_on: Date.current
@@ -213,6 +214,12 @@ module Automations
       return source.owner_id if source.respond_to?(:owner_id)
 
       return parent_automation.owner_id if source.is_a?(AutomationDisbursement)
+
+      nil
+    end
+
+    def owner_name
+      return source.owner&.first_name if source.respond_to?(:owner)
 
       nil
     end

@@ -108,7 +108,7 @@ describe Resolvers::AutomationAutoSuggestions do
           disbursement_strategy: 'lunchlady',
           fallback_to_ats: false,
           frequency: 'semi_monthly',
-          name: paycheck_stream.name,
+          name: paycheck_stream.company_name,
           owner_id: nil,
           source_id: paycheck_stream.id,
           source_type: 'PaycheckStream',
@@ -177,6 +177,7 @@ describe Resolvers::AutomationAutoSuggestions do
           fallbackToAts
           name
           ownerId
+          ownerName
           sourceId
           sourceType
           startsOn
@@ -213,8 +214,9 @@ describe Resolvers::AutomationAutoSuggestions do
               }
             ],
             'fallbackToAts' => false,
-            'name' => paycheck_stream.name,
+            'name' => paycheck_stream.company_name,
             'ownerId' => nil,
+            'ownerName' => nil,
             'sourceId' => paycheck_stream.id.to_s,
             'sourceType' => 'PaycheckStream',
             'startsOn' => today.strftime('%Y-%m-%d')
@@ -239,6 +241,7 @@ describe Resolvers::AutomationAutoSuggestions do
             'fallbackToAts' => false,
             'name' => 'Boop Toot',
             'ownerId' => nil,
+            'ownerName' => nil,
             'sourceId' => recurring_xfer.id.to_s,
             'sourceType' => 'RecurringTransfer',
             'startsOn' => today.strftime('%Y-%m-%d')
