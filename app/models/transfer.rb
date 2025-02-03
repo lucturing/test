@@ -211,6 +211,7 @@ class Transfer < ApplicationRecord
   after_update :update_prediction_data, if: :should_update_prediction_data?
   after_save :update_bill_payment, if: :from_bill_payment?
   after_save :update_account_fields
+  after_save :update_settlement, if: :saved_change_to_scheduled_settlement?
 
   def self.external_for_account_on_hold(account:)
     Transfer
@@ -355,6 +356,12 @@ class Transfer < ApplicationRecord
                                        updated_at: Time.current)
     end
     self
+  end
+
+  def update_settlement
+    trans.where.not(scheduled_settlement_at: nil).update_all(
+      updated_at: Time.current, scheduled_settlement_at: scheduled_settlement
+    )
   end
 
   # If money is leaving the account, its debit

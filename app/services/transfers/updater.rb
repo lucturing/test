@@ -61,8 +61,6 @@ module Transfers
     end
 
     def scheduled_settlement
-      return transfer.scheduled_settlement if transfer.scheduled_settlement?
-
       upstream_data.scheduled_settlement ||
         upstream_data.estimated_clearing_date
     end
