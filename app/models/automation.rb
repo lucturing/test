@@ -109,10 +109,14 @@ class Automation < ApplicationRecord
   end
 
   def overallocated?
-    ::Automations::Preview.new(
-      automation_instance: next_unprocessed_instance,
-      available_amount_in_cents: Float::INFINITY
-    ).total_disbursement_amount > amount_in_cents
+    @overallocated ||= begin
+      return false if !automation.active || next_unprocessed_instance.blank?
+
+      ::Automations::Preview.new(
+        automation_instance: next_unprocessed_instance,
+        available_amount_in_cents: Float::INFINITY
+      ).total_disbursement_amount > amount_in_cents
+    end
   end
 
   def status_for(date)
