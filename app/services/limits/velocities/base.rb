@@ -6,6 +6,7 @@ module Limits
                   :errors,
                   :velocities,
                   :from,
+                  :to,
                   :process_now,
                   :ignored_object_ids,
                   :include_full_available_account_balance,
@@ -15,6 +16,7 @@ module Limits
         account:,
         process_now: false,
         from: nil,
+        to: nil,
         ignored_object_ids: [],
         include_full_available_account_balance: false,
         user: nil
@@ -22,6 +24,7 @@ module Limits
         @account = account
         @process_now = process_now
         @from = from || account
+        @to = to
         @errors = []
         @ignored_object_ids = ignored_object_ids
         @include_full_available_account_balance =
@@ -31,24 +34,24 @@ module Limits
       end
 
       def validate_amount(amount_in_cents:, process_on:)
-        raise Exception.new("#{self.class} needs to implement #validate_amount")
+        raise Exception, "#{self.class} needs to implement #validate_amount"
       end
 
       def validate_sufficient_balance(amount_in_cents:)
-        if from_balance_in_cents < amount_in_cents
-          @errors << { amount_in_cents: 'NSF' }
-        end
+        return unless from_balance_in_cents < amount_in_cents
+
+        @errors << { amount_in_cents: 'NSF' }
       end
 
       def internal_validate_amount(amount_in_cents:, process_on:, limit_type:)
-        velocities(process_on: process_on).map do |period, amt|
+        velocities(process_on:).map do |period, amt|
           if !account && user
             sample_risk =
               if user
-                   .accounts
-                   .pluck(:risk_score)
-                   .compact
-                   .include?(Accounts::RiskUpdater::LOWEST_RISK)
+                 .accounts
+                 .pluck(:risk_score)
+                 .compact
+                 .include?(Accounts::RiskUpdater::LOWEST_RISK)
                 Accounts::RiskUpdater::LOWEST_RISK
               else
                 Accounts::RiskUpdater::STANDARD_RISK
@@ -66,8 +69,8 @@ module Limits
 
           lre =
             account.limit_restrictions.find_by(
-              period: period,
-              limit_type: limit_type
+              period:,
+              limit_type:
             )
 
           unless lre
@@ -79,8 +82,8 @@ module Limits
               message: msg,
               data: {
                 account_id: account.id,
-                amount_in_cents: amount_in_cents,
-                process_on: process_on
+                amount_in_cents:,
+                process_on:
               },
               source: account
             )
@@ -95,6 +98,7 @@ module Limits
 
       def velocities(process_on:)
         return @velocities if @velocities.keys.present?
+
         LimitRestriction::VALID_PERIODS.map do |period|
           range =
             if period == 'day'
@@ -105,7 +109,7 @@ module Limits
               (process_on - 30.day)..process_on
             end
 
-          @velocities[period] = records(range: range).sum(&:amount_in_cents)
+          @velocities[period] = records(range:).sum(&:amount_in_cents)
         end
         @velocities
       end
@@ -113,18 +117,18 @@ module Limits
       def from_balance_in_cents
         @from_balance_in_cents ||=
           if process_now && from.is_a?(Account)
-            bal_presenter = Accounts::BalancePresenter.new(account: account)
+            bal_presenter = Accounts::BalancePresenter.new(account:)
             if include_full_available_account_balance
               bal_presenter.balance
             else
               bal_presenter.available_checking_balance
             end
           elsif from.is_a?(Account)
-            Accounts::BalancePresenter.new(account: account).balance
+            Accounts::BalancePresenter.new(account:).balance
           elsif process_now && from.is_a?(Subaccount)
             from.balance_in_cents
           elsif from.is_a?(Subaccount)
-            Accounts::BalancePresenter.new(account: account).balance
+            Accounts::BalancePresenter.new(account:).balance
           else
             0
           end

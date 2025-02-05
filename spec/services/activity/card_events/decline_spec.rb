@@ -149,7 +149,7 @@ RSpec.describe Activity::CardEvents::Decline do
 
   describe '#body' do
     let(:generic) do
-      'Your purchase at Amazon was declined because the information was incorrect. Try again or tap here to message your Concierge.'
+      'Your transaction at Amazon was declined because the information was incorrect. Try again or tap here to message your Concierge.'
     end
 
     it 'returns the expected body for blocked merchant' do
@@ -201,7 +201,7 @@ RSpec.describe Activity::CardEvents::Decline do
       )
       expect(
         subject.body
-      ).to eq 'Your purchase at Amazon will put you over your $2,500.00 debit card limit.'
+      ).to eq 'Your transaction at Amazon will put you over your $2,500.00 debit card limit.'
     end
     it 'returns the expected body for suspended' do
       card_event.update(decline_reason: 'Card Suspended')

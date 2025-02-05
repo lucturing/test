@@ -19,6 +19,14 @@ module Banks
       def tomorrows_end_of_business
         tomorrows_start_of_business + 1.day
       end
+
+      def start_of_business_on(date)
+        date.in_time_zone(TZ).beginning_of_day
+      end
+
+      def end_of_business_on(date)
+        date.in_time_zone(TZ).end_of_day
+      end
     end
   end
 end

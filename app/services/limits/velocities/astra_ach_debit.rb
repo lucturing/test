@@ -3,9 +3,11 @@ module Limits
     # ACH debit is when we are debiting the 'to' party - money is coming into Zeta
     class AstraAchDebit < Base
       def validate_amount(amount_in_cents:, process_on:)
+        if to && to
+        # Validate account limits
         internal_validate_amount(
-          amount_in_cents: amount_in_cents,
-          process_on: process_on,
+          amount_in_cents:,
+          process_on:,
           limit_type: LimitRestriction::ACH_DEBIT_KEY
         )
       end
@@ -13,7 +15,7 @@ module Limits
       def records(range:)
         Transfer
           .where(
-            account: account,
+            account:,
             process_on: range,
             limit_type: LimitRestriction::ACH_DEBIT_KEY,
             bypass_ach_limit: false
