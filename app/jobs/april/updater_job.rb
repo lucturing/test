@@ -4,6 +4,8 @@ module April
 
     def perform(id:)
       tax_filing = TaxFiling.find_by(id:)
+      raise SafeJobRetryError unless tax_filing
+
       April::Updater.new(tax_filing:).process
     end
   end
