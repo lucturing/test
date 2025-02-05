@@ -1,13 +1,15 @@
 module Webhooks
   class Astra
-    attr_reader :record
+    attr_reader :record, :is_job
 
-    def initialize(record:)
+    def initialize(record:, is_job: false)
       @record = record
+      @is_job = is_job
     end
 
     def process
       return false unless event
+
       if event == 'card_updated'
         run_cards_upserter
       elsif event == 'user_intent_updated'
@@ -31,6 +33,8 @@ module Webhooks
 
     def run_transfer_updater
       transfer = AstraTransfer.find_by(astra_id: record.params['resource_id'])
+      raise SafeJobRetryError if is_job && !transfer
+
       ::Astra::Transfers::Updater.new(astra_transfer: transfer).process
     end
 
@@ -47,7 +51,7 @@ module Webhooks
         record.update(notes: 'Routine not found')
         return false
       end
-      ::Astra::Routines::Updater.new(routine: routine).process
+      ::Astra::Routines::Updater.new(routine:).process
     end
 
     def run_cards_upserter
@@ -56,7 +60,7 @@ module Webhooks
         record.update(notes: 'User not found')
         return false
       end
-      ::Astra::Cards::Upserter.new(user: user).process
+      ::Astra::Cards::Upserter.new(user:).process
     end
 
     def run_user_intent_updater
@@ -65,7 +69,7 @@ module Webhooks
         record.update(notes: 'User not found')
         return false
       end
-      ::Astra::UserIntents::Updater.new(user: user).process
+      ::Astra::UserIntents::Updater.new(user:).process
     end
 
     def run_user_updater
@@ -74,7 +78,7 @@ module Webhooks
         record.update(notes: 'User not found')
         return false
       end
-      ::Astra::UserIntents::Updater.new(user: user).process
+      ::Astra::UserIntents::Updater.new(user:).process
     end
   end
 end

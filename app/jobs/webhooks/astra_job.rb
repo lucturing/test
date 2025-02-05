@@ -3,10 +3,10 @@ module Webhooks
     queue_as :low
 
     def perform(id:)
-      record = WebhookRecord.find_by(id: id)
+      record = WebhookRecord.find_by(id:)
       raise SafeJobRetryError unless record
 
-      Webhooks::Astra.new(record: record).process
+      Webhooks::Astra.new(record:, is_job: true).process
     end
   end
 end
