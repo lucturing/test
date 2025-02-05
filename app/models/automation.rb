@@ -110,7 +110,7 @@ class Automation < ApplicationRecord
 
   def overallocated?
     @overallocated ||= begin
-      return false if !automation.active || next_unprocessed_instance.blank?
+      return false if !active || next_unprocessed_instance.blank?
 
       ::Automations::Preview.new(
         automation_instance: next_unprocessed_instance,
