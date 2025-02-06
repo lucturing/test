@@ -15,7 +15,7 @@ module Astra
       def process
         if canceled_upstream?
           ::Transfers::Canceler.new(
-            transfer: transfer,
+            transfer:,
             by_user: false,
             reason: error_code.message
           ).process
@@ -26,7 +26,7 @@ module Astra
               source: transfer
             )
 
-          unless fee_adjustment.status == 'canceled'
+          if fee_adjustment && fee_adjustment.status != 'canceled'
             # Fee was already canceled out and didnt process.
             refunder = InternalAdjustments::Refunder.new(ia: fee_adjustment)
             refunder.process
@@ -62,7 +62,7 @@ module Astra
             )
           end
         elsif astra_transfer.status == AstraTransfer::PROCESSED_STATUS
-          ::Transfers::Updater.new(transfer: transfer).process
+          ::Transfers::Updater.new(transfer:).process
         end
       end
 
