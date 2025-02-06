@@ -1,4 +1,4 @@
-module DocumentationRequests
+module Box
   class Folder
     class FetchError < StandardError
     end
@@ -14,7 +14,7 @@ module DocumentationRequests
       begin
         retry_count = 0
         response = nil
-        while !response&.success?
+        until response&.success?
           if retry_count >= 5
             dr =
               if response&.data && response&.data.respond_to?(:to_h)
