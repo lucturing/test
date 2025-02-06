@@ -46,6 +46,8 @@ class Hal::UsersController < Hal::BaseController
       rotate_ivr_keys_at: 30.minutes.from_now
     )
     render status: 200, json: { ivr_key_1: current_user.ivr_key_1 }
+  rescue StandardError
+    render status: 403, json: { error: 'Birthdate must be present and valid' }
   end
 
   def validate_ssn
@@ -76,7 +78,7 @@ class Hal::UsersController < Hal::BaseController
   def has_miser_account
     has_miser = current_user.accounts.miser.not_closed.present?
 
-    render status: 200, json: { has_miser: has_miser }
+    render status: 200, json: { has_miser: }
   end
 
   def voicemail_received
@@ -116,9 +118,9 @@ class Hal::UsersController < Hal::BaseController
     )
 
     if server_env == 'production'
-      Canary::Escalations::Cx.notify(summary: title, data: data)
+      Canary::Escalations::Cx.notify(summary: title, data:)
     else
-      Canary::Escalations::Sre.notify(title, data: data)
+      Canary::Escalations::Sre.notify(title, data:)
     end
     render status: 200, json: { ok: true }
   end
