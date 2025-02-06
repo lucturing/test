@@ -96,10 +96,14 @@ class DocumentationRequest < ApplicationRecord
     @uploads_info ||=
       if source.is_a?(PersonApplication)
         convo = Conversation.where(source:).first
-        uploads = convo.comments.where(creator_type: User.name).where.not(asset_key: nil)
-        OpenStruct.new(total_count: uploads.count,
-                       content_modified_at: uploads.maximum(:created_at),
-                       items: uploads)
+        if convo
+          uploads = convo.comments.where(creator_type: User.name).where.not(asset_key: nil)
+          OpenStruct.new(total_count: uploads.count,
+                         content_modified_at: uploads.maximum(:created_at),
+                         items: uploads)
+        else
+          OpenStruct.new(total_count: 0)
+        end
       else
         OpenStruct.new(total_count: 0)
       end
