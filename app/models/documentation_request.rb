@@ -62,11 +62,11 @@ class DocumentationRequest < ApplicationRecord
   def docs_uploaded?
     return true if docs_uploaded_at?
 
-    (uploaded_items.total_count > 0).tap do |has_docs|
+    (uploads_info.total_count > 0).tap do |has_docs|
       if has_docs
         update(
-          completed_at: upstream_folder_info.data.content_modified_at,
-          docs_uploaded_at: upstream_folder_info.data.content_modified_at
+          completed_at: uploads_info.content_modified_at,
+          docs_uploaded_at: uploads_info.content_modified_at
         )
       end
     end
@@ -92,17 +92,20 @@ class DocumentationRequest < ApplicationRecord
 
   private
 
-  def uploaded_items
-    @uploaded_items ||=
-      if upstream_folder_info.data.item_collection.present?
-        OpenStruct.new(upstream_folder_info.data.item_collection)
+  def uploads_info
+    @uploads_info ||=
+      if source.is_a?(PersonApplication)
+        convo = Conversation.where(source:).first
+        if convo
+          uploads = convo.comments.where(creator_type: User.name).where.not(asset_key: nil)
+          OpenStruct.new(total_count: uploads.count,
+                         content_modified_at: uploads.maximum(:created_at),
+                         items: uploads)
+        else
+          OpenStruct.new(total_count: 0)
+        end
       else
         OpenStruct.new(total_count: 0)
       end
-  end
-
-  def upstream_folder_info
-    @upstream_folder_info ||=
-      DocumentationRequests::Folder.new(folder_id:).fetch
   end
 end
