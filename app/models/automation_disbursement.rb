@@ -35,6 +35,7 @@ class AutomationDisbursement < ApplicationRecord
   BILL = 'bill'.freeze
   GOAL = 'goal'.freeze
   OTHER_ACCOUNT = 'other_account'.freeze
+  attr_accessor :instance_for_amount_calculation
 
   belongs_to :source, polymorphic: true
   belongs_to :target, polymorphic: true
@@ -55,6 +56,8 @@ class AutomationDisbursement < ApplicationRecord
     calc_for_instance =
       if for_instance.present? && for_instance.is_a?(AutomationInstance)
         for_instance
+      elsif instance_for_amount_calculation.present?
+        instance_for_amount_calculation
       elsif source.is_a?(AutomationInstance)
         source
       end
@@ -87,7 +90,7 @@ class AutomationDisbursement < ApplicationRecord
         when AutomationDisbursement::BILL
           recommendation =
             AutomationInstances::DisbursementCalculators::BillRecommendation
-              .new(
+            .new(
               bill: target.bill,
               automation_instance: calc_for_instance,
               available_amount: source.automation.amount_in_cents
@@ -97,20 +100,18 @@ class AutomationDisbursement < ApplicationRecord
           allotted = amount_in_cents.clamp(0, source.automation.amount_in_cents)
           allotted
         end
-      else
-        nil
       end
   end
 
   def sort_by_params(user: nil)
-    [category_order, priority, name(user: user)]
+    [category_order, priority, name(user:)]
   end
 
   def name(user: nil)
     case target
     when Account
       if transfer_context == PaySomeone::Query::ZETA_PAY_CONTEXT &&
-           target.zeta_pay_eligible? && zeta_payee&.zeta_tags&.active.present?
+         target.zeta_pay_eligible? && zeta_payee&.zeta_tags&.active.present?
         "$#{zeta_payee.zeta_tags.active.name}"
       elsif target.users.include?(user)
         "#{target.owner_first_names.possessive} Zeta account"

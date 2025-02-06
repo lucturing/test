@@ -8,8 +8,7 @@ module Types
     def disbursements
       if current_admin.present? ||
          object.automation.account_id.in?(current_user.accounts.map(&:id))
-        object.disbursements.presence ||
-          object.automation_rule.disbursements(for_instance: object)
+        object.existing_or_expected_disbursements
       else
         []
       end
@@ -72,7 +71,10 @@ module Types
 
     field :processed_at, GraphQL::Types::ISO8601DateTime, null: true
     field :process_on, GraphQL::Types::ISO8601Date, null: true
-    field :results, [Types::DisbursementEffectType], null: true
+    field :results,
+          [Types::DisbursementEffectType],
+          null: true,
+          method: :automation_disbursements
     field :status, String, null: true
     field :error_message, String, null: true
     field :tran,
