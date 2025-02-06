@@ -21,8 +21,6 @@ module Kyc
 
         send_reminders
         send_partner_reminders if account_application.standard?
-      rescue DocumentationRequests::Folder::FetchError => e
-        raise RetriableError, e
       rescue ArgumentError => e
         raise FatalError, e
       end
