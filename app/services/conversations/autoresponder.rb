@@ -56,14 +56,12 @@ module Conversations
         return false
       end
 
-      return false if conversation.received_helpdesk_autoresponse.present?
-
-      if sam_online?
-        return false if conversation.sam_disabled_at.present?
-
+      if sam_online? && !conversation.sam_disabled_at.present?
         send_to_sam
       else
-        return false if in_admin_control?
+        if in_admin_control? || conversation.received_helpdesk_autoresponse.present?
+          return false
+        end
 
         respond_with_default
         conversation.update(received_helpdesk_autoresponse: Time.current)
