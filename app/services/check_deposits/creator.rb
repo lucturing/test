@@ -221,9 +221,7 @@ module CheckDeposits
           content_type: 'image/jpeg'
         )
     rescue StandardError
-      @errors << {
-        front_image: 'encountered an error while uploading for submission'
-      }
+      OpenStruct.new(data: nil)
     end
 
     def treasury_back_upload
@@ -241,9 +239,7 @@ module CheckDeposits
           content_type: 'image/jpeg'
         )
     rescue StandardError
-      @errors << {
-        back_image: 'encountered an error while uploading for submission'
-      }
+      OpenStruct.new(data: nil)
     end
 
     def handle_front_image
