@@ -14,18 +14,23 @@ module Conversations
     end
 
     def last_admin_comment
-      conversation
-        .comments
-        .where(creator_type: Admin.name)
-        .where.not(comment_type: 'sam')
-        .or(
-          conversation
-            .comments
-            .where(creator_type: Admin.name)
-            .where(comment_type: nil)
-        )
-        .order(:id)
-        .last
+      comments = conversation
+                 .comments
+                 .where(creator_type: Admin.name)
+                 .where.not(comment_type: 'sam')
+                 .or(
+                   conversation
+                     .comments
+                     .where(creator_type: Admin.name)
+                     .where(comment_type: nil)
+                 )
+      if conversation.source_type == PersonApplication.name
+        # throw out the first admin comment b/c we know thats from the MR origination
+        first_comment = conversation.comments.where(creator: Admin.system_account).first
+        comments = comments.where.not(id: first_comment&.id)
+      end
+
+      comments.order(:id).last
     end
 
     def sam_online?
