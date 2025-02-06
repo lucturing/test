@@ -35,6 +35,10 @@ class AstraRoutine < ApplicationRecord
   belongs_to :transfer, optional: true # the transfer the originated this
   has_one :astra_transfer
 
+  def user
+    transfer.creator
+  end
+
   def upstream_data
     ensure_authorization
     response =
