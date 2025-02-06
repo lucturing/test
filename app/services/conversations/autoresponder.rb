@@ -56,7 +56,7 @@ module Conversations
         return false
       end
 
-      if sam_online? && !conversation.sam_disabled_at.present?
+      if sam_online? && !conversation.sam_disabled_at.present? && !last_user_comment.asset_key.present?
         send_to_sam
       else
         if in_admin_control? || conversation.received_helpdesk_autoresponse.present?
