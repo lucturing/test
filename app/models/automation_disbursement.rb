@@ -78,6 +78,8 @@ class AutomationDisbursement < ApplicationRecord
     calc_for_instance =
       if for_instance.present? && for_instance.is_a?(AutomationInstance)
         for_instance
+      elsif instance_for_amount_calculation.present?
+        instance_for_amount_calculation
       elsif source.is_a?(AutomationInstance)
         source
       end

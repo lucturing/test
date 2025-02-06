@@ -7,7 +7,10 @@ module Types
           method: :expected_or_processed_amount_in_cents
     field :error_message, String, null: true
     field :fulfillment_status, String, null: true
-    field :lunchlady_amount_in_cents, Integer, null: true
+    field :lunchlady_amount_in_cents,
+          Integer,
+          null: true,
+          method: :lunchlady_estimated_amount_in_cents
     field :name, String, null: true
     def name
       object.name(user: current_user)
