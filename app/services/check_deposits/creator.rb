@@ -20,10 +20,10 @@ module CheckDeposits
       to_id:,
       to_type:,
       amount_in_cents:,
-      memo: '',
       os_name:,
       os_version:,
-      user:
+      user:,
+      memo: ''
     )
       @front_image_file_name =
         front_image_asset['key'] || front_image_asset[:key]
@@ -46,15 +46,15 @@ module CheckDeposits
     def build
       @obj =
         CheckDeposit.new(
-          amount_in_cents: amount_in_cents,
-          memo: memo,
+          amount_in_cents:,
+          memo:,
           to: to_obj,
           creator: user,
-          os_name: os_name,
-          os_version: os_version,
+          os_name:,
+          os_version:,
           account: depository_account,
-          front_image_file_name: front_image_file_name,
-          back_image_file_name: back_image_file_name,
+          front_image_file_name:,
+          back_image_file_name:,
           submitted_at: Time.current
         )
 
@@ -94,13 +94,13 @@ module CheckDeposits
           from: depository_account,
           limit_type: 'mrdc',
           date: Date.current,
-          amount_in_cents: amount_in_cents,
+          amount_in_cents:,
           process_now: false
         )
 
-      if checker.errors.present?
-        @errors << { amount_in_cents: checker.errors.first.values.first }
-      end
+      return unless checker.errors.present?
+
+      @errors << { amount_in_cents: checker.errors.first.values.first }
     end
 
     def process
@@ -154,7 +154,7 @@ module CheckDeposits
       ).process
       retries = 0
       while !obj.reload.tp_status.in?(CheckDeposit::SUBMITTED_STATUSES) &&
-              retries < 5
+            retries < 5
         CheckDeposits::UpdaterJob.new.perform(id: obj.id)
         retries += 1
         sleep(2)
@@ -179,11 +179,11 @@ module CheckDeposits
     end
 
     def enroll_in_ht
-      if HiddenTemple::Client.online?
-        HiddenTemple::CheckDeposit
-          .new(check_deposit: obj)
-          .create(params: depositor.deposit_params)
-      end
+      return unless HiddenTemple::Client.online?
+
+      HiddenTemple::CheckDeposit
+        .new(check_deposit: obj)
+        .create(params: depositor.deposit_params)
     end
 
     def depository_account
@@ -203,8 +203,6 @@ module CheckDeposits
           user.goals.find_by(id: to_id)
         elsif to_type.in?(%w[Subaccount BillReserve])
           user.subaccounts.find_by(id: to_id)
-        else
-          nil
         end
     end
 
@@ -222,6 +220,10 @@ module CheckDeposits
               .read,
           content_type: 'image/jpeg'
         )
+    rescue StandardError
+      @errors << {
+        front_image: 'encountered an error while uploading for submission'
+      }
     end
 
     def treasury_back_upload
@@ -238,11 +240,15 @@ module CheckDeposits
               .read,
           content_type: 'image/jpeg'
         )
+    rescue StandardError
+      @errors << {
+        back_image: 'encountered an error while uploading for submission'
+      }
     end
 
     def handle_front_image
       if !treasury_front_upload.success? || !treasury_front_upload.data ||
-           !treasury_front_upload.data['id'].present?
+         !treasury_front_upload.data['id'].present?
         @errors << {
           front_image: 'encountered an error while uploading for submission'
         }
@@ -253,7 +259,7 @@ module CheckDeposits
 
     def handle_back_image
       if !treasury_back_upload.success? || !treasury_back_upload.data ||
-           !treasury_back_upload.data['id'].present?
+         !treasury_back_upload.data['id'].present?
         @errors << {
           back_image: 'encountered an error while uploading for submission'
         }
