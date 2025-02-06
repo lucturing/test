@@ -30,16 +30,18 @@
 #
 class AstraRoutine < ApplicationRecord
   include Astra::Vaultable
+  include Astra::Authorizable
 
   belongs_to :transfer, optional: true # the transfer the originated this
   has_one :astra_transfer
 
   def upstream_data
+    ensure_authorization
     response =
       vault_client.astra_routines_api.get(
         id: astra_id,
         access_token: transfer.creator&.astra_access_token
       )
-    return response.data if response.success?
+    response.data if response.success?
   end
 end
