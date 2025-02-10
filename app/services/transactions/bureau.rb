@@ -4,6 +4,7 @@ module Transactions
       d =
         data.map do |t|
           next unless t.original_name
+
           {
             id: t.id,
             name: t.original_name,
@@ -26,7 +27,7 @@ module Transactions
         end
       OpenStruct.new(status: response.status, data: parsed_data)
     rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
-      OpenStruct.new(status: 443, data: {}.to_json)
+      OpenStruct.new(status: 443, data: {})
     end
 
     def connection
