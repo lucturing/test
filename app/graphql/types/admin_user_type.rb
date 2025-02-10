@@ -78,6 +78,7 @@ module Types
     end
     field :profile, Types::ProfileType, null: true
     field :relationships, [Types::AdminRelationshipType], null: true
+    field :seen_ftes, [String], null: true
     field :goals, [Types::GoalType], null: true
     field :team_name, String, null: true
     field :teams, [Types::AdminTeamType], null: true
@@ -179,11 +180,9 @@ module Types
       argument :household_id, ID, required: false
     end
     def household_role(household_id: nil)
-      if household_id.presence
-        object.household_users.find_by(household_id: household_id)&.role
-      else
-        nil
-      end
+      return unless household_id.presence
+
+      object.household_users.find_by(household_id:)&.role
     end
   end
 end
