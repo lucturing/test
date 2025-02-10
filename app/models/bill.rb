@@ -115,7 +115,7 @@ class Bill < ApplicationRecord
   after_save :instrument_bill_reserve_update,
              if: :instrument_funding_options_update?
 
-  scope :not_deleted, -> { where(deleted_at: nil) } || saved_change_to_linked?
+  scope :not_deleted, -> { where(deleted_at: nil) }
   scope :active, -> { where(deleted_at: nil) }
   scope :liabilities,
         -> { where.not(source_id: nil).where(source_type: 'ExternalAccount') }
