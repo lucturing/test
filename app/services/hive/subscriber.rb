@@ -34,11 +34,11 @@ module Hive
     def process(segments: ['all'])
       Hive::Client.new.upsert(
         email: user.email,
-        data: update_params(segments).reject { |k, v| v.nil? }
+        data: update_params(segments).reject { |_k, v| v.nil? }
       )
-      return true
-    rescue Faraday::ConnectionFailed
-      return false
+      true
+    rescue Faraday::ConnectionFailed, Net::ReadTimeout
+      false
     end
 
     def user_segment
