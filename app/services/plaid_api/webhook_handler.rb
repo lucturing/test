@@ -2,8 +2,18 @@ module PlaidApi
   class WebhookHandler
     attr_reader :record
 
+    delegate :item_id, :webhook_code, :webhook_type, to: :params
+
     def initialize(record:)
       @record = record
+    end
+
+    def counterparty
+      @counterparty ||= Counterparty.find_by(plaid_webhook_id: item_id)
+    end
+
+    def external_account
+      @external_account ||= ExternalAccount.find_by(plaid_webhook_id: item_id)
     end
 
     def params
@@ -11,9 +21,17 @@ module PlaidApi
     end
 
     def process
-      return false unless counterparty
+      if counterparty
+        handle_counterparty
+      elsif external_account
+        handle_external_account
+      end
 
-      case params.webhook_type
+      record.update(processed_at: Time.current)
+    end
+
+    def handle_counterparty
+      case webhook_type
       when 'AUTH'
         handle_auth_update
       when 'ITEM'
@@ -21,15 +39,21 @@ module PlaidApi
       when 'TRANSACTIONS'
         handle_transactions_update
       end
-      record.update(processed_at: Time.current)
     end
 
-    def counterparty
-      @counterparty ||= Counterparty.find_by(plaid_webhook_id: params.item_id)
+    def handle_external_account
+      case webhook_type
+      when 'ITEM'
+        if webhook_code == 'USER_PERMISSION_REVOKED'
+          ExternalAccounts.where(access_token: external_account.access_token).update_all(
+            linked: false, updated_at: Time.current
+          )
+        end
+      end
     end
 
     def handle_auth_update
-      code = params.webhook_code
+      code = webhook_code
       if code == 'AUTOMATICALLY_VERIFIED'
         Counterparties::AchUpdaterJob.perform_later(
           counterparty_id: counterparty.id
@@ -40,18 +64,18 @@ module PlaidApi
     end
 
     def handle_transactions_update
-      if params.webhook_code == 'ERROR' || params&.error
+      if webhook_code == 'ERROR' || params&.error
         handle_error_code
-      elsif params.webhook_code == 'HISTORICAL_UPDATE'
+      elsif webhook_code == 'HISTORICAL_UPDATE'
         counterparty.update(plaid_historical_update_completed_at: Time.current)
         counterparty.sync_plaid_recurring_data
       end
     end
 
     def handle_item_update
-      if params.webhook_code == 'ERROR' || params&.error
+      if webhook_code == 'ERROR' || params&.error
         handle_error_code
-      elsif params.webhook_code == 'USER_PERMISSION_REVOKED'
+      elsif webhook_code == 'USER_PERMISSION_REVOKED'
         counterparty.update(linked: false)
       end
     end

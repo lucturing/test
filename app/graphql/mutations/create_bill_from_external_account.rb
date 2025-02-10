@@ -117,9 +117,20 @@ module Mutations
         )
       end
 
-      if next_payment_due_date
-        external_account.update(next_payment_due_date: next_payment_due_date)
+      existing_bill = Bill.not_deleted.find_by(
+        source: external_account,
+        account_id:
+      )
+      if existing_bill
+        return(
+          OpenStruct.new(
+            bill: existing_bill,
+            errors: []
+          )
+        )
       end
+
+      external_account.update(next_payment_due_date:) if next_payment_due_date
 
       if external_account.next_payment_due_date.blank?
         return(
@@ -152,15 +163,15 @@ module Mutations
       creator =
         Bills::CreditCardCreator.new(
           user: current_user,
-          external_account: external_account,
-          amount_basis: amount_basis,
-          account: account,
-          amount_in_cents: amount_in_cents,
-          split_data: split_data,
-          original_bill_id: original_bill_id,
-          reserve_mode: reserve_mode,
-          name: name,
-          emoji: emoji
+          external_account:,
+          amount_basis:,
+          account:,
+          amount_in_cents:,
+          split_data:,
+          original_bill_id:,
+          reserve_mode:,
+          name:,
+          emoji:
         )
       creator.create
       if creator.bill.persisted?
