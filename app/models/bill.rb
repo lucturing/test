@@ -414,7 +414,7 @@ class Bill < ApplicationRecord
 
   def instrument_funding_options_update?
     saved_change_to_amount_in_cents? || saved_change_to_name? ||
-      saved_change_to_emoji? || saved_change_to_reserve_mode? || saved_change_to_linked?
+      saved_change_to_emoji? || saved_change_to_reserve_mode?
   end
 
   def instrument_bill_reserve_update
