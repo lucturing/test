@@ -75,11 +75,13 @@ class ExternalAccount < ApplicationRecord
 
   def update_from_source
     return false unless linked
+
     ExternalAccounts::Updater.new(external_account: self).update
   end
 
   def can_be_relinked
     return false unless plaid_access_token.present?
+
     !linked # cant be relinked if already linked
   end
 
@@ -91,8 +93,16 @@ class ExternalAccount < ApplicationRecord
       event: Activity::ExternalAccounts::Unlinked::EVENT,
       user: creator,
       meta: {
-        id: id
+        id:
       }
     )
+  end
+
+  def siblings
+    @siblings ||= this_with_siblings.where.not(id:)
+  end
+
+  def this_with_siblings
+    @this_with_siblings ||= ExternalAccount.where(plaid_access_token:)
   end
 end
