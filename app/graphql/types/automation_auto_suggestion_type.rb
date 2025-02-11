@@ -49,6 +49,10 @@ module Types
           description: 'Whether to fallback to ATS while disbursing'
     field :frequency, String, null: true, description: 'Schedule frequency'
     field :name, String, null: true, description: 'The name of the automation'
+    field :next_predicted_date,
+          GraphQL::Types::ISO8601Date,
+          null: true,
+          description: 'The next expected date the source will recur'
     field :owner_name,
           String,
           null: true,
