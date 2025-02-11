@@ -34,6 +34,22 @@ module Resolvers
         enable_multi_item_link:
       }
 
+      if enable_multi_item_link && !current_user.plaid_user_token
+        request = Plaid::UserCreateRequest.new(
+          {
+            client_user_id: current_user.id.to_s
+          }
+        )
+
+        response = client.user_create(request)
+        current_user.update(plaid_user_token: response.user_token,
+                            plaid_user_id: response.user_id)
+      end
+
+      if current_user.plaid_user_token
+        args[:user_token] = current_user.plaid_user_token
+      end
+
       if platform == 'android'
         args[:android_package_name] =
           if ENV['SERVER_ENV'] == 'production'

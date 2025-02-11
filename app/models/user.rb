@@ -37,6 +37,7 @@
 #  pending_partner_last_name      :string
 #  pending_relationship_status    :string
 #  phone_number                   :string
+#  plaid_user_token               :string
 #  preferences                    :jsonb            not null
 #  previously_recorded_tp_ids     :jsonb            not null
 #  reset_password_code            :integer
@@ -64,6 +65,7 @@
 #  last_seen_content_update_id    :integer
 #  locked_by_id                   :integer
 #  pfm_user_id                    :integer
+#  plaid_user_id                  :string
 #
 # Indexes
 #

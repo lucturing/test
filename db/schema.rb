@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_01_28_184010) do
+ActiveRecord::Schema[7.0].define(version: 2025_02_11_155728) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -3452,6 +3452,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_28_184010) do
     t.datetime "astra_refresh_token_expires_at"
     t.text "astra_rejection_reasons", default: [], null: false, array: true
     t.string "astra_id"
+    t.string "plaid_user_token"
+    t.string "plaid_user_id"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["astra_id"], name: "index_users_on_astra_id", unique: true
