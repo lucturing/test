@@ -27,7 +27,7 @@ RSpec.describe Automations::AutoGenerator do
       account:,
       creator: account.users.first,
       target_amount_in_cents: 5_000_00,
-      target_date: 1.year.from_now
+      target_date: today + 1.year
     )
   end
   let!(:targetless_goal) do
@@ -76,11 +76,12 @@ RSpec.describe Automations::AutoGenerator do
           disbursement_strategy: 'lunchlady',
           fallback_to_ats: false,
           frequency: 'every_other_week',
-          name: 'Shiny New Paycheck',
+          name: source.company_name,
           owner_id: nil,
           source_id: source.id,
           source_type: 'PaycheckStream',
-          starts_on: Date.current
+          starts_on: Date.current,
+          next_predicted_date: source.next_occurrence_at
         )
 
         suggestions = subject
@@ -151,7 +152,9 @@ RSpec.describe Automations::AutoGenerator do
           owner_id: nil,
           source_id: source.id,
           source_type: 'AutomationDisbursement',
-          starts_on: Date.current
+          starts_on: Date.current,
+          next_predicted_date: parent_automation.next_predicted_date
+
         )
 
         suggestions = subject
@@ -209,7 +212,8 @@ RSpec.describe Automations::AutoGenerator do
           owner_id: nil,
           source_id: source.id,
           source_type: 'Tran',
-          starts_on: today
+          starts_on: today,
+          next_predicted_date: today + 2.weeks
         )
 
         suggestions = subject
@@ -279,7 +283,8 @@ RSpec.describe Automations::AutoGenerator do
           owner_id: nil,
           source_id: source.id,
           source_type: 'RecurringTransfer',
-          starts_on: today
+          starts_on: today,
+          next_predicted_date: source.schedule_calc.next_date
         )
 
         suggestions = subject
@@ -379,7 +384,8 @@ RSpec.describe Automations::AutoGenerator do
           owner_id: nil,
           source_id: recurring_xfer.id,
           source_type: 'RecurringTransfer',
-          starts_on: today
+          starts_on: today,
+          next_predicted_date: source.next_predicted_date
         )
 
         suggestions = subject

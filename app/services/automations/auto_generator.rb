@@ -40,10 +40,12 @@ module Automations
         frequency:,
         name:,
         owner_id:,
-        owner_name:,
         source_id: automation_source.id,
         source_type: automation_source.class.name,
-        starts_on: Date.current
+        starts_on: Date.current,
+        # Used in the UI but should not be passed to creator class
+        owner_name:,
+        next_predicted_date:
       )
     end
 
@@ -222,6 +224,23 @@ module Automations
       return source.owner&.first_name if source.respond_to?(:owner)
 
       nil
+    end
+
+    def next_predicted_date
+      case source
+      when PaycheckStream
+        source.next_occurrence_at
+      when Tran
+        tx_schedule.schedule.date_after(date: source.occurred_at)
+      when AutomationDisbursement
+        parent_automation.next_predicted_date
+      when Automation
+        source.next_predicted_date
+      when RecurringTransfer
+        source.schedule_calc.next_date
+      else
+        nil
+      end
     end
 
     # Helpers
