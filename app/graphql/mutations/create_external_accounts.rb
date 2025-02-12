@@ -22,13 +22,30 @@ module Mutations
                            enroll_in_plaid_webhooks: false)
 
       data_set = JSON.parse(metadata_json)
-      public_token = data_set[0]['public_token']
+      public_token = data_set['public_token']
+      unless current_user
+        return(
+          OpenStruct.new(
+            external_account: nil,
+            errors: [error_response('metadata_json', 'public token is null')]
+          )
+        )
+      end
+      unless data_set['accounts'] && data_set['accounts'].any?
+        return(
+          OpenStruct.new(
+            external_account: nil,
+            errors: [error_response('metadata_json',
+                                    'accounts is null or empty')]
+          )
+        )
+      end
 
       access_token = PlaidApi::TokenExchanger.new(keyset: 'zeta').exchange_public_token(public_token:)
 
       external_accounts = []
 
-      data_set.each do |data|
+      data_set['accounts'].each do |data|
         handler =
           ExternalAccounts::PlaidCreator.new(
             params: data,

@@ -28,6 +28,7 @@ class Types::MutationType < Types::BaseObject
   field :create_deferred_transfer, mutation: Mutations::CreateDeferredTransfer
   field :create_device_token, mutation: Mutations::CreateDeviceToken
   field :create_external_account, mutation: Mutations::CreateExternalAccount
+  field :create_external_accounts, mutation: Mutations::CreateExternalAccounts
   field :create_goals, mutation: Mutations::CreateGoals
   field :create_invitation, mutation: Mutations::CreateInvitation
   field :create_link_log, mutation: Mutations::CreateLinkLog
