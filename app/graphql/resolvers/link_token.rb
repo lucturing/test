@@ -33,6 +33,9 @@ module Resolvers
         webhook: ENV.fetch('PLAID_CALLBACK_URL'),
         enable_multi_item_link:
       }
+      if enable_multi_item_link
+        args[:update] = { account_selection_enabled: true }
+      end
 
       if enable_multi_item_link && !current_user.plaid_user_token
         request = Plaid::UserCreateRequest.new(
