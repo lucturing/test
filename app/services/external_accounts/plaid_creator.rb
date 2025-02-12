@@ -40,13 +40,14 @@ module ExternalAccounts
     end
 
     def process
-
       if account_data.id
-      existing = ExternalAccount.find_by(
-        creator: user,
-        plaid_id: account_data.id
-      )
-      return @external_account = existing if existing
+        existing = ExternalAccount.find_by(
+          creator: user,
+          plaid_id: account_data.id
+        )
+        return @external_account = existing if existing
+
+      end
 
       return nil unless external_account.save
 
