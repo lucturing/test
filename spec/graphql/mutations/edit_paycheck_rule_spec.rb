@@ -28,38 +28,42 @@ describe Mutations::EditPaycheckRule do
   subject { described_class.new(object: nil, context: ctx, field: nil) }
 
   describe '#resolve' do
-    it 'edits the automation rule' do
-      expect(automation_rule.disbursements).to eq [
-        OpenStruct.new(
-          to_id: cp.id,
-          to_type: 'Counterparty',
-          amount_in_cents: 999_99,
-          lunchlady_amount_in_cents: 999_99,
-          transfer_context: 'transfer',
-          zeta_payee_id: nil,
-          zeta_payee: nil,
-          priority: 1
-        )
-      ]
+    it 'edits the automation rule', :aggregate_failures do
+      expect(automation_rule.disbursements.first).to have_attributes(
+        target_id: cp.id,
+        target_type: 'Counterparty',
+        amount_in_cents: 999_99,
+        lunchlady_estimated_amount_in_cents: 999_99,
+        transfer_context: 'transfer',
+        zeta_payee_id: nil,
+        zeta_payee: nil,
+        priority: 0
+      )
+      expect(automation_rule.disbursements.count).to eq 1
+
       result =
         subject.resolve(
           id: automation_rule.id,
           disbursements: updated_disbursements
         )
       expect(result.errors).to eq []
-      expect(result.automation_rule.disbursements).to eq(
-        updated_disbursements
-        .map.with_index do |d, i|
-          OpenStruct.new(
-            d.merge(
-              transfer_context: 'transfer',
-              zeta_payee_id: nil,
-              zeta_payee: nil,
-              lunchlady_amount_in_cents: d[:amount_in_cents],
-              priority: i + 1
-            )
-          )
-        end
+      expect(result.automation_rule.disbursements.first).to have_attributes(
+        target_id: goal.id,
+        target_type: 'Goal',
+        transfer_context: 'transfer',
+        zeta_payee_id: nil,
+        zeta_payee: nil,
+        lunchlady_estimated_amount_in_cents: 10_00,
+        priority: 1
+      )
+      expect(result.automation_rule.disbursements.second).to have_attributes(
+        target_id: cp.id,
+        target_type: 'Counterparty',
+        transfer_context: 'transfer',
+        zeta_payee_id: nil,
+        zeta_payee: nil,
+        lunchlady_estimated_amount_in_cents: 999_99,
+        priority: 2
       )
     end
 

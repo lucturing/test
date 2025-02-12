@@ -20,7 +20,7 @@ module Mutations
         )
       end
 
-      automation = current_user.automations.find_by(id: id)
+      automation = current_user.automations.find_by(id:)
 
       unless automation
         return(
@@ -32,7 +32,7 @@ module Mutations
       end
 
       destroyer =
-        Automations::Destroyer.new(automation: automation, editor: current_user)
+        Automations::Destroyer.new(automation:, editor: current_user)
 
       destroyer.process
 

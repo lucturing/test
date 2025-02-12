@@ -52,6 +52,17 @@ class AutomationDisbursement < ApplicationRecord
   after_save :update_predictions
   after_destroy :update_predictions
 
+  def to_creation_params
+    {
+      target_type:,
+      target_id:,
+      amount_in_cents:,
+      zeta_payee_id:,
+      transfer_context:,
+      priority:
+    }
+  end
+
   def expected_or_processed_amount_in_cents(for_instance: nil)
     calc_for_instance =
       if for_instance.present? && for_instance.is_a?(AutomationInstance)
