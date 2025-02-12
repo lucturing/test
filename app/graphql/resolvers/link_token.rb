@@ -30,11 +30,10 @@ module Resolvers
         products: %w[auth],
         country_codes: %w[US],
         language: 'en',
-        webhook: ENV.fetch('PLAID_CALLBACK_URL'),
-        enable_multi_item_link:
+        webhook: ENV.fetch('PLAID_CALLBACK_URL')
       }
       if enable_multi_item_link
-        args[:update] = { account_selection_enabled: true }
+        args[:link_customization_name] = 'liabilities_multi_select'
       end
 
       if enable_multi_item_link && !current_user.plaid_user_token
