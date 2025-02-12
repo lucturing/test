@@ -22,7 +22,8 @@ module Mutations
 
       data_set = JSON.parse(metadata_json)
       public_token = data_set['public_token']
-      unless current_user
+
+      unless public_token
         return(
           OpenStruct.new(
             external_account: nil,
@@ -30,6 +31,7 @@ module Mutations
           )
         )
       end
+
       unless data_set['accounts'] && data_set['accounts'].any?
         return(
           OpenStruct.new(
@@ -47,7 +49,11 @@ module Mutations
       data_set['accounts'].each do |data|
         handler =
           ExternalAccounts::PlaidCreator.new(
-            params: data,
+            params: {
+              account: data,
+              institution: data_set['institution'],
+              public_token:
+            },
             user: current_user,
             access_token:,
             enroll_in_plaid_webhooks: false
@@ -81,11 +87,7 @@ module Mutations
             webhook: ENV.fetch('PLAID_CALLBACK_URL')
           }
         )
-      response =
-        PlaidApi::Base
-        .new(keyset: external_account.plaid_client)
-        .client
-        .item_webhook_update(webhook_request)
+      response = PlaidApi::Base.new.client.item_webhook_update(webhook_request)
 
       external_accounts.map do |ea|
         ea.update(plaid_webhook_id: response.item.item_id)
