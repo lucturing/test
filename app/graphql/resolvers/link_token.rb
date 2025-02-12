@@ -89,6 +89,13 @@ module Resolvers
         end
       end
 
+      SystemLog.create(
+        data: args,
+        event: 'link_token_init',
+        message: 'Link token was initialized',
+        source: current_user
+      )
+
       response =
         begin
           client.link_token_create(args)
