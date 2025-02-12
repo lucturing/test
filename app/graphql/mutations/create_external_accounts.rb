@@ -17,9 +17,8 @@ module Mutations
         )
       end
       WebhookRecord.create(source: 'link-plaid-liabilities',
-                           params:,
-                           processed_at: Time.current,
-                           enroll_in_plaid_webhooks: false)
+                           params: metadata_json,
+                           processed_at: Time.current)
 
       data_set = JSON.parse(metadata_json)
       public_token = data_set['public_token']
@@ -50,7 +49,8 @@ module Mutations
           ExternalAccounts::PlaidCreator.new(
             params: data,
             user: current_user,
-            access_token:
+            access_token:,
+            enroll_in_plaid_webhooks: false
           )
         handler.process
         if handler.external_account.persisted?
@@ -91,7 +91,7 @@ module Mutations
         ea.update(plaid_webhook_id: response.item.item_id)
       end
 
-      OpenStruct.new(external_account: handler.external_account, errors: [])
+      OpenStruct.new(external_accounts:, errors: [])
     end
   end
 end
