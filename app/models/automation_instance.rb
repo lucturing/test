@@ -143,7 +143,7 @@ class AutomationInstance < ApplicationRecord
     if automation_disbursements.present?
       automation_disbursements
     else
-      automation_rule.automation_disbursements
+      automation_rule.disbursements(for_instance: self)
     end
   end
 

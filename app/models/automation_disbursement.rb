@@ -96,7 +96,7 @@ class AutomationDisbursement < ApplicationRecord
       end
 
     @lunchlady_estimated_amount_in_cents ||=
-      if calc_for_instance.blank?
+      if calc_for_instance.blank? || source.automation.user_defined?
         return amount_in_cents # Only calc for automation instances
       elsif source.automation.lunchlady?
         case disbursement_category
