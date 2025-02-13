@@ -40,6 +40,7 @@ class RecurringTransfer < ApplicationRecord
   include Transferrable
 
   belongs_to :creator, class_name: 'User', optional: true
+  belongs_to :account
 
   has_many :transfers
   has_many :trans, through: :transfers
