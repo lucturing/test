@@ -21,14 +21,22 @@ module ExternalAccounts
       )
     end
 
+    def accounts_to_update
+      @accounts_to_update ||= obj.this_with_siblings.to_a
+    end
+
     def process
-      wr = WebhookRecord.create(source: 'plaid', params:)
+      WebhookRecord.create(source: 'plaid', params:)
       at =
         PlaidApi::TokenExchanger
         .new(keyset: 'zeta')
         .exchange_public_token(public_token: params.public_token)
-      obj.update(plaid_access_token: at, linked: true)
-      obj
+      accounts_to_update.map do |o|
+        o.update(plaid_access_token: at, linked: true)
+        ExternalAccounts::UpdateJob.perform_later(external_account_id: o.id)
+      end
+
+      obj.reload
     end
   end
 end
