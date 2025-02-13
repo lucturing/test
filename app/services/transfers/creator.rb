@@ -151,7 +151,7 @@ module Transfers
             handle_processing
           end
           send_wire_notifications if obj.wire?
-          account.instrument_update
+          obj.account.instrument_update
           if from_type == 'Counterparty'
             account = obj.account
             account.handle_after_funding
