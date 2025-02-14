@@ -48,16 +48,23 @@ module AutomationInstances
         minimum_amount =
           case instance.automation.disbursement_strategy
           when Automation::LUNCH_LADY
-            ::AutomationInstances::DisbursementStrategies::Lunchlady
-          .new(
-            automation_instance: instance,
-            trigger_tx:
-              OpenStruct.new(
-                amount_in_cents: instance.automation.amount_in_cents
-              )
-          )
-          .disbursement_amounts
-          .sum { |da| da[:recommended_amount] } * threshold
+            lunchlady_amount = ::AutomationInstances::DisbursementStrategies::Lunchlady
+                               .new(
+                                 automation_instance: instance,
+                                 trigger_tx:
+                                   OpenStruct.new(
+                                     amount_in_cents: instance.automation.amount_in_cents
+                                   )
+                               )
+                               .disbursement_amounts
+                               .sum { |da|
+              da[:recommended_amount]
+            } * threshold
+            # Do not set the minimum amount to more than the instance amount
+            [
+              lunchlady_amount,
+              instance.amount_in_cents * threshold
+            ].min
           else
             instance.amount_in_cents * threshold
           end
