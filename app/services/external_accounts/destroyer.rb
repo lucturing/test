@@ -8,7 +8,9 @@ module ExternalAccounts
     end
 
     def process
-      delete_in_plaid if external_account.plaid_access_token.present?
+      if external_account.plaid_access_token.present? && external_account.siblings.empty?
+        delete_in_plaid
+      end
       external_account.update(deleted_at: Time.now.utc, deleted_by_id: user.id)
       true
     end
