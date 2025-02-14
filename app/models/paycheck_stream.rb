@@ -137,7 +137,7 @@ class PaycheckStream < ApplicationRecord
   end
 
   def suggested_automation_name
-    "#{company_name.presence || company_desc} (#{owner.present? ? owner.first_name : name})"
+    company_name.presence || company_desc
   end
 
   def status_for(date)

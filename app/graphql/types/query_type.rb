@@ -75,6 +75,9 @@ class Types::QueryType < Types::BaseObject
         null: true
   field :payday_instance, resolver: Resolvers::AutomationInstance, null: true # DEPRECATED
 
+  field :automation_auto_suggestions,
+        resolver: Resolvers::AutomationAutoSuggestions,
+        null: true
   field :automation_disbursement_suggestions,
         resolver: Resolvers::AutomationDisbursementSuggestions,
         null: true
