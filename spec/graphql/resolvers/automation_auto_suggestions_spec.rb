@@ -173,6 +173,8 @@ describe Resolvers::AutomationAutoSuggestions do
           disbursementStrategy
           disbursementSuggestions {
             amountInCents
+            toId
+            toType
           }
           fallbackToAts
           name
@@ -210,7 +212,7 @@ describe Resolvers::AutomationAutoSuggestions do
             'disbursementStrategy' => 'lunchlady',
             'disbursementSuggestions' => [
               {
-                'amountInCents' => 20_586
+                'amountInCents' => 20_586, 'toId' => bill.id.to_s, 'toType' => 'BillReserve'
               }
             ],
             'fallbackToAts' => false,
@@ -232,10 +234,10 @@ describe Resolvers::AutomationAutoSuggestions do
             'disbursementStrategy' => 'user_defined',
             'disbursementSuggestions' => [
               {
-                'amountInCents' => 500
+                'amountInCents' => 500, 'toId' => bill.id.to_s, 'toType' => 'BillReserve'
               },
               {
-                'amountInCents' => 3000
+                'amountInCents' => 3000, 'toId' => other_counterparty.id.to_s, 'toType' => 'Counterparty'
               }
             ],
             'fallbackToAts' => false,

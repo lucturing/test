@@ -11,6 +11,20 @@ module Types
           Types::Union::TransferrableSource,
           null: true,
           description: 'The target location of the suggestion'
+    field :to_id,
+          ID,
+          null: true,
+          description: 'The ID of the target location of the suggestion'
+    def to_id
+      object.to.id
+    end
+    field :to_type,
+          String,
+          null: true,
+          description: 'The type of the target location of the suggestion'
+    def to_type
+      object.to.class.name
+    end
     field :total_needed_in_cents,
           Integer,
           null: true,
