@@ -6,29 +6,35 @@ module Resolvers
 
     def resolve(app_version:)
       return ContentUpdate.none unless current_user
+
+      unless current_user.seen_ftes.include?('first_login')
+        current_user.seen_ftes << 'first_login'
+        current_user.save
+        return ContentUpdate.none
+      end
       queryable_version = app_version.gsub('.', '').to_i
 
       segments = ['unrestricted']
       segments << 'vip' if current_user.accounts.any?(&:is_vip?)
 
-      if current_user.households.detect(&:zeta_plus_subscribed?).present?
-        segments << 'subscribed'
-      else
-        segments << 'not_subscribed'
-      end
+      segments << if current_user.households.detect(&:zeta_plus_subscribed?).present?
+                    'subscribed'
+                  else
+                    'not_subscribed'
+                  end
 
       updates =
         if current_user.last_seen_content_update_id
-            ContentUpdate.where(
-              'id > ?',
-              current_user.last_seen_content_update_id
-            )
-          else
-            ContentUpdate.all
-          end.where(segment: segments)
-          .where('app_version <= ?', queryable_version)
-          .order(created_at: :desc)
-          .limit(3)
+          ContentUpdate.where(
+            'id > ?',
+            current_user.last_seen_content_update_id
+          )
+        else
+          ContentUpdate.all
+        end.where(segment: segments)
+        .where('app_version <= ?', queryable_version)
+        .order(created_at: :desc)
+        .limit(3)
 
       if updates.present?
         current_user.last_seen_content_update_id = updates.first.id
