@@ -55,16 +55,21 @@ module RecurringTransfers
           obj.reload
           obj.transfers.first.ensure_disbursements if obj.disbursements.present?
 
-          handle_instant_book_processing if obj.internal_book? && obj.starts_at <= Time.now.utc
+          if obj.internal_book? && obj.starts_at <= Time.now.utc
+            handle_instant_book_processing
+          end
 
           # issue cards
           if from_type == 'Counterparty'
             account = obj.account
             account.handle_after_funding
-            account.update(first_transfer_scheduled_at: Time.current) unless account.first_transfer_scheduled_at
+            unless account.first_transfer_scheduled_at
+              account.update(first_transfer_scheduled_at: Time.current)
+            end
           end
 
           partners = obj.account.users.reject { |u| obj.creator.id == u.id }
+          obj.account&.instrument_update
 
           if !no_notify && !partners.empty? &&
              (from_type == 'Goal' || to_type == 'Goal')

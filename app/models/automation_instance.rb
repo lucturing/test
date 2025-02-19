@@ -143,12 +143,12 @@ class AutomationInstance < ApplicationRecord
     if automation_disbursements.present?
       automation_disbursements
     else
-      automation_rule.automation_disbursements
+      automation_rule.disbursements(for_instance: self)
     end
   end
 
   def processed_amount_in_cents
-    results.map { |d| d['amount_in_cents'] }.sum if results.is_a?(Array)
+    automation_disbursements.map(&:amount_in_cents).sum
   end
 
   def manually_processed?
@@ -160,58 +160,16 @@ class AutomationInstance < ApplicationRecord
       saved_change_to_process_on?
   end
 
-  def results
-    automation_disbursements.map do |d|
-      OpenStruct.new(
-        amount_in_cents: d.amount_in_cents,
-        realized_amount_in_cents: d.realized_amount_in_cents,
-        fulfillment_status: d.fulfillment_status,
-        to_type: d.target_type,
-        to_id: d.target_id,
-        transfer_context: d.transfer_context,
-        zeta_payee_id: d.zeta_payee_id,
-        zeta_payee: d.zeta_payee,
-        transfer_id: d.transfer_id,
-        error_message: d.error_message,
-        priority: d.priority
-      )
-    end || []
-  end
-
   def trigger_amount_in_cents
     tran&.amount_in_cents
   end
 
-  def disbursements
-    set =
-      if automation.lunchlady?
-        AutomationInstances::DisbursementStrategies::Lunchlady.new(
-          automation_instance: self,
-          trigger_tx: OpenStruct.new(amount_in_cents: 1_000_000_00) # insanely high number just to get the raw amounts
-        ).disbursement_amounts
-      else
-        []
-      end
-    automation_disbursements.map do |d|
-      ll_matcher = set.select { |s| s[:disbursement].id == d.id }.first
-      OpenStruct.new(
-        amount_in_cents:
-          if ll_matcher && !processed_at
-            ll_matcher[:recommended_amount]
-          else
-            d.expected_or_processed_amount_in_cents
-          end,
-        to_type: d.target_type,
-        to_id: d.target_id,
-        transfer_context: d.transfer_context,
-        zeta_payee_id: d.zeta_payee_id,
-        zeta_payee: d.zeta_payee,
-        priority: ll_matcher ? ll_matcher[:priority] : d.priority
-      )
-    end || []
+  def existing_or_expected_disbursements
+    automation_disbursements.presence || automation_rule.automation_disbursements.each do |disb|
+      disb.instance_for_amount_calculation = self
+    end
   end
 
-  # Only used to display results in the automation_automation_succeeded summary email
   def transaction_detection_range
     (
       process_on.to_date - AutomationInstances::ProcessingQualifier::BUFFER_DAYS
@@ -220,9 +178,9 @@ class AutomationInstance < ApplicationRecord
     )
   end
 
-  # Used to display results in the automation_automation_succeeded summary email
+  # Used to display outcome in the automation_automation_succeeded summary email
   def enriched_results_for(user: nil)
-    return [] unless results.is_a?(Array)
+    return [] unless automation_disbursements.exists?
 
     automation_disbursements
       .sort_by(&:priority)

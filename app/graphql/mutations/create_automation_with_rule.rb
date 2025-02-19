@@ -14,18 +14,15 @@ module Mutations
              Integer,
              required: true,
              description: 'The amount of the automation in cents'
-    argument :name,
-             String,
-             required: true,
-             description: 'The name of your automation'
-    argument :starts_on,
-             GraphQL::Types::ISO8601Date,
-             required: true,
-             description: 'The date your automation starts'
-    argument :frequency,
-             Types::Enum::PaycheckFrequencyType,
-             required: true,
-             description: 'How often you get paid'
+    argument :automation_id_to_replace,
+             ID,
+             required: false,
+             description:
+               'The ID of an existing automation that this one will replace'
+    argument :automation_type,
+             Types::Enum::AutomationTypeType,
+             required: false,
+             description: 'The type of automation'
     argument :day_one,
              Integer,
              required: true,
@@ -36,49 +33,52 @@ module Mutations
              required: false,
              description:
                'The second day number relative to the frequency. semi_monthly only. Should between 1 and 31 (depending on day count)'
+    argument :disbursement_strategy,
+             Types::Enum::AutomationDisbursementStrategyType,
+             required: false,
+             description: 'The disbursement strategy for this automation'
+    argument :disbursements,
+             [Types::Input::DisbursementInputType],
+             required: false,
+             description: 'A collection of any disbursements for the rule'
+    argument :fallback_to_ats,
+             Boolean,
+             required: false,
+             description: 'If this automation should fallback to ATS for funding deficits'
+    argument :frequency,
+             Types::Enum::PaycheckFrequencyType,
+             required: true,
+             description: 'How often you get paid'
+    argument :name,
+             String,
+             required: true,
+             description: 'The name of your automation'
     argument :owner_id,
              ID,
              required: false,
              description: 'The ID of the user that owns this automation'
-    argument :recurring_stream_id,
-             ID,
-             required: false,
-             description:
-               'The ID recurring item stream that spawned this automation'
     argument :paycheck_id_to_replace,
              ID,
              required: false,
              description:
                'DEPRECATED - The ID of an existing automation that this one will replace'
-    argument :automation_id_to_replace,
+    argument :recurring_stream_id,
              ID,
              required: false,
              description:
-               'The ID of an existing automation that this one will replace'
-    argument :disbursements,
-             [Types::Input::DisbursementInputType],
-             required: false,
-             description: 'A collection of any disbursements for the rule'
-    argument :automation_type,
-             Types::Enum::AutomationTypeType,
-             required: false,
-             description: 'The type of automation'
-    argument :source_type,
-             Types::Enum::AutomationSourceType,
-             required: false,
-             description: 'The type of source for this automation'
+               'The ID recurring item stream that spawned this automation'
     argument :source_id,
              ID,
              required: false,
              description: 'The ID of the source for this automation'
-    argument :disbursement_strategy,
-             Types::Enum::AutomationDisbursementStrategyType,
+    argument :source_type,
+             Types::Enum::AutomationSourceType,
              required: false,
-             description: 'The disbursement strategy for this automation'
-    argument :fallback_to_ats,
-             Boolean,
-             required: false,
-             description: 'If this automation should fallback to ATS for funding deficits'
+             description: 'The type of source for this automation'
+    argument :starts_on,
+             GraphQL::Types::ISO8601Date,
+             required: true,
+             description: 'The date your automation starts'
 
     field :paycheck,
           Types::AutomationType,

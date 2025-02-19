@@ -138,7 +138,7 @@ GEM
       activerecord (>= 5.a)
       database_cleaner-core (~> 2.0.0)
     database_cleaner-core (2.0.1)
-    date (3.3.3)
+    date (3.4.1)
     debug_inspector (1.1.0)
     devise (4.9.2)
       bcrypt (~> 3.0)
@@ -304,12 +304,12 @@ GEM
     multi_json (1.15.0)
     multipart-post (2.3.0)
     nenv (0.3.0)
-    net-imap (0.3.4)
+    net-imap (0.3.8)
       date
       net-protocol
     net-pop (0.1.2)
       net-protocol
-    net-protocol (0.2.1)
+    net-protocol (0.2.2)
       timeout
     net-smtp (0.3.3)
       net-protocol
@@ -357,7 +357,7 @@ GEM
       pusher-signature (~> 0.1.8)
     pusher-signature (0.1.8)
     racc (1.7.3)
-    rack (2.2.8.1)
+    rack (2.2.11)
     rack-attack (6.6.1)
       rack (>= 1.0, < 3)
     rack-cors (1.1.1)
@@ -531,7 +531,7 @@ GEM
     thor (1.2.1)
     tilt (2.0.10)
     timecop (0.9.6)
-    timeout (0.3.2)
+    timeout (0.4.3)
     twilio-ruby (5.77.0)
       faraday (>= 0.9, < 3.0)
       jwt (>= 1.5, < 3.0)

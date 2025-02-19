@@ -9,7 +9,7 @@ describe Mutations::DeletePaycheck do
       :automation,
       account: user.accounts.first,
       creator: user,
-      amount_in_cents: 1000_00,
+      amount_in_cents: 100_000,
       starts_on: Date.current,
       frequency: 'monthly',
       day_one: 1,
@@ -18,7 +18,7 @@ describe Mutations::DeletePaycheck do
   end
 
   let!(:automation_rule) do
-    create(:automation_rule, automation: automation, automation_cycle: 'a')
+    create(:automation_rule, automation:, automation_cycle: 'a')
   end
   let(:params) { { id: automation.id } }
 

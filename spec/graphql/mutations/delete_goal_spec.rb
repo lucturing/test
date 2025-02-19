@@ -19,40 +19,40 @@ describe Mutations::DeleteGoal do
           .new(object: nil, context: {}, field: nil)
           .resolve(id: goal.id)
       ).to eq OpenStruct.new(
-           ok: false,
-           errors: [{ path: %w[attributes user], message: 'must be signed in' }]
-         )
+        ok: false,
+        errors: [{ path: %w[attributes user], message: 'must be signed in' }]
+      )
     end
 
     it 'returns an error if the goal isnt for the signed in user' do
       goal.update(account: unrelated_account)
       expect(subject.resolve(id: goal.id)).to eq OpenStruct.new(
-           ok: false,
-           errors: [{ path: %w[attributes id], message: 'could not be found' }]
-         )
+        ok: false,
+        errors: [{ path: %w[attributes id], message: 'could not be found' }]
+      )
     end
 
     context 'processes the archiver' do
       it 'defaults to archive_type of hard' do
-        arch = Goals::Archiver.new(goal: goal, user: user)
+        arch = Goals::Archiver.new(goal:, user:)
         expect(arch).to receive(:process).and_call_original
         expect(Goals::Archiver).to receive(:new).with(
-          goal: goal,
-          user: user,
+          goal:,
+          user:,
           archive_type: 'hard'
         ).and_return arch
         expect(subject.resolve(id: goal.id)).to eq OpenStruct.new(
-             ok: true,
-             errors: []
-           )
+          ok: true,
+          errors: []
+        )
       end
 
       it 'soft archives' do
-        arch = Goals::Archiver.new(goal: goal, user: user, archive_type: 'soft')
+        arch = Goals::Archiver.new(goal:, user:, archive_type: 'soft')
         expect(arch).to receive(:process).and_call_original
         expect(Goals::Archiver).to receive(:new).with(
-          goal: goal,
-          user: user,
+          goal:,
+          user:,
           archive_type: 'soft'
         ).and_return arch
         expect(
@@ -73,7 +73,7 @@ describe Mutations::DeleteGoal do
           create(
             :automation_rule,
             :skip_payday_generation,
-            automation: automation,
+            automation:,
             disbursements: [{ target: goal, amount_in_cents: 1000 }]
           )
         end
@@ -83,7 +83,7 @@ describe Mutations::DeleteGoal do
             :automation_instance,
             process_on: 2.days.from_now,
             disbursements: [{ target: goal, amount_in_cents: 1000 }],
-            automation: automation,
+            automation:,
             automation_rule: rule
           )
         end
@@ -94,26 +94,30 @@ describe Mutations::DeleteGoal do
             :historical,
             process_on: 2.days.ago,
             disbursements: [{ target: goal, amount_in_cents: 1000 }],
-            automation: automation,
+            automation:,
             automation_rule: rule
           )
         end
 
         it 'removes the goal from the automation rule' do
-          expect { subject.resolve(id: goal.id) }.to change {
-              rule.reload.disbursements.count
-            }
+          expect { subject.resolve(id: goal.id) }.to(
+            change do
+              rule.reload.automation_disbursements.count
+            end
             .from(1)
             .to(0)
+          )
         end
 
         context 'if that was the only disbursement for the rule' do
           it 'deactivates the automation' do
-            expect { subject.resolve(id: goal.id) }.to change {
+            expect { subject.resolve(id: goal.id) }.to(
+              change do
                 automation.reload.active?
-              }
+              end
               .from(true)
               .to(false)
+            )
           end
         end
 
@@ -122,7 +126,7 @@ describe Mutations::DeleteGoal do
             create(
               :automation_rule,
               :skip_payday_generation,
-              automation: automation,
+              automation:,
               disbursements: [
                 { target: goal, amount_in_cents: 1000 },
                 {
@@ -142,16 +146,20 @@ describe Mutations::DeleteGoal do
         end
 
         it 'removes the goal from the payday instance' do
-          expect { subject.resolve(id: goal.id) }.to change {
-              automation_instance.reload.disbursements.count
-            }
+          expect { subject.resolve(id: goal.id) }.to(
+            change do
+              automation_instance.reload.automation_disbursements.count
+            end
             .from(1)
             .to(0)
+          )
         end
 
         it 'does not remove the goal from the historical payday instance' do
           expect { subject.resolve(id: goal.id) }.to_not(
-            change { historical_automation_instance.reload.disbursements.count }
+            change do
+              historical_automation_instance.reload.automation_disbursements.count
+            end
               .from(1)
           )
         end
@@ -163,11 +171,11 @@ describe Mutations::DeleteGoal do
         :process
       ).and_return false
       expect(subject.resolve(id: goal.id)).to eq OpenStruct.new(
-           ok: false,
-           errors: [
-             { path: %w[attributes id], message: 'could not be destroyed' }
-           ]
-         )
+        ok: false,
+        errors: [
+          { path: %w[attributes id], message: 'could not be destroyed' }
+        ]
+      )
     end
   end
 end

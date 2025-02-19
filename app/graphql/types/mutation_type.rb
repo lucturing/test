@@ -309,4 +309,5 @@ class Types::MutationType < Types::BaseObject
   field :admin_send_notification, mutation: Mutations::Admin::SendNotification
   field :admin_resubmit_account_application,
         mutation: Mutations::Admin::ResubmitAccountApplication
+  field :admin_update_user_ftes, mutation: Mutations::Admin::UpdateUserFtes
 end

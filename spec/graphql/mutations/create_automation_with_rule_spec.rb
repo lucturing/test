@@ -108,15 +108,15 @@ describe Mutations::CreateAutomationWithRule do
                     disbursements:
                       a_collection_containing_exactly(
                         an_object_having_attributes(
-                          to_id: goal.id,
-                          to_type: 'Goal',
+                          target_id: goal.id,
+                          target_type: 'Goal',
                           amount_in_cents: 10_00,
                           transfer_context: 'transfer',
                           priority: 1
                         ),
                         an_object_having_attributes(
-                          to_id: payee_account.id,
-                          to_type: 'Account',
+                          target_id: payee_account.id,
+                          target_type: 'Account',
                           amount_in_cents: 10_00,
                           transfer_context: 'zeta_pay',
                           priority: 2

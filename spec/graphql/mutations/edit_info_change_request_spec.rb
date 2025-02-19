@@ -8,7 +8,7 @@ describe Mutations::EditInfoChangeRequest do
   let!(:existing_req) do
     create(
       :info_change_request,
-      user: user,
+      user:,
       street_address_1: address.street_line_1,
       street_address_2: address.street_line_2,
       city: address.city,
@@ -64,21 +64,21 @@ describe Mutations::EditInfoChangeRequest do
       it 'updates the existing record' do
         expect { subject.resolve(**params) }.to(
           change do
-              existing_req.reload.slice(
-                :street_address_1,
-                :street_address_2,
-                :city,
-                :state,
-                :zipcode,
-                :mailing_street_address_1,
-                :mailing_street_address_2,
-                :mailing_city,
-                :mailing_state,
-                :mailing_zipcode,
-                :assets,
-                :apply_to
-              )
-            end
+            existing_req.reload.slice(
+              :street_address_1,
+              :street_address_2,
+              :city,
+              :state,
+              :zipcode,
+              :mailing_street_address_1,
+              :mailing_street_address_2,
+              :mailing_city,
+              :mailing_state,
+              :mailing_zipcode,
+              :assets,
+              :apply_to
+            )
+          end
             .from(
               'street_address_1' => address.street_line_1,
               'street_address_2' => address.street_line_2,
@@ -137,8 +137,10 @@ describe Mutations::EditInfoChangeRequest do
           )
 
           expect(existing_req.conversation.comments.map(&:body)).to eq [
-               'Hi i have questions'
-             ]
+            'Hi i have questions',
+            "Thanks for your message #{user.first_name}! I'll get back to you within a business day or less. Meanwhile, you might find a quick answer in our frequently asked questions.",
+            'See our FAQs'
+          ]
         end
       end
 

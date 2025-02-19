@@ -37,7 +37,7 @@ module PersonApplications
         # existing approval matches for the same companion (not identity)
         # as this companion. It can be flat out reused.
         if existing_approval && existing_approval.user_id == user.id
-          @person_application = existing_approval
+          return @person_application = existing_approval
         end
 
         attrs =

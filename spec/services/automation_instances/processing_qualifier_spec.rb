@@ -66,14 +66,16 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
       end
 
       let(:bill) do
-        create(
-          :bill,
-          :manual,
-          account:,
-          amount_in_cents: 10_00,
-          frequency: 'weekly',
-          day_one: (today + 2.days).wday
-        )
+        Timecop.freeze(today) do
+          create(
+            :bill,
+            :manual,
+            account:,
+            amount_in_cents: 10_00,
+            frequency: 'weekly',
+            day_one: (today + 2.days).wday
+          )
+        end
       end
       let(:automation_rule) do
         create(:automation_rule, automation:).tap do |pr|
@@ -127,14 +129,16 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
               )
             end
             let(:bill) do
-              create(
-                :bill,
-                :manual,
-                account:,
-                amount_in_cents: 300_000,
-                frequency: 'weekly',
-                day_one: (today + 2.days).wday
-              )
+              Timecop.freeze(today) do
+                create(
+                  :bill,
+                  :manual,
+                  account:,
+                  amount_in_cents: 300_000,
+                  frequency: 'weekly',
+                  day_one: (today + 2.days).wday
+                )
+              end
             end
 
             it 'returns the matching instance' do
@@ -143,22 +147,38 @@ RSpec.describe AutomationInstances::ProcessingQualifier do
           end
         end
 
-        # TODO: Need to update this to reflect PaycheckStream-based automations
-        # context 'if the paycheck TX amount would not be enough for 50% of what the lunchlady wants to disburse' do
-        #   let(:tx) do
-        #     create(
-        #       :tran,
-        #       occurred_at: today,
-        #       amount_in_cents: 2_00, # 20 needed for single bill
-        #       direct_deposit: true,
-        #       account:,
-        #       name:
-        #     )
-        #   end
-        #   it 'does not return the matching instance' do
-        #     expect(subject.matching_instances).to eq []
-        #   end
-        # end
+        context 'if the paycheck TX amount would not be enough for 50% of what the lunchlady wants to disburse' do
+          let(:automation) do
+            Timecop.freeze(today) do
+              create(
+                :automation,
+                :with_paycheck_stream,
+                starts_on: today - 1.day,
+                created_at: today - 1.day,
+                name:,
+                account:,
+                amount_in_cents: 100_000,
+                disbursement_strategy: strategy
+              )
+            end
+          end
+
+          let(:tx) do
+            create(
+              :tran,
+              occurred_at: today,
+              amount_in_cents: 9_99, # $20 needed for single bill
+              direct_deposit: true,
+              incoming_ach_datum: create(:incoming_ach_datum,
+                                         paycheck_stream: automation.source),
+              account:,
+              name:
+            )
+          end
+          it 'does not return the matching instance' do
+            expect(subject.matching_instances).to eq []
+          end
+        end
       end
 
       context 'for a user-defined disbursement strategy' do

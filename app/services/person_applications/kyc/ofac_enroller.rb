@@ -23,6 +23,17 @@ module PersonApplications
 
         return if enrollment.enrolled_at?
 
+        if target.kyced_parent
+          existing_enrollment = target.kyced_parent.monitoring_enrollments.last
+          if existing_enrollment.enrolled_at
+            enrollment.update(
+              enrolled_at: existing_enrollment.enrolled_at,
+              enrollment_id: existing_enrollment.enrollment_id
+            )
+            return true
+          end
+        end
+
         entity_token = person_application.alloy_entity_token
 
         # If we don't yet have KYC data synced down, try querying for it

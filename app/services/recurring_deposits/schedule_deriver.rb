@@ -12,24 +12,29 @@ module RecurringDeposits
     IRREGULAR = 'irregular'.freeze
 
     attr_reader :dates
+    attr_accessor :frequency
 
     def initialize(dates:)
       @dates = dates.sort.map(&:to_time)
     end
 
     def frequency
-      return ONETIME if dates.count <= 1
+      return @frequency if @frequency.present?
 
-      return DAILY if daily?
-      return WEEKLY if weekly?
-      return SEMI_MONTHLY if twice_a_month?
-      return EVERY_OTHER_WEEK if biweekly?
-      return MONTHLY if monthly?
-      return QUARTERLY if quarterly?
-      return SEMI_YEARLY if semi_yearly?
-      return YEARLY if yearly?
+      @frequency = begin
+        return ONETIME if dates.count <= 1
 
-      IRREGULAR
+        return DAILY if daily?
+        return WEEKLY if weekly?
+        return SEMI_MONTHLY if twice_a_month?
+        return EVERY_OTHER_WEEK if biweekly?
+        return MONTHLY if monthly?
+        return QUARTERLY if quarterly?
+        return SEMI_YEARLY if semi_yearly?
+        return YEARLY if yearly?
+
+        IRREGULAR
+      end
     end
 
     def schedule

@@ -1,5 +1,7 @@
 require 'rails_helper'
 include GraphQL::TestHelpers
+include ActiveJob::TestHelper
+ActiveJob::Base.queue_adapter = :test
 
 describe Mutations::Admin::SendNotification do
   let(:admin) { create(:admin) }
@@ -16,22 +18,15 @@ describe Mutations::Admin::SendNotification do
   context 'user is not specified' do
     let(:params) { { target_app_version: 300 } }
 
-    it 'triggers the notification for users with an app version lower than the latest',
+    it 'enqueues job for users with an app version lower than the latest',
        :aggregate_failures do
       expect { mutate }.to(
-        change { user.activity_events.count }
-          .by(0)
-          .and(change { other_user.activity_events.count }.by(1))
-          .and(change { another_user.activity_events.count }.by(1))
-          .and(change { yet_another_user.activity_events.count }.by(0))
+        have_enqueued_job(
+          Users::UpgradeAppNotifJob
+        ).with(
+          target_app_version: 300
+        )
       )
-
-      expect(user.activity_events.where(event: event_name).last).to be_nil
-      expect(other_user.activity_events.where(event: event_name)).to exist
-      expect(another_user.activity_events.where(event: event_name)).to exist
-      expect(
-        yet_another_user.activity_events.where(event: event_name).last
-      ).to be_nil
     end
 
     context 'target app version is not specified' do
@@ -86,7 +81,7 @@ describe Mutations::Admin::SendNotification do
             }
           }
         }
-        GRAPHQL
+    GRAPHQL
 
     let(:response) do
       mutation(
