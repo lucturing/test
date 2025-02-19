@@ -565,7 +565,7 @@ class Account < ApplicationRecord
   # existing or potential automations?
   def recurring_deposit_suggestions_exist?
     RecurringDeposits::Suggestions.new(
-      account: team.accounts.open.first,
+      account: self,
       include_paycheck_streams: true
     ).list.any?
   end
