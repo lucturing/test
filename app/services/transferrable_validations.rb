@@ -94,25 +94,27 @@ module TransferrableValidations
         }
       end
 
-      # check utilization
-      day_util = Cards::UtilizationQuery.new(card: to,
-                                             base_date: limit_check_date)
-      if day_util.remaining_velocity < amount_in_cents
-        @errors << {
-          field: 'amount_in_cents',
-          error: "This transfer will exceed your card limit on #{limit_check_date.strftime('%B %-d')}. Either edit the amount or move it to another day."
-        }
-      end
-
-      if to.limit_restrictions.find_by(period: LimitRestriction::PERIOD_MONTH)
-        month_util = Cards::UtilizationQuery.new(card: to,
-                                                 base_date: limit_check_date,
-                                                 period: LimitRestriction::PERIOD_MONTH)
-        if month_util.remaining_velocity < amount_in_cents
+      if @obj.astra_deposit?
+        # check utilization
+        day_util = Cards::UtilizationQuery.new(card: to,
+                                               base_date: limit_check_date)
+        if day_util.remaining_velocity < amount_in_cents
           @errors << {
             field: 'amount_in_cents',
             error: "This transfer will exceed your card limit on #{limit_check_date.strftime('%B %-d')}. Either edit the amount or move it to another day."
           }
+        end
+
+        if to.limit_restrictions.find_by(period: LimitRestriction::PERIOD_MONTH)
+          month_util = Cards::UtilizationQuery.new(card: to,
+                                                   base_date: limit_check_date,
+                                                   period: LimitRestriction::PERIOD_MONTH)
+          if month_util.remaining_velocity < amount_in_cents
+            @errors << {
+              field: 'amount_in_cents',
+              error: "This transfer will exceed your card limit on #{limit_check_date.strftime('%B %-d')}. Either edit the amount or move it to another day."
+            }
+          end
         end
       end
     end
