@@ -23,6 +23,7 @@
 #  idempotency_key                        :string           not null
 #  include_full_available_account_balance :boolean
 #  is_account_funding_transfer            :boolean          default(FALSE), not null
+#  is_bill_reserve_funding_transfer       :boolean          default(FALSE), not null
 #  limit_type                             :string
 #  memo                                   :string
 #  notes                                  :text

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_02_11_155728) do
+ActiveRecord::Schema[7.0].define(version: 2025_02_19_175255) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -3319,6 +3319,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_11_155728) do
     t.boolean "include_full_available_account_balance"
     t.integer "zeta_payee_id"
     t.datetime "scheduled_settlement"
+    t.boolean "is_bill_reserve_funding_transfer", default: false, null: false
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"
