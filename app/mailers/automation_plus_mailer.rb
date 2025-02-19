@@ -17,7 +17,7 @@ class AutomationPlusMailer < ApplicationMailer
 
     if user&.persisted?
       EmailLog.create(
-        user: user,
+        user:,
         email: user.email,
         mailer_class: 'AccountMailer',
         mailer: 'direct_deposit'
@@ -36,6 +36,7 @@ class AutomationPlusMailer < ApplicationMailer
     @automation_instance = automation_instance
     @automation = automation_instance.automation
     @cta_url = show_automation_instance_url(automation_instance)
+    @edit_url = edit_automation_url(automation_instance.automation)
     @stream_name =
       @automation.recurring_item_stream&.merchant_name || @automation.name
     @insufficient_tx_detected =
@@ -45,7 +46,7 @@ class AutomationPlusMailer < ApplicationMailer
 
     if user&.persisted?
       EmailLog.create(
-        user: user,
+        user:,
         email: user.email,
         mailer_class: self.class.name,
         mailer: 'automation_instance_delayed'
@@ -69,7 +70,7 @@ class AutomationPlusMailer < ApplicationMailer
     @automation = automation_instance.automation
     results =
       disbursements.presence ||
-        automation_instance.enriched_results_for(user: user)
+      automation_instance.enriched_results_for(user:)
     @bill_disbursements =
       results.filter { |result| result.to_type == 'BillReserve' }
     @goal_disbursements = results.filter { |result| result.to_type == 'Goal' }
@@ -83,7 +84,7 @@ class AutomationPlusMailer < ApplicationMailer
 
     if user&.persisted?
       EmailLog.create(
-        user: user,
+        user:,
         email: user.email,
         mailer_class: 'AutomationPlusMailer',
         mailer: 'automation_instance_succeeded'
@@ -102,19 +103,20 @@ class AutomationPlusMailer < ApplicationMailer
     @user = user
     @subscription =
       user
-        .households
-        .map { |h| h.subscriptions.active }
-        .flatten
-        .uniq
-        .sort_by(&:created_at)
-        .first
+      .households
+      .map { |h| h.subscriptions.active }
+      .flatten
+      .uniq
+      .sort_by(&:created_at)
+      .first
     return false unless @subscription && @subscription.amount_in_cents > 0
+
     @show_transition_copy = @subscription.amount_in_cents.in?([499, 4188])
 
     headers['X-MC-Tags'] = 'automation-plus-plan-changes'
     if user&.persisted?
       EmailLog.create(
-        user: user,
+        user:,
         email: user.email,
         mailer_class: 'AutomationPlusMailer',
         mailer: 'plan_changes'
@@ -138,7 +140,7 @@ class AutomationPlusMailer < ApplicationMailer
     @automation = automation_instance.automation
     results =
       disbursements.presence ||
-        automation_instance.enriched_results_for(user: user)
+      automation_instance.enriched_results_for(user:)
     @bill_disbursements =
       results.filter { |result| result.to_type == 'BillReserve' }
     @goal_disbursements = results.filter { |result| result.to_type == 'Goal' }
@@ -152,7 +154,7 @@ class AutomationPlusMailer < ApplicationMailer
 
     if user&.persisted?
       EmailLog.create(
-        user: user,
+        user:,
         email: user.email,
         mailer_class: self.class.name,
         mailer: 'automation_instance_succeeded_correction'

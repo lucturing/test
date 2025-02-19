@@ -7,30 +7,35 @@ container
       
       - if @insufficient_tx_detected
         p 
-          | We detected a #{@stream_name} transaction, but it wasn't sufficient to run your #{@automation.name}. If you expect another deposit over the next 5 days, we'll continue to monitor for another deposit so we can run your automation. If you aren't expecting another deposit, here are a few actions you can take:
+          | We detected a #{@stream_name} transaction, but it wasn't sufficient to run your #{@automation.name}. We'll continue to monitor for another deposit over the next 5 days so we can run your automation. If you aren't expecting another deposit, here are a few actions you can take:
         ul
           li
             strong Process your automation now:
-            | With a tap, you can use your Available to Spend balance to process the automation.
+            |  With a tap, you can use your Available to Spend balance to process the automation. #{link_to "View my automation", @cta_url}
           li
             strong Add a backup option: 
-            | You can add your available-to-spend (A)
+            |  You can add your Available to Spend balance as a backup. In the future, if your deposit isn't enough, we'll use your ATS to make up to the difference. #{link_to 'Edit my automation', @edit_url}
       - else
         p
-          | Your #{@automation.name} automation for #{@automation_instance.process_on.to_fs(:month_and_day)} 
-          | didn't process because we didn't detect a #{@stream_name} transaction. 
-          strong We'll keep trying to process your automation for five more days.
-          - if @automation.paycheck?
-            p Your paycheck may be delayed because
-            ul
-              li 
-                p Your original payday fell on a federal holiday.
-              li
-                p Your original payday fell on a weekend.
-              li 
-                p There was an issue processing your payroll through your payroll provider.
+          | Your #{@automation.name} automation for #{@automation_instance.process_on.to_fs(:month_and_day)} didn't process because we didn't detect a #{@stream_name} transaction. Here's what you need to know: 
+        ul
+          li
+            strong We'll keep monitoring:
+            |  If you expect a deposit in the next 5 days, we'll run your automation when detected.
+          li
+            strong Take action now: 
+            |  If you don't want to wait, you can process your automation manually by tapping #{link_to 'view automation', @cta_url}.
+        - if @automation.paycheck?
+          p Your paycheck may be delayed because
+          ul
+            li 
+              p Your original payday fell on a federal holiday.
+            li
+              p Your original payday fell on a weekend.
+            li 
+              p There was an issue processing your payroll through your payroll provider.
 
-      p If you have any questions, feel free to message your Concierge in-app.
+      p We're here to ensure your automations run smoothly. If you need help, feel free to contact your Concierge in the Zeta app.
       
       = render partial: 'mailer_shared/transactional_cta', locals: { url: @cta_url, text: "View Automation"}
       = render partial: 'mailer_shared/concierge_signoff'

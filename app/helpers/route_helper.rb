@@ -75,6 +75,10 @@ module RouteHelper
     to_url "payday?id=#{obj.id}"
   end
 
+  def edit_automation_url(obj)
+    to_url "automations/edit?id=#{obj.id}"
+  end
+
   def show_zetapay_tx_url(obj)
     to_url "zetapay?id=#{obj.id}"
   end

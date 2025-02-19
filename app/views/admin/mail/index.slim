@@ -238,7 +238,12 @@
     h2 Automation+ Mailer
 .row.box
   .col
-    = link_to "Automation Delayed", "/admin/mail-preview?t=payday_delayed", class: 'btn btn-primary mb-2', target: "_blank"
+    = link_to "Automation Delayed (Paycheck)", "/admin/mail-preview?t=payday_delayed&automation_type=paycheck", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p Sent when we didnt detect a trigger by the expected date
+.row.box
+  .col
+    = link_to "Automation Delayed (Not Paycheck)", "/admin/mail-preview?t=payday_delayed", class: 'btn btn-primary mb-2', target: "_blank"
   .col
     p Sent when we didnt detect a trigger by the expected date
 .row.box
