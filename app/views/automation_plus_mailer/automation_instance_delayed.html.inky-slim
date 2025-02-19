@@ -4,12 +4,19 @@ container
       h1 Your #{@automation.name} automation for #{@automation_instance.process_on.to_fs(:month_and_day)} didn't process
       spacer{size="16"}
       p #{@user.first_name},
-      p 
-        - if @insufficient_tx_detected
-          | We detected a #{@stream_name} transaction, but it wasn't enough to run your #{@automation.name} automation. 
-          strong Over the next 5 days, we'll keep listening for another deposit from the same provider.
-          |  If you'd like us to process it manually, contact your concierge.
-        - else
+      
+      - if @insufficient_tx_detected
+        p 
+          | We detected a #{@stream_name} transaction, but it wasn't sufficient to run your #{@automation.name}. If you expect another deposit over the next 5 days, we'll continue to monitor for another deposit so we can run your automation. If you aren't expecting another deposit, here are a few actions you can take:
+        ul
+          li
+            strong Process your automation now:
+            | With a tap, you can use your Available to Spend balance to process the automation.
+          li
+            strong Add a backup option: 
+            | You can add your available-to-spend (A)
+      - else
+        p
           | Your #{@automation.name} automation for #{@automation_instance.process_on.to_fs(:month_and_day)} 
           | didn't process because we didn't detect a #{@stream_name} transaction. 
           strong We'll keep trying to process your automation for five more days.
