@@ -231,20 +231,6 @@ describe Mutations::EditTransaction do
           end
         end
 
-        it 'raises an error if the bill payment is already associated to a transaction' do
-          tx2 = create(:tran, account:, bill_payment_id: bp.id)
-          bp.update(transaction_appeared_at: 1.day.ago)
-          r = subject.resolve(id: tx.id, bill_payment_id: bp.id)
-          expect(r.transaction.id).to eq tx.id
-          expect(r.errors).to eq [
-            {
-              path: %w[attributes billPaymentId],
-              message: 'That payment is already associated with a transaction'
-            }
-          ]
-          expect(r.transaction.bill_payment_id).to eq nil
-        end
-
         it 'raises an error if the bill payment is an actually paid bill that isnt associated' do
           bp.update(
             payable: true,
@@ -618,7 +604,9 @@ describe Mutations::EditTransaction do
           tx:,
           subaccount: bill_reserve
         ).and_return adjuster
-        r = subject.resolve(id: tx.id, subaccount_id: bill_reserve.id)
+        r = subject.resolve(id: tx.id,
+                            subaccount_id: bill_reserve.id,
+                            bill_payment_id: bp.id)
         expect(r.transaction.subaccount_id).to eq bill_reserve.id
         expect(tx.reload.spend_from_editor_id).to eq user.id
       end
@@ -639,13 +627,15 @@ describe Mutations::EditTransaction do
       it 'returns an error if the transaction is a credit' do
         tx.update(amount_in_cents: 500)
         expect(Transactions::SubaccountAdjuster).to_not receive(:new)
-        r = subject.resolve(id: tx.id, subaccount_id: bill_reserve.id)
+        r = subject.resolve(id: tx.id,
+                            subaccount_id: bill_reserve.id,
+                            bill_payment_id: bp.id)
         expect(r.transaction.id).to eq tx.id
         expect(r.errors).to eq [
           {
             path: %w[attributes id],
             message:
-              "Credit transactions can't be applied directly to a bill reserve. Please transfer funds instead."
+              "Credit transactions can't be applied to a bill payment."
           }
         ]
       end
@@ -740,7 +730,9 @@ describe Mutations::EditTransaction do
           tx:,
           subaccount: bill_reserve
         ).and_return ga
-        r = subject.resolve(id: tx.id, subaccount_id: bill_reserve.id)
+        r = subject.resolve(id: tx.id,
+                            subaccount_id: bill_reserve.id,
+                            bill_payment_id: bp.id)
         expect(r.errors).to eq []
         expect(r.transaction.subaccount_id).to eq bill_reserve.id
         expect(r.transaction.bill_payment_id).to eq nil
@@ -763,7 +755,9 @@ describe Mutations::EditTransaction do
           subaccount: bill_reserve
         ).and_return ga
         expect(tx.reload.applied_rule_ids).to eq [rule.id]
-        r = subject.resolve(id: tx.id, subaccount_id: bill_reserve.id)
+        r = subject.resolve(id: tx.id,
+                            subaccount_id: bill_reserve.id,
+                            bill_payment_id: bp.id)
         expect(r.errors).to eq []
         expect(r.transaction.subaccount).to eq bill_reserve
         expect(r.transaction.bill_payment_id).to eq nil

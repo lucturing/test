@@ -30,12 +30,29 @@ module Mutations
             )
           )
         end
+        user = User.find_by(id: user_id)
 
-        if user_id.present?
-          user = User.find(user_id)
+        if user_id.present? && user.blank?
+          return OpenStruct.new(
+            ok: false,
+            errors: [
+              error_response('user', 'could not be found')
+            ]
+          )
+        elsif user.present?
           Users::UpgradeAppNotifJob.new.perform(user_id: user.id)
         else
-          raise MissingAppVersion unless target_app_version.present?
+          if target_app_version.blank?
+            return OpenStruct.new(
+              ok: false,
+              errors: [
+                error_response(
+                  'targetAppVersion',
+                  'must be specified when userId is blank'
+                )
+              ]
+            )
+          end
 
           Users::UpgradeAppNotifJob.perform_later(target_app_version:)
         end

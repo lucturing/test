@@ -56,7 +56,7 @@ module Mutations
         )
       end
 
-      goal = current_user.goals.find_by(id: id)
+      goal = current_user.goals.find_by(id:)
       %i[
         nickname
         emoji
@@ -67,7 +67,8 @@ module Mutations
         skip_milestone_notifications
       ].map do |attr|
         # guard against nil and empty string. allows boolean true/false through, integer and strings
-        next unless args[attr] != nil && args[attr] != ''
+        next unless !args[attr].nil? && args[attr] != ''
+
         goal.send("#{attr}=", args[attr])
       end
 
@@ -91,7 +92,7 @@ module Mutations
         )
       end
 
-      return OpenStruct.new(goal: goal, errors: [])
+      OpenStruct.new(goal:, errors: [])
     end
   end
 end

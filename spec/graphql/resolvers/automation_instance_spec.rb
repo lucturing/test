@@ -5,17 +5,17 @@ describe Resolvers::AutomationInstance do
   let(:user) { create :user }
   let!(:account) do
     create :account,
-           available_balance: 2000_00,
-           current_balance: 2000_00,
+           available_balance: 200_000,
+           current_balance: 200_000,
            owners: [user]
   end
-  let!(:goal) { create :goal, creator: user, account: account }
+  let!(:goal) { create :goal, creator: user, account: }
   let!(:bill) do
     create :bill,
            :manual,
            amount_in_cents: 10_00,
            creator: user,
-           account: account
+           account:
   end
   let!(:reserve) do
     bill.bill_reserve.tap { |r| r.update(balance_in_cents: 20_00) }
@@ -24,12 +24,12 @@ describe Resolvers::AutomationInstance do
   let!(:zeta_pay_account) do
     create :account, :zeta_pay_eligible, owners: [user]
   end
-  let!(:tag) { create :zeta_tag, user: user, name: 'lol' }
+  let!(:tag) { create :zeta_tag, user:, name: 'lol' }
   let!(:automation) do
     create :automation,
-           account: account,
+           account:,
            creator: user,
-           amount_in_cents: 1000_00,
+           amount_in_cents: 100_000,
            starts_on: Date.current,
            frequency: 'monthly',
            day_one: 1,
@@ -39,7 +39,7 @@ describe Resolvers::AutomationInstance do
     create(
       :automation_rule,
       :skip_payday_generation,
-      automation: automation,
+      automation:,
       automation_cycle: 'a'
     ).tap do |pr|
       pr.automation_disbursements.create(target: goal, amount_in_cents: 10_00)
@@ -61,8 +61,8 @@ describe Resolvers::AutomationInstance do
   end
   let!(:automation_instance) do
     create :automation_instance,
-           automation: automation,
-           automation_rule: automation_rule,
+           automation:,
+           automation_rule:,
            process_on: Date.current + 1
   end
 
@@ -177,7 +177,7 @@ describe Resolvers::AutomationInstance do
             'results' => [],
             'paycheck' => {
               'id' => automation.id.to_s,
-              'amountInCents' => 1000_00,
+              'amountInCents' => 100_000,
               'paycheckRules' => [{ 'id' => automation_rule.id.to_s }]
             }
           }
@@ -188,7 +188,7 @@ describe Resolvers::AutomationInstance do
     context 'for a processed payday instance' do
       before do
         AutomationInstances::Processor.new(
-          automation_instance: automation_instance
+          automation_instance:
         ).process
       end
 
@@ -212,25 +212,37 @@ describe Resolvers::AutomationInstance do
                   'amountInCents' => 10_00,
                   'toId' => goal.id.to_s,
                   'toType' => 'Goal',
-                  'transfer' => nil
+                  'transfer' => {
+                    'id' => Transfer.zeta_book.last.id.to_s,
+                    'status' => 'sent'
+                  }
                 },
                 {
                   'amountInCents' => 20_00,
                   'toId' => bill.bill_reserve.id.to_s,
                   'toType' => 'BillReserve',
-                  'transfer' => nil
+                  'transfer' => {
+                    'id' => Transfer.zeta_book.last.id.to_s,
+                    'status' => 'sent'
+                  }
                 },
                 {
                   'amountInCents' => 100_00,
                   'toId' => other_account.id.to_s,
                   'toType' => 'Account',
-                  'transfer' => nil
+                  'transfer' => {
+                    'id' => Transfer.where(to: other_account).last.id.to_s,
+                    'status' => 'hold'
+                  }
                 },
                 {
                   'amountInCents' => 100_00,
                   'toId' => zeta_pay_account.id.to_s,
                   'toType' => 'Account',
-                  'transfer' => nil
+                  'transfer' => {
+                    'id' => Transfer.where(to: zeta_pay_account).last.id.to_s,
+                    'status' => 'hold'
+                  }
                 }
               ],
               'results' => [
@@ -286,7 +298,7 @@ describe Resolvers::AutomationInstance do
               ],
               'paycheck' => {
                 'id' => automation.id.to_s,
-                'amountInCents' => 1000_00,
+                'amountInCents' => 100_000,
                 'paycheckRules' => [{ 'id' => automation_rule.id.to_s }]
               }
             }
@@ -298,10 +310,10 @@ describe Resolvers::AutomationInstance do
     context 'unprocessed lunchlady instance' do
       let!(:automation) do
         create :automation,
-               account: account,
+               account:,
                disbursement_strategy: Automation::LUNCH_LADY,
                creator: user,
-               amount_in_cents: 1000_00,
+               amount_in_cents: 100_000,
                starts_on: Date.current,
                frequency: 'monthly',
                day_one: 1,
@@ -352,7 +364,7 @@ describe Resolvers::AutomationInstance do
               'results' => [],
               'paycheck' => {
                 'id' => automation.id.to_s,
-                'amountInCents' => 1000_00,
+                'amountInCents' => 100_000,
                 'paycheckRules' => [{ 'id' => automation_rule.id.to_s }]
               }
             }

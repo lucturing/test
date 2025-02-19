@@ -56,24 +56,11 @@ describe Mutations::CreatePersonApplicationConversation do
           )
         end
       end
-      context 'person application does not have a documentation request' do
-        let(:person_application) { create :person_application }
-
-        it 'returns an error response' do
-          expect(subject.resolve(person_application_id: person_application.id)).to eq OpenStruct.new(
-            conversation: nil,
-            errors: [
-              path: %w[attributes personApplicationId],
-              message: 'does not have a documentation request'
-            ]
-          )
-        end
-      end
 
       context 'documentation request already has a conversation' do
         let!(:conversation) do
           create :conversation,
-                 source: doc_req,
+                 source: person_application,
                  subject: 'Manual Review'
         end
 

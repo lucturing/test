@@ -186,7 +186,7 @@ module AutomationRules
             AutomationRules::Creator.new(
               automation: creator.automation,
               disbursements:
-                child_automation.automation_rules.first.disbursements,
+                child_automation.automation_rules.first.disbursements.map(&:to_creation_params),
               creator: child_automation.creator,
               automation_id_to_replace: child_automation.id
             )

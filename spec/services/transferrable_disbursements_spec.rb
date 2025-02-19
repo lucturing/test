@@ -4,7 +4,7 @@ RSpec.describe TransferrableDisbursements do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:counterparty) { create(:counterparty, creator: user) }
-  let(:goal) { create(:goal, creator: user, account: account) }
+  let(:goal) { create(:goal, creator: user, account:) }
   let(:transfer) do
     create(
       :transfer,
@@ -41,10 +41,10 @@ RSpec.describe TransferrableDisbursements do
       end
 
       def data
-        @data ||= OpenStruct.new({ disbursements: disbursements })
+        @data ||= OpenStruct.new({ disbursements: })
       end
     end
-    DisbursementTest.new(obj: transfer, disbursements: disbursements)
+    DisbursementTest.new(obj: transfer, disbursements:)
   end
   subject { test_obj }
 
@@ -96,9 +96,9 @@ RSpec.describe TransferrableDisbursements do
       let(:disbursements) { [] }
       it 'doesnt create a disbursement if there are none to create' do
         expect { subject.create_disbursements }.to_not change(
-                        Disbursement,
-                        :count
-                      )
+          Disbursement,
+          :count
+        )
       end
     end
 
@@ -116,9 +116,9 @@ RSpec.describe TransferrableDisbursements do
 
       it 'doesnt create a disbursement' do
         expect { subject.create_disbursements }.to_not change(
-                        Disbursement,
-                        :count
-                      )
+          Disbursement,
+          :count
+        )
       end
 
       it 'appends errors' do

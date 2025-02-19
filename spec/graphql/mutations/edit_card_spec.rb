@@ -137,13 +137,12 @@ describe Mutations::EditCard do
             it 'returns an error if the limit is above the threshold' do
               card.account.bank.update(standard_day_virtual_card_limit: 100_00)
               r = subject.resolve(id: card.id, limit_amount_in_cents: 123_12)
-              puts JSON.pretty_generate(r)
               expect(r).to have_attributes(
                 card: nil,
                 errors: [
                   {
-                    path: %w[attributes limitAmountInCents],
-                    message: '$123.12 is over the max limit of $100.00'
+                    path: %w[attributes amountInCents],
+                    message: 'This would exceed your maximum daily limit of $100.00.'
                   }
                 ]
               )

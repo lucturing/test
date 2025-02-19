@@ -7,7 +7,7 @@ describe Mutations::SkipBillPayment do
   let(:bp) do
     create(
       :bill_payment,
-      account: account,
+      account:,
       status: 'pending',
       due_date: 1.week.from_now,
       bill: create(:bill, :skip_payment_creation, creator: user)
@@ -22,9 +22,9 @@ describe Mutations::SkipBillPayment do
 
     it 'returns an error response' do
       expect(subject.resolve(id: bp.id)).to eq OpenStruct.new(
-           bill_payment: nil,
-           errors: [{ path: %w[attributes user], message: 'must be signed in' }]
-         )
+        bill_payment: nil,
+        errors: [{ path: %w[attributes user], message: 'must be signed in' }]
+      )
     end
   end
 
@@ -40,12 +40,12 @@ describe Mutations::SkipBillPayment do
     end
 
     it 'sends an alert to accounts other users' do
-      expect { subject.resolve(id: bp.id) }.to change {
+      expect { subject.resolve(id: bp.id) }.to(change do
         partner
           .activity_events
           .where(event: Activity::Bills::Skipped::EVENT)
           .count
-      }
+      end)
     end
 
     it 'returns an error if the bill payment is no longer editable' do
@@ -53,11 +53,11 @@ describe Mutations::SkipBillPayment do
       allow_any_instance_of(BillPayment).to receive(:editable?).and_return false
       resp = subject.resolve(id: bp.id)
       expect(resp.errors).to eq [
-           {
-             message: 'This bill payment is no longer editable.',
-             path: %w[attributes id]
-           }
-         ]
+        {
+          message: 'This bill payment is no longer editable.',
+          path: %w[attributes id]
+        }
+      ]
       expect(bp.reload.skipped?).to eq false
     end
 
@@ -67,11 +67,11 @@ describe Mutations::SkipBillPayment do
       ).and_return false
       resp = subject.resolve(id: bp.id)
       expect(resp.errors).to eq [
-           {
-             message: 'This bill payment could not be skipped.',
-             path: %w[attributes id]
-           }
-         ]
+        {
+          message: 'This bill payment could not be skipped.',
+          path: %w[attributes id]
+        }
+      ]
     end
 
     context 'reversion' do
@@ -80,8 +80,10 @@ describe Mutations::SkipBillPayment do
       it 'un-skips skipped payments' do
         bp.mark_skipped(skipped_by: user)
         expect { resp }.to change {
-            bp.reload.values_at(:skipped?, :user_skipped_at, :skipped_by_id)
-          }
+                             bp.reload.values_at(:skipped?,
+                                                 :user_skipped_at,
+                                                 :skipped_by_id)
+                           }
           .from([true, a_kind_of(Time), user.id])
           .to([false, nil, nil])
       end
@@ -93,21 +95,21 @@ describe Mutations::SkipBillPayment do
       it 'fails for autopayable bill payments' do
         bp.update!(payable: true)
         expect(resp.errors).to eq [
-             {
-               message: 'This bill payment could not be un-skipped.',
-               path: %w[attributes id]
-             }
-           ]
+          {
+            message: 'This bill payment could not be un-skipped.',
+            path: %w[attributes id]
+          }
+        ]
       end
 
       it 'returns an issue if the payment isnt editable' do
-        bp.completed!
+        bp.canceled!
         expect(resp.errors).to eq [
-             {
-               message: 'This bill payment is no longer editable.',
-               path: %w[attributes id]
-             }
-           ]
+          {
+            message: 'This bill payment is no longer editable.',
+            path: %w[attributes id]
+          }
+        ]
       end
     end
   end
@@ -127,7 +129,7 @@ describe Mutations::SkipBillPayment do
             }
           }
         }
-      GRAPHQL
+    GRAPHQL
 
     context 'transaction type' do
       let(:response) do

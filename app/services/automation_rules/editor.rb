@@ -18,7 +18,7 @@ module AutomationRules
       @errors = []
       @child_automations_to_update = []
       objectified_disbursements # hydrate state w/ lookups
-      @initial_state = automation_rule.disbursements.map(&:to_h)
+      @initial_state = automation_rule.disbursements.map(&:to_creation_params)
     end
 
     def process

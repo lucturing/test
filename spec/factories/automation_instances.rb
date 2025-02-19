@@ -48,14 +48,14 @@ FactoryBot.define do
     trait :with_paycheck do
       process_on { 1.week.from_now }
       transient do
-        goal { create(:goal, account: account) }
+        goal { create(:goal, account:) }
         disbursements { [{ amount_in_cents: 10_00, target: goal }] }
       end
       automation_rule do
         create(
           :automation_rule,
           :skip_payday_generation,
-          automation: create(:automation, account: account)
+          automation: create(:automation, account:)
         )
       end
     end
@@ -63,31 +63,32 @@ FactoryBot.define do
     trait :with_automation do
       process_on { 1.day.from_now }
       transient do
-        goal { create(:goal, account: account) }
+        goal { create(:goal, account:) }
         disbursements { [{ amount_in_cents: 10_00, target: goal }] }
       end
-      automation { create(:automation, account: account) }
+      automation { create(:automation, account:) }
       automation_rule do
         create(
           :automation_rule,
           :skip_payday_generation,
-          automation: automation
+          automation:
         )
       end
     end
 
     trait :historical do
-      transient { goal { create(:goal, account: account) } }
+      transient { goal { create(:goal, account:) } }
       process_on { 1.week.ago }
       processed_at { 1.week.ago }
       status { AutomationInstance::SENT }
 
       after(:create) do |ai|
-        (ai.disbursements.presence || ai.automation_rule.disbursements)
+        (ai.automation_disbursements.presence || ai.automation_rule.automation_disbursements)
           .each do |d|
-          to_class = d['to_type'].try(:constantize)
-          to = to_class.respond_to?(:find) ? to_class.find(d['to_id']) : nil
+          to_class = d.target_type.constantize
+          to = to_class.respond_to?(:find) ? to_class.find(d.target_id) : nil
           next if to.nil?
+
           create(
             :transfer,
             account: ai.automation.account,
@@ -98,7 +99,7 @@ FactoryBot.define do
             status: Transfer::SENT_STATUS,
             source: ai,
             from: ai.automation.account,
-            to: to,
+            to:,
             amount_in_cents: d['amount_in_cents']
           )
         end

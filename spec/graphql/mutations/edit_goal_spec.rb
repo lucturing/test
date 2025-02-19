@@ -21,10 +21,11 @@ describe Mutations::EditGoal do
 
     it 'returns an empty response' do
       expect(subject.resolve(id: goal.id, nickname: 'hello')).to eq OpenStruct
-           .new(
-           goal: nil,
-           errors: [{ path: %w[attributes user], message: 'must be signed in' }]
-         )
+        .new(
+          goal: nil,
+          errors: [{ path: %w[attributes user],
+                     message: 'must be signed in' }]
+        )
     end
   end
 
@@ -125,10 +126,11 @@ describe Mutations::EditGoal do
               target_amount_in_cents: 1337,
               skip_partner_notifications: false
             )
-          end.to change(ActivityEvent, :count).by(1)
-          expect(
-            ActivityEvent.last.event
-          ).to eq 'goal_target_date_and_or_target_amount_updated'
+          end.to change {
+                   user.activity_events.where(
+                     event: 'goal_target_date_and_or_target_amount_updated'
+                   ).count
+                 }.by(1)
         end
 
         it 'creates an activity event when target_date is updated' do
@@ -138,10 +140,11 @@ describe Mutations::EditGoal do
               target_date: 28.days.from_now,
               skip_partner_notifications: false
             )
-          end.to change(ActivityEvent, :count).by(1)
-          expect(
-            ActivityEvent.last.event
-          ).to eq 'goal_target_date_and_or_target_amount_updated'
+          end.to change {
+                   user.activity_events.where(
+                     event: 'goal_target_date_and_or_target_amount_updated'
+                   ).count
+                 }.by(1)
         end
 
         it 'creates an activity event when both target_amount_in_cents and target_date is updated' do
@@ -152,10 +155,11 @@ describe Mutations::EditGoal do
               target_date: 28.days.from_now,
               skip_partner_notifications: false
             )
-          end.to change(ActivityEvent, :count).by(1)
-          expect(
-            ActivityEvent.last.event
-          ).to eq 'goal_target_date_and_or_target_amount_updated'
+          end.to change {
+                   user.activity_events.where(
+                     event: 'goal_target_date_and_or_target_amount_updated'
+                   ).count
+                 }.by(1)
         end
 
         it 'wont create an activity event without skip_partner_notifications arg set to false' do
@@ -165,7 +169,13 @@ describe Mutations::EditGoal do
               target_amount_in_cents: 1337,
               target_date: 2.days.from_now
             )
-          end.to_not change(ActivityEvent, :count)
+          end.to_not(
+            change do
+              ActivityEvent
+               .where(event: 'goal_target_date_and_or_target_amount_updated')
+               .count
+            end
+          )
         end
       end
 
@@ -221,7 +231,7 @@ describe Mutations::EditGoal do
     let!(:goal) do
       create(
         :goal,
-        account: account,
+        account:,
         creator: user,
         goal_type: 'general',
         nickname: 'play money'
@@ -241,7 +251,7 @@ describe Mutations::EditGoal do
           }
         }
       }
-      GRAPHQL
+    GRAPHQL
     let(:goal_data) do
       { id: goal.id, nickname: 'Wedding', goal_type: 'wedding' }
     end
