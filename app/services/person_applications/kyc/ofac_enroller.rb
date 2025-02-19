@@ -23,8 +23,8 @@ module PersonApplications
 
         return if enrollment.enrolled_at?
 
-        if target.kyced_parent
-          existing_enrollment = target.kyced_parent.monitoring_enrollments.last
+        if person_application.kyced_parent
+          existing_enrollment = person_application.kyced_parent.monitoring_enrollments.last
           if existing_enrollment.enrolled_at
             enrollment.update(
               enrolled_at: existing_enrollment.enrolled_at,
