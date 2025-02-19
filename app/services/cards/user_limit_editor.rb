@@ -1,5 +1,6 @@
 module Cards
   class UserLimitEditor
+    include ApplicationHelper
     attr_reader :card, :errors
 
     def initialize(card:)
@@ -85,7 +86,10 @@ module Cards
       if period == LimitRestriction::PERIOD_DAY && (amount_in_cents > max_daily_limit)
         @errors << {
           amount_in_cents:
-            "This would exceed your maximum daily limit of #{max_daily_limit}."
+            "This would exceed your maximum daily limit of #{
+              cents_to_dollars_string(
+                max_daily_limit
+              )}."
         }
         return false
       end

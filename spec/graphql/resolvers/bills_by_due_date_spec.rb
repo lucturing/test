@@ -5,28 +5,32 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
   let(:account) { create(:account) }
   let(:user) { account.users.first }
   let(:yesterday) { today - 1.day }
-  let(:today) { Date.current }
+  let(:today) { Date.new(2024, 1, 31) }
 
   let!(:paycheck_stream) do
-    create(
-      :paycheck_stream,
-      account:,
-      frequency: 'monthly',
-      day_one: today.day,
-      first_occurrence_at: 1.month.ago,
-      last_occurrence_at: 1.month.ago
-    )
+    Timecop.freeze(yesterday) do
+      create(
+        :paycheck_stream,
+        account:,
+        frequency: 'monthly',
+        day_one: today.day,
+        first_occurrence_at: today - 1.month,
+        last_occurrence_at: today - 1.month
+      )
+    end
   end
 
   let!(:automation) do
-    create(
-      :automation,
-      account:,
-      activated_at: yesterday,
-      frequency: 'monthly',
-      day_one: today.day,
-      starts_on: yesterday
-    )
+    Timecop.freeze(yesterday - 1.day) do
+      create(
+        :automation,
+        account:,
+        activated_at: yesterday,
+        frequency: 'monthly',
+        day_one: today.day,
+        starts_on: yesterday
+      )
+    end
   end
 
   let!(:bill) do
@@ -63,6 +67,9 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
   let(:ctx) { { current_user: user } }
   subject { described_class.new(object: nil, context: ctx, field: nil) }
 
+  before { Timecop.freeze(today) }
+  after { Timecop.return }
+
   describe '#resolve' do
     context 'without a signed-in user' do
       let(:ctx) { {} }
@@ -93,7 +100,8 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
         expect(result.map do |r|
                  [r.bill.id, r.bill_payment.id]
                end).to contain_exactly(
-                 [bill.id, nil],
+                 [bill.id,
+                  nil],
                  [flex_bill.id,
                   flex_bill.bill_payments.find_by(due_date: today + 1.month).id]
                )
@@ -271,7 +279,7 @@ describe Resolvers::BillsByDueDate, :include_vault_client do
                 'emoji' => '💰',
                 'id' => paycheck_stream.id.to_s,
                 'itemType' => 'PaycheckStream',
-                'name' => paycheck_stream.suggested_automation_name,
+                'name' => paycheck_stream.company_name,
                 'reservedInCents' => nil,
                 'reserveMode' => nil,
                 'status' => paycheck_stream.status_for(today),

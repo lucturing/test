@@ -111,7 +111,7 @@ describe Resolvers::Recommendations do
       let(:add_owner) do
         {
           'title' => 'Add members on your account',
-          'body' => 'Up to 4 members can share access.',
+          'body' => 'Up to 5 members can share access.',
           'ctaLocation' => 'addAdditionalOwner',
           'imgUrl' =>
             'https://d142whjg6dsdg2.cloudfront.net/mobile-assets/recommendation-assets/additionalowner.png',
