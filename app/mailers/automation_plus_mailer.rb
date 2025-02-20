@@ -41,6 +41,11 @@ class AutomationPlusMailer < ApplicationMailer
       @automation.recurring_item_stream&.merchant_name || @automation.name
     @insufficient_tx_detected =
       automation_instance.matching_trans_with_low_amount.exists?
+    @tx_url = if @insufficient_tx_detected
+                transaction_url(automation_instance.matching_trans_with_low_amount.first)
+              else
+                '#'
+              end
 
     headers['X-MC-Tags'] = 'automation-instance-delayed'
 

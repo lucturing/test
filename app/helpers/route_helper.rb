@@ -59,6 +59,10 @@ module RouteHelper
     to_url 'transactions'
   end
 
+  def transaction_url(obj)
+    to_url "#transactions/show?id=#{obj.id}"
+  end
+
   def zetaplus_url
     to_url 'zetaplus'
   end

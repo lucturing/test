@@ -205,7 +205,8 @@ class Admin::MailController < AdminController
               ),
               matching_trans_with_low_amount:
                 if params[:nsf] == 'true'
-                  OpenStruct.new('exists?' => true)
+                  OpenStruct.new('exists?' => true,
+                                 first: OpenStruct.new(id: 1234))
                 else
                   Tran.none
                 end,
