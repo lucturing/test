@@ -34,8 +34,19 @@ RSpec.describe Users::BillReserveOnboardingStatusDeriver do
           create_list :bill, 2, :funded, reserve_mode: 'manual', account:
         end
 
-        it 'returns nil' do
-          expect(subject.status).to be_nil
+        context 'active automation exists' do
+          let!(:automation) do
+            create :automation, activated_at: Time.current, account:
+          end
+          it 'returns NOTHING' do
+            expect(subject.status).to be nil
+          end
+        end
+
+        context 'no active automation' do
+          it 'returns "automation_plus"' do
+            expect(subject.status).to eq described_class::AUTOMATION_PLUS
+          end
         end
       end
 
@@ -53,8 +64,25 @@ RSpec.describe Users::BillReserveOnboardingStatusDeriver do
       end
     end
 
-    context 'user has funded the account' do
-      it 'depends'
+    context 'user has funded the account more than 14 days ago' do
+      let(:account) do
+        create :account, owners: [user], initially_funded_at: 15.days.ago
+      end
+
+      context 'active automation exists' do
+        let!(:automation) do
+          create :automation, activated_at: Time.current, account:
+        end
+        it 'returns NOTHING' do
+          expect(subject.status).to be nil
+        end
+      end
+
+      context 'no active automation' do
+        it 'returns "automation_plus"' do
+          expect(subject.status).to eq described_class::AUTOMATION_PLUS
+        end
+      end
     end
   end
 end

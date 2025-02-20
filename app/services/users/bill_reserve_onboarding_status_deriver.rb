@@ -63,13 +63,17 @@ module Users
       # Priority 5: Automation+ prompt:
       # There is no change here, but we should test to see if it still works. ENG-8293 .
       # !hasAutomation && !hideFte && !hasUserSeen(zetaPlusFteName);
-      return unless account.active_automation_exists? && !user.seen_fte?('')
+      if !account.active_automation_exists? && !user.seen_fte?(
+        FTE::Names.bill_automation_setup(account.id)
+      )
+        return AUTOMATION_PLUS
+      end
 
-      AUTOMATION_PLUS
+      ''.presence
     end
 
     def account_in_initial_funding_window?
-      @account_in_initial_funding_window ||= !account.initially_funded_at? || account.initially_funded_at.before(14.days.ago)
+      @account_in_initial_funding_window ||= !account.initially_funded_at? || account.initially_funded_at.after?(14.days.ago)
     end
 
     def active_bills
