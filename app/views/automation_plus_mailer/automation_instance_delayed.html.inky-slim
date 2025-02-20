@@ -7,7 +7,7 @@ container
       
       - if @insufficient_tx_detected
         p 
-          | We detected a #{link_to @stream_name, @tx_url} transaction, but it wasn't sufficient to run your #{@automation.name}. We'll continue to monitor for another deposit over the next 5 days so we can run your automation. If you aren't expecting another deposit, here are a few actions you can take:
+          | We detected a #{@stream_name} #{link_to 'transaction', @tx_url}, but it wasn't sufficient to run your #{@automation.name}. We'll continue to monitor for another deposit over the next 5 days so we can run your automation. If you aren't expecting another deposit, here are a few actions you can take:
         ul
           li
             strong Process your automation now:
