@@ -90,6 +90,7 @@ describe Resolvers::Accounts do
             defaultVirtualCardProduct {
               primaryColor
             }
+            billReserveOnboardingStatus
           }
         }
     GRAPHQL
@@ -99,6 +100,7 @@ describe Resolvers::Accounts do
         allow_any_instance_of(Accounts::BalanceUpdater).to receive(:fetch)
           .and_return(OpenStruct.new(available_balance: 0))
         Limits::Upserter.new(limited_object: account).process
+        user.update_bill_reserve_onboarding_status(account)
       end
 
       let(:response) { query(query_string, variables: {}, context:) }
@@ -165,7 +167,8 @@ describe Resolvers::Accounts do
               },
               'defaultVirtualCardProduct' => {
                 'primaryColor' => default_virtual_card_product.primary_color
-              }
+              },
+              'billReserveOnboardingStatus' => ::Users::BillReserveOnboardingStatusDeriver::NO_BILLS
             }
           ]
         )

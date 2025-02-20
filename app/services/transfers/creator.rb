@@ -151,6 +151,9 @@ module Transfers
             handle_processing
           end
           send_wire_notifications if obj.wire?
+          obj.account.users.each do |user|
+            user.update_bill_reserve_onboarding_status(obj.account)
+          end
           obj.account.instrument_update
           if from_type == 'Counterparty'
             account = obj.account

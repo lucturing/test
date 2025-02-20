@@ -175,6 +175,9 @@ class Automation < ApplicationRecord
 
   def deactivate!
     update!(activated_at: nil)
+    account.users.each do |user|
+      user.update_bill_reserve_onboarding_status(account)
+    end
     account.instrument_update
   end
 
@@ -325,6 +328,7 @@ class Automation < ApplicationRecord
 
   def run_predictions
     automation_instances.pending.unprocessed.each(&:run_predictions)
+
     account.instrument_update
   end
 

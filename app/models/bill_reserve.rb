@@ -42,8 +42,21 @@ class BillReserve < Subaccount
   belongs_to :bill
 
   delegate :emoji, to: :bill
-
+  after_save :update_bill_reserve_onboarding_status,
+             if: :should_update_bill_reserve_onboarding_status?
   def nickname
     bill.name
+  end
+
+  def should_update_bill_reserve_onboarding_status?
+    saved_change_to_balance_in_cents? ||
+      saved_change_to_soft_archived_at? ||
+      saved_change_to_archived_at?
+  end
+
+  def update_bill_reserve_onboarding_status
+    account.users.each do |user|
+      user.update_bill_reserve_onboarding_status(account)
+    end
   end
 end

@@ -30,6 +30,13 @@ module Types
       @object.max_earnable_apy_string
     end
 
+    field :bill_reserve_onboarding_status, String, null: true
+    def bill_reserve_onboarding_status
+      return nil unless current_user.present?
+
+      current_user.bill_reserve_onboarding_status(object)
+    end
+
     field :remaining_owner_slots,
           Int,
           null: true,

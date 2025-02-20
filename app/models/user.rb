@@ -455,6 +455,27 @@ class User < ApplicationRecord
     update({ seen_ftes: seen_ftes - [name] })
   end
 
+  def bill_reserve_onboarding_status(account)
+    return unless account.present?
+
+    preferences.fetch("billReserveOnboardingStatus.#{account.id}", nil)
+  end
+
+  def update_bill_reserve_onboarding_status(account)
+    return unless account.present?
+
+    new_status = ::Users::BillReserveOnboardingStatusDeriver.new(
+      user: self, account:
+    ).status
+
+    return unless new_status != bill_reserve_onboarding_status(account)
+
+    update(preferences: preferences.merge(
+      "billReserveOnboardingStatus.#{account.id}" => new_status
+    ))
+    account.instrument_update
+  end
+
   def locked?
     locked_at.present?
   end

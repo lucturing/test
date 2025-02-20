@@ -272,6 +272,8 @@ class BillPayment < ApplicationRecord
   before_save :set_status
   before_save :set_original_due_date
   after_save :instrument_save
+  after_save :update_bill_reserve_onboarding_status,
+             if: :should_update_bill_reserve_onboarding_status?
 
   enum status: {
     pending: PENDING_STATUS, # just created; default
@@ -580,6 +582,18 @@ class BillPayment < ApplicationRecord
       obj: bill,
       event: Sockets::Deliverer::EVENTS[:bill_update]
     ).process
+  end
+
+  def should_update_bill_reserve_onboarding_status?
+    saved_change_to_amount_in_cents? ||
+      saved_change_to_due_date? ||
+      saved_change_to_status?
+  end
+
+  def update_bill_reserve_onboarding_status
+    account.users.each do |user|
+      user.update_bill_reserve_onboarding_status(account)
+    end
   end
 
   def completion_estimator

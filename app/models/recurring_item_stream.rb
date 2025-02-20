@@ -60,6 +60,8 @@ class RecurringItemStream < ApplicationRecord
   scope :paycheck_suggestions, -> { where(flow: 'paycheck') }
 
   after_create :run_predictions
+  after_save :update_bill_reserve_onboarding_status,
+             if: :should_update_bill_reserve_onboarding_status?
 
   def bill?
     flow == 'bill'
@@ -106,4 +108,20 @@ class RecurringItemStream < ApplicationRecord
   def scheduler; end
 
   def run_predictions; end
+
+  def should_update_bill_reserve_onboarding_status?
+    return false unless bill?
+
+    saved_change_to_archived_at? ||
+      saved_change_to_frequency? ||
+      saved_change_to_merchant_name? ||
+      saved_change_to_promoted_at? ||
+      saved_change_to_status?
+  end
+
+  def update_bill_reserve_onboarding_status
+    account.users.each do |user|
+      user.update_bill_reserve_onboarding_status(account)
+    end
+  end
 end

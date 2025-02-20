@@ -213,6 +213,8 @@ class Transfer < ApplicationRecord
   after_save :update_bill_payment, if: :from_bill_payment?
   after_save :update_account_fields
   after_save :update_settlement, if: :saved_change_to_scheduled_settlement?
+  after_save :update_bill_reserve_onboarding_status,
+             if: :should_update_bill_reserve_onboarding_status?
 
   def self.external_for_account_on_hold(account:)
     Transfer
@@ -363,6 +365,19 @@ class Transfer < ApplicationRecord
     trans.where.not(scheduled_settlement_at: nil).update_all(
       updated_at: Time.current, scheduled_settlement_at: scheduled_settlement
     )
+    update_bill_reserve_onboarding_status
+  end
+
+  def should_update_bill_reserve_onboarding_status?
+    return false unless is_bill_reserve_funding_transfer?
+
+    saved_change_to_status? || saved_change_to_transaction_appeared_at?
+  end
+
+  def update_bill_reserve_onboarding_status
+    account.users.each do |user|
+      user.update_bill_reserve_onboarding_status(account)
+    end
   end
 
   # If money is leaving the account, its debit
