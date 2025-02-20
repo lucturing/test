@@ -537,6 +537,15 @@ class Account < ApplicationRecord
       ).exists?
   end
 
+  def bill_suggestions_exist?
+    recurring_item_streams
+      .bill_suggestions
+      .not_promoted
+      .not_archived
+      .active
+      .exists?
+  end
+
   def attempted_funding?
     initially_funded_at.present? || first_transfer_scheduled_at.present? ||
       Transfer

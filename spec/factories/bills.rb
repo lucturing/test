@@ -75,9 +75,19 @@ FactoryBot.define do
       autopay { true }
       autopay_enabled_at { Time.current }
       counterparty do
-        association :counterparty, payment_method, creator: creator
+        association :counterparty, payment_method, creator:
       end
       from { account }
+    end
+
+    trait :funded do
+      reserve_mode { 'manual' }
+      after(:create) do |bill|
+        if bill.manual?
+          catch_up_amount = bill.catch_up_amount_in_cents(target_date: bill.account.bill_reserve_window_end)
+          bill.bill_reserve.update!(balance_in_cents: catch_up_amount)
+        end
+      end
     end
   end
 end

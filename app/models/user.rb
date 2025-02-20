@@ -443,6 +443,10 @@ class User < ApplicationRecord
     code == two_factor_code
   end
 
+  def seen_fte?(name)
+    name.in?(seen_ftes)
+  end
+
   def mark_fte_seen(name)
     update({ seen_ftes: seen_ftes | [name] })
   end
