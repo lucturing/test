@@ -46,6 +46,8 @@ module Users
       # released OR
       # returned OR
       # canceled.
+      
+      if account_in_initial_funding_window? && account.
       # Priority 4: Bill Identifier
       # As a user with identified bills, I am prompted to add them.
       # Trigger: The user's counterparty has identified bills AND (the account IS NOT funded OR funding is less than 14 days ago)

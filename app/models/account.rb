@@ -168,6 +168,12 @@ class Account < ApplicationRecord
   has_many :recurring_transfers_to, class_name: 'RecurringTransfer', as: :to
   has_many :transfers_from, class_name: 'Transfer', as: :from
   has_many :transfers_to, class_name: 'Transfer', as: :to
+  has_many :bill_reserve_funding_transfers,
+           lambda {
+             where(is_bill_reserve_funding_transfer: true)
+           },
+           class_name: 'Transfer',
+           as: :to
   has_many :statements
   has_many :card_issue_records
   has_many :possible_trans
@@ -516,6 +522,20 @@ class Account < ApplicationRecord
   end
 
   ## Status ##
+
+  def bill_reserve_fund_pending?
+    bill_reserve_funding_transfers
+      .not_completed
+      .not_canceled
+      .not_errored.or(
+        bill_reserve_funding_transfers
+          .not_canceled
+          .not_errored.where(
+            # transfer expected to settle in the future
+            'scheduled_settlement > ?', Time.current
+          )
+      ).exists?
+  end
 
   def attempted_funding?
     initially_funded_at.present? || first_transfer_scheduled_at.present? ||

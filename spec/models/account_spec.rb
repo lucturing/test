@@ -125,6 +125,70 @@ RSpec.describe Account, type: :model do
     allow_any_instance_of(Pusher::Client).to receive(:trigger).and_return true
   end
 
+  describe 'bill_reserve_fund_pending?' do
+    context 'no BR fund transfers pending' do
+      it 'returns false' do
+        expect(account.bill_reserve_fund_pending?).to be false
+      end
+    end
+
+    context 'transfer pending' do
+      let!(:xfer) do
+        create :transfer,
+               is_bill_reserve_funding_transfer: true,
+               to: account,
+               from: create(:counterparty,
+                            creator: account.users.first)
+      end
+
+      it 'returns true' do
+        expect(account.bill_reserve_fund_pending?).to be true
+      end
+    end
+
+    context 'transfer complete' do
+      let!(:xfer) do
+        create :transfer,
+               status: 'sent',
+               scheduled_settlement:,
+               is_bill_reserve_funding_transfer: true,
+               to: account,
+               from: create(:counterparty,
+                            creator: account.users.first)
+      end
+      context 'on hold' do
+        let(:scheduled_settlement) { 1.day.from_now }
+
+        it 'returns true' do
+          expect(account.bill_reserve_fund_pending?).to be true
+        end
+      end
+
+      context 'released' do
+        let(:scheduled_settlement) { 1.day.ago }
+
+        it 'returns false' do
+          expect(account.bill_reserve_fund_pending?).to be false
+        end
+      end
+    end
+
+    context 'transfer errored' do
+      let!(:xfer) do
+        create :transfer,
+               status: 'error',
+               is_bill_reserve_funding_transfer: true,
+               to: account,
+               from: create(:counterparty,
+                            creator: account.users.first)
+      end
+
+      it 'returns false' do
+        expect(account.bill_reserve_fund_pending?).to be false
+      end
+    end
+  end
+
   describe '#set_default_interest_rate' do
     let(:account) do
       Account.new(
@@ -162,8 +226,8 @@ RSpec.describe Account, type: :model do
       allow(account).to receive(:tp_data).and_return(
         OpenStruct.new(
           name: 'im a bank account',
-          routing_number: routing_number,
-          account_number: account_number
+          routing_number:,
+          account_number:
         )
       )
     end
@@ -192,11 +256,11 @@ RSpec.describe Account, type: :model do
     end
 
     it 'processes the environment' do
-      es = Accounts::EnvironmentSetup.new(account: account)
+      es = Accounts::EnvironmentSetup.new(account:)
       expect(es).to receive(:process)
 
       expect(Accounts::EnvironmentSetup).to receive(:new).with(
-        account: account
+        account:
       ).and_return es
       account.save
     end
@@ -212,7 +276,7 @@ RSpec.describe Account, type: :model do
             expect(
               account
                 .limit_restrictions
-                .where(period: period, limit_type: t)
+                .where(period:, limit_type: t)
                 .count
             ).to eq 1
           end
@@ -222,7 +286,7 @@ RSpec.describe Account, type: :model do
   end
 
   describe '#mark_first_tranasction' do
-    let(:tx) { create(:tran, account: account) }
+    let(:tx) { create(:tran, account:) }
 
     it 'requires an argument' do
       expect { account.mark_first_transaction }.to raise_error ArgumentError
@@ -245,7 +309,7 @@ RSpec.describe Account, type: :model do
 
     it 'issues the cards' do
       expect(Accounts::IssueCards).to receive(:new)
-        .with(account: account, modality: 'physical')
+        .with(account:, modality: 'physical')
         .and_call_original
       account.issue_physical_cards
     end
@@ -256,9 +320,9 @@ RSpec.describe Account, type: :model do
 
     it 'should update to 0 if there are no snapshots' do
       expect { account.update_consecutive_overdraft_days }.to_not change(
-                      account,
-                      :consecutive_overdraft_days
-                    )
+        account,
+        :consecutive_overdraft_days
+      )
     end
 
     it 'should update to 1 if under the correct environment' do
@@ -305,9 +369,9 @@ RSpec.describe Account, type: :model do
 
     it 'should update to 0 if there are no snapshots' do
       expect { account.update_consecutive_zero_balance_days }.to_not change(
-                      account,
-                      :consecutive_zero_balance_days
-                    )
+        account,
+        :consecutive_zero_balance_days
+      )
     end
 
     it 'should update to 1 if under the correct environment' do
@@ -351,9 +415,9 @@ RSpec.describe Account, type: :model do
 
   describe '#track_product_test_events' do
     it 'tracks no events by default' do
-      expect {
+      expect do
         account.update!(initially_funded_at: Time.current)
-      }.to_not change { ProductTestEvent.count }
+      end.to_not(change { ProductTestEvent.count })
     end
 
     context 'enrolled in product test FUNDING_FLOW_V3' do
@@ -366,7 +430,7 @@ RSpec.describe Account, type: :model do
       let!(:assignment) do
         create :product_test_assignment,
                participant: account,
-               product_test: product_test
+               product_test:
       end
 
       it 'tracks an event for funded' do
@@ -407,11 +471,11 @@ RSpec.describe Account, type: :model do
 
     context 'no referrals recorded for primary user' do
       it 'does not affect any existing referral logs' do
-        expect {
+        expect do
           account.update!(
             qualified_for_referral_full_conversion_at: Time.current
           )
-        }.to_not change { ReferralLog.all.map(&:attributes) }
+        end.to_not(change { ReferralLog.all.map(&:attributes) })
       end
     end
 
@@ -469,10 +533,10 @@ RSpec.describe Account, type: :model do
 
   describe '#update_trust_level' do
     it 'invokes the trust checker' do
-      checker = Accounts::TrustChecker.new(account: account)
+      checker = Accounts::TrustChecker.new(account:)
       expect(checker).to receive(:process)
       expect(Accounts::TrustChecker).to receive(:new).with(
-        account: account
+        account:
       ).and_return checker
       account.update_trust_level
     end
@@ -574,7 +638,7 @@ RSpec.describe Account, type: :model do
         create(
           :card,
           modality: 'virtual',
-          account: account,
+          account:,
           user: account.users.first
         )
       end
@@ -588,7 +652,7 @@ RSpec.describe Account, type: :model do
 
       it 'instantly triggers updating risk limits on the card if a non transfer credit trans is present as the first credit' do
         expect(card.updated_initial_limit_at).to eq nil
-        tx = create(:tran, amount_in_cents: 10_000, account: account)
+        tx = create(:tran, amount_in_cents: 10_000, account:)
         account.update_virtual_card_initial_limits
         expect(card.reload.updated_initial_limit_at).to_not eq nil
       end
@@ -609,13 +673,13 @@ RSpec.describe Account, type: :model do
           create(
             :tran,
             amount_in_cents: 10_000,
-            account: account,
+            account:,
             transfer_id: xfer.id
           )
         account.update_virtual_card_initial_limits
-        expect(card.reload.update_initial_limit_at).to eq (
-             tx.bank_timestamp + 12.hours
-           )
+        expect(card.reload.update_initial_limit_at).to eq(
+          tx.bank_timestamp + 12.hours
+        )
         expect(card.updated_initial_limit_at).to eq nil
       end
     end
