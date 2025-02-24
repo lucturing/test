@@ -37,6 +37,12 @@ module Types
       current_user.bill_reserve_onboarding_status(object)
     end
 
+    field :bill_suggestions_exist,
+          Boolean,
+          null: true,
+          description: 'Whether or not the account has any active bill suggestions',
+          method: :bill_suggestions_exist?
+
     field :remaining_owner_slots,
           Int,
           null: true,
