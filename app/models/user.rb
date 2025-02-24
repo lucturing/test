@@ -470,9 +470,9 @@ class User < ApplicationRecord
 
     return unless new_status != bill_reserve_onboarding_status(account)
 
-    update(<<~SQL)
-      preferences = preferences || '{ "billReserveOnboardingStatus.#{account.id}": "#{new_status}" }'::jsonb#{'  '}
-    SQL
+    update(preferences: preferences.merge(
+      "billReserveOnboardingStatus.#{account.id}" => new_status
+    ))
     account.instrument_update unless skip_update
   end
 
