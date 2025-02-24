@@ -461,7 +461,7 @@ class User < ApplicationRecord
     preferences.fetch("billReserveOnboardingStatus.#{account.id}", nil)
   end
 
-  def update_bill_reserve_onboarding_status(account)
+  def update_bill_reserve_onboarding_status(account, skip_update: false)
     return unless account.present?
 
     new_status = ::Users::BillReserveOnboardingStatusDeriver.new(
@@ -473,7 +473,7 @@ class User < ApplicationRecord
     update(preferences: preferences.merge(
       "billReserveOnboardingStatus.#{account.id}" => new_status
     ))
-    account.instrument_update
+    account.instrument_update unless skip_update
   end
 
   def locked?

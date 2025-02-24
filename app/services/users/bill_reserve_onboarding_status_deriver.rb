@@ -9,7 +9,7 @@ module Users
 
     attr_reader :user, :account
 
-    def initialize(user:, account:)
+    def initialize(account:, user: nil)
       @user = user
       @account = account
     end
@@ -43,7 +43,7 @@ module Users
     end
 
     def active_bills
-      account.bills.active
+      @active_bills ||= account.bills.active
     end
 
     def show_unfunded_fte?
@@ -53,7 +53,7 @@ module Users
     end
 
     def show_automation_plus_fte?
-      !account.active_automation_exists? && !user.seen_fte?(
+      !account.active_automation_exists? && !user&.seen_fte?(
         FTE::Names.bill_automation_setup(account.id)
       )
     end
