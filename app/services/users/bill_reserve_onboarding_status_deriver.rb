@@ -53,9 +53,13 @@ module Users
     end
 
     def show_automation_plus_fte?
-      !account.active_automation_exists? && !user&.seen_fte?(
-        FTE::Names.bill_automation_setup(account.id)
-      )
+      if user.present?
+        !account.active_automation_exists? && !user.seen_fte?(
+          FTE::Names.bill_automation_setup(account.id)
+        )
+      else
+        !account.active_automation_exists?
+      end
     end
   end
 end

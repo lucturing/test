@@ -727,6 +727,24 @@ class Account < ApplicationRecord
     bills.map(&:create_upcoming_payments)
   end
 
+  def update_bill_reserve_onboarding_status(user: nil, skip_update: false)
+    new_status = ::Users::BillReserveOnboardingStatusDeriver.new(
+      account: self,
+      user:
+    ).status
+    if user.present?
+      user.update(<<~SQL)
+        preferences = preferences || '{ "billReserveOnboardingStatus.#{id}": "#{new_status}" }'::jsonb#{'  '}
+      SQL
+    else
+      users.update_all(<<~SQL)
+        preferences = preferences || '{ "billReserveOnboardingStatus.#{id}": "#{new_status}" }'::jsonb
+      SQL
+    end
+
+    instrument_update unless skip_update
+  end
+
   def handle_after_funding
     return if cards_issued?
 
