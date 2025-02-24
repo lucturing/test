@@ -19,12 +19,20 @@ module Admins
       automation_disbursement.send(key)
     end
 
+    def name(user: nil)
+      automation_disbursement.name(user:)
+    end
+
     def id
       automation_disbursement.id
     end
 
     def target
       automation_disbursement.target
+    end
+
+    def lunchlady_estimated_amount_in_cents
+      automation_disbursement.lunchlady_estimated_amount_in_cents
     end
 
     def expected_or_processed_amount_in_cents
