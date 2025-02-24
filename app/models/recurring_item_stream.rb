@@ -120,8 +120,10 @@ class RecurringItemStream < ApplicationRecord
   end
 
   def update_bill_reserve_onboarding_status
-    account.users.each do |user|
-      user.update_bill_reserve_onboarding_status(account)
+    return unless source.is_a?(Account)
+
+    source.users.each do |user|
+      user.update_bill_reserve_onboarding_status(source)
     end
   end
 end
