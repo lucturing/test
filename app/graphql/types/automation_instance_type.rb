@@ -6,8 +6,9 @@ module Types
     field :amount_in_cents, Integer, null: true
     field :disbursements, [Types::DisbursementEffectType], null: true
     def disbursements
-      if current_admin.present? ||
-         object.automation.account_id.in?(current_user.accounts.map(&:id))
+      if current_admin.present?
+        object.disbursements
+      elsif object.automation.account_id.in?(current_user.accounts.map(&:id))
         object.existing_or_expected_disbursements
       else
         []
