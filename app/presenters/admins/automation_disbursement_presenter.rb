@@ -27,6 +27,10 @@ module Admins
       automation_disbursement.target
     end
 
+    def expected_or_processed_amount_in_cents
+      automation_disbursement.expected_or_processed_amount_in_cents
+    end
+
     def amount_in_cents
       automation_disbursement.amount_in_cents
     end
