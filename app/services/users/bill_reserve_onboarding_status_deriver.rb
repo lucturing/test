@@ -20,6 +20,7 @@ module Users
         return initial_funding_status
       end
       return AUTOMATION_PLUS if show_automation_plus_fte?
+      return CATCH_UP if show_catch_up_fte?
 
       ''.presence
     end
@@ -32,7 +33,6 @@ module Users
         return ONE_BILL if active_bills.one?
         return UNFUNDED_BILLS if show_unfunded_fte?
         return FUNDS_PENDING if account.bill_reserve_fund_pending?
-        return CATCH_UP if show_catch_up_fte?
 
         BILL_IDENTIFIER if account.bill_suggestions_exist?
       end
