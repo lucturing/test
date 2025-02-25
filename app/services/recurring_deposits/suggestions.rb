@@ -8,6 +8,8 @@ module RecurringDeposits
     end
 
     def list
+      return [] if account.blank?
+
       transactions.compact.presence || []
     end
 
