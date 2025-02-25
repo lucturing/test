@@ -27,6 +27,15 @@ RSpec.describe Users::BillReserveOnboardingStatusDeriver do
         it 'returns "unfunded_bills"' do
           expect(subject.status).to eq(described_class::UNFUNDED_BILLS)
         end
+
+        context 'an active automation exists' do
+          let!(:automation) do
+            create :automation, activated_at: Time.current, account:
+          end
+          it 'returns "catch_up"' do
+            expect(subject.status).to eq described_class::CATCH_UP
+          end
+        end
       end
 
       context 'multiple bills have been created and are funded' do
