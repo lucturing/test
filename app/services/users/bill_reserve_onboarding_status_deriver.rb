@@ -65,6 +65,19 @@ module Users
     end
 
     def show_catch_up_fte?
+      if user&.present?
+        dismissed_at = user.preferences.fetch(
+          FTE::Names.bill_automation_catchup(account.id), nil
+        )
+        begin
+          if dismissed_at.present? && DateTime.parse(dismissed_at).after?(5.days.ago)
+            return false
+          end
+        rescue Date::Error
+          # If the date is invalid, we assume the user has not dismissed the prompt
+        end
+      end
+
       account.active_automation_exists? && active_bills
         .count(&:underfunded_breadline?)
         .positive?

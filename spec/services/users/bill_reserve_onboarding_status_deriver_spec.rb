@@ -36,6 +36,36 @@ RSpec.describe Users::BillReserveOnboardingStatusDeriver do
             expect(subject.status).to eq described_class::CATCH_UP
           end
         end
+
+        context 'an active automation exists but the user dismissed the prompt < 5 days ago' do
+          let!(:automation) do
+            create :automation, activated_at: Time.current, account:
+          end
+          before do
+            user.update(preferences: user.preferences.merge(
+              FTE::Names.bill_automation_catchup(account.id) =>
+              1.day.ago.iso8601
+            ))
+          end
+          it 'returns nothing' do
+            expect(subject.status).to be nil
+          end
+        end
+
+        context 'an active automation exists and the user dismissed the prompt > 5 days ago' do
+          let!(:automation) do
+            create :automation, activated_at: Time.current, account:
+          end
+          before do
+            user.update(preferences: user.preferences.merge(
+              FTE::Names.bill_automation_catchup(account.id) =>
+              1.day.ago.iso8601
+            ))
+          end
+          it 'returns nothing' do
+            expect(subject.status).to be nil
+          end
+        end
       end
 
       context 'multiple bills have been created and are funded' do
