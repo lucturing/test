@@ -17,6 +17,11 @@ module PersonApplications
               response:
             ).params
 
+          if updated_kyc[:outcome].nil?
+            # happens during alloy error statuses - nothing to see here.
+            return nil
+          end
+
           person_application.update(
             kyc_status: Alloy::Utils.mapped_status(updated_kyc[:outcome])
           )
