@@ -17,14 +17,14 @@ describe Resolvers::CatchUpBillPayments, :include_vault_client do
     let(:ctx) { { current_user: nil } }
 
     it 'returns an empty response' do
-      expect(subject.resolve(**params)).to eq BillPayment.none
+      expect(subject.resolve(**params).bill_payments).to eq BillPayment.none
     end
   end
 
   context 'user is signed in' do
     context 'user has no bills that are underfunded' do
       it 'returns nothing' do
-        expect(subject.resolve(**params).to_a).to eq BillPayment.none
+        expect(subject.resolve(**params).bill_payments).to eq BillPayment.none
       end
     end
 
@@ -45,7 +45,7 @@ describe Resolvers::CatchUpBillPayments, :include_vault_client do
         end
 
         it 'returns expected results' do
-          expect(subject.resolve(**params)
+          expect(subject.resolve(**params).bill_payments
           .map(&:catch_up_amount_in_cents)).to eq(
             [
               1_00,
@@ -76,8 +76,11 @@ describe Resolvers::CatchUpBillPayments, :include_vault_client do
     let(:query_string) { <<-GRAPHQL }
         query catchUpBillPayments($accountId: ID!) {
           catchUpBillPayments(accountId: $accountId) {
-            id
-            catchUpAmountInCents
+            achCompletionDate
+            billPayments {
+              id
+              catchUpAmountInCents
+            }
           }
         }
     GRAPHQL
@@ -93,13 +96,18 @@ describe Resolvers::CatchUpBillPayments, :include_vault_client do
     end
 
     it 'should return the expected response' do
+      puts response.inspect if response.errors.present?
       expect(response.data).to eq(
-        'catchUpBillPayments' => bill.bill_payments_for_reserve_list.map do |pmt|
-          {
-            'id' => pmt.id.to_s,
-            'catchUpAmountInCents' => pmt.catch_up_amount_in_cents
-          }
-        end
+        'catchUpBillPayments' => {
+          'achCompletionDate' => nil,
+          'billPayments' =>
+          bill.bill_payments_for_reserve_list.map do |pmt|
+            {
+              'id' => pmt.id.to_s,
+              'catchUpAmountInCents' => pmt.catch_up_amount_in_cents
+            }
+          end
+        }
       )
     end
   end
