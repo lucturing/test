@@ -53,7 +53,7 @@ module Types
     def deliver_by_date
       nil
     end
-
+    field :catch_up_amount_in_cents, Integer, null: true
     field :editable, Boolean, null: true, method: :editable?
     field :payable, Boolean, null: true, method: :payable?
     field :taggable, Boolean, null: true, method: :taggable?

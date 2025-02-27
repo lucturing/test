@@ -29,6 +29,7 @@ class Types::QueryType < Types::BaseObject
   field :budget_tracking, resolver: Resolvers::BudgetTracking
   field :budget_trackings, resolver: Resolvers::BudgetTrackings
   field :card, resolver: Resolvers::Card
+  field :catch_up_bill_payments, resolver: Resolvers::CatchUpBillPayments
   field :categories, resolver: Resolvers::Categories
   field :check_email_status, resolver: Resolvers::CheckEmailStatus
   field :check_fraud, resolver: Resolvers::CheckFraud

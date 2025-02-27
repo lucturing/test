@@ -9,6 +9,12 @@ module BillPayments
       @bill_payment = bill_payment
     end
 
+    def catch_up_amount_in_cents
+      return 0 unless underfunded?
+
+      [bill_payment.amount_in_cents - allocated_to_previous_payments, 0].max
+    end
+
     def underfunded?
       return false if lunchlady_runs_before_due_date?
 
@@ -17,6 +23,11 @@ module BillPayments
 
     def payment_total_by_due_date
       bill_payment.amount_in_cents + bill_payment.send(:preceding_payment_amount)
+    end
+
+    def allocated_to_previous_payments
+      [0,
+       predicted_balance_at_due_date - bill_payment.send(:preceding_payment_amount)].max
     end
 
     def lunchlady_runs_before_due_date?

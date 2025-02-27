@@ -605,23 +605,23 @@ class BillPayment < ApplicationRecord
     end
   end
 
+  def progress_calculator
+    @progress_calculator ||= ::BillPayments::ProgressCalculator.new(self)
+  end
+
   def underfunded_breadline?
     return false unless in_reserve_window?
     return false unless outstanding?
     return false unless bill.manual_reserve? && bill.bill_reserve.present?
 
-    ::BillPayments::ProgressCalculator.new(self).underfunded?
+    progress_calculator.underfunded?
   end
 
-  # NOTE: this amount is calculated for the _parent bill,_ not just this payment
   def catch_up_amount_in_cents
-    return if status.in?(COMPLETED_STATUSES)
-    return unless bill.manual_reserve? && bill.bill_reserve.present?
+    return 0 if status.in?(COMPLETED_STATUSES)
+    return 0 unless bill.manual_reserve? && bill.bill_reserve.present?
 
-    ::AutomationInstances::DisbursementCalculators::CatchUp.new(
-      bill:,
-      target_date: due_date
-    ).amount_in_cents
+    progress_calculator.catch_up_amount_in_cents
   end
 
   def reserved_in_cents

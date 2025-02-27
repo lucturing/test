@@ -228,4 +228,67 @@ RSpec.describe BillPayments::ProgressCalculator do
       end
     end
   end
+
+  describe '#catch_up_amount_in_cents' do
+    let(:account) { create(:account) }
+    let!(:bill) do
+      Timecop.freeze(tuesday) do
+        create(
+          :bill,
+          account:,
+          amount_in_cents: 10_00,
+          frequency: 'weekly',
+          day_one: tuesday.wday + 1,
+          reserve_mode: 'manual'
+        ).tap do |b|
+          b.bill_reserve.update(balance_in_cents:)
+        end
+      end
+    end
+
+    context 'partially funded' do
+      let(:balance_in_cents) { 12_00 }
+      it 'calculates catchup amount per bill payment' do
+        expect(bill.bill_payments.map(&:catch_up_amount_in_cents)).to eq(
+          [
+            0,
+            8_00,
+            10_00,
+            10_00,
+            10_00
+          ]
+        )
+      end
+    end
+
+    context 'unfunded' do
+      let(:balance_in_cents) { 0 }
+      it 'calculates catchup amount per bill payment' do
+        expect(bill.bill_payments.map(&:catch_up_amount_in_cents)).to eq(
+          [
+            10_00,
+            10_00,
+            10_00,
+            10_00,
+            10_00
+          ]
+        )
+      end
+    end
+
+    context 'overfunded' do
+      let(:balance_in_cents) { 60_00 }
+      it 'calculates catchup amount per bill payment' do
+        expect(bill.bill_payments.map(&:catch_up_amount_in_cents)).to eq(
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        )
+      end
+    end
+  end
 end
