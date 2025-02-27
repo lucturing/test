@@ -99,7 +99,10 @@ describe Resolvers::CatchUpBillPayments, :include_vault_client do
       puts response.inspect if response.errors.present?
       expect(response.data).to eq(
         'catchUpBillPayments' => {
-          'achCompletionDate' => nil,
+          'achCompletionDate' => ::Transfers::Estimators::IncomingAch.new(
+            process_on: Date.current,
+            service: ::Transfer::DEFAULT_SERVICE
+          ).completion_date.iso8601,
           'billPayments' =>
           bill.bill_payments_for_reserve_list.map do |pmt|
             {
