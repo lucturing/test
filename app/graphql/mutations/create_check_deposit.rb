@@ -45,6 +45,21 @@ module Mutations
     field :errors, [Types::ErrorType], null: true
 
     def resolve(**args)
+      blackout_start = ActiveSupport::TimeZone[Banks::Zeta::TZ].parse('2025-03-01 23:00:00')
+      blackout_end = ActiveSupport::TimeZone[Banks::Zeta::TZ].parse('2025-03-02 17:00:00')
+
+      if (blackout_start..blackout_end).cover?(Time.current)
+        return OpenStruct.new(
+          check_deposit: nil,
+          errors: [
+            error_response(
+              'to_id',
+              "Check deposits are currently offline for maintenance until #{blackout_end.strftime('%B %d at %I:%M%P %Z')}."
+            )
+          ]
+        )
+      end
+
       unless current_user
         return(
           OpenStruct.new(
@@ -120,7 +135,7 @@ module Mutations
           id: creator.obj.id
         }
       )
-      return OpenStruct.new(check_deposit: creator.obj, errors: [])
+      OpenStruct.new(check_deposit: creator.obj, errors: [])
     end
   end
 end
