@@ -91,7 +91,10 @@ module AutomationInstances
 
     def matching_paycheck_streams
       if tx.incoming_ach_datum_id.present?
-        ::Automation.where(source: tx.incoming_ach_datum.paycheck_stream)
+        ::Automation
+          .active
+          .not_deleted
+          .where(source: tx.incoming_ach_datum.paycheck_stream)
       else
         Automation.none
       end
