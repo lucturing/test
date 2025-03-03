@@ -196,14 +196,17 @@ class Admin::MailController < AdminController
               process_on: Date.current,
               amount_in_cents: 125_000,
               automation:
-                OpenStruct.new(
-                  recurring_item_stream:
-                    OpenStruct.new(merchant_name: 'WALM PPD'),
-                  name: 'Walmart'
-                ),
+              OpenStruct.new(
+                id: 1,
+                recurring_item_stream:
+                OpenStruct.new(merchant_name: 'WALM PPD'),
+                name: 'Walmart',
+                paycheck?: params['automation_type'] == 'paycheck'
+              ),
               matching_trans_with_low_amount:
                 if params[:nsf] == 'true'
-                  OpenStruct.new('exists?' => true)
+                  OpenStruct.new('exists?' => true,
+                                 first: OpenStruct.new(id: 1234))
                 else
                   Tran.none
                 end,
