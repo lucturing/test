@@ -13,7 +13,11 @@ module Types
           method: :lunchlady_estimated_amount_in_cents
     field :name, String, null: true
     def name
-      object.name(user: current_user)
+      if current_admin.present?
+        object.name
+      else
+        object.name(user: current_user)
+      end
     end
     field :priority, Integer, null: true
     field :realized_amount_in_cents, Integer, null: true
