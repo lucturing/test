@@ -84,6 +84,12 @@ module Mutations
              ID,
              required: false,
              description: 'Recipient User ID for Zeta Pay transfers'
+    argument :is_bill_reserve_funding_transfer,
+             Boolean,
+             required: false,
+             description: <<~DESC.squish
+               True if this transfer is a "catch up" bill reserve transfer that targets one or more reserves
+             DESC
 
     field :transfer, Types::TransferType, null: true
     field :persisted, Boolean, null: true
@@ -95,6 +101,7 @@ module Mutations
       from_id:,
       to_type:,
       to_id:,
+      is_bill_reserve_funding_transfer: false,
       process_at: Time.now.utc.iso8601,
       process_on: nil,
       process_now: false,
@@ -133,7 +140,8 @@ module Mutations
         service:,
         original_transfer_id:,
         include_full_available_account_balance:,
-        zeta_payee_id:
+        zeta_payee_id:,
+        is_bill_reserve_funding_transfer:
       }
 
       if from_id == to_id && from_type == to_type && disbursements.empty?

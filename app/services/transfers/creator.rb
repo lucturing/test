@@ -18,6 +18,7 @@ module Transfers
              :process_now,
              :include_full_available_account_balance,
              :zeta_payee_id,
+             :is_bill_reserve_funding_transfer,
              to: :data
 
     alias transfer obj
