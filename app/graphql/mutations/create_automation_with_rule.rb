@@ -79,6 +79,10 @@ module Mutations
              GraphQL::Types::ISO8601Date,
              required: true,
              description: 'The date your automation starts'
+    argument :idempotency_key,
+             String,
+             required: false,
+             description: 'Idempotency key'
 
     field :paycheck,
           Types::AutomationType,
@@ -87,7 +91,7 @@ module Mutations
     field :automation, Types::AutomationType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(**args)
+    def resolve(idempotency_key: nil, **args)
       unless current_user
         return(
           OpenStruct.new(
@@ -96,6 +100,24 @@ module Mutations
             errors: [error_response('user', 'must be signed in')]
           )
         )
+      end
+
+      if idempotency_key.present?
+        begin
+          IdempotencyKey.create(
+            key: idempotency_key,
+            location: self.class.name,
+            user_id: current_user.id
+          )
+        rescue ActiveRecord::RecordNotUnique
+          return(
+            OpenStruct.new(
+              paycheck: nil,
+              errors: [error_response('idempotency_key',
+                                      'has already been used.')]
+            )
+          )
+        end
       end
 
       # only use automation_id_to_replace now.

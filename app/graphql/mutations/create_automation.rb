@@ -65,11 +65,15 @@ module Mutations
              Boolean,
              required: false,
              description: 'If this automation should fallback to ATS for funding deficits'
+    argument :idempotency_key,
+             String,
+             required: false,
+             description: 'Idempotency key'
 
     field :automation, Types::AutomationType, null: true
     field :errors, [Types::ErrorType], null: true
 
-    def resolve(**args)
+    def resolve(idempotency_key: nil, **args)
       unless current_user
         return(
           OpenStruct.new(
@@ -77,6 +81,24 @@ module Mutations
             errors: [error_response('user', 'must be signed in')]
           )
         )
+      end
+
+      if idempotency_key.present?
+        begin
+          IdempotencyKey.create(
+            key: idempotency_key,
+            location: self.class.name,
+            user_id: current_user.id
+          )
+        rescue ActiveRecord::RecordNotUnique
+          return(
+            OpenStruct.new(
+              paycheck: nil,
+              errors: [error_response('idempotency_key',
+                                      'has already been used.')]
+            )
+          )
+        end
       end
 
       creator = Automations::Creator.new(data: args, creator: current_user)
