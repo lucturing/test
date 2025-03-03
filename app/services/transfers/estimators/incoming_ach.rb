@@ -3,7 +3,7 @@ module Transfers
     class IncomingAch
       HOLD_DAYS = 3
       PROCESSING_DAYS = 3 # 3.2 business days; rounding down
-      SAMEDAY_PROCESSING_DAYS = 2 # 2.2 business days; rounding up
+      SAMEDAY_PROCESSING_DAYS = 2 # 2.2 business days; rounding down
       attr_reader :process_on, :service
 
       def initialize(process_on:, service: Transfer::DEFAULT_SERVICE)
