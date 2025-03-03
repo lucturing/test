@@ -1,6 +1,6 @@
 module Mutations
   class CreateExternalAccount < BaseMutation
-    description 'Creates an external account from Plaid Link data'
+    description 'DEPRECATED - Please use CreateExternalAccounts'
 
     argument :metadata_json, String, required: true
 

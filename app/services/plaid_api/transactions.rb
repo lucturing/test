@@ -101,7 +101,7 @@ module PlaidApi
         response[:data]
       else
         # simulated plaid response
-        { 'transactions' => [], 'total_transactions' => 0 }
+        OpenStruct.new(transactions: [], total_transactions: 0)
       end
     end
 

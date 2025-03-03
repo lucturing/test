@@ -7,13 +7,15 @@ module Resolvers
     argument :obj_type, String, required: false
     argument :oauth_redirect_uri, String, required: false
     argument :platform, String, required: false
+    argument :enable_multi_item_link, Boolean, required: false
 
     def resolve(
       counterparty_id: nil,
       obj_id: nil,
       obj_type: 'Counterparty',
       oauth_redirect_uri: nil,
-      platform: nil
+      platform: nil,
+      enable_multi_item_link: false
     )
       return nil unless current_user && obj_type
 
@@ -30,6 +32,25 @@ module Resolvers
         language: 'en',
         webhook: ENV.fetch('PLAID_CALLBACK_URL')
       }
+      if enable_multi_item_link
+        args[:link_customization_name] = 'liabilities_multi_select'
+      end
+
+      if enable_multi_item_link && !current_user.plaid_user_token
+        request = Plaid::UserCreateRequest.new(
+          {
+            client_user_id: current_user.id.to_s
+          }
+        )
+
+        response = client.user_create(request)
+        current_user.update(plaid_user_token: response.user_token,
+                            plaid_user_id: response.user_id)
+      end
+
+      if current_user.plaid_user_token
+        args[:user_token] = current_user.plaid_user_token
+      end
 
       if platform == 'android'
         args[:android_package_name] =
@@ -47,6 +68,7 @@ module Resolvers
         if cp
           return nil if cp.plaid_client == 'lcb'
           return nil if cp.plaid_access_token.nil?
+
           args[:access_token] = cp.plaid_access_token
           args[:products] = []
           client = PlaidApi::Base.new(keyset: cp.plaid_client).client
@@ -54,10 +76,11 @@ module Resolvers
       elsif obj_type == 'ExternalAccount'
         acc =
           ::ExternalAccount
-            .where(creator_id: current_user.me_and_partners.map(&:id))
-            .find_by(id: obj_id)
+          .where(creator_id: current_user.me_and_partners.map(&:id))
+          .find_by(id: obj_id)
         if acc
           return nil unless acc.plaid_access_token
+
           args[:access_token] = acc.plaid_access_token
           args[:products] = []
         else
@@ -68,26 +91,31 @@ module Resolvers
         end
       end
 
+      SystemLog.create(
+        data: args,
+        event: 'link_token_init',
+        message: 'Link token was initialized',
+        source: current_user
+      )
+
       response =
         begin
           client.link_token_create(args)
         rescue Plaid::ApiError => error
           e = PlaidApi::ApiError.new(error: e)
-          if e.item_removed?
-            return OpenStruct.new
-          else
-            ErrorLog.create(
-              location: 'Resolvers::LinkToken',
-              message: 'link token failed to create',
-              data: {
-                error: error,
-                args: args,
-                obj_id: obj_id,
-                obj_type: obj_type
-              }
-            )
-            raise error
-          end
+          return OpenStruct.new if e.item_removed?
+
+          ErrorLog.create(
+            location: 'Resolvers::LinkToken',
+            message: 'link token failed to create',
+            data: {
+              error:,
+              args:,
+              obj_id:,
+              obj_type:
+            }
+          )
+          raise error
         end
       LinkLog.create(
         data: response,
