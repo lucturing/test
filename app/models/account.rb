@@ -174,6 +174,22 @@ class Account < ApplicationRecord
            },
            class_name: 'Transfer',
            as: :to
+  has_many :pending_bill_reserve_funding_transfers,
+           lambda {
+             where(is_bill_reserve_funding_transfer: true)
+               .not_completed
+               .not_canceled
+               .not_errored.or(
+                 where(is_bill_reserve_funding_transfer: true)
+                   .not_canceled
+                   .not_errored.where(
+                     # transfer expected to settle in the future
+                     'scheduled_settlement > ?', Time.current
+                   )
+               )
+           },
+           class_name: 'Transfer',
+           as: :to
   has_many :statements
   has_many :card_issue_records
   has_many :possible_trans

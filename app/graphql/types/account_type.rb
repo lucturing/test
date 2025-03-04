@@ -37,6 +37,14 @@ module Types
       current_user.bill_reserve_onboarding_status(object)
     end
 
+    field :pending_bill_reserve_funding_transfer,
+          [Types::TransferType],
+          null: true,
+          description: 'Earliest pending transfer that will fund the bill reserve'
+    def pending_bill_reserve_funding_transfer
+      object.pending_bill_reserve_funding_transfers.order(process_on: :desc).first
+    end
+
     field :bill_suggestions_exist,
           Boolean,
           null: true,

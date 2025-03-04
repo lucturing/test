@@ -91,6 +91,9 @@ describe Resolvers::Accounts do
               primaryColor
             }
             billReserveOnboardingStatus
+            pendingBillReserveFundingTransfer {
+              id
+            }
           }
         }
     GRAPHQL
@@ -168,7 +171,8 @@ describe Resolvers::Accounts do
               'defaultVirtualCardProduct' => {
                 'primaryColor' => default_virtual_card_product.primary_color
               },
-              'billReserveOnboardingStatus' => ::Users::BillReserveOnboardingStatusDeriver::NO_BILLS
+              'billReserveOnboardingStatus' => ::Users::BillReserveOnboardingStatusDeriver::NO_BILLS,
+              'pendingBillReserveFundingTransfer' => nil
             }
           ]
         )
