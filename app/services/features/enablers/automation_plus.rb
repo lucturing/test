@@ -21,7 +21,6 @@ module Features
           .map do |automation|
             automation.update(
               deleted_by_feature_disabler: false,
-              deleted_by: nil,
               activated_at: nil,
               deleted_at: nil,
               deleter: nil
