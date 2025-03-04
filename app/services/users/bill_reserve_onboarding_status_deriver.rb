@@ -31,8 +31,8 @@ module Users
       @initial_funding_status ||= begin
         return NO_BILLS if active_bills.empty?
         return ONE_BILL if active_bills.one?
-        return UNFUNDED_BILLS if show_unfunded_fte?
         return FUNDS_PENDING if account.bill_reserve_fund_pending?
+        return UNFUNDED_BILLS if show_unfunded_fte?
 
         BILL_IDENTIFIER if account.bill_suggestions_exist?
       end
