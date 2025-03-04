@@ -38,7 +38,7 @@ module Types
     end
 
     field :pending_bill_reserve_funding_transfer,
-          [Types::TransferType],
+          Types::TransferType,
           null: true,
           description: 'Earliest pending transfer that will fund the bill reserve'
     def pending_bill_reserve_funding_transfer
