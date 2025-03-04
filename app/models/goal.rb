@@ -53,11 +53,12 @@ class Goal < Subaccount
   def update_feature_adoption_level
     account.update(has_had_goal: true) unless account.has_had_goal?
 
-    Teams::FeatureAdoptionLevel.update(team: team) if team
+    Teams::FeatureAdoptionLevel.update(team:) if team
   end
 
   def dismiss_better_together_alert
     return if account.goals.count > 1
+
     Alert
       .where(
         user: account.user_ids,
@@ -90,12 +91,13 @@ class Goal < Subaccount
     unless persisted? && target_amount_in_cents.to_i > 0 && funded_perc >= 100
       return false
     end
+
     user_ids.map do |u_id|
       ActivityEvent.create(
         user_id: u_id.to_i,
         event: Activity::Goals::TargetReached::EVENT,
         meta: {
-          id: id
+          id:
         }
       )
     end
@@ -103,28 +105,31 @@ class Goal < Subaccount
 
   def funded_perc
     return 100 if target_amount_in_cents.to_i == 0
+
     ((balance_in_cents.to_f / target_amount_in_cents) * 100).to_i
   end
 
   def trigger_funding_level_check
     return false if target_amount_in_cents.to_i == 0
+
     if funded_perc >= 100
       # inline
-      Goals::FundingNotifierJob.new.perform(id: id)
+      Goals::FundingNotifierJob.new.perform(id:)
     elsif funded_perc >= 25
       # async
-      Goals::FundingNotifierJob.perform_later(id: id)
+      Goals::FundingNotifierJob.perform_later(id:)
     end
   end
 
   def update_autosave_after_completed
-    if target_date.blank? && target_amount_in_cents.blank?
-      update(autosave_after_completed: true)
-    end
+    return unless target_date.blank? && target_amount_in_cents.blank?
+
+    update(autosave_after_completed: true)
   end
 
   def automation_eligible?
     return false if completed?
+
     target_date && target_date > Date.current && target_amount_in_cents.present?
   end
 end

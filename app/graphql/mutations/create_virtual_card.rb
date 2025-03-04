@@ -8,6 +8,9 @@ module Mutations
              description: 'The ID of the account to issue the card to'
     argument :idempotency_key, String, required: false
     argument :template, Types::Enum::CardTemplateType, required: false
+    argument :name, String, required: false
+    argument :subaccount_id, ID, required: false
+    argument :subaccount_type, String, required: false
 
     field :card, Types::CardType, null: true
     field :errors, [Types::ErrorType], null: true
@@ -15,7 +18,10 @@ module Mutations
     def resolve(
       account_id:,
       idempotency_key: nil,
-      template: Card.templates[:standard]
+      template: Card.templates[:standard],
+      name: nil,
+      subaccount_id: nil,
+      subaccount_type: 'Goal'
     )
       unless current_user
         return(
@@ -34,6 +40,21 @@ module Mutations
             card: nil,
             errors: [
               error_response('account_id', 'That account could not be found')
+            ]
+          )
+        )
+      end
+
+      subaccount = subaccount_id.present? ? account.subaccounts.active.find_by(id: subaccount_id) : nil
+      if subaccount_id && subaccount.nil?
+        return(
+          OpenStruct.new(
+            card: nil,
+            errors: [
+              error_response(
+                'subaccount_id',
+                "Could not issue a card for that #{subaccount_type}."
+              )
             ]
           )
         )
@@ -91,9 +112,19 @@ module Mutations
       end
 
       issuer.process
+      card = issuer.card
+      if card
+        card.update(name:) if name.present?
 
-      if issuer.card
-        OpenStruct.new(card: issuer.card, errors: [])
+        if subaccount.present?
+          Rules::CardCreator.new(
+            card:,
+            user: current_user,
+            subaccount:
+          ).create
+        end
+
+        OpenStruct.new(card: card.reload, errors: [])
       else
         OpenStruct.new(
           card: nil,

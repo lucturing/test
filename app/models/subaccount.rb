@@ -179,6 +179,18 @@ class Subaccount < ApplicationRecord
     end
   end
 
+  def card_spend_from_rules
+    @card_spend_from_rules ||= account.rules.active.where(
+      rule_type: 'card_spend_from_goal', source_type: Card.name
+    ).where(
+      'effect @> ?', { subaccount_id: id }.to_json
+    )
+  end
+
+  def cards_that_spend_from
+    card_spend_from_rules.map(&:source)
+  end
+
   def touch_account
     account.touch
   end

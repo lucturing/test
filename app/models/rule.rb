@@ -32,6 +32,7 @@ class Rule < ApplicationRecord
     spend_from_goal
     spend_from_subaccount
     card_category
+    card_spend_from_goal
   ]
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :team, optional: true
@@ -92,6 +93,7 @@ class Rule < ApplicationRecord
 
   def archive
     return true if deleted_at.present?
+
     update(deleted_at: Time.current)
   end
 
@@ -103,15 +105,13 @@ class Rule < ApplicationRecord
     field, id = effect.first
 
     if field == 'bill_id'
-      Bill.find_by(id: id)
+      Bill.find_by(id:)
     elsif field == 'category_id'
-      Category.find_by(id: id)
+      Category.find_by(id:)
     elsif field == 'goal_id'
-      Goal.find_by(id: id)
+      Goal.find_by(id:)
     elsif field == 'subaccount_id'
-      Subaccount.find_by(id: id)
-    else
-      nil
+      Subaccount.find_by(id:)
     end
   end
 end

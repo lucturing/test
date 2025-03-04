@@ -13,7 +13,7 @@ module Rules
       case rule.rule_type
       when 'category', 'card_category'
         apply_category
-      when 'spend_from_bill', 'spend_from_goal', 'spend_from_subaccount'
+      when 'spend_from_bill', 'spend_from_goal', 'spend_from_subaccount', 'card_spend_from_goal'
         apply_spend_from
       end
       tx
@@ -44,7 +44,6 @@ module Rules
     def apply_spend_from
       return false if tx.archived_at
       return false if tx.transfer&.involves_subaccount?
-
       return false if tx.check_deposit && tx.check_deposit.to.is_a?(Subaccount)
 
       # do an idempotency key check - purpose of which is to ensure that spend from is

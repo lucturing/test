@@ -22,6 +22,14 @@ module Types
     field :creator, Types::UserType, null: true
     field :balance_in_cents, Integer, null: true
     field :balance_in_cents_at_close, Integer, null: true
+    field :card_spend_from_rules,
+          [Types::RuleType],
+          null: true,
+          description: 'Rules that spend from this goal'
+    field :cards_that_spend_from,
+          [Types::CardType],
+          null: true,
+          description: 'Cards that spend from this goal'
 
     field :ledger_items, [Types::LedgerItemType], null: true
 
