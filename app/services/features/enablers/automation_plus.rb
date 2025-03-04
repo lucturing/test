@@ -11,6 +11,7 @@ module Features
 
       def process
         return false unless owner.is_a?(Team)
+
         Automation
           .where(
             account: household.teams.map(&:accounts).flatten,
@@ -18,7 +19,13 @@ module Features
           )
           .deleted
           .map do |automation|
-            automation.update(activated_at: nil, deleted_at: nil, deleter: nil)
+            automation.update(
+              deleted_by_feature_disabler: false,
+              deleted_by: nil,
+              activated_at: nil,
+              deleted_at: nil,
+              deleter: nil
+            )
             automation.automation_rules.map do |r|
               r.update(deleted_at: nil)
               r.create_automation_instances

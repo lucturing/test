@@ -9,11 +9,12 @@ module Features
 
       def process
         return false unless owner.is_a?(Team)
+
         Automation
           .where(account: owner.accounts)
-          .active
+          .not_deleted
           .map do |automation|
-            Automations::Destroyer.new(automation: automation).process
+            Automations::Destroyer.new(automation:).process
             automation.update(deleted_by_feature_disabler: true)
           end
       end
