@@ -426,8 +426,6 @@ class Transfer < ApplicationRecord
   end
 
   def editable?
-    return false if is_bill_reserve_funding_transfer?
-
     processed_at.blank? && tp_id.blank? && !failed?
   end
 
