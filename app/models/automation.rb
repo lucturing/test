@@ -305,17 +305,6 @@ class Automation < ApplicationRecord
     type == Paycheck.name
   end
 
-  def should_update_bill_reserve_onboarding_status?
-    saved_change_to_deleted_at? || saved_change_to_frequency? ||
-      saved_change_to_activated_at?
-  end
-
-  def update_bill_reserve_onboarding_status
-    account.users.each do |user|
-      user.update_bill_reserve_onboarding_status(account)
-    end
-  end
-
   def should_update_automation_instances?
     saved_change_to_activated_at? || saved_change_to_amount_in_cents? ||
       saved_change_to_day_one? || saved_change_to_day_two? ||

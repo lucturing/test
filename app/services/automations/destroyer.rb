@@ -20,7 +20,11 @@ module Automations
       archive_dependent_automations if replacement_automation.blank?
       automation.source&.unarchive! if automation.source.is_a?(PaycheckStream)
       automation.automation_instances.upcoming.map(&:run_predictions)
-      automation.deleted?
+      if automation.deleted?
+        automation.account.users.each do |user|
+          user.update_bill_reserve_onboarding_status(automation.account)
+        end
+      end
     ensure
       account.instrument_update
       record_system_log

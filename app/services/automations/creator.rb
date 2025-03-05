@@ -106,7 +106,13 @@ module Automations
         source.archive! if source.is_a?(PaycheckStream)
       end
 
-      automation.persisted?
+      automation.persisted?.tap do |success|
+        if success
+          automation.account.users.each do |user|
+            user.update_bill_reserve_onboarding_status(automation.account)
+          end
+        end
+      end
     ensure
       record_system_log
     end
