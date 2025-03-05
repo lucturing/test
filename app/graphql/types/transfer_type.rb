@@ -54,8 +54,10 @@ module Types
       @object.returned_error_object&.location
     end
 
-    field :fee_adjustments, [Types::InternalAdjustmentType], null: true,
-                                                             description: 'Fees that were triggered by this transfer object'
+    field :fee_adjustments,
+          [Types::InternalAdjustmentType],
+          null: true,
+          description: 'Fees that were triggered by this transfer object'
 
     field :frequency, String, null: true
     def frequency
@@ -137,5 +139,6 @@ module Types
       @object.source
     end
     field :source_type, String, null: true
+    field :is_bill_reserve_funding_transfer, Boolean, null: true
   end
 end

@@ -431,6 +431,7 @@ class Transfer < ApplicationRecord
 
   def editable_by_user?(user)
     return false unless editable?
+    return false if is_bill_reserve_funding_transfer?
     return true if paysomeone?
 
     # If the transfer is to or from a counterparty,
