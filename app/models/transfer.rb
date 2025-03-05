@@ -426,12 +426,13 @@ class Transfer < ApplicationRecord
   end
 
   def editable?
+    return false if is_bill_reserve_funding_transfer?
+
     processed_at.blank? && tp_id.blank? && !failed?
   end
 
   def editable_by_user?(user)
     return false unless editable?
-    return false if is_bill_reserve_funding_transfer?
     return true if paysomeone?
 
     # If the transfer is to or from a counterparty,
