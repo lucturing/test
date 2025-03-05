@@ -91,8 +91,8 @@ class Automation < ApplicationRecord
   after_save :refresh_cached_schedule, if: :should_refresh_cached_schedule?
   after_save :notify_team, if: :saved_change_to_activated_at?
   after_save :ensure_rules_are_deleted, if: :saved_change_to_deleted_at?
-
-  before_validation :set_default_disbursement_strategy
+  after_save :update_bill_reserve_onboarding_status,
+             if: :should_update_bill_reserve_onboarding_status?
 
   validates :name, :frequency, :day_one, :creator_id, presence: true
 
@@ -305,6 +305,17 @@ class Automation < ApplicationRecord
     type == Paycheck.name
   end
 
+  def should_update_bill_reserve_onboarding_status?
+    saved_change_to_deleted_at? || saved_change_to_frequency? ||
+      saved_change_to_activated_at?
+  end
+
+  def update_bill_reserve_onboarding_status
+    account.users.each do |user|
+      user.update_bill_reserve_onboarding_status(account)
+    end
+  end
+
   def should_update_automation_instances?
     saved_change_to_activated_at? || saved_change_to_amount_in_cents? ||
       saved_change_to_day_one? || saved_change_to_day_two? ||
@@ -317,7 +328,8 @@ class Automation < ApplicationRecord
     saved_change_to_activated_at? || saved_change_to_amount_in_cents? ||
       saved_change_to_day_one? || saved_change_to_day_two? ||
       saved_change_to_name? || saved_change_to_deleted_at? ||
-      saved_change_to_recurring_item_stream_id?
+      saved_change_to_recurring_item_stream_id? || saved_change_to_source_id? ||
+      saved_change_to_source_type?
   end
 
   def should_refresh_cached_schedule?
