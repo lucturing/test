@@ -178,7 +178,8 @@ module Accounts
         .map { |bp| bp.mark_canceled(canceler: bp.creator) }
 
       Automation.where(account:).not_deleted.map do |automation|
-        Automations::Destroyer.new(automation:, editor: nil).process
+        Automations::Destroyer.new(automation:,
+                                   editor: Admin.system_account).process
       end
     end
 
