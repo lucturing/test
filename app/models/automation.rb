@@ -91,8 +91,6 @@ class Automation < ApplicationRecord
   after_save :refresh_cached_schedule, if: :should_refresh_cached_schedule?
   after_save :notify_team, if: :saved_change_to_activated_at?
   after_save :ensure_rules_are_deleted, if: :saved_change_to_deleted_at?
-  after_save :update_bill_reserve_onboarding_status,
-             if: :should_update_bill_reserve_onboarding_status?
 
   validates :name, :frequency, :day_one, :creator_id, presence: true
 
