@@ -34,9 +34,7 @@ module Statements
       return false unless statement.present? && url.present?
       return false unless uploader.process
 
-      statement.update(
-        url: file_name
-      )
+      true
     end
   end
 end

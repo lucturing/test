@@ -9,7 +9,7 @@ module Statements
       @date = Date.parse("#{year}-#{month}-01")
     end
 
-    def process
+    def process(notify_owners: true)
       return false unless snapshot.present?
 
       unless response.data&.url.present?
@@ -34,7 +34,29 @@ module Statements
 
       statement.update(external_url: response.data.url)
 
-      rehoster.process
+      if rehoster.process
+        statement.update(url: rehoster.file_name)
+
+        account.owners.each do |user|
+          key = "account_statement_notification.#{user.id}"
+
+          RedisMutex.with_lock(key) do
+            cache = Caching::SimpleValue.new(
+              key,
+              expire_in: 36.hours
+            )
+            next if cache.value == 'true'
+
+            cache.set(true)
+            AccountMailer.monthly_statement(user:, date:).deliver
+          rescue RedisMutex::LockError
+            next
+          end
+        end
+      else
+        statement.destroy
+        false
+      end
     end
 
     def statement
@@ -76,7 +98,7 @@ module Statements
         interest_earned: cents_to_dollars(snapshot.interest_amount_in_cents),
         logo_file_id: Treasury::Utils::ZETA_LOGO_FILE_ID,
         org_legal_name: 'Zeta',
-        phone_number: '123-456-7890',
+        phone_number: '(650) 480-1908',
         physical_address: {
           street_line_1: '2261 Market Street',
           street_line_2: '#4718',
@@ -91,7 +113,7 @@ module Statements
 
     def footnote
       <<~DESC
-        In Case of Errors or Questions About Your Electronic Transfers Write us at 2261 Market Street #4718 San Francisco, CA 94114 or E-mail us at support@askzeta.com or call us at +1 (650) 480-1908 as soon as you can, if you think your statement or receipt is wrong or if you need more information about a transfer listed on the statement or receipt. We must hear from you no later than 60 days after we sent the FIRST statement on which the problem or error appeared.
+        In Case of Errors or Questions About Your Electronic Transfers, write us at 2261 Market Street #4718 San Francisco, CA 94114 or E-mail us at support@askzeta.com or call us at +1 (650) 480-1908 as soon as you can, if you think your statement or receipt is wrong or if you need more information about a transfer listed on the statement or receipt. We must hear from you no later than 60 days after we sent the FIRST statement on which the problem or error appeared.
 
         - Tell us your name and account number (if any).
         - Describe the error or the transfer you are unsure about, and explain as clearly as you can why you believe it is an error or why you need more information.
