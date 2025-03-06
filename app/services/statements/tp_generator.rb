@@ -90,7 +90,7 @@ module Statements
     end
 
     def footnote
-      <<~DESC.squish
+      <<~DESC
         In Case of Errors or Questions About Your Electronic Transfers Write us at 2261 Market Street #4718 San Francisco, CA 94114 or E-mail us at support@askzeta.com or call us at +1 (650) 480-1908 as soon as you can, if you think your statement or receipt is wrong or if you need more information about a transfer listed on the statement or receipt. We must hear from you no later than 60 days after we sent the FIRST statement on which the problem or error appeared.
 
         - Tell us your name and account number (if any).
