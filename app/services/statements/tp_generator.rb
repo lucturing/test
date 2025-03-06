@@ -40,7 +40,7 @@ module Statements
     def statement
       @statement ||= Statement.new(
         account:,
-        date: date.beginnning_of_month,
+        date:,
         scope: 'monthly_statement',
         name: date.strftime('%b - %Y')
       )
