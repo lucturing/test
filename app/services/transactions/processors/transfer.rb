@@ -2,6 +2,7 @@ module Transactions
   module Processors
     class Transfer
       attr_reader :tx, :category, :transfer
+
       delegate :root_adjustment, :is_interest?, to: :transfer
       delegate :description, to: :namer
 
@@ -9,15 +10,15 @@ module Transactions
         @tx = tx
         @category =
           category ||
-            tx.account.team.new_or_existing_category(
-              name: ::Transactions::Enricher::TRANSFER_CAT_NAME
-            )
+          tx.account.team.new_or_existing_category(
+            name: ::Transactions::Enricher::TRANSFER_CAT_NAME
+          )
         @transfer = tx.transfer
       end
 
       def process
         unless transfer && transfer.provider != ::Transfer::ZETA_BOOK_KEY &&
-                 category
+               category
           return false
         end
 
@@ -30,10 +31,11 @@ module Transactions
           name: tx.name_editor_id.present? ? tx.name : name,
           name_is_stable: true,
           original_name: tx.name,
-          description: description,
+          description:,
           original_description: tx.description,
           recurring_transfer_frequency: namer.recurring_transfer_frequency,
           interest: is_interest?,
+          fee: transfer.root_adjustment&.fee?,
           zeta_ownership: tx.is_zeta_ownership?,
           referred_referral_log: matched_referred_log,
           referrer_referral_log: matched_referrer_log
@@ -42,6 +44,7 @@ module Transactions
 
       def usable_category
         return tx.category if tx.category_editor_id
+
         if transfer.check?
           tx.account.team.new_or_existing_category(name: 'other expense') ||
             category
@@ -68,7 +71,7 @@ module Transactions
       end
 
       def namer
-        @namer ||= Namers::Transfer.new(source: transfer, tx: tx)
+        @namer ||= Namers::Transfer.new(source: transfer, tx:)
       end
 
       def matched_referred_log
@@ -77,7 +80,7 @@ module Transactions
         end
 
         log = root_adjustment.source
-        return log if transfer.account_id == log&.referred_account_id
+        log if transfer.account_id == log&.referred_account_id
       end
 
       def matched_referrer_log
