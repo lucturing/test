@@ -51,7 +51,7 @@ class InternalAdjustment < ApplicationRecord
         INTEREST_DISBURSEMENT_CODE,
         Fee::ASTRA_ACH_CREDIT_FEE_KEY,
         Fee::ASTRA_ACH_CREDIT_FEE_RETURN_KEY,
-        Fee::ATM_FEE_CREDIT_CODE,
+        Fee::ATM_FEE_CREDIT_KEY,
         Fee::WIRE_KEY,
         Fee::WIRE_RETURN_KEY,
         Fee::OUT_OF_NETWORK_ATM_KEY,
