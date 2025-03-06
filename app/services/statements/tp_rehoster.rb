@@ -8,7 +8,7 @@ module Statements
     end
 
     def file_name
-      @file_name ||= "#{SecureRandom.hex(8)}-#{account.tp_id}-#{statement.date}.pdf"
+      @file_name ||= "#{SecureRandom.hex(8)}-#{statement.account.tp_id}-#{statement.date}.pdf"
     end
 
     def file_path
