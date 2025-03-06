@@ -69,7 +69,7 @@ module Statements
     def generate_params
       {
         account_id: account.tp_id,
-        apy: (convert_apr_to_apy(snapshot.interest_rate) * 100).to_s,
+        apy: format('%.2f', (convert_apr_to_apy(snapshot.interest_rate) * 100)),
         date: date.strftime('%Y-%m'),
         email_address: 'support@askzeta.com',
         footnote:,
