@@ -82,7 +82,7 @@ module Statements
           street_line_2: '#4718',
           city: 'San Francisco',
           state: 'CA',
-          zip: '94114'
+          postal_code: '94114'
         },
         support_url: 'https://www.askzeta.com',
         type: 'monthly'
