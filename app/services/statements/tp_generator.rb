@@ -88,11 +88,17 @@ module Statements
       )
     end
 
+    # TP generates the statement for the month before the one provided, e.g. if you provide
+    # 2025-02 it will generate for 2025-01-01 through 2025-01-31
+    def date_for_tp
+      (date + 1.month).strftime('%Y-%m')
+    end
+
     def generate_params
       {
         account_id: account.tp_id,
         apy: format('%.2f', (convert_apr_to_apy(snapshot.interest_rate) * 100)),
-        date: date.strftime('%Y-%m'),
+        date: date_for_tp,
         email_address: 'support@askzeta.com',
         footnote:,
         interest_earned: cents_to_dollars(snapshot.interest_amount_in_cents),
