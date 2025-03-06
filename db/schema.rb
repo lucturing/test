@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_02_11_155728) do
+ActiveRecord::Schema[7.0].define(version: 2025_03_06_190114) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -2809,6 +2809,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_11_155728) do
     t.string "access_token"
     t.string "original_url"
     t.string "name"
+    t.string "external_url"
     t.index ["access_token"], name: "index_statements_on_access_token"
     t.index ["account_id", "date", "scope"], name: "index_statements_on_account_id_and_date_and_scope", unique: true
   end

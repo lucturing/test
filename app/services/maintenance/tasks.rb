@@ -20,7 +20,7 @@ module Maintenance
     DOC_REQ_REMINDER_HOUR = 11
 
     STATEMENTS_DAY = 3
-    INTEREST_CALC_DAY = 3
+    INTEREST_CALC_DAY = 2 # needs to be before statements day
     INTEREST_PAY_DAY = 14
     INTEREST_PAY_HOUR = 11
     ENGAGEMENT_CALC_DAY = 1

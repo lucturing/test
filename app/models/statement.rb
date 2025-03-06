@@ -5,6 +5,7 @@
 #  id                         :bigint           not null, primary key
 #  access_token               :string
 #  date                       :date             not null
+#  external_url               :string
 #  name                       :string
 #  original_url               :string
 #  processed_notifications_at :datetime
