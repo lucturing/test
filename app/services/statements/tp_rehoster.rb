@@ -1,6 +1,6 @@
 module Statements
   class TpRehoster
-    attr_reader :statement
+    attr_reader :statement, :url
 
     def initialize(url:, statement:)
       @url = url
