@@ -35,7 +35,7 @@ module Transactions
           original_description: tx.description,
           recurring_transfer_frequency: namer.recurring_transfer_frequency,
           interest: is_interest?,
-          fee: transfer.root_adjustment&.fee?,
+          fee: transfer.root_adjustment&.fee? || false,
           zeta_ownership: tx.is_zeta_ownership?,
           referred_referral_log: matched_referred_log,
           referrer_referral_log: matched_referrer_log
