@@ -745,7 +745,7 @@ class Account < ApplicationRecord
 
   def update_bill_reserve_onboarding_status(user: nil, skip_update: false)
     if user.present?
-      user.update_bill_reserve_onboarding_status(skip_update:)
+      user.update_bill_reserve_onboarding_status(self, skip_update:)
     else
       new_status = ::Users::BillReserveOnboardingStatusDeriver.new(
         account: self

@@ -94,6 +94,7 @@ module Accounts
         update_card_events
         update_trans_data
         trigger_ach_automations
+        update_bill_reserve_onboarding_status
 
         account.update(last_updated_at: Time.current)
 
@@ -131,6 +132,12 @@ module Accounts
                 end
             end
         end
+    end
+
+    def update_bill_reserve_onboarding_status
+      account.users.each do |user|
+        account.update_bill_reserve_onboarding_status(user:)
+      end
     end
 
     def trans_sync_range_start
