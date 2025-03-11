@@ -38,7 +38,7 @@ class DepositFrequencyMapping
             yearly: 24
           }.stringify_keys,
           monthly: {
-            weekly: 0.2307,
+            weekly: 0.25, # was 0.2307
             every_other_week: 0.5, # was 0.4615
             semi_monthly: 0.5,
             monthly: 1,

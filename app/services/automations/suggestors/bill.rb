@@ -30,7 +30,7 @@ module Automations
       def deposits_per_bill_payment
         multiplier_mapping
           .dig(deposit_frequency.to_s, bill.frequency.to_s)
-          .floor
+          .floor(3)
       end
 
       def deposit_multiplier
