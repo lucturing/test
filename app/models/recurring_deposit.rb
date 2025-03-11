@@ -25,6 +25,7 @@
 #  deleter_id                  :integer
 #  owner_id                    :bigint
 #  recurring_item_stream_id    :integer
+#  replaced_automation_id      :integer
 #  source_id                   :bigint
 #
 # Indexes
@@ -35,6 +36,7 @@
 #  index_automations_on_deleted_at                 (deleted_at)
 #  index_automations_on_owner_id                   (owner_id)
 #  index_automations_on_recurring_item_stream_id   (recurring_item_stream_id)
+#  index_automations_on_replaced_automation_id     (replaced_automation_id)
 #  index_automations_on_source_type_and_source_id  (source_type,source_id)
 #  index_automations_on_type                       (type)
 #

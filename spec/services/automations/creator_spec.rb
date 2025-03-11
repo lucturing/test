@@ -253,6 +253,9 @@ RSpec.describe Automations::Creator do
           expect(new_paycheck.name).to eq('My Paycheck')
           expect(new_paycheck.deleted_at).to be_nil
           expect(new_paycheck.source).to eq stream
+          expect(new_paycheck.replaced_automation_id).to eq(
+            existing_paycheck.id
+          )
           expect(existing_paycheck.reload.deleted_at).not_to be_nil
         end
 
