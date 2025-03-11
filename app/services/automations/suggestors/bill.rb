@@ -13,11 +13,9 @@ module Automations
         OpenStruct.new(
           to: bill.bill_reserve,
           total_needed_in_cents: total_needed,
-          amount_in_cents: amount_in_cents,
-          other_contribution_amount_in_cents:
-            other_contribution_amount_in_cents,
-          total_other_contribution_over_time:
-            total_other_contribution_over_time,
+          amount_in_cents:,
+          other_contribution_amount_in_cents:,
+          total_other_contribution_over_time:,
           paycheck_instance_count: deposit_multiplier,
           automation_instance_count: deposit_multiplier
         )
@@ -32,7 +30,7 @@ module Automations
       def deposits_per_bill_payment
         multiplier_mapping
           .dig(deposit_frequency.to_s, bill.frequency.to_s)
-          .floor(3)
+          .floor
       end
 
       def deposit_multiplier
@@ -56,11 +54,11 @@ module Automations
       def other_disbursements
         @other_disbursements ||=
           AutomationDisbursement
-            .where(target: bill.bill_reserve, source_type: AutomationRule.name)
-            .select do |ad|
-              ad.source.automation.active? &&
-                !ad.source.automation.id.in?(excluded_automation_ids)
-            end
+          .where(target: bill.bill_reserve, source_type: AutomationRule.name)
+          .select do |ad|
+            ad.source.automation.active? &&
+              !ad.source.automation.id.in?(excluded_automation_ids)
+          end
       end
 
       def other_contribution_amount_in_cents
@@ -77,8 +75,8 @@ module Automations
           other_disbursements.reduce(0) do |sum, disb|
             multiplier =
               multiplier_mapping
-                .dig(disb.source.automation.frequency, deposit_frequency)
-                .ceil(3)
+              .dig(disb.source.automation.frequency, deposit_frequency)
+              .ceil(3)
             sum + (disb.amount_in_cents * multiplier)
           end
       end
