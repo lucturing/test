@@ -10,7 +10,7 @@ module Admins
         class << self
           self
         end
-      automation_instance.attributes.each do |key, value|
+      automation_instance.attributes.each do |key, _value|
         singleton.send(:define_method, key) { automation_instance.send(key) }
       end
     end
@@ -25,6 +25,10 @@ module Admins
 
     def amount_in_cents
       automation_instance.amount_in_cents
+    end
+
+    def existing_or_expected_disbursements
+      automation_instance.existing_or_expected_disbursements
     end
 
     def disbursements
