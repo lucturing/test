@@ -179,6 +179,7 @@ module RecurringDeposits
 
           Presenters::Suggestion.new(
             latest_tran: latest,
+            source: latest,
             average_amount_in_cents:
               filtered.sum(&:amount_in_cents) / filtered.length,
             frequency: deriver.frequency,

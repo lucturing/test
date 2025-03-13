@@ -238,8 +238,6 @@ module Automations
         source.next_predicted_date
       when RecurringTransfer
         source.schedule_calc.next_date
-      else
-        nil
       end
     end
 
