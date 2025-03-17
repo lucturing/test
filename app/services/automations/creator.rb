@@ -37,14 +37,6 @@ module Automations
 
       validate_schedule
 
-      unless replacing_automation?
-        # need a way to check if the vendor is already automated w/o recurring item streams
-        # @errors << {
-        #   field: 'recurring_stream_id',
-        #   error: 'This vendor has already been automated. Select a different vendor to continue.'
-        # }
-      end
-
       return false if errors.present?
 
       unless automation.save
@@ -183,7 +175,8 @@ module Automations
           owner_id: data.owner_id,
           day_one: data.day_one,
           day_two: data.day_two,
-          fallback_to_ats: data.fallback_to_ats || false
+          fallback_to_ats: data.fallback_to_ats || false,
+          replaced_automation_id: data.automation_id_to_replace
         )
     end
     alias obj automation

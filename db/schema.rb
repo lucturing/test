@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_03_06_201323) do
+ActiveRecord::Schema[7.0].define(version: 2025_03_11_194702) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -572,12 +572,14 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_06_201323) do
     t.boolean "deleted_by_feature_disabler", default: false, null: false
     t.jsonb "cached_schedule", default: []
     t.boolean "fallback_to_ats", default: false, null: false
+    t.integer "replaced_automation_id"
     t.index ["account_id"], name: "index_automations_on_account_id"
     t.index ["cached_schedule"], name: "index_automations_on_cached_schedule", using: :gin
     t.index ["creator_id"], name: "index_automations_on_creator_id"
     t.index ["deleted_at"], name: "index_automations_on_deleted_at"
     t.index ["owner_id"], name: "index_automations_on_owner_id"
     t.index ["recurring_item_stream_id"], name: "index_automations_on_recurring_item_stream_id"
+    t.index ["replaced_automation_id"], name: "index_automations_on_replaced_automation_id"
     t.index ["source_type", "source_id"], name: "index_automations_on_source_type_and_source_id"
     t.index ["type"], name: "index_automations_on_type"
   end
