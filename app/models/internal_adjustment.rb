@@ -38,20 +38,20 @@
 class InternalAdjustment < ApplicationRecord
   CHARGE_OFF_CODE = 'account_close_charge_off'
   INTEREST_DISBURSEMENT_CODE = 'interest_disbursement'
-  ATM_FEE_CREDIT_CODE = 'atm_fee_credit'
+
   LIST =
     (
       %w[
         other
-        account_close_charge_off
         referral_conversion_referrer
         referral_conversion_referred
         marketing_promo
       ] + [
+        CHARGE_OFF_CODE,
         INTEREST_DISBURSEMENT_CODE,
-        ATM_FEE_CREDIT_CODE,
         Fee::ASTRA_ACH_CREDIT_FEE_KEY,
         Fee::ASTRA_ACH_CREDIT_FEE_RETURN_KEY,
+        Fee::ATM_FEE_CREDIT_KEY,
         Fee::WIRE_KEY,
         Fee::WIRE_RETURN_KEY,
         Fee::OUT_OF_NETWORK_ATM_KEY,
@@ -69,6 +69,16 @@ class InternalAdjustment < ApplicationRecord
         Fee::CHECK_ISSUE_RETURN_KEY
       ]
     ).map(&:freeze)
+
+  NOT_FEE_CODES = %w[
+    other
+    account_close_charge_off
+    referral_conversion_referrer
+    referral_conversion_referred
+    marketing_promo
+  ] + [
+    INTEREST_DISBURSEMENT_CODE
+  ]
 
   VIP_SUBCODE = 'vip'
   STD_SUBCODE = 'std'
@@ -111,6 +121,10 @@ class InternalAdjustment < ApplicationRecord
     else
       processor.process
     end
+  end
+
+  def fee?
+    code && !code.in?(NOT_FEE_CODES)
   end
 
   def processor

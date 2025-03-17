@@ -1,5 +1,5 @@
 module Statements
-  class Generator
+  class ZetaGenerator
     include ApplicationHelper
     attr_reader :account, :start_date, :end_date, :midmonth
 
@@ -19,17 +19,17 @@ module Statements
           retry_count += 1
           tpn = account.tp_data(force_refresh: true).send(data_attr)
         end
-        if !tpn
-          ErrorLog.create(
-            location: "#{self.class}#preload_tp_data",
-            message: 'Could not load required data from source.',
-            data: {
-              data_attribute: tpn
-            },
-            source: account,
-            escalation: ErrorLog::SRE_ESCALATION
-          )
-        end
+        next if tpn
+
+        ErrorLog.create(
+          location: "#{self.class}#preload_tp_data",
+          message: 'Could not load required data from source.',
+          data: {
+            data_attribute: tpn
+          },
+          source: account,
+          escalation: ErrorLog::SRE_ESCALATION
+        )
       end
     end
 
@@ -44,16 +44,14 @@ module Statements
     def render(args)
       if args.is_a?(String)
         ERB.new(file_content_for(args)).result(binding)
+      elsif args[:partial]
+        sp = args[:partial].split('/')
+        l = sp.length
+        path = sp[0...l - 1]
+        path << "_#{sp.last}"
+        ERB.new(file_content_for(path.join('/'))).result(binding)
       else
-        if args[:partial]
-          sp = args[:partial].split('/')
-          l = sp.length
-          path = sp[0...l - 1]
-          path << "_#{sp.last}"
-          ERB.new(file_content_for(path.join('/'))).result(binding)
-        else
-          ''
-        end
+        ''
       end
     end
 
@@ -64,20 +62,20 @@ module Statements
     def transactions
       @transactions ||=
         account
-          .trans
-          .real
-          .not_archived
-          .where(occurred_at: balance_calc.range_start..balance_calc.range_end)
-          .where.not(amount_in_cents: 0)
-          .order(:occurred_at, :created_at) # order by a time so we have a timeseries rather than just by date
+        .trans
+        .real
+        .not_archived
+        .where(occurred_at: balance_calc.range_start..balance_calc.range_end)
+        .where.not(amount_in_cents: 0)
+        .order(:occurred_at, :created_at) # order by a time so we have a timeseries rather than just by date
     end
 
     def balance_calc
       @balance_calc ||=
         Accounts::CycleBalances.new(
-          account: account,
-          start_date: start_date,
-          end_date: end_date
+          account:,
+          start_date:,
+          end_date:
         )
     end
   end

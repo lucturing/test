@@ -17,6 +17,7 @@
 #  display_date                   :date
 #  envelope_amount_in_cents       :integer          default(0), not null
 #  extended_timestamp             :string
+#  fee                            :boolean          default(FALSE), not null
 #  fingerprint                    :string
 #  has_notes                      :boolean          default(FALSE), not null
 #  hold_released_at               :datetime

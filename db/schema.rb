@@ -2811,6 +2811,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_194702) do
     t.string "access_token"
     t.string "original_url"
     t.string "name"
+    t.string "external_url"
     t.index ["access_token"], name: "index_statements_on_access_token"
     t.index ["account_id", "date", "scope"], name: "index_statements_on_account_id_and_date_and_scope", unique: true
   end
@@ -3210,6 +3211,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_194702) do
     t.boolean "has_notes", default: false, null: false
     t.integer "envelope_amount_in_cents", default: 0, null: false
     t.integer "bureau_vendor_id"
+    t.boolean "fee", default: false, null: false
     t.index ["account_id"], name: "index_trans_on_account_id"
     t.index ["archived_at"], name: "index_trans_on_archived_at"
     t.index ["bank_timestamp"], name: "index_trans_on_bank_timestamp"
@@ -3321,6 +3323,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_194702) do
     t.boolean "include_full_available_account_balance"
     t.integer "zeta_payee_id"
     t.datetime "scheduled_settlement"
+    t.boolean "is_bill_reserve_funding_transfer", default: false, null: false
     t.index ["account_id"], name: "index_transfers_on_account_id"
     t.index ["canceled_at"], name: "index_transfers_on_canceled_at"
     t.index ["context"], name: "index_transfers_on_context"

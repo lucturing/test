@@ -1,5 +1,5 @@
 module Statements
-  class Upserter
+  class ZetaUpserter
     attr_reader :account, :month, :year, :midmonth, :statement, :response
 
     def initialize(

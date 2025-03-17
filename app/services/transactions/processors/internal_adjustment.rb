@@ -7,9 +7,9 @@ module Transactions
         @tx = tx
         @category =
           category ||
-            tx.account.team.new_or_existing_category(
-              name: ::Transactions::Enricher::TRANSFER_CAT_NAME
-            )
+          tx.account.team.new_or_existing_category(
+            name: ::Transactions::Enricher::TRANSFER_CAT_NAME
+          )
         @transfer = tx.transfer
         @ia = @transfer.source
       end
@@ -28,7 +28,7 @@ module Transactions
           name: tx.name_editor_id.present? ? tx.name : name,
           name_is_stable: true,
           original_name: tx.name,
-          description: description,
+          description:,
           original_description:
             if tx.original_description.present?
               tx.original_description
@@ -57,11 +57,11 @@ module Transactions
           end
 
         if ia.code == Fee::WIRE_KEY
-          return "Wire fee from #{str} wire"
+          "Wire fee from #{str} wire"
         elsif ia.code == Fee::CHECK_ISSUE_KEY
-          return "Check issue fee from #{str} check"
+          "Check issue fee from #{str} check"
         else
-          return ''
+          ''
         end
       end
     end

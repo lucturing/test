@@ -17,6 +17,7 @@
 #  display_date                   :date
 #  envelope_amount_in_cents       :integer          default(0), not null
 #  extended_timestamp             :string
+#  fee                            :boolean          default(FALSE), not null
 #  fingerprint                    :string
 #  has_notes                      :boolean          default(FALSE), not null
 #  hold_released_at               :datetime
@@ -246,7 +247,7 @@ class Tran < ApplicationRecord
   before_create :ensure_category_and_name
   before_save :ensure_category_and_name
   before_save :update_status_timeline
-  after_save :update_tp_data, if: :saved_change_to_interest
+  after_save :update_tp_data, if: :saved_change_to_tp_needed_fields?
   after_create :update_tp_data
   after_save :update_recurring_item_stream,
              if: :saved_change_to_recurring_item_stream_id?
@@ -258,6 +259,10 @@ class Tran < ApplicationRecord
   def support_conversation
     # TODO: https://askzeta.atlassian.net/browse/ENG-57
     nil
+  end
+
+  def saved_change_to_tp_needed_fields?
+    saved_change_to_interest || saved_change_to_fee
   end
 
   def set_display_date
@@ -444,7 +449,7 @@ class Tran < ApplicationRecord
   end
 
   def update_tp_data
-    Transactions::TpUpdaterJob.perform_later(id:) if interest
+    Transactions::TpUpdaterJob.perform_later(id:) if interest || fee
   end
 
   def card_events_flagged_recurring?

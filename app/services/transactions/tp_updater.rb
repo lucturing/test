@@ -14,14 +14,18 @@ module Transactions
         vault_client.transaction_api.update(
           id: tx.tp_id,
           data: {
-            category: derived_category
+            category:
           }
         )
       r.data.id.present?
     end
 
-    def derived_category
-      tx.interest? ? 'interest' : nil
+    def category
+      if tx.interest?
+        'interest'
+      elsif tx.fee?
+        'fee'
+      end
     end
   end
 end
