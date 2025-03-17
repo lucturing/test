@@ -24,7 +24,7 @@ module Transactions
       if tx.interest?
         'interest'
       elsif tx.fee?
-        'fee'
+        'fees'
       end
     end
   end
