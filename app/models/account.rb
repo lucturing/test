@@ -230,6 +230,8 @@ class Account < ApplicationRecord
   after_save :update_feature_adoption_level, if: :update_feature_adoption_level?
   after_commit :update_user_trackers
   after_save :trigger_card_sync, if: :locked_or_closed_status_changed?
+  after_save :update_onboarding_statuses,
+             if: :should_update_onboarding_statuses?
   before_create :set_default_interest_rate
   before_save :zero_out_interest_rate, unless: :interest_eligible?
 
@@ -818,6 +820,19 @@ class Account < ApplicationRecord
       obj: self,
       event: Sockets::Deliverer::EVENTS[:account_update]
     ).process
+  end
+
+  def should_update_onboarding_statuses?
+    saved_change_to_bill_reserve_window_days ||
+      saved_change_to_initially_funded_at? ||
+      saved_change_to_first_transfer_scheduled_at? ||
+      saved_change_to_funding_transfer_completed?
+  end
+
+  def update_onboarding_statuses
+    users.each do |user|
+      user.update_bill_reserve_onboarding_status(self)
+    end
   end
 
   def notify_team
