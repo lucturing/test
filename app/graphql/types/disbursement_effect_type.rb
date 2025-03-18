@@ -29,8 +29,6 @@ module Types
         object.target
       else
         object['to_type'].constantize.find(object['to_id'])
-      rescue StandardError
-        nil
       end
     end
     field :transfer_context, Types::Enum::TransferContext, null: true
