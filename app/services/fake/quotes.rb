@@ -32,8 +32,6 @@ module Fake
         { title: "I got my mind on my money and money on my mind.", author: ' Snoop Dogg' },
         { title: "Love conquers all things except poverty and toothache.", author: 'Mae West' },
         { title: "A real relationship is two imperfect people unwilling to give up on each other.", author: 'Unknown' },
-        { title: "But I need access to more money to bring beautiful ideas to the world.", author: 'Kanye' },
-        { title: "She couldn’t afford a car so she named her daughter Alexis.", author: 'Kanye' },
         { title: "My total net worth is $500 and a microwave.", author: 'Overheard NYC' },
         { title: "What we fear doing most is usually what we most need to do.", author: 'Tim Ferriss' },
         { title: "Don’t let making a living prevent you from making a life.", author: 'John Wooden' },
@@ -46,7 +44,6 @@ module Fake
         { title: "My mission in life is not merely to survive but to thrive.", author: 'Maya Angelou' },
         { title: "You didn’t come this far to only come this far.", author: 'Unknown' },
         { title: "I never dreamed about success. I worked for it.", author: 'Estee Lauder' },
-        { title: "I got a problem with spendin’ before I get it.", author: 'Kanye' },
         { title: "Money can’t buy happiness but it certainly is a stress reliever.", author: 'Besa Kosova' },
         { title: "The life you envy is just a hustle away from the life you have.", author: 'Unknown' },
         { title: "The three most romantic words: I made dinner.", author: 'Unknown' },
@@ -65,11 +62,9 @@ module Fake
         { title: "The greatest thing you’ll ever learn is just to love and be loved in return.", author: 'Moulin Rouge' },
         { title: "If you love someone, you say it right then, out loud.", author: 'My Best Friend’s Wedding' },
         { title: "There’s nothing better than a good person. They can change your whole day or your whole life.", author: 'Chance the Rapper' },
-        { title: "Sometimes I feel like saying ‘I love you’ isn’t strong enough to express how much ‘I Love You’.", author: 'Kanye' },
         { title: "I’ll never finish falling in love with you.", author: 'Unknown' },
         { title: "Even on your bad days, I’d still want to be with you.", author: 'Kendrick Lamar' },
         { title: "I heart emoji you so much.", author: 'Tyler the Creator' },
-        { title: "I’m not gonna lie, I love me so much right now.", author: 'Kanye' },
         { title: "You be my glass of wine and I'll be your shot of whiskey.", author: 'Blake Shelton' },
         { title: "There’s so much I want to say but nah.", author: 'Post Malone' }
       ].map{|q| OpenStruct.new(q) }
