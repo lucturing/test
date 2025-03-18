@@ -4,7 +4,7 @@ git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 ruby '3.2.2'
 
 gem 'dotenv-rails', groups: %i[development test]
-gem 'rails', '= 7.0.5'
+gem 'rails', '= 7.1.5.1'
 
 gem 'apollo_upload_server'
 gem 'aws-sdk-s3'
