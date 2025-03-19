@@ -148,18 +148,22 @@ class Admin::PdfController < AdminController
       )
     end
 
-    upserter =
-      Statements::Upserter.new(
-        account:,
-        month: params[:month] || Date.current.month,
-        year: params[:year] || Date.current.year,
-        midmonth: params[:midmonth].present?
-      )
-    if params[:raw]
-      render html: upserter.html_data.html_safe
-    else
-      render body: upserter.pdf_data, content_type: 'application/pdf'
-    end
+    render html:
+                 "<html><body><img src='https://c.tenor.com/hYVsWvkpdrMAAAAC/you-didnt-say-the-magic-word-ah-ah.gif' /><br /><p>No bueno homie.</p></body></html>"
+                   .html_safe
+
+    # upserter =
+    #   Statements::Upserter.new(
+    #     account:,
+    #     month: params[:month] || Date.current.month,
+    #     year: params[:year] || Date.current.year,
+    #     midmonth: params[:midmonth].present?
+    #   )
+    # if params[:raw]
+    #   render html: upserter.html_data.html_safe
+    # else
+    #   render body: upserter.pdf_data, content_type: 'application/pdf'
+    # end
   end
 
   def tp_statement
