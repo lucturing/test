@@ -16,14 +16,9 @@ module Automations
           to: goal,
           total_needed_in_cents: automation_eligible? ? total_needed : nil,
           amount_in_cents: automation_eligible? ? amount_in_cents : nil,
-          other_contribution_amount_in_cents:
-            other_contribution_amount_in_cents,
+          other_contribution_amount_in_cents:,
           total_other_contribution_over_time:
-            if goal.target_date.present?
-              total_other_contribution_over_time
-            else
-              nil
-            end,
+            (total_other_contribution_over_time if goal.target_date.present?),
           paycheck_instance_count:
             goal.target_date.present? ? deposits_per_goal : nil,
           automation_instance_count:
@@ -57,11 +52,11 @@ module Automations
       def other_disbursements
         @other_disbursements ||=
           AutomationDisbursement
-            .where(target: goal, source_type: AutomationRule.name)
-            .select do |ad|
-              ad.source.automation.active? &&
-                !ad.source.automation.id.in?(excluded_automation_ids)
-            end
+          .where(target: goal, source_type: AutomationRule.name)
+          .select do |ad|
+            ad.source.automation.active? &&
+              !ad.source.automation.id.in?(excluded_automation_ids)
+          end
       end
 
       def other_contribution_amount_in_cents
@@ -70,8 +65,8 @@ module Automations
         other_disbursements.reduce(0) do |sum, disb|
           multiplier =
             multiplier_mapping
-              .dig(disb.source.automation.frequency, deposit_frequency)
-              .ceil(3)
+            .dig(disb.source.automation.frequency, deposit_frequency)
+            .ceil(3)
           sum + (disb.amount_in_cents.to_f * multiplier).floor
         end
       end
