@@ -16,7 +16,6 @@ class KarafkaApp < Karafka::App
       }
 
       # config.consumer_mapper = CustomConsumerMapper.new
-      config.consumer_mapper = ->(rgn) { "#{ENV['HOOK_KAFKA_PREFIX']}#{rgn}" }
     end
 
     # Recreate consumers with each batch. This will allow Rails code reload to work in the
@@ -37,19 +36,19 @@ class KarafkaApp < Karafka::App
     # You ned to define the topic per each queue name you use
     # active_job_topic :default
 
-    topic "#{ENV['HOOK_KAFKA_PREFIX']}test" do
+    topic 'test' do
       consumer TestConsumer
     end
 
-    topic "#{ENV['HOOK_KAFKA_PREFIX']}tp" do
+    topic 'tp' do
       consumer TpConsumer
     end
 
-    topic "#{ENV['HOOK_KAFKA_PREFIX']}plaid" do
+    topic 'plaid' do
       consumer PlaidConsumer
     end
 
-    topic "#{ENV['HOOK_KAFKA_PREFIX']}alloy" do
+    topic 'alloy' do
       consumer AlloyConsumer
     end
   end
