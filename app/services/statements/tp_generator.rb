@@ -9,7 +9,7 @@ module Statements
       @date = Date.parse("#{year}-#{month}-01")
     end
 
-    def process(notify_owners: true)
+    def process(notify_owners: false)
       return false unless snapshot.present?
 
       unless response.data&.url.present?
@@ -37,20 +37,22 @@ module Statements
       if rehoster.process
         statement.update(url: rehoster.file_name)
 
-        account.owners.each do |user|
-          key = "account_statement_notification.#{user.id}"
+        if notify_owners
+          account.owners.each do |user|
+            key = "account_statement_notification.#{user.id}"
 
-          RedisMutex.with_lock(key) do
-            cache = Caching::SimpleValue.new(
-              key,
-              expire_in: 36.hours
-            )
-            next if cache.value == 'true'
+            RedisMutex.with_lock(key) do
+              cache = Caching::SimpleValue.new(
+                key,
+                expire_in: 36.hours
+              )
+              next if cache.value == 'true'
 
-            cache.set(true)
-            AccountMailer.monthly_statement(user:, date:).deliver
-          rescue RedisMutex::LockError
-            next
+              cache.set(true)
+              AccountMailer.monthly_statement(user:, date:).deliver
+            rescue RedisMutex::LockError
+              next
+            end
           end
         end
       else

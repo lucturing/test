@@ -14,7 +14,7 @@ module Statements
           month:,
           year:
         )
-        generator.process
+        generator.process(notify_owners: true)
 
         unless generator.statement.url.present?
           ErrorLog.create(
