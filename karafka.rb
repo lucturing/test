@@ -9,6 +9,7 @@ class KarafkaApp < Karafka::App
       config.kafka = {
         'bootstrap.servers': ENV['HOOK_KAFKA_URL'].gsub('kafka+ssl://', ''),
         'security.protocol': 'ssl',
+        'ssl.endpoint.identification.algorithm': 'none',
         'client.id': ENV['HOOK_KAFKA_CLIENT_ID'],
         'ssl.certificate.pem': ENV['HOOK_KAFKA_CLIENT_CERT'],
         'ssl.key.pem': ENV['HOOK_KAFKA_CLIENT_CERT_KEY'],
@@ -16,6 +17,7 @@ class KarafkaApp < Karafka::App
       }
 
       # config.consumer_mapper = CustomConsumerMapper.new
+      config.consumer_mapper = ->(rgn) { "#{ENV['HOOK_KAFKA_PREFIX']}#{rgn}" }
     end
 
     # Recreate consumers with each batch. This will allow Rails code reload to work in the
@@ -36,19 +38,19 @@ class KarafkaApp < Karafka::App
     # You ned to define the topic per each queue name you use
     # active_job_topic :default
 
-    topic 'test' do
+    topic "#{ENV['HOOK_KAFKA_PREFIX']}test" do
       consumer TestConsumer
     end
 
-    topic 'tp' do
+    topic "#{ENV['HOOK_KAFKA_PREFIX']}tp" do
       consumer TpConsumer
     end
 
-    topic 'plaid' do
+    topic "#{ENV['HOOK_KAFKA_PREFIX']}plaid" do
       consumer PlaidConsumer
     end
 
-    topic 'alloy' do
+    topic "#{ENV['HOOK_KAFKA_PREFIX']}alloy" do
       consumer AlloyConsumer
     end
   end
