@@ -23,7 +23,14 @@ module Types
     field :realized_amount_in_cents, Integer, null: true
     field :to_id, ID, null: true, method: :target_id
     field :to_type, String, null: true, method: :target_type
-    field :to, Types::Union::TransferrableSource, null: true, method: :target
+    field :to, Types::Union::TransferrableSource, null: true
+    def to
+      if object.respond_to?(:target)
+        object.target
+      else
+        object['to_type'].constantize.find(object['to_id'])
+      end
+    end
     field :transfer_context, Types::Enum::TransferContext, null: true
     field :transfer_id, ID, null: true
     field :transfer, Types::TransferType, null: true

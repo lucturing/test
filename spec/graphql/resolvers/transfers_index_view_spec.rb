@@ -219,6 +219,25 @@ describe Resolvers::TransfersIndexView do
               }
             }
             amountInCents
+            disbursements {
+              id
+              effects {
+                to {
+                  ... on Account {
+                    id
+                  }
+                  ... on Goal {
+                    id
+                  }
+                  ... on Counterparty {
+                    id
+                  }
+                  ... on BillReserve {
+                    id
+                  }
+                }
+              }
+            }
           }
         }
       GRAPHQL
@@ -245,7 +264,19 @@ describe Resolvers::TransfersIndexView do
             'to' => {
               'id' => xfer.to.id.to_s
             },
-            'amountInCents' => xfer.amount_in_cents
+            'amountInCents' => xfer.amount_in_cents,
+            'disbursements' => xfer.disbursements.map do |disb|
+              {
+                'id' => disb.id.to_s,
+                'effects' => disb.effects.map do |effect|
+                  {
+                    'to' => {
+                      'id' => effect.to.id.to_s
+                    }
+                  }
+                end
+              }
+            end
           }
         end
 
