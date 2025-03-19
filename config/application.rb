@@ -9,7 +9,7 @@ Bundler.require(*Rails.groups)
 module Wasabi
   class Application < Rails::Application
     config.load_defaults 7.0
-
+    
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
@@ -22,6 +22,10 @@ module Wasabi
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # 7.1 upgrade
+    config.add_autoload_paths_to_load_path = false
+    config.active_support.cache_format_version = 7.1
 
     config.action_mailer.default_url_options = {
       host: ENV.fetch('WEB_HOST', 'card.askzeta.com'),

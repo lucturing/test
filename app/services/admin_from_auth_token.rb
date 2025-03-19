@@ -1,5 +1,3 @@
-require 'auth_token'
-
 class AdminFromAuthToken
   Error = Class.new(RuntimeError)
   TokenExpired = Class.new(Error)

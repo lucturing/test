@@ -1,6 +1,6 @@
 require 'clockwork'
-require './config/boot'
-require './config/environment'
+# require './config/boot'
+# require './config/environment'
 
 module Clockwork
   # every(2.minutes, '2 Minute Tasks') { Tasks::QueueMonitorJob.perform_later }

@@ -1,5 +1,3 @@
-require 'auth_token'
-
 module AuthenticateUser
   Error = Class.new(RuntimeError)
   InvalidHeader = Class.new(Error)
