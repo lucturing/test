@@ -35,7 +35,7 @@ class AuthToken
       validate = true
       JWT.decode(
         token,
-        Rails.application.secrets.secret_key_base,
+        Rails.application.secret_key_base,
         validate,
         algorithm: 'HS256'
       )

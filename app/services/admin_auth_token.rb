@@ -1,6 +1,6 @@
 class AdminAuthToken
   def self.key
-    Rails.application.secrets.secret_key_base
+    Rails.application.secret_key_base
   end
 
   def self.token(admin, opts = {})
