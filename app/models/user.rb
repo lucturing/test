@@ -468,11 +468,11 @@ class User < ApplicationRecord
       user: self, account:
     ).status
 
-    return unless new_status != bill_reserve_onboarding_status(account)
-
-    update(preferences: preferences.merge(
-      "billReserveOnboardingStatus.#{account.id}" => new_status
-    ))
+    if new_status != bill_reserve_onboarding_status(account)
+      update(preferences: preferences.merge(
+        "billReserveOnboardingStatus.#{account.id}" => new_status
+      ))
+    end
     account.instrument_update unless skip_update
   end
 
