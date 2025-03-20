@@ -114,6 +114,8 @@ class Bill < ApplicationRecord
   after_save :update_prediction_data, if: :saved_change_to_name?
   after_save :instrument_bill_reserve_update,
              if: :instrument_funding_options_update?
+  after_save :update_bill_reserve_onboarding_status,
+             if: :should_update_bill_reserve_onboarding_status?
 
   scope :not_deleted, -> { where(deleted_at: nil) }
   scope :active, -> { where(deleted_at: nil) }
