@@ -27,8 +27,8 @@ class Relationship < ApplicationRecord
 
   before_create :set_gin_user_ids
   before_save :set_gin_user_ids
-  after_commit :touch_users
   after_commit :hive_subscribe, if: :should_update_hive?
+  after_commit :touch_users
 
   class << self
     def create_couple(user:, partner:, status: 'dating')

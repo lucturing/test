@@ -191,27 +191,25 @@ class Account < ApplicationRecord
   #### CALLBACKS ####
   ###################
 
-  before_create :set_default_interest_rate
+  after_update :instrument_update, if: :should_instrument_update?
+  after_update :notify_team, if: :should_notify_team?
+
   after_create :setup_environment, unless: :skip_environment_setup
+  after_update :track_product_test_events
 
-  before_save :zero_out_interest_rate, unless: :interest_eligible?
-
-  after_save :update_onboarding_statuses,
-             if: :should_update_onboarding_statuses?
-  after_save :trigger_card_sync, if: :locked_or_closed_status_changed?
-  after_save :update_feature_adoption_level, if: :update_feature_adoption_level?
-  after_save :convert_referrals,
-             if: :saved_change_to_qualified_for_referral_full_conversion_at?
-  after_save :notify_branch_of_dir_dep,
-             if: :saved_change_to_first_direct_deposit_at?
   after_save :trigger_initially_funded,
              if: :saved_change_to_initially_funded_at?
 
-  after_commit :update_user_trackers
+  after_save :notify_branch_of_dir_dep,
+             if: :saved_change_to_first_direct_deposit_at?
 
-  after_update :track_product_test_events
-  after_update :notify_team, if: :should_notify_team?
-  after_update :instrument_update, if: :should_instrument_update?
+  after_save :convert_referrals,
+             if: :saved_change_to_qualified_for_referral_full_conversion_at?
+  after_save :update_feature_adoption_level, if: :update_feature_adoption_level?
+  after_commit :update_user_trackers
+  after_save :trigger_card_sync, if: :locked_or_closed_status_changed?
+  before_create :set_default_interest_rate
+  before_save :zero_out_interest_rate, unless: :interest_eligible?
 
   ################
   #### SCOPES ####
