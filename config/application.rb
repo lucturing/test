@@ -20,6 +20,10 @@ module Wasabi
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
 
+    # Continues to run callbacks in reverse order of their definition
+    # (<=7.0) instead of the order they were defined in (7.1+)
+    config.active_record.run_after_transaction_callbacks_in_order_defined = false
+
     config.action_mailer.default_url_options = {
       host: ENV.fetch('WEB_HOST', 'card.askzeta.com'),
       protocol: 'https://'
