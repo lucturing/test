@@ -24,7 +24,7 @@ class LedgerItem < ApplicationRecord
   attr_accessor :skip_funding_trigger
 
   belongs_to :subaccount
-  belongs_to :goal, foreign_key: :subaccount_id
+  belongs_to :goal, foreign_key: :subaccount_id, optional: true
   belongs_to :source, polymorphic: true
 
   validates_presence_of :credit_amount_in_cents,
