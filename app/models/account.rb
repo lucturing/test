@@ -817,7 +817,7 @@ class Account < ApplicationRecord
 
   def instrument_update
     Sockets::Deliverer.new(
-      obj: self,
+      obj: self.reload,
       event: Sockets::Deliverer::EVENTS[:account_update]
     ).process
   end
