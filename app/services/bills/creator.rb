@@ -93,6 +93,7 @@ module Bills
         bs.promote!(result: bill)
       end
 
+      bill.instrument_bill_reserve_update
       bill
     end
 

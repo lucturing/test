@@ -112,9 +112,9 @@ class Bill < ApplicationRecord
   after_save :update_bill_reserve, if: :saved_change_to_reserve_mode?
   after_save :mark_fte_seen
   after_save :update_prediction_data, if: :saved_change_to_name?
-  after_commit :update_bill_reserve_onboarding_status,
+  after_save :update_bill_reserve_onboarding_status,
              if: :should_update_bill_reserve_onboarding_status?
-  after_commit :instrument_bill_reserve_update,
+  after_save :instrument_bill_reserve_update,
              if: :instrument_funding_options_update?
 
   scope :not_deleted, -> { where(deleted_at: nil) }
@@ -424,16 +424,6 @@ class Bill < ApplicationRecord
       obj: self,
       event: Sockets::Deliverer::EVENTS[:bill_update]
     ).process
-  end
-
-  def should_update_bill_reserve_onboarding_status?
-    saved_change_to_reserve_mode? || saved_change_to_deleted_at?
-  end
-
-  def update_bill_reserve_onboarding_status
-    account.users.each do |user|
-      user.update_bill_reserve_onboarding_status(account)
-    end
   end
 
   def update_prediction_data
