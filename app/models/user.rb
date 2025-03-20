@@ -468,12 +468,25 @@ class User < ApplicationRecord
       user: self, account:
     ).status
 
-    if new_status != bill_reserve_onboarding_status(account)
-      update(preferences: preferences.merge(
+    if Rails.version.to_f < 7.2
+      if new_status != bill_reserve_onboarding_status(account)
+        update(preferences: preferences.merge(
+          "billReserveOnboardingStatus.#{account.id}" => new_status
+        ))
+      end
+      account.instrument_update unless skip_update
+    else
+      return unless new_status != bill_reserve_onboarding_status(account)
+      ::User.transaction do |db_tran|
+        update(preferences: preferences.merge(
         "billReserveOnboardingStatus.#{account.id}" => new_status
       ))
+        # Wait until user preferences are committed before instrumentation
+        db_tran.after_commit do
+          account.instrument_update unless skip_update
+        end
+      end
     end
-    account.instrument_update unless skip_update
   end
 
   def locked?
