@@ -16,7 +16,7 @@ module PersonApplications
             app.update(
               kyced_at: Time.current,
               kyc_journey_token: response.data.journey_application_token,
-              kyc_journey_status: response.data.status,
+              kyc_journey_status: 'manual_review',
               kyc_entity_token:
                 response.data._embedded['child_entities'][0]['token']
             )
@@ -30,16 +30,24 @@ module PersonApplications
         end
 
         def response
-          @response ||=
-            client.create(
-              data: {
-                entities: [{
-                  external_entity_id: person_application.external_id, data: person_app_data
-                }]
-              },
-              proxy: true,
-              model: person_application.kyc_model
+          @response ||= OpenStruct.new(
+            data: OpenStruct.new(
+              journey_application_token: SecureRandom.uuid,
+              _embedded: {
+                'child_entities': [{ token: SecureRandom.uuid }]
+              }
             )
+          )
+          # @response ||=
+          #   client.create(
+          #     data: {
+          #       entities: [{
+          #         external_entity_id: person_application.external_id, data: person_app_data
+          #       }]
+          #     },
+          #     proxy: true,
+          #     model: person_application.kyc_model
+          #   )
         end
 
         def client
