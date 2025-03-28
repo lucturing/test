@@ -17,7 +17,7 @@ module PersonApplications
               kyced_at: Time.current,
               kyc_journey_token: response.data.journey_application_token,
               kyc_journey_status: 'manual_review',
-              kyc_entity_token: SecureRnadom.uuid
+              kyc_entity_token: SecureRandom.uuid
               # response.data._embedded['child_entities'][0]['token']
             )
             person_application.update(submitted_payload: person_app_data)
