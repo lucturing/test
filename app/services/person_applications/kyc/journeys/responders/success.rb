@@ -16,7 +16,7 @@ module PersonApplications
 
           def process
             if data&.journey_application_token &&
-                 !data&._embedded&.dig('entity_applications').present?
+               !data&._embedded&.dig('entity_applications').present?
               refetch_journey
             end
 
@@ -41,10 +41,10 @@ module PersonApplications
             )
             @response =
               person_application
-                .vault_client
-                .alloy_journey_api
-                .get(id: person_application.kyc_journey_token)
-                .data
+              .vault_client
+              .alloy_journey_api
+              .get(id: person_application.kyc_journey_token)
+              .data
           end
 
           def kyc_datum
@@ -55,31 +55,33 @@ module PersonApplications
           end
 
           def outcome
-            if entity_application['entity_application_outcome']
-              return entity_application['entity_application_outcome']
-            end
+            Alloy::Utils::MANUAL_REVIEW
 
-            if entity_application['entity_application_status'] ==
-                 'waiting_review'
-              return Alloy::Utils::MANUAL_REVIEW
-            end
+            # if entity_application['entity_application_outcome']
+            #   return entity_application['entity_application_outcome']
+            # end
+
+            # if entity_application['entity_application_status'] ==
+            #      'waiting_review'
+            #   return Alloy::Utils::MANUAL_REVIEW
+            # end
           end
 
           def params
             @params ||=
               {
                 external_id: data.evaluation_token,
-                outcome: outcome,
+                outcome:,
                 outcome_reasons:
                   (entity_application.dig('output', 'outcome_reasons') || [])
-                    .map { |r| r['name'] },
+              .map { |r| r['name'] },
                 alloy_full: Alloy::Utils.deep_redact(data),
                 alloy: {
                   status: 'ok',
                   entity_token: entity_application['entity_token']
                 },
                 object_id: person_application.external_id,
-                person_application: person_application
+                person_application:
               }
           end
         end
