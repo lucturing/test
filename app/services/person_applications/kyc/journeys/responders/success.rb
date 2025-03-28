@@ -26,8 +26,9 @@ module PersonApplications
           end
 
           def entity_application
-            @entity_application ||=
-              data&._embedded&.dig('entity_applications')&.first
+            # @entity_application ||=
+            # data&._embedded&.dig('entity_applications')&.first
+            {}
           end
 
           def refetch_journey
