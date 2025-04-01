@@ -336,7 +336,7 @@ module TranEvents
       if is_check?
         # Checks have a graduated release cycle, so sum the amounts to see if all has
         # been released.
-        return sum_of_amounts_for_trace_id_in_cents < tx.check_deposit.amount_in_cents
+        return sum_of_amounts_for_trace_id_in_cents < (tx.check_deposit&.amount_in_cents || 0)
       end
 
       # This if for cards and other non-ach and non-check deposit objects
