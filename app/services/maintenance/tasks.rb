@@ -113,14 +113,14 @@ module Maintenance
 
       Transfers::UpdaterJob.perform_later if hour.in?(TRANSFER_UPDATE_HOURS)
 
-      if day == INTEREST_PAY_DAY
-        if hour == REVIEW_REQUEST_HOUR
-          Reviews::SendReviewRequestEmailsJob.perform_later
-        end
-        if hour == INTEREST_PAY_HOUR
-          Accounts::InterestProcessorJob.perform_later
-        end
-      end
+      # if day == INTEREST_PAY_DAY
+      #   if hour == REVIEW_REQUEST_HOUR
+      #     Reviews::SendReviewRequestEmailsJob.perform_later
+      #   end
+      #   if hour == INTEREST_PAY_HOUR
+      #     Accounts::InterestProcessorJob.perform_later
+      #   end
+      # end
 
       return unless hour == SUBSCRIPTION_INVOICE_HOUR
 
@@ -141,7 +141,7 @@ module Maintenance
     end
 
     def run_specific_day_jobs
-      Accounts::InterestCalculatorJob.perform_later if day == INTEREST_CALC_DAY
+      # Accounts::InterestCalculatorJob.perform_later if day == INTEREST_CALC_DAY
       Statements::GenerateJob.perform_later if day == STATEMENTS_DAY
 
       if day == ENGAGEMENT_CALC_DAY

@@ -27,6 +27,14 @@ module Mutations
     end
 
     def resolve(invitation_id:, idempotency_key:)
+      return(
+          OpenStruct.new(
+            account_application: nil,
+            errors: [error_response('user',
+                                    'Zeta is not opening new accounts at this time. See https://www.askzeta.com for details.')]
+          )
+        )
+
       unless current_user
         return(
           OpenStruct.new(
