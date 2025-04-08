@@ -1287,6 +1287,10 @@ class Admin::MailController < AdminController
             account:
           )
         )
+      elsif params[:t] == 'sunset_with_funds'
+        UserMailer.sunset_with_funds(user:)
+      elsif params[:t] == 'sunset_without_funds'
+        UserMailer.sunset_without_funds(user:)
       else
         OpenStruct.new(body: '')
       end

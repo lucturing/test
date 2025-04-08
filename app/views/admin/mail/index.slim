@@ -5,6 +5,23 @@
 .row
   .col.sm
     h1 Email Previews
+.row
+  .col
+    h2 Shutdown
+.row.mt-5
+  .col
+    h5 Sunset with funds
+    p Users who have an account that is > $0 or is due interest from last month
+.row.box
+  .col
+    = link_to "Sunset with funds", "/admin/mail-preview?t=sunset_with_funds", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p blah
+.row.box
+  .col
+    = link_to "Sunset without funds", "/admin/mail-preview?t=sunset_without_funds", class: 'btn btn-primary mb-2', target: "_blank"
+  .col
+    p blah
 
 .row
   .col
