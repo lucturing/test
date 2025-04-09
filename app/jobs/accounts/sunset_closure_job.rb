@@ -2,8 +2,15 @@ module Accounts
   class SunsetClosureJob < ActiveJob::Base
     queue_as :low
 
+    EXCLUDE_IDS = [
+      7627,
+      16_005
+    ]
+
     def perform(id: nil)
       if id
+        return false if id.to_i.in?(EXCLUDE_IDS)
+
         account = Account.find_by(id:)
         return if account.blank?
 
@@ -16,8 +23,10 @@ module Accounts
           )
 
       else
-        Account.open.where(last_current_balance: 0,
-                           last_available_balance: 0).pluck(:id).map do |i|
+        Account.open.where(
+          last_current_balance: 0,
+          last_available_balance: 0
+        ).where.not(id: EXCLUDE_IDS).pluck(:id).map do |i|
           Accounts::SunsetClosureJob.perform_later(id: i)
         end
       end
