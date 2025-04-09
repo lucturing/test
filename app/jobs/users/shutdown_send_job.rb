@@ -13,7 +13,7 @@ module Users
         accounts_with_balance = user.accounts.open.where('last_current_balance > 0')
         accounts_without_balance = user.accounts.open.where('last_current_balance = 0')
         accounts_without_balance_pending_interest = accounts_without_balance.select do |account|
-          account.monthly_account_snapshots.find_by(
+          account.monthly_account_snapshots.where(
             month: 3,
             year: 2025
           ).where('interest_amount_in_cents > 0').present?
