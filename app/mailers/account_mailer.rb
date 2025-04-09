@@ -95,7 +95,7 @@ class AccountMailer < ApplicationMailer
   def close_account(user:, account:)
     @user = user
     @account = account
-    @team_name = account.team.name
+    @team_name = account.team&.name
     @closer_name =
       if account.close_requester&.id == user.id
         'your'
@@ -226,7 +226,9 @@ class AccountMailer < ApplicationMailer
     )
   end
 
-  def interest_rate_decrease(user:, effective_date:, old_apy_string: '2.45',
+  def interest_rate_decrease(user:,
+                             effective_date:,
+                             old_apy_string: '2.45',
                              new_apy_string: '2.20')
     @user = user
     @old_apy_string = old_apy_string
