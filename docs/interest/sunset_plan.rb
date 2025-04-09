@@ -48,3 +48,10 @@ MonthlyAccountSnapshot.where(month: [4, 5], year: 2025, is_vip: true).update_all
 
 # after interest payout
 Accounts::SunsetClosureJob.perform_later
+
+Subscription.active.map do |subscription|
+  canceler = Subscriptions::Canceler.new(
+    subscription:, canceler: Admin.kevin
+  )
+  canceler.process(skip_feature_disablement: true)
+end
