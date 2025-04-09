@@ -441,7 +441,8 @@ class Admin::MailController < AdminController
                 .attributes
                 .merge(
                   :team => Team.new(name: 'Fakers'),
-                  'joint?' => params[:team] == 'joint'
+                  'joint?' => params[:team] == 'joint',
+                  close_requester: params[:admin] == 'true' ? Admin.new : user
                 )
             )
         )
@@ -1287,6 +1288,10 @@ class Admin::MailController < AdminController
             account:
           )
         )
+      elsif params[:t] == 'sunset_with_funds'
+        UserMailer.sunset_with_funds(user:)
+      elsif params[:t] == 'sunset_without_funds'
+        UserMailer.sunset_without_funds(user:)
       else
         OpenStruct.new(body: '')
       end

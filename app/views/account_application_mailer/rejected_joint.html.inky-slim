@@ -3,12 +3,20 @@ container
     columns
       = render partial: 'mailer_shared/transactional_header', locals: { image_path: 'transactionalv2/rolodex2v2.png', title: "An update on your application" }
 
-      p #{@user.first_name}, thanks for your interest in Zeta. After careful review, we are unable to open a new Zeta Account for you and #{@user.onboarding_partner&.first_name || 'your partner'}. The decision to decline your application is based on our partner bank's overall evaluated risk and is re-evaluated periodically. We are unable to provide more information at this time but encourage you to try applying again in the future. We've also sent #{@user.onboarding_partner&.first_name || 'your partner'} a message so they are in the loop.
-      spacer{size="16"}  
+      p 
+        span After 7 incredible years, I regret to inform you that Zeta will be shutting down its operations over the next few weeks. Your application to apply for a Zeta Account has been declined as a result.
+        br
+        br
+        strong WHY THIS IS HAPPENING
+        br
+        br
+        span I have a deep conviction that families need better solutions for financial management. And the Zeta team and I have worked tirelessly to bring that vision to life. However, what we’re building requires meaningful scale and resources to compete effectively with industry giants. While we have signed an agreement with a large fintech company to expand the Zeta platform to millions of families, we have made the tough decision to cease our own app. I will be sharing more about our new partnership with you in the coming months.
+        br
+        br
       p
         ' With regret,
         br
-        ' Your Zeta Concierge
+        ' Zeta
       spacer{size="16"}
       p
         b

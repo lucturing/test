@@ -31,89 +31,97 @@ module Mutations
       device_name: nil,
       os_platform: nil
     )
-      AnalyticsEvent.create(
-        name: 'mutation-create_user',
-        data: {
-          email: email,
-          os_platform: os_platform
-        }
-      )
-      email_validator = Users::EmailValidator.new(email)
-      if email_validator.invalid?
-        return(
-          OpenStruct.new(
-            user: nil,
-            errors: [error_response('email', email_validator.error_message)],
-            auth_token: nil
-          )
-        )
-      end
 
-      password_validator = Users::PasswordValidator.new(password)
-      if password_validator.invalid?
-        return(
-          OpenStruct.new(
-            user: nil,
-            errors: [
-              error_response('password', password_validator.error_message)
-            ],
-            auth_token: nil
-          )
-        )
-      end
-
-      identity =
-        Heimdall::User.create(data: { email: email, password: password })&.data
-      if !identity&.id
-        return(
-          OpenStruct.new(
-            user: nil,
-            errors: [
-              error_response(
-                'email',
-                'A user with that email already exists. Please login instead.'
-              )
-            ],
-            auth_token: nil
-          )
-        )
-      end
-
-      user = User.create(identity_id: identity.id, email: identity.email)
-
-      if !user.persisted?
-        return(
-          OpenStruct.new(user: nil, errors: model_errors(user), auth_token: nil)
-        )
-      end
-
-      if duuid.present?
-        dr = user.device_registrations.find_or_create_by(duuid: duuid)
-
-        dr.update(
-          platform: os_platform || dr.platform,
-          device_name: device_name || dr.device_name
-        )
-      end
-
-      user.cache_auth_token(identity.auth_token)
-
-      AnalyticsEvent.create(
-        user: user,
-        name: 'sign-up',
-        data: {
-          user_type: 'primary',
-          path: 'primary'
-        },
-        source: 'ruby',
-        target: 'mixpanel'
+      OpenStruct.new(
+        user: nil,
+        errors: [error_response('email',
+                                'Zeta is not opening new accounts at this time. See https://www.askzeta.com for details.')],
+        auth_token: nil
       )
 
-      if referrer_token.present?
-        ::Referrals::Conversion.new(token: referrer_token, user: user).record
-      end
+      # AnalyticsEvent.create(
+      #   name: 'mutation-create_user',
+      #   data: {
+      #     email: email,
+      #     os_platform: os_platform
+      #   }
+      # )
+      # email_validator = Users::EmailValidator.new(email)
+      # if email_validator.invalid?
+      #   return(
+      #     OpenStruct.new(
+      #       user: nil,
+      #       errors: [error_response('email', email_validator.error_message)],
+      #       auth_token: nil
+      #     )
+      #   )
+      # end
 
-      OpenStruct.new(user: user, errors: [], auth_token: user.auth_token)
+      # password_validator = Users::PasswordValidator.new(password)
+      # if password_validator.invalid?
+      #   return(
+      #     OpenStruct.new(
+      #       user: nil,
+      #       errors: [
+      #         error_response('password', password_validator.error_message)
+      #       ],
+      #       auth_token: nil
+      #     )
+      #   )
+      # end
+
+      # identity =
+      #   Heimdall::User.create(data: { email: email, password: password })&.data
+      # if !identity&.id
+      #   return(
+      #     OpenStruct.new(
+      #       user: nil,
+      #       errors: [
+      #         error_response(
+      #           'email',
+      #           'A user with that email already exists. Please login instead.'
+      #         )
+      #       ],
+      #       auth_token: nil
+      #     )
+      #   )
+      # end
+
+      # user = User.create(identity_id: identity.id, email: identity.email)
+
+      # if !user.persisted?
+      #   return(
+      #     OpenStruct.new(user: nil, errors: model_errors(user), auth_token: nil)
+      #   )
+      # end
+
+      # if duuid.present?
+      #   dr = user.device_registrations.find_or_create_by(duuid: duuid)
+
+      #   dr.update(
+      #     platform: os_platform || dr.platform,
+      #     device_name: device_name || dr.device_name
+      #   )
+      # end
+
+      # user.cache_auth_token(identity.auth_token)
+
+      # AnalyticsEvent.create(
+      #   user: user,
+      #   name: 'sign-up',
+      #   data: {
+      #     user_type: 'primary',
+      #     path: 'primary'
+      #   },
+      #   source: 'ruby',
+      #   target: 'mixpanel'
+      # )
+
+      # if referrer_token.present?
+      #   ::Referrals::Conversion.new(token: referrer_token, user: user).record
+      # end
+
+      # OpenStruct.new(user: user, errors: [], auth_token: user.auth_token)
     end
   end
 end

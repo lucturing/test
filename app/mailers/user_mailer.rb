@@ -5,7 +5,7 @@ class UserMailer < ApplicationMailer
     @user = user
     if user.persisted?
       EmailLog.create(
-        user: user,
+        user:,
         email: user.email,
         mailer_class: 'UserMailer',
         mailer: 'two_factor_code'
@@ -24,12 +24,13 @@ class UserMailer < ApplicationMailer
     @user = user
     @fields = fields
     if user.email == 'demo@askzeta.com' ||
-         user.email == 'demo+partner@askzeta.com'
+       user.email == 'demo+partner@askzeta.com'
       return true
     end
+
     if user.persisted?
       EmailLog.create(
-        user: user,
+        user:,
         email: user.email,
         mailer_class: 'UserMailer',
         mailer: 'profile_changed'
@@ -59,7 +60,7 @@ class UserMailer < ApplicationMailer
     headers['X-MC-Tags'] = 'tos-update-july-2023'
     if user.persisted?
       EmailLog.create(
-        user: user,
+        user:,
         email: user.email,
         mailer_class: 'UserMailer',
         mailer: 'july_2023_tos_update'
@@ -69,6 +70,40 @@ class UserMailer < ApplicationMailer
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
       subject: 'Changes to our policies effective August 13th'
+    )
+  end
+
+  def sunset_with_funds(user:)
+    @user = user
+    if user.persisted?
+      EmailLog.create(
+        user:,
+        email: user.email,
+        mailer_class: 'UserMailer',
+        mailer: 'sunset_with_funds'
+      )
+    end
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Zeta is shutting down'
+    )
+  end
+
+  def sunset_without_funds(user:)
+    @user = user
+    if user.persisted?
+      EmailLog.create(
+        user:,
+        email: user.email,
+        mailer_class: 'UserMailer',
+        mailer: 'sunset_without_funds'
+      )
+    end
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Zeta is shutting down and your account is being closed in the next 48 hours'
     )
   end
 end

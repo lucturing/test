@@ -44,6 +44,8 @@
 #  rotate_ivr_keys_at             :datetime
 #  seen_ftes                      :text             default([]), is an Array
 #  sent_love_note_at              :datetime
+#  shutdown_notified_at           :datetime
+#  shutdown_notifier_type         :string
 #  store_review_prompted_at       :datetime
 #  team_name                      :string
 #  timezone                       :string

@@ -7,7 +7,10 @@ container
         | #{@user.first_name}, thanks for trusting us with your financial lives.
       - if @account.last_available_balance != 0
         p
-          | Per #{@closer_name} request, your 
+          - if @account.close_requester.is_a?(Admin)
+            | Your
+          - else
+            | Per #{@closer_name} request, your 
           = @account.joint? ? "Team #{@team_name} Zeta Joint account" : 'personal Zeta account'
           |  is in the process of being closed. For us to move forward with the account closure, 
           | you'll need to transfer out the remaining balance in the account. Please do so within 
@@ -20,7 +23,10 @@ container
 
       - elsif @account.last_available_balance == 0
         p
-          | Per #{@closer_name} request, your 
+          - if @account.close_requester.is_a?(Admin)
+            | Your
+          - else
+            | Per #{@closer_name} request, your 
           = @account.joint? ? "Team #{@team_name} Zeta Joint account" : 'personal Zeta account' 
           |  is in the process of being closed. Your account will close within two business days 
           | and you will no longer be able to access it via the Zeta app. Please note, we are 

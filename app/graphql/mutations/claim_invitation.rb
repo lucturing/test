@@ -23,82 +23,92 @@ module Mutations
       device_name: nil,
       os_platform: nil
     )
-      invitation = Invitation.find_by(claim_token: claim_token)
 
-      unless invitation
-        return(
-          OpenStruct.new(
-            errors: [error_response('claim_token', 'does not exist')],
-            user: nil,
-            auth_token: nil,
-            temp_pass: nil,
-            invitation: nil
-          )
-        )
-      end
+      OpenStruct.new(
+        errors: [error_response('claim_token',
+                                'Zeta is not opening new accounts at this time. See https://www.askzeta.com for details.')],
+        user: nil,
+        auth_token: nil,
+        temp_pass: nil,
+        invitation: nil
+      )
 
-      if invitation.new_joint? && !verification_code.present?
-        return(
-          OpenStruct.new(
-            errors: [
-              error_response(
-                'verification_code',
-                'Must be provided to claim this invitation.'
-              )
-            ],
-            user: nil,
-            auth_token: nil,
-            temp_pass: nil,
-            invitation: nil
-          )
-        )
-      end
+      # invitation = Invitation.find_by(claim_token:)
 
-      claimer =
-        if invitation.additional_owner?
-          Invitations::AdditionalOwnerClaimer.new(
-            invitation: invitation,
-            user: current_user,
-            verification_code: verification_code,
-            duuid: duuid,
-            request_ip: request_ip,
-            os_platform: os_platform,
-            device_name: device_name
-          )
-        else
-          Invitations::Claimer.new(
-            invitation: invitation,
-            current_user: current_user,
-            verification_code: verification_code,
-            duuid: duuid,
-            request_ip: request_ip,
-            os_platform: os_platform,
-            device_name: device_name
-          )
-        end
+      # unless invitation
+      #   return(
+      #     OpenStruct.new(
+      #       errors: [error_response('claim_token', 'does not exist')],
+      #       user: nil,
+      #       auth_token: nil,
+      #       temp_pass: nil,
+      #       invitation: nil
+      #     )
+      #   )
+      # end
 
-      claimer.process
+      # if invitation.new_joint? && !verification_code.present?
+      #   return(
+      #     OpenStruct.new(
+      #       errors: [
+      #         error_response(
+      #           'verification_code',
+      #           'Must be provided to claim this invitation.'
+      #         )
+      #       ],
+      #       user: nil,
+      #       auth_token: nil,
+      #       temp_pass: nil,
+      #       invitation: nil
+      #     )
+      #   )
+      # end
 
-      if claimer.errors.empty?
-        OpenStruct.new(
-          errors: [],
-          user: claimer.user,
-          auth_token: claimer.auth_token,
-          temp_pass: claimer.temp_pass,
-          invitation: invitation
-        )
-      else
-        OpenStruct.new(
-          errors:
-            claimer.errors.map do |e|
-              error_response(e.keys.first, e.values.first)
-            end,
-          user: nil,
-          auth_token: nil,
-          temp_pass: nil,
-          invitation: nil
-        )
-      end
+      # claimer =
+      #   if invitation.additional_owner?
+      #     Invitations::AdditionalOwnerClaimer.new(
+      #       invitation:,
+      #       user: current_user,
+      #       verification_code:,
+      #       duuid:,
+      #       request_ip:,
+      #       os_platform:,
+      #       device_name:
+      #     )
+      #   else
+      #     Invitations::Claimer.new(
+      #       invitation:,
+      #       current_user:,
+      #       verification_code:,
+      #       duuid:,
+      #       request_ip:,
+      #       os_platform:,
+      #       device_name:
+      #     )
+      #   end
+
+      # claimer.process
+
+      # if claimer.errors.empty?
+      #   OpenStruct.new(
+      #     errors: [],
+      #     user: claimer.user,
+      #     auth_token: claimer.auth_token,
+      #     temp_pass: claimer.temp_pass,
+      #     invitation:
+      #   )
+      # else
+      #   OpenStruct.new(
+      #     errors:
+      #       claimer.errors.map do |e|
+      #         error_response(e.keys.first, e.values.first)
+      #       end,
+      #     user: nil,
+      #     auth_token: nil,
+      #     temp_pass: nil,
+      #     invitation: nil
+      #   )
+      # end
     end
   end
 end
