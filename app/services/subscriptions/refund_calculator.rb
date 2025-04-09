@@ -14,14 +14,10 @@ module Subscriptions
       end
       return 0 unless within_refund_window?
 
-      refund =
-        subscription.last_billed_invoice.amount_in_cents -
-        (
-          months_since_last_billing *
-            SubscriptionPlan.find_by(
-              code: SubscriptionPlan::TIER_TWO_MONTHLY_KEY
-            ).amount_in_cents
-        )
+      per_month = (subscription.last_billed_invoice.amount_in_cents / 12)
+      monthly_total = months_since_last_billing * per_month
+      refund = subscription.last_billed_invoice.amount_in_cents - monthly_total
+
       if refund < 0 || refund > subscription.last_billed_invoice.amount_in_cents
         0
       else
