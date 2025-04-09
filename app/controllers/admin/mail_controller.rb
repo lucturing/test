@@ -441,7 +441,8 @@ class Admin::MailController < AdminController
                 .attributes
                 .merge(
                   :team => Team.new(name: 'Fakers'),
-                  'joint?' => params[:team] == 'joint'
+                  'joint?' => params[:team] == 'joint',
+                  close_requester: params[:admin] == 'true' ? Admin.new : user
                 )
             )
         )
