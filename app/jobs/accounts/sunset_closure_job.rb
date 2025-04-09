@@ -18,7 +18,7 @@ module Accounts
       else
         Account.open.where(last_current_balance: 0,
                            last_available_balance: 0).pluck(:id).map do |i|
-          Accounts::AccountClosureJob.perform_later(id: i)
+          Accounts::SunsetClosureJob.perform_later(id: i)
         end
       end
     end

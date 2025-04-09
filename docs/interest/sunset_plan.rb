@@ -38,13 +38,11 @@ end
 # after 5p ET on 4/9/2025
 # Trigger interest calc for april 1-9
 Accounts::InterestCalculatorJob.perform_later(month: 4, year: 2025)
-# Deploy change to account.rb to set interest to 0%
-# update all may 2025 interest rates to 0%
-MonthlyAccountSnapshot.where(
-  month: 5, year: 2025, is_vip: true
-).where.not(
-  account_id: Account.where(interest_eligible: false).pluck(:id)
-).update_all(
+# on 4/10/2025
+Accounts::InterestProcessorJob.perform_later(month: 4, year: 2025)
+# then wait for payout to complete.
+# update all april and may 2025 interest rates to 0%
+MonthlyAccountSnapshot.where(month: [4, 5], year: 2025, is_vip: true).update_all(
   interest_rate: 0, updated_at: Time.current
 )
 
