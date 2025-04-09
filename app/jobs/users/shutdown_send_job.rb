@@ -8,16 +8,7 @@ module Users
         return unless user.persisted?
         return if user.shutdown_notified_at.present?
 
-        if user.accounts.empty?
-          unless user.account_applications.manual_review.not_archived.present?
-            return
-          end
-
-          UserMailer.sunset_without_funds(user:).deliver
-          user.update(shutdown_notified_at: Time.current,
-                      shutdown_notifier_type: 'sunset_without_funds')
-
-        end
+        return if user.accounts.empty?
 
         accounts_with_balance = user.accounts.open.where('last_current_balance > 0')
         accounts_without_balance = user.accounts.open.where('last_current_balance = 0')
@@ -43,15 +34,7 @@ module Users
         User.open_account_owners.where(shutdown_notified_at: nil).pluck(:id).map do |id|
           Users::ShutdownSendJob.perform_later(id:)
         end
-        AccountApplication.not_archived.manual_review.map do |aa|
-          aa.users.map do |user|
-            next if user.shutdown_notified_at.present?
 
-            if user.is_a?(User) # no companions
-              Users::ShutdownSendJob.perform_later(id: user.id)
-            end
-          end
-        end
       end
     end
   end
