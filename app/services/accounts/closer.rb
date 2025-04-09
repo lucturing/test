@@ -44,11 +44,12 @@ module Accounts
         .perform_later(id: account.id)
 
       account.users.map do |user|
-        if by.is_a?(User) &&
-           initiated_by.in?(['user requested',
-                             'piermont requested',
-                             'fraud',
-                             'sunset'])
+        if initiated_by == 'sunset'
+          AccountMailer.close_account(user:, account:).deliver
+        elsif by.is_a?(User) &&
+              initiated_by.in?(['user requested',
+                                'piermont requested',
+                                'fraud'])
           AccountMailer.close_account(user:, account:).deliver
         elsif by.is_a?(Admin) &&
               initiated_by.in?(['charge off', 'fraud with charge off'])
