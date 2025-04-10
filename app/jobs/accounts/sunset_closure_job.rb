@@ -4,7 +4,12 @@ module Accounts
 
     EXCLUDE_IDS = [
       7627,
-      16_005
+      16_005,
+      1392,
+      17_479,
+      8223,
+      12_645,
+      7092
     ]
 
     def perform(id: nil)
