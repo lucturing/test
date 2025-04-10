@@ -26,6 +26,12 @@ module Subscriptions
     end
 
     def process
+      @errors << {
+        field: 'billing_account',
+        error: 'Zeta is not accepting new subscriptions at this time.'
+      }
+      return false
+
       if household.subscriptions.active.exists?
         @errors << {
           field: 'billing_account',
