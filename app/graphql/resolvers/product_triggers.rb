@@ -18,7 +18,7 @@ module Resolvers
       @app_version = app_version
       OpenStruct.new(
         show_pmf_survey: show_pmf_survey?,
-        content_updates: content_updates,
+        content_updates:,
         errors: []
       )
     end
@@ -30,13 +30,14 @@ module Resolvers
     def content_updates
       @content_updates ||=
         Resolvers::ContentUpdates.new(
-          object: nil, field: nil, context: { current_user: current_user }
-        ).resolve(app_version: app_version)
+          object: nil, field: nil, context: { current_user: }
+        ).resolve(app_version:)
     end
 
     def show_pmf_survey?
-      Surveys::ProductMarketFit.new(user: current_user).show_survey? &&
-        content_updates.blank?
+      false
+      # Surveys::ProductMarketFit.new(user: current_user).show_survey? &&
+      #  content_updates.blank?
     end
   end
 end
