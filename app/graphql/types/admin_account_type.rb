@@ -14,8 +14,10 @@ module Types
           method: :is_vip?,
           description: 'DEPRECATED'
     field :is_vip, Boolean, null: true, method: :is_vip?
-    field :is_zeta_plus_subscribed, Boolean, null: true,
-                                             method: :zeta_plus_subscribed?
+    field :is_zeta_plus_subscribed,
+          Boolean,
+          null: true,
+          method: :zeta_plus_subscribed?
     field :abilities,
           [String],
           null: true,
@@ -97,5 +99,6 @@ module Types
           null: true,
           method: :loss_records,
           description: 'Fraudy losses attributed to this account'
+    field :statements, [Types::StatementType], null: true
   end
 end
