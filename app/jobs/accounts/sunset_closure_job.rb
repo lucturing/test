@@ -32,7 +32,7 @@ module Accounts
         Account.open.not_demo.where(
           last_current_balance: 0,
           last_available_balance: 0
-        ).where.not(id: Accounts::SunsetClosureJob::EXCLUDE_IDS).first(500).pluck(:id).map do |i|
+        ).where.not(id: Accounts::SunsetClosureJob::EXCLUDE_IDS).first(250).pluck(:id).map do |i|
           Accounts::SunsetClosureJob.perform_later(id: i)
         end
       end
