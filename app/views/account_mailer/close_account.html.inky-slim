@@ -11,7 +11,7 @@ container
             | Your
           - else
             | Per #{@closer_name} request, your 
-          = @account.joint? ? "Team #{@team_name} Zeta Joint account" : 'personal Zeta account'
+          = @account.joint? ? " Team #{@team_name} Zeta Joint account" : ' personal Zeta account'
           |  is in the process of being closed. For us to move forward with the account closure, 
           | you'll need to transfer out the remaining balance in the account. Please do so within 
           | the next 30 days. We are unable to close the account until the balance is $0.00.
@@ -27,7 +27,7 @@ container
             | Your
           - else
             | Per #{@closer_name} request, your 
-          = @account.joint? ? "Team #{@team_name} Zeta Joint account" : 'personal Zeta account' 
+          = @account.joint? ? " Team #{@team_name} Zeta Joint account" : ' personal Zeta account' 
           |  is in the process of being closed. Your account will close within two business days 
           | and you will no longer be able to access it via the Zeta app. Please note, we are 
           | required to keep your name and email on file for regulatory reasons.
