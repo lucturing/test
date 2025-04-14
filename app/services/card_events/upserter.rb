@@ -54,14 +54,17 @@ module CardEvents
       else
         raw_card_event =
           RawCardEvent
-            .new(raw_response: data.to_h)
-            .tap do |rce|
-              # Need to set `foreign_transaction` on `card_event` before saving
-              # in order to assess fees correctly.
-              card_event.foreign_transaction = rce.foreign_transaction?
-              card_event.save
-              rce.update(card_event_id: card_event.id)
-            end
+          .new(raw_response: data.to_h)
+          .tap do |rce|
+            # Need to set `foreign_transaction` on `card_event` before saving
+            # in order to assess fees correctly.
+
+            card_event.foreign_transaction = rce.foreign_transaction?
+            card_event.save
+            rce.update(card_event_id: card_event.id)
+          rescue StandardError
+            nil
+          end
       end
 
       # card_event.reload.tap do |ce|
@@ -95,6 +98,7 @@ module CardEvents
 
     def merchant
       return nil unless merchant_data.name
+
       @merchant ||=
         Merchants::Upserter.new(
           name: merchant_data.name,
