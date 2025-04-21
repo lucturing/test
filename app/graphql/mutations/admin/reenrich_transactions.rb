@@ -47,11 +47,13 @@ module Mutations
         if start_date.beginning_of_day.before?(Time.current.beginning_of_month)
           # check last month VIP also in case new DDs were
           # detected from enriching last month.
-          Tiers::Vip.new(
-            account:,
-            affected_month: 1.month.ago.month,
-            affected_year: 1.month.ago.year
-          ).enable_if_qualifies
+
+          # disabled for shutdown
+          # Tiers::Vip.new(
+          #   account:,
+          #   affected_month: 1.month.ago.month,
+          #   affected_year: 1.month.ago.year
+          # ).enable_if_qualifies
         end
 
         OpenStruct.new(ok: true, errors: [])

@@ -8,7 +8,8 @@ module Accounts
       end
 
       def qualified?
-        account.bank.has_feature?(:check_issue)
+        false
+        # account.bank.has_feature?(:check_issue)
       end
     end
   end
