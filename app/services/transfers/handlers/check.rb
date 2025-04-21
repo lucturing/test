@@ -2,6 +2,9 @@ module Transfers
   module Handlers
     class Check < Base
       def process
+        raise Transfers::ProcessingError,
+              'Zeta is no longer sending checks. See https://www.askzeta.com for more details.'
+
         validate_transfer
         validate_counterparty
         transfer.update(status: 'submitting')
@@ -12,7 +15,7 @@ module Transfers
             idempotency_key: transfer.idempotency_key
           )
         )
-        ht = HiddenTemple::Check.new(transfer: transfer)
+        ht = HiddenTemple::Check.new(transfer:)
         if ht.online?
           ht.create
           transfer.update(status: 'sent')
@@ -50,23 +53,20 @@ module Transfers
 
       def validate_transfer
         if transfer.processed_at.present?
-          raise Transfers::ProcessingError.new(
-                  "Transfer #{transfer.id} has already been processed"
-                )
+          raise Transfers::ProcessingError,
+                "Transfer #{transfer.id} has already been processed"
         end
 
         unless from.is_a?(Account) || from.is_a?(Subaccount)
           cancel!(msg: 'invalid from_type')
-          raise Transfers::ProcessingError.new(
-                  "'from' must be an Account or Subaccount"
-                )
+          raise Transfers::ProcessingError,
+                "'from' must be an Account or Subaccount"
         end
 
         unless to.is_a?(Counterparty)
           cancel!(msg: 'invalid to_type')
-          raise Transfers::ProcessingError.new(
-                  "'to' must be a Counterparty with a payment_method of 'check'"
-                )
+          raise Transfers::ProcessingError,
+                "'to' must be a Counterparty with a payment_method of 'check'"
         end
 
         transfer_and_fee_amount_in_cents =
@@ -84,22 +84,21 @@ module Transfers
           )
         end
 
-        if account.demo?
-          cancel!(msg: 'demo accounts cannot transfer funds')
-          raise Transfers::ProcessingError.new(
-                  'Demo accounts cannot transfer funds'
-                )
-        end
+        return unless account.demo?
+
+        cancel!(msg: 'demo accounts cannot transfer funds')
+        raise Transfers::ProcessingError,
+              'Demo accounts cannot transfer funds'
       end
 
       def validate_counterparty
-        unless counterparty.check?
-          cancel!(msg: 'invalid destination payment_method')
-          raise(
-            Transfers::ProcessingError,
-            "Cannot send Check Transfer #{transfer.id} to #{counterparty.payment_method} Counterparty"
-          )
-        end
+        return if counterparty.check?
+
+        cancel!(msg: 'invalid destination payment_method')
+        raise(
+          Transfers::ProcessingError,
+          "Cannot send Check Transfer #{transfer.id} to #{counterparty.payment_method} Counterparty"
+        )
       end
 
       def handle_response(response)
@@ -110,35 +109,32 @@ module Transfers
             check_number: response.data.check_number, # likely null at this point (until status moves to sent)
             processed_at: Time.current
           )
-        else
-          if response.status == 202
-            SlackNotifier.send(
-              "[ZJC] Transfer ##{
+        elsif response.status == 202
+          SlackNotifier.send(
+            "[ZJC] Transfer ##{
                 transfer.id
               } processing returned idempotency check. Please notify Kevin to reconcile.",
-              eng: true
-            )
-          elsif response.status == 500
-            ErrorLog.create(
-              location: "#{self.class.name}#handle_response",
-              message: 'Check could not be submitted',
-              data: response,
-              source: transfer
-            )
-            raise Transfers::ProcessingError.new(
-                    "Check could not be submitted - #{response.to_h}"
-                  )
-          else
-            ErrorLog.create(
-              location: "#{self.class.name}#handle_response",
-              message: 'Check could not be submitted - will retry',
-              data: response,
-              source: transfer
-            )
+            eng: true
+          )
+        elsif response.status == 500
+          ErrorLog.create(
+            location: "#{self.class.name}#handle_response",
+            message: 'Check could not be submitted',
+            data: response,
+            source: transfer
+          )
+          raise Transfers::ProcessingError,
+                "Check could not be submitted - #{response.to_h}"
+        else
+          ErrorLog.create(
+            location: "#{self.class.name}#handle_response",
+            message: 'Check could not be submitted - will retry',
+            data: response,
+            source: transfer
+          )
 
-            # re-enqueue b/c of a potential timeout
-            raise Transfers::WillRetryProcessingError.new('enqueue for retry')
-          end
+          # re-enqueue b/c of a potential timeout
+          raise Transfers::WillRetryProcessingError, 'enqueue for retry'
         end
       end
 
