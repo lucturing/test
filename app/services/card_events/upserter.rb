@@ -75,7 +75,7 @@ module CardEvents
       #     )
       #   end
       # end
-      card_event.reload
+      card_event.reload if card_event.persisted?
     rescue ActiveRecord::RecordNotUnique
       CardEvent.find_by(external_id: data.id)
     end
