@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_04_08_140730) do
+ActiveRecord::Schema[7.0].define(version: 2025_04_22_161937) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pgcrypto"
@@ -3461,6 +3461,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_08_140730) do
     t.string "plaid_user_id"
     t.datetime "shutdown_notified_at"
     t.string "shutdown_notifier_type"
+    t.datetime "second_shutdown_notified_at"
     t.index ["archived_tp_id"], name: "index_users_on_archived_tp_id"
     t.index ["archived_tp_person_id"], name: "index_users_on_archived_tp_person_id"
     t.index ["astra_id"], name: "index_users_on_astra_id", unique: true

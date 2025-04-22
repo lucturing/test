@@ -42,6 +42,7 @@
 #  previously_recorded_tp_ids     :jsonb            not null
 #  reset_password_code            :integer
 #  rotate_ivr_keys_at             :datetime
+#  second_shutdown_notified_at    :datetime
 #  seen_ftes                      :text             default([]), is an Array
 #  sent_love_note_at              :datetime
 #  shutdown_notified_at           :datetime
