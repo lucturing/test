@@ -30,7 +30,7 @@ module Users
         ).where(
           last_current_balance: 0
         ).map do |account|
-          Users::AccountClosureDriveJob.perform_later(id: account.user_ids)
+          Users::AccountClosureDriveJob.perform_later(ids: account.user_ids)
         end
 
       end

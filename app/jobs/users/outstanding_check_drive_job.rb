@@ -29,7 +29,7 @@ module Users
         Transfer.where(
           provider: 'check_issue',
           status: 'sent'
-        ).where(
+        ).includes(:account).where(account: { status: 'open' }).where(
           'processed_at < ?', Time.current.beginning_of_month
         ).map do |transfer|
           Users::OutstandingCheckDriveJob.perform_later(
