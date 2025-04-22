@@ -2,9 +2,6 @@ module Transfers
   module Handlers
     class Check < Base
       def process
-        raise Transfers::ProcessingError,
-              'Zeta is no longer sending checks. See https://www.askzeta.com for more details.'
-
         validate_transfer
         validate_counterparty
         transfer.update(status: 'submitting')
