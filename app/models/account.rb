@@ -958,8 +958,10 @@ class Account < ApplicationRecord
       closed_at: nil,
       closer: nil,
       closure_reason: nil,
-      close_requested_at: nil
+      close_requested_at: nil,
+      closure_initiated_by: nil
     )
+    team.update(archived_at: nil, archiver: nil)
     update_from_tp
   end
 
