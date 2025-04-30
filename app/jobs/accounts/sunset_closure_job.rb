@@ -32,7 +32,8 @@ module Accounts
       7284,
       7090,
       15_214,
-      1266
+      1266,
+      11_443
     ]
 
     def perform(id: nil)
