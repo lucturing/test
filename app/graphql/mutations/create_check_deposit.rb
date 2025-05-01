@@ -49,16 +49,17 @@ module Mutations
       # blackout_end = ActiveSupport::TimeZone[Banks::Zeta::TZ].parse('2025-03-02 17:00:00')
 
       # if (blackout_start..blackout_end).cover?(Time.current)
-      return OpenStruct.new(
-        check_deposit: nil,
-        errors: [
-          error_response(
-            'to_id',
-            'Zeta is no longer accepting check deposits. See https://www.askzeta.com for more details.'
-          )
-        ]
-      )
-      # end
+      unless current_user&.id.in?([277, 279])
+        return OpenStruct.new(
+          check_deposit: nil,
+          errors: [
+            error_response(
+              'to_id',
+              'Zeta is no longer accepting check deposits. See https://www.askzeta.com for more details.'
+            )
+          ]
+        )
+      end
 
       unless current_user
         return(
