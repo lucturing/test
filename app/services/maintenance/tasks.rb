@@ -142,7 +142,7 @@ module Maintenance
 
     def run_specific_day_jobs
       # Accounts::InterestCalculatorJob.perform_later if day == INTEREST_CALC_DAY
-      Statements::GenerateJob.perform_later if day == STATEMENTS_DAY
+      # Statements::GenerateJob.perform_later if day == STATEMENTS_DAY
 
       if day == ENGAGEMENT_CALC_DAY
         Engagement::BankProfileUpdaterJob.perform_later
