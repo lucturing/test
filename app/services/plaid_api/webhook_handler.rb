@@ -44,7 +44,7 @@ module PlaidApi
     def handle_external_account
       case webhook_type
       when 'ITEM'
-        if webhook_code == 'USER_PERMISSION_REVOKED'
+        if webhook_code == 'USER_PERMISSION_REVOKED' && external_account.plaid_access_token.present?
           ExternalAccount.where(plaid_access_token: external_account.plaid_access_token).update_all(
             linked: false, updated_at: Time.current
           )
