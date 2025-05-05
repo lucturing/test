@@ -170,23 +170,24 @@ module Mailchimp
         return
       end
 
-      if ENV['MAILCHIMP_API_KEY'].present?
-        client.customerJourneys.trigger(
-          journey_id,
-          step_id,
-          { email_address: user.email }
-        )
-      else
-        return true
-      end
+      # if ENV['MAILCHIMP_API_KEY'].present?
+      #   client.customerJourneys.trigger(
+      #     journey_id,
+      #     step_id,
+      #     { email_address: user.email }
+      #   )
+      # else
+      true
+      # end
     rescue MailchimpMarketing::ApiError
-      return false
+      false
     end
 
     def client
       return @client if @client
+
       @client = MailchimpMarketing::Client.new
-      @client.set_config({ api_key: ENV['MAILCHIMP_API_KEY'], server: server })
+      @client.set_config({ api_key: ENV['MAILCHIMP_API_KEY'], server: })
       @client
     end
   end
