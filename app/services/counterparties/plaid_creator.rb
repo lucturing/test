@@ -6,7 +6,7 @@ module Counterparties
       @params = OpenStruct.new(params)
       @user = user
       @counterparties = []
-      raise Exception.new('User must be present') unless user.present?
+      raise Exception, 'User must be present' unless user.present?
     end
 
     def handled?
@@ -14,14 +14,14 @@ module Counterparties
     end
 
     def process
-      wr = WebhookRecord.create(source: 'plaid', params: params)
+      wr = WebhookRecord.create(source: 'plaid', params:)
       @counterparties =
         (params.accounts || [])
-          .map do |data|
-            plaid_id = OpenStruct.new(data).id
-            existing = Counterparty.find_by(plaid_account_id: plaid_id)
-            existing ? update(existing: existing, data: data) : create(data)
-          end
+        .map do |data|
+          plaid_id = OpenStruct.new(data).id
+          existing = Counterparty.find_by(plaid_account_id: plaid_id)
+          existing ? update(existing:, data:) : create(data)
+        end
           .compact
           .select(&:persisted?)
       wr.update(processed_at: Time.current)
@@ -53,28 +53,28 @@ module Counterparties
           risk_score: Counterparty::DEFAULT_RISK_SCORE
         )
       AccessibleCounterparty.create(
-        user: user,
+        user:,
         counterparty: cp,
         added_by_id: user.id
       )
       request =
         Plaid::ItemWebhookUpdateRequest.new(
           {
-            access_token: access_token,
+            access_token:,
             webhook: ENV.fetch('PLAID_CALLBACK_URL')
           }
         )
       response =
         PlaidApi::Base
-          .new(keyset: cp.plaid_client)
-          .client
-          .item_webhook_update(request)
+        .new(keyset: cp.plaid_client)
+        .client
+        .item_webhook_update(request)
 
       cp.update(plaid_webhook_id: response.item.item_id)
 
       # Disabling
       # Counterparties::PlaidTransactionSyncJob.perform_later(id: cp.id)
-      Counterparties::PlaidTxInitJob.perform_later(id: cp.id)
+      # Counterparties::PlaidTxInitJob.perform_later(id: cp.id)
 
       if cp.plaid_verification_status.nil?
         # might be authed, try and get creds
@@ -102,7 +102,7 @@ module Counterparties
     def update(existing:, data:)
       d = OpenStruct.new(data)
       unless existing.plaid_access_token.present? &&
-               existing.plaid_account_id == d.id
+             existing.plaid_account_id == d.id
         return
       end
 
@@ -112,11 +112,11 @@ module Counterparties
 
       update_response =
         PlaidApi::Auth
-          .new(keyset: existing.plaid_client)
-          .data_for(
-            access_token: existing.plaid_access_token,
-            account_id: existing.plaid_account_id
-          )
+        .new(keyset: existing.plaid_client)
+        .data_for(
+          access_token: existing.plaid_access_token,
+          account_id: existing.plaid_account_id
+        )
       if update_response && update_response&.verification_status
         existing.update(
           plaid_verification_status: update_response.verification_status
@@ -130,15 +130,15 @@ module Counterparties
     def access_token
       @access_token ||=
         PlaidApi::TokenExchanger
-          .new(keyset: Counterparty::DEFAULT_PLAID_CLIENT)
-          .exchange_public_token(public_token: params.public_token)
+        .new(keyset: Counterparty::DEFAULT_PLAID_CLIENT)
+        .exchange_public_token(public_token: params.public_token)
     end
 
     def attempt_treasury_sync(cp)
       ach_data =
         PlaidApi::Auth
-          .new(keyset: cp.plaid_client)
-          .ach_data_for_counterparty(counterparty: cp)
+        .new(keyset: cp.plaid_client)
+        .ach_data_for_counterparty(counterparty: cp)
       return unless ach_data.account.present? && ach_data.routing.present?
 
       Counterparties::TpEnroller.new(

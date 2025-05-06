@@ -18,18 +18,20 @@ module Counterparties
     end
 
     def process
-      return false unless counterparty.plaid_access_token
-      if !plaid_status || plaid_status.in?(%w[not_ready unknown retry])
-        update_plaid_status
-      end
+      false
+      # return false unless counterparty.plaid_access_token
 
-      if plaid_status == 'ready'
-        upsert_transactions
-      elsif plaid_status.in?(%w[not_ready unknown retry])
-        Counterparties::PlaidTransactionSyncJob
-          .set(wait_until: 2.minutes.from_now)
-          .perform_later(id: id)
-      end
+      # if !plaid_status || plaid_status.in?(%w[not_ready unknown retry])
+      #   update_plaid_status
+      # end
+
+      # if plaid_status == 'ready'
+      #   upsert_transactions
+      # elsif plaid_status.in?(%w[not_ready unknown retry])
+      #   Counterparties::PlaidTransactionSyncJob
+      #     .set(wait_until: 2.minutes.from_now)
+      #     .perform_later(id:)
+      # end
     end
 
     def update_plaid_status
@@ -47,22 +49,22 @@ module Counterparties
           ).process
         end
 
-      if transactions.present?
-        unless client.supported_products.nil?
-          counterparty.update(
-            plaid_supported_products: client.supported_products
-          )
-        end
+      return unless transactions.present?
 
-        update_data_loaded unless plaid_data_first_load_at
+      unless client.supported_products.nil?
+        counterparty.update(
+          plaid_supported_products: client.supported_products
+        )
       end
+
+      update_data_loaded unless plaid_data_first_load_at
     end
 
     def update_data_loaded
       counterparty.update(plaid_data_first_load_at: Time.current)
-      if counterparty.external_keys.present?
-        Fraud::CounterpartySyncJob.perform_later(id: id)
-      end
+      return unless counterparty.external_keys.present?
+
+      Fraud::CounterpartySyncJob.perform_later(id:)
     end
 
     def upstream_transactions
