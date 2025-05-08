@@ -123,4 +123,21 @@ class UserMailer < ApplicationMailer
       subject: 'Your Zeta Account is scheduled to close tomorrow'
     )
   end
+
+  def account_was_sunset(user:)
+    @user = user
+    if user.persisted?
+      EmailLog.create(
+        user:,
+        email: user.email,
+        mailer_class: 'UserMailer',
+        mailer: 'account_was_sunset'
+      )
+    end
+    mail(
+      to: user.email,
+      from: 'Zeta Concierge <concierge@askzeta.com>',
+      subject: 'Your account is closing'
+    )
+  end
 end
