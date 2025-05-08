@@ -120,7 +120,7 @@ class UserMailer < ApplicationMailer
     mail(
       to: user.email,
       from: 'Zeta Concierge <concierge@askzeta.com>',
-      subject: 'Your Zeta Account is scheduled to close soon'
+      subject: 'Your Zeta Account is scheduled to close tomorrow'
     )
   end
 end
