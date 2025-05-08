@@ -1008,4 +1008,53 @@ class Account < ApplicationRecord
     # TODO: ENG-6898 (internal card-linked astra counterparty)
     eligible_cards.with_astra_counterparty.first || eligible_cards.first
   end
+
+  def get_best_counterparty_for_sunset_closure
+    # get counterparties added by account owners via Plaid that have been registered in TP
+    counterparties_for_owners = Counterparty.where(creator_id: user_ids,
+                                                   payment_method: 'ach',
+                                                   context: 'transfer').select do |c|
+      c.external_keys.present?
+    end
+
+    # if there are no counterparties, we can't do anything.
+    return nil if counterparties_for_owners.empty?
+
+    # of the counterparties, find those that have a low risk score
+    high_trust_counterparties = counterparties_for_owners.select do |counterparty|
+      counterparty.risk_score == 'low'
+    end
+
+    if high_trust_counterparties.present?
+
+      last_ach_from_trusted = Transfer.where(from: high_trust_counterparties).or(Transfer.where(to: high_trust_counterparties)).where(status: 'sent').order(:processed_at).last
+
+      # if an ACH happened for the high trust counterparties, get the last used from, thats the one we're gonna send funds back to.
+      if last_ach_from_trusted.present?
+        return last_ach_from_trusted.from.is_a?(Counterparty) ? last_ach_from_trusted.from : last_ach_from_trusted.to
+      end
+
+      # there have been no ACHs from high trust counterparties. Lets just take the most recently added.
+      return high_trust_counterparties.sort_by(&:created_at).last
+    end
+
+    # if you get this far there are no high trust counterparties.
+    # Lets test the low trust ones to see if one had good ACHs.
+    #
+    low_trust_counterparties = counterparties_for_owners.select do |counterparty|
+      counterparty.risk_score == 'high'
+    end
+
+    return unless low_trust_counterparties.present?
+
+    last_ach = Transfer.where(from: low_trust_counterparties).or(Transfer.where(to: low_trust_counterparties)).where(status: 'sent').order(:processed_at).last
+
+    # if an ACH happened for the low trust counterparties, get the last used from, thats the one we're gonna send funds back to.
+    if last_ach.present?
+      return last_ach.from.is_a?(Counterparty) ? last_ach.from : last_ach.to
+    end
+
+    # there have been no ACHs from low trust counterparties. Dont trust any.
+    nil
+  end
 end
