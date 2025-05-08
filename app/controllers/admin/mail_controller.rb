@@ -1294,6 +1294,8 @@ class Admin::MailController < AdminController
         UserMailer.sunset_without_funds(user:)
       elsif params[:t] == 'sunset_reminder'
         UserMailer.sunset_reminder(user:)
+      elsif params[:t] == 'account_was_sunset'
+        UserMailer.account_was_sunset(user:)
       else
         OpenStruct.new(body: '')
       end
