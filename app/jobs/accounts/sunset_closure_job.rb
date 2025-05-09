@@ -40,7 +40,22 @@ module Accounts
       8686,
       5407,
       1043,
-      4837
+      4837,
+      11_556,
+      16_302,
+      3162,
+      1598,
+      14_014,
+      11_417,
+      1184,
+      1108,
+      1598,
+      8274,
+      10_504,
+      10_509,
+      12_642,
+      6066,
+      1694
     ]
 
     def perform(id: nil)
@@ -51,19 +66,16 @@ module Accounts
       return if account.blank?
 
       system_admin = Admin.system_account
+      if account.last_available_balance > 0
+        account.update(sunset_at: Time.current, sunset_method: 'check')
+      end
+
       Accounts::Closer
         .new(account:, by: system_admin)
         .mark_pending_closure(
           closure_reason: 'sunset',
           initiated_by: 'sunset'
         )
-
-      # Account.open.not_demo.where(
-      #   last_current_balance: 0,
-      #   last_available_balance: 0
-      # ).where.not(id: Accounts::SunsetClosureJob::EXCLUDE_IDS).first(250).pluck(:id).map do |i|
-      #   Accounts::SunsetClosureJob.perform_later(id: i)
-      # end
     end
   end
 end

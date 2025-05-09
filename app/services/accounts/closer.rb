@@ -43,25 +43,26 @@ module Accounts
         .set(wait_until: 5.minutes.from_now)
         .perform_later(id: account.id)
 
-      account.users.map do |user|
-        if initiated_by == 'sunset'
-          AccountMailer.close_account(user:, account:).deliver
-        elsif by.is_a?(User) &&
-              initiated_by.in?(['user requested',
-                                'piermont requested',
-                                'fraud'])
-          AccountMailer.close_account(user:, account:).deliver
-        elsif by.is_a?(Admin) &&
-              initiated_by.in?(['charge off', 'fraud with charge off'])
-          AccountMailer.charge_off(
-            user:,
-            possible_close_date:
-          ).deliver
-        elsif by.is_a?(Admin) && initiated_by == 'inactive account'
-          AccountMailer.close_inactive_account(user:, account:)
-                       .deliver
-        end
+      # account.users.map do |user|
+      if initiated_by == 'sunset'
+        AccountMailer.close_account(user:, account:).deliver
       end
+      #   elsif by.is_a?(User) &&
+      #         initiated_by.in?(['user requested',
+      #                           'piermont requested',
+      #                           'fraud'])
+      #     AccountMailer.close_account(user:, account:).deliver
+      #   elsif by.is_a?(Admin) &&
+      #         initiated_by.in?(['charge off', 'fraud with charge off'])
+      #     AccountMailer.charge_off(
+      #       user:,
+      #       possible_close_date:
+      #     ).deliver
+      #   elsif by.is_a?(Admin) && initiated_by == 'inactive account'
+      #     AccountMailer.close_inactive_account(user:, account:)
+      #                  .deliver
+      #   end
+      # end
 
       Invitation
         .where(account:)
@@ -70,7 +71,7 @@ module Accounts
         .not_full_claimed
         .map do |invite|
           invite.update(deleted_at: Time.current)
-          InvitationMailer.additional_account_closed_notifier(invite).deliver
+          # InvitationMailer.additional_account_closed_notifier(invite).deliver
         end
 
       # if this account is being closed for fraud, we need to find any invitations

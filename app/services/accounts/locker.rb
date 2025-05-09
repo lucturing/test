@@ -15,7 +15,7 @@ module Accounts
 
       account.update(
         zeta_locked_at: Time.current,
-        lock_type: lock_type,
+        lock_type:,
         lock_reason: reason
       )
       SystemLog.create(
@@ -24,14 +24,14 @@ module Accounts
         message: 'Account has been locked',
         source: account,
         data: {
-          lock_type: lock_type,
+          lock_type:,
           lock_reason: reason,
           lock_causing_object_id: lock_causing_object&.id,
           lock_causing_object_type: lock_causing_object&.class&.to_s
         }
       )
       if lock_causing_object.is_a?(Transfer) &&
-           lock_causing_object.from.is_a?(Counterparty)
+         lock_causing_object.from.is_a?(Counterparty)
         lock_causing_object.from.update_risk_score(
           Counterparty::HIGH_RISK_SCORE
         )
@@ -39,35 +39,37 @@ module Accounts
 
       account.users.map do |user|
         next if user.locked?
+
         user.update(locked_at: Time.current, locked_by: Admin.system_account)
         suspend_cards if lock_type == HARD_KEY
-        AccountMailer.locked(user: user).deliver unless no_notify
+        # AccountMailer.locked(user: user).deliver unless no_notify
       end
 
-      ActivityEvent.create(
-        event: Activity::Users::AccountLocked::EVENT,
-        user: account.users.first,
-        meta: {
-          id: account.id,
-          lock_causing_object_id: lock_causing_object&.id,
-          lock_causing_object_type: lock_causing_object&.class&.to_s
-        }
-      )
+      # ActivityEvent.create(
+      #   event: Activity::Users::AccountLocked::EVENT,
+      #   user: account.users.first,
+      #   meta: {
+      #     id: account.id,
+      #     lock_causing_object_id: lock_causing_object&.id,
+      #     lock_causing_object_type: lock_causing_object&.class&.to_s
+      #   }
+      # )
 
-      if system_locked
-        Canary::Escalations::Cx.notify(
-          summary: 'Account has been locked by Zeta',
-          data: {
-            account_id: account.id,
-            lock_causing_object_id: lock_causing_object&.id,
-            lock_causing_object_type: lock_causing_object&.class&.to_s
-          }
-        )
-      end
+      # if system_locked
+      #   Canary::Escalations::Cx.notify(
+      #     summary: 'Account has been locked by Zeta',
+      #     data: {
+      #       account_id: account.id,
+      #       lock_causing_object_id: lock_causing_object&.id,
+      #       lock_causing_object_type: lock_causing_object&.class&.to_s
+      #     }
+      #   )
+      # end
     end
 
     def unlock(no_notify: false)
       return false unless account.zeta_locked_at.present? || account.closed?
+
       account.update(zeta_locked_at: nil, lock_type: nil, lock_reason: nil)
       SystemLog.create(
         context: 'warn',
@@ -78,9 +80,10 @@ module Accounts
 
       account.users.map do |user|
         next unless user.locked?
+
         user.update(locked_at: nil, locked_by: nil)
         unsuspend_cards
-        AccountMailer.unlocked(user: user).deliver unless no_notify
+        AccountMailer.unlocked(user:).deliver unless no_notify
       end
 
       ActivityEvent.create(
@@ -96,13 +99,13 @@ module Accounts
       return false unless Account::BANK_LOCK_REASONS.include?(reason)
 
       account.vault_client.account_api.request_lock(
-        account: account,
-        reason: reason
+        account:,
+        reason:
       )
     end
 
     def request_bank_unlock
-      account.vault_client.account_api.request_unlock(account: account)
+      account.vault_client.account_api.request_unlock(account:)
     end
 
     def suspend_cards
@@ -111,11 +114,11 @@ module Accounts
         .active
         .map do |card|
           Cards::Updater
-            .new(card: card, user: card.user)
+            .new(card:, user: card.user)
             .update_status(new_status: Card::SUSPENDED, skip_notification: true)
           card.update(locked_by_account_at: Time.current)
-          ::Cards::AdminFreeze.new(card: card, admin: Admin.system_account)
-            .apply
+          ::Cards::AdminFreeze.new(card:, admin: Admin.system_account)
+                              .apply
           SystemLog.create(
             context: 'warn',
             event: 'card_suspended',
@@ -128,15 +131,15 @@ module Accounts
     def unsuspend_cards
       cards =
         account
-          .cards
-          .where(status: Card::SUSPENDED)
-          .where.not(locked_by_account_at: nil)
+        .cards
+        .where(status: Card::SUSPENDED)
+        .where.not(locked_by_account_at: nil)
       cards.map do |card|
-        updater = Cards::Updater.new(card: card, user: card.user)
+        updater = Cards::Updater.new(card:, user: card.user)
         updater.update_status(new_status: 'active', skip_notification: true)
         card.update(locked_by_account_at: nil)
-        ::Cards::AdminFreeze.new(card: card, admin: Admin.system_account)
-          .defrost
+        ::Cards::AdminFreeze.new(card:, admin: Admin.system_account)
+                            .defrost
 
         SystemLog.create(
           context: 'info',

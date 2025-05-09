@@ -5,14 +5,14 @@ account = Account.find(account_id)
 cp = Counterparty.find(cp_id)
 
 unless cp.creator_id.in?(account.user_ids)
-  raise Exception.new('that user doesnt belong to this account')
+  raise Exception, 'that user doesnt belong to this account'
 end
 
 # Unlock account at bank level if locked
 was_locked = account.tp_data.locked
 if was_locked
   puts 'MUST UNLOCK FIRST'
-  Accounts::Locker.new(account: account).request_bank_unlock
+  Accounts::Locker.new(account:).request_bank_unlock
 end
 
 while account.tp_data(force_refresh: true).locked
@@ -43,3 +43,19 @@ if xfer.persisted?
 end
 
 puts xfer.reload.tp_id
+
+# $0 set
+Account.open.where.not(id: LIST).where(last_current_balance: 0,
+                                       last_available_balance: 0)
+
+# ACH set
+ach_set = []
+check_set = []
+Account.open.where.not(id: LIST).where('last_available_balance > 0').map do |a|
+  cp = a.get_best_counterparty_for_sunset_closure
+  if cp.present?
+    ach_set << [a, cp]
+  else
+    check_set << a
+  end
+end

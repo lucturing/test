@@ -63,6 +63,8 @@
 #  rolling_avg_available_amount_in_cents     :integer
 #  routing_number_archive                    :string
 #  status                                    :string           not null
+#  sunset_at                                 :datetime
+#  sunset_method                             :string
 #  tier                                      :string
 #  tp_funded                                 :boolean
 #  tp_locked                                 :boolean
