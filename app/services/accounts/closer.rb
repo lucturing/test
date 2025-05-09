@@ -43,11 +43,9 @@ module Accounts
         .set(wait_until: 5.minutes.from_now)
         .perform_later(id: account.id)
 
-      account.users.map do |user|
-        if initiated_by == 'sunset'
-          AccountMailer.close_account(user:, account:).deliver
-        end
-      end
+      # account.users.map do |user|
+      # if initiated_by == 'sunset'
+      # AccountMailer.close_account(user:, account:).deliver
       #   elsif by.is_a?(User) &&
       #         initiated_by.in?(['user requested',
       #                           'piermont requested',
