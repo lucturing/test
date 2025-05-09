@@ -22,7 +22,7 @@ module Accounts
         Transfer.create(
           from: account,
           to: cp,
-          creator: Admin.system_account,
+          creator: account.users.first,
           amount_in_cents: account.last_available_balance,
           service: 'standard',
           context: 'transfer',
