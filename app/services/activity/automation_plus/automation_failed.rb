@@ -26,23 +26,23 @@ module Activity
             payday_id: automation_instance.id
           ) # remove payday_id sometime
 
-        alert =
-          Alert.create(
-            user: user,
-            source: automation_instance,
-            title: '⚠️ Action Required: Update Your Automation',
-            subtitle:
-              "We didn't detect a #{cents_to_dollars_string(automation_instance.amount_in_cents)} #{automation.name} #{automation.paycheck? ? 'paycheck' : 'deposit'}, so your automation expired. Tap to edit.",
-            event: EVENT,
-            meta: deliverable_meta,
-            expires_at: 2.weeks.from_now,
-            team: team
-          )
+        # alert =
+        #   Alert.create(
+        #     user: user,
+        #     source: automation_instance,
+        #     title: '⚠️ Action Required: Update Your Automation',
+        #     subtitle:
+        #       "We didn't detect a #{cents_to_dollars_string(automation_instance.amount_in_cents)} #{automation.name} #{automation.paycheck? ? 'paycheck' : 'deposit'}, so your automation expired. Tap to edit.",
+        #     event: EVENT,
+        #     meta: deliverable_meta,
+        #     expires_at: 2.weeks.from_now,
+        #     team: team
+        #   )
 
-        AutomationPlusMailer.automation_instance_failed(
-          user: user,
-          automation_instance: automation_instance
-        ).deliver
+        # AutomationPlusMailer.automation_instance_failed(
+        #   user: user,
+        #   automation_instance: automation_instance
+        # ).deliver
       end
 
       def process_async

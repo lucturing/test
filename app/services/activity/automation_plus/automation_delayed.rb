@@ -17,12 +17,12 @@ module Activity
       end
 
       def process
-        return false unless automation&.active? && automation_instance&.pending?
+        # return false unless automation&.active? && automation_instance&.pending?
 
-        AutomationPlusMailer.automation_instance_delayed(
-          user: user,
-          automation_instance: automation_instance
-        ).deliver
+        # AutomationPlusMailer.automation_instance_delayed(
+        #   user:,
+        #   automation_instance:
+        # ).deliver
       end
 
       def process_async
